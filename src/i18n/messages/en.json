@@ -8569,7 +8569,9 @@
     "performanceXlsx": "Download (Excel)",
     "supplierLimitsTitle": "Limits per supplier",
     "supplierLimitsHint": "A per-order amount for a supplier, in place of the one above. Empty uses the one above; 0 means that supplier's orders always wait for a person. The daily amount still applies.",
-    "reasonTrend": "Reasons month by month"
+    "reasonTrend": "Reasons month by month",
+    "weekStart": "Agents' week starts on",
+    "weekStartHint": "The weekly agent summary goes out on this day for the week just ended, and the Weekly page uses the same weeks."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

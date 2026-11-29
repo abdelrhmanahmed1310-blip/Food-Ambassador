@@ -151,6 +151,8 @@ model Organization {
   /// Kill switch: agents carry nothing out while set (ADR-145).
   agentActionsPausedAt       DateTime?          @map("agent_actions_paused_at") @db.Timestamptz(3)
   agentActionsPausedByUserId String?            @map("agent_actions_paused_by_user_id") @db.Uuid
+  /// First day of the agents' week, ISO weekday: 1 Monday, 6 Saturday or 7 Sunday (ADR-173).
+  agentWeekStart             Int                @default(1) @map("agent_week_start") @db.SmallInt
   /// Monthly and daily usage caps set by the organization (ADR-146); {} = none.
   usageLimits                Json               @default("{}") @map("usage_limits")
   /// The plan the organization is billed on (ADR-147), set by the platform operator.

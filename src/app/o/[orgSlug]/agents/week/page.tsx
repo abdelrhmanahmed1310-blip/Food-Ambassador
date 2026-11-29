@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { weekOverview } from "@/modules/agents/digest";
-import { mondayOf } from "@/modules/agents/digest-rules";
-import { canSeeAgents } from "@/modules/agents/service";
+import { weekStartOf } from "@/modules/agents/digest-rules";
+import { agentControls, canSeeAgents } from "@/modules/agents/service";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 
@@ -17,10 +17,12 @@ export default async function AgentWeekPage({
   const sp = await searchParams;
   const ctx = await requireTenant(orgSlug);
   if (!canSeeAgents(ctx)) notFound();
-  const thisWeek = mondayOf(businessDate(ctx.timeZone));
+  // Weeks start on the organization's chosen day (ADR-173).
+  const { weekStart } = await agentControls(ctx);
+  const thisWeek = weekStartOf(businessDate(ctx.timeZone), weekStart);
   const asked = typeof sp.week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.week) ? sp.week : null;
-  // Last full week by default, as in the Monday summary; never a future week.
-  const monday = asked && asked <= thisWeek ? mondayOf(asked) : addDays(thisWeek, -7);
+  // Last full week by default, as in the weekly summary; never a future week.
+  const monday = asked && asked <= thisWeek ? asked : addDays(thisWeek, -7);
   const [t, format, week] = await Promise.all([
     getTranslations("agents"),
     getFormatter(),

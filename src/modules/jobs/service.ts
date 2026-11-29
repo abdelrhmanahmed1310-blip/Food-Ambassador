@@ -251,7 +251,7 @@ export async function scheduleRecurringJobs(now = new Date()) {
       });
     const orgs = await tx.organization.findMany({
       where: { status: "ACTIVE" },
-      select: { id: true, timeZone: true },
+      select: { id: true, timeZone: true, agentWeekStart: true },
     });
     for (const o of orgs) {
       const local = localDateHour(now, o.timeZone);
@@ -262,8 +262,8 @@ export async function scheduleRecurringJobs(now = new Date()) {
         payload: { organizationId: o.id, date: local.date },
         dedupeKey: `attention.digest:${o.id}:${local.date}`,
       });
-      // The weekly agent digest, Mondays (ADR-153).
-      if (isoWeekday(local.date) === 1)
+      // The weekly agent digest, on the first day of the organization's week (ADR-153, ADR-173).
+      if (isoWeekday(local.date) === o.agentWeekStart)
         added += await enqueueJobInTx(tx, {
           organizationId: o.id,
           kind: "agents.digest",

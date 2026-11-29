@@ -1790,6 +1790,11 @@ Migration `20270213090000_billing_credit_notes`.
   statement; never changed or removed. Written by the platform; row-level
   security, the organization reads its own.
 
+### The agents' week (ADR-173)
+
+Migration `20270215090000_agent_week_start`: `organizations.agent_week_start`
+SMALLINT, default 1 (CK 1, 6 or 7 — Monday, Saturday, Sunday).
+
 ### Invoices from the platform (ADR-169)
 
 Migration `20270214090000_billing_invoices`.

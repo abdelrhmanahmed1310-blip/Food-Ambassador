@@ -4,7 +4,7 @@ import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/servi
 import { resolveTenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { addDays } from "@/modules/inventory/rules";
-import { digestFor, emptyWeek, mondayOf, previousWeek, type WeekFigures } from "./digest-rules";
+import { digestFor, emptyWeek, weekStartOf, previousWeek, type WeekFigures } from "./digest-rules";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
 import { canSeeAgents, canSeeKind, listProposals } from "./service";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -81,16 +81,22 @@ async function weekFiguresInTx(
   return byKind;
 }
 
-export async function weeklyAgentDigest(organizationId: string, monday: string) {
-  const week = previousWeek(monday);
-  if (!week) return { members: 0, notified: 0 };
+/** The digest for the week that ended the day before `date`, when `date` starts the organization's week (ADR-173). */
+export async function weeklyAgentDigest(organizationId: string, date: string) {
   const org = await withSystemTx((tx) =>
     tx.organization.findUnique({
       where: { id: organizationId },
-      select: { slug: true, status: true, timeZone: true, disabledFeatures: true },
+      select: {
+        slug: true,
+        status: true,
+        timeZone: true,
+        disabledFeatures: true,
+        agentWeekStart: true,
+      },
     }),
   );
-  if (!org || org.status !== "ACTIVE" || !featureOn(org, "agents.center"))
+  const week = org ? previousWeek(date, org.agentWeekStart) : null;
+  if (!org || !week || org.status !== "ACTIVE" || !featureOn(org, "agents.center"))
     return { members: 0, notified: 0 };
   const tz = org.timeZone;
   const from = week.from;
@@ -107,7 +113,7 @@ export async function weeklyAgentDigest(organizationId: string, monday: string) 
   for (const m of members) {
     // The same view the person gets in the app: their agents, their proposals.
     const ctx = await withSystemTx((tx) =>
-      resolveTenantContext(tx, m.userId, org.slug, `agent-digest:${monday}`),
+      resolveTenantContext(tx, m.userId, org.slug, `agent-digest:${date}`),
     );
     if (!ctx) continue;
     const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
@@ -131,13 +137,18 @@ export async function weeklyAgentDigest(organizationId: string, monday: string) 
  * One week of agent work for the Weekly page (ADR-158): the digest figures
  * per agent the person may see, the runs and the proposals made that week.
  */
-export async function weekOverview(ctx: TenantContext, monday: string) {
+export async function weekOverview(ctx: TenantContext, date: string) {
   if (!canSeeAgents(ctx)) throw forbidden();
-  const from = mondayOf(monday);
-  const until = addDays(from, 7);
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
   const tz = ctx.timeZone;
   return withTenantTx(ctx.organizationId, async (tx) => {
+    // The organization's week (ADR-173) that `date` falls in.
+    const { agentWeekStart } = await tx.organization.findUniqueOrThrow({
+      where: { id: ctx.organizationId },
+      select: { agentWeekStart: true },
+    });
+    const from = weekStartOf(date, agentWeekStart);
+    const until = addDays(from, 7);
     const byKind = await weekFiguresInTx(tx, ctx.organizationId, tz, from, until);
     const inWeek = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT r."id" FROM "agent_runs" r

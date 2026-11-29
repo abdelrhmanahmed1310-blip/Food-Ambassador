@@ -21,7 +21,7 @@ import { canRunFoodSafety, runFoodSafety } from "./food-safety";
 import { canRunInvoiceMatching, runInvoiceMatching } from "./invoice-matching";
 import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
-import { isoWeekday } from "./digest-rules";
+import { WEEK_STARTS, isoWeekday } from "./digest-rules";
 import { explainRun, explainRunNow } from "./explain";
 import { PAUSE_LOOKBACK_MS, PAUSING_REASONS, pausedUntil } from "./pause-rules";
 import { investigateFinding, investigationsOf, type InvestigationResult } from "./investigate";
@@ -1369,9 +1369,38 @@ export async function agentControls(ctx: TenantContext) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { agentActionsPausedAt: true },
+      select: { agentActionsPausedAt: true, agentWeekStart: true },
     });
-    return { pausedAt: org.agentActionsPausedAt };
+    return { pausedAt: org.agentActionsPausedAt, weekStart: org.agentWeekStart };
+  });
+}
+
+/**
+ * The first day of the agents' week (ADR-173): the weekly digest goes out
+ * that day for the week just ended, and the Weekly page uses the same weeks.
+ */
+export async function setAgentWeekStart(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .object({
+      weekStart: z.coerce
+        .number()
+        .refine((v) => (WEEK_STARTS as readonly number[]).includes(v), { error: "invalidOption" }),
+    })
+    .safeParse({ weekStart: raw });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { weekStart } = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentWeekStart: weekStart },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.week_start_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { weekStart },
+    });
   });
 }
 

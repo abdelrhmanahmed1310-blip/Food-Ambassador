@@ -4784,7 +4784,8 @@ before.
 - **Opting out.** Each person can switch it off under notification
   preferences ("Weekly agent summary").
 - **Not sent by email or chat:** no provider is chosen yet (decision D2).
-- **Not yet.** A digest page with per-agent detail, or a choice of day.
+- **Not yet.** A digest page with per-agent detail (built as the Weekly
+  page, ADR-158), or a choice of day (built in ADR-173).
 
 ### ADR-154 AgaaS: performance and trust on MCP — Accepted (built)
 
@@ -5256,6 +5257,24 @@ setting was fixed).
   ranking; reasons with no rejection in the period are not listed.
 - On the page under "Reasons month by month"; over MCP in
   `get_agent_performance` as `reasonsByMonth`, oldest month first.
+
+### ADR-173 AgaaS: the agents' week starts on the organization's day — Accepted (built)
+
+Decision (2026-11-29): the agents' week is no longer always Monday to
+Sunday. In Saudi Arabia and much of the GCC the working week starts on
+Sunday, so a settings manager chooses the first day: Monday (the default),
+Saturday or Sunday.
+
+- **Stored** as `organizations.agent_week_start` (ISO weekday 1, 6 or 7;
+  CHECK), set on the Agents page; audited (`agent.week_start_set`).
+- **The weekly digest** (ADR-153) goes out from 06:00 on that day, about
+  the seven days that ended the day before; the dedupe key and the link
+  use that week's first day.
+- **The Weekly page** (ADR-158) shows the organization's weeks: the week a
+  date falls in starts on the chosen day; the default is the last full
+  week.
+- Changing the day takes effect from the next digest; weeks already sent
+  are not resent.
 
 ## Business assumptions (recorded, not invented rules)
 

@@ -11,6 +11,7 @@ import {
   liftProposalPause,
   runAgentNow,
   setAgentActionsPaused,
+  setAgentWeekStart,
   stopScheduledAction,
   updateAgent,
 } from "@/modules/agents/service";
@@ -260,5 +261,14 @@ export async function liftLinePauseAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await liftLinePause(ctx, warehouseId, productId);
     return { message: t("pauseLifted") };
+  });
+}
+
+/** The first day of the agents' week (ADR-173). */
+export async function setWeekStartAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
+    return { message: t("savedSuccessfully") };
   });
 }

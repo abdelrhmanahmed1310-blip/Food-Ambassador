@@ -2,8 +2,8 @@ import { addDays } from "@/modules/inventory/rules";
 import type { AgentKindCode } from "./rules";
 
 /**
- * The weekly agent digest (DECISIONS.md ADR-153). Pure: which week a Monday
- * reports on, and the figures one person gets, summed over the agents they
+ * The weekly agent digest (DECISIONS.md ADR-153). Pure: which week a digest
+ * day reports on (weeks start on the organization's chosen day, ADR-173), and the figures one person gets, summed over the agents they
  * may see. Counted from records, never estimated.
  */
 
@@ -13,15 +13,27 @@ export function isoWeekday(date: string): number {
   return day === 0 ? 7 : day;
 }
 
-/** The Monday-to-Sunday week before a Monday, or null on other days. */
-export function previousWeek(monday: string): { from: string; to: string } | null {
-  if (isoWeekday(monday) !== 1) return null;
-  return { from: addDays(monday, -7), to: addDays(monday, -1) };
+/** Days an organization's agent week may start on (ADR-173): Monday, Saturday or Sunday. */
+export const WEEK_STARTS = [1, 6, 7] as const;
+export type WeekStart = (typeof WEEK_STARTS)[number];
+
+/** The week (from its first day to its last) that ends the day before `date`, or null unless `date` starts a week. */
+export function previousWeek(
+  date: string,
+  weekStart: number = 1,
+): { from: string; to: string } | null {
+  if (isoWeekday(date) !== weekStart) return null;
+  return { from: addDays(date, -7), to: addDays(date, -1) };
+}
+
+/** The first day of the week a date falls in. */
+export function weekStartOf(date: string, weekStart: number = 1): string {
+  return addDays(date, -((isoWeekday(date) - weekStart + 7) % 7));
 }
 
 /** The Monday of the week a date falls in. */
 export function mondayOf(date: string): string {
-  return addDays(date, 1 - isoWeekday(date));
+  return weekStartOf(date, 1);
 }
 
 /** The first Monday after a date (for tests and previews). */

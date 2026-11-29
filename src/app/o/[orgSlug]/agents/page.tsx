@@ -2,14 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AgentForm } from "@/components/agents/agent-form";
-import { ActionForm } from "@/components/forms/fields";
+import { ActionForm, SelectField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { AUTONOMY_FOR } from "@/modules/agents/rules";
 import { agentControls, agentFormOptions, listAgents } from "@/modules/agents/service";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { runAgentNowAction, saveAgentAction, setActionsPausedAction } from "./actions";
+import {
+  runAgentNowAction,
+  saveAgentAction,
+  setActionsPausedAction,
+  setWeekStartAction,
+} from "./actions";
+import { WEEK_STARTS } from "@/modules/agents/digest-rules";
 
 /** Agents and what they may do (ADR-140, AgaaS Phase 0). */
 export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/agents">) {
@@ -55,6 +61,24 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
               />
             )}
           </div>
+          <ActionForm
+            action={setWeekStartAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 flex flex-wrap items-end gap-2"
+          >
+            <SelectField
+              name="weekStart"
+              label={t("weekStart")}
+              options={WEEK_STARTS.map((d) => ({
+                value: String(d),
+                label: tDays(String(d) as "1"),
+              }))}
+              defaultValue={String(controls.weekStart)}
+            />
+            <p className="text-muted text-xs">{t("weekStartHint")}</p>
+          </ActionForm>
         </Card>
         {agents.map((a) => (
           <Card key={a.id} title={t(`kinds.${a.kind}.name`)}>

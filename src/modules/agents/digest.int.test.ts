@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { businessDate } from "@/modules/inventory/rules";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
-import { createTenant } from "../../../test/support/factories";
+import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
 import { weekOverview, weeklyAgentDigest } from "./digest";
 import { nextMonday, previousWeek } from "./digest-rules";
-import { decideProposal, runAgentNow, updateAgent } from "./service";
+import { decideProposal, runAgentNow, setAgentWeekStart, updateAgent } from "./service";
 
 /** The weekly agent digest (ADR-153). */
 
@@ -110,5 +110,36 @@ describe("weekly agent digest (ADR-153)", () => {
     });
     expect(week.runs.map((r) => r.kind).sort()).toEqual(["DAILY_CLOSE", "MENU_MARGIN"]);
     expect(week.proposals.map((p) => p.title).sort()).toEqual(["Dish A", "Dish B", "Dish C"]);
+  });
+
+  it("follows the organization's week: Sunday to Saturday (ADR-173)", async () => {
+    await expectAppError(setAgentWeekStart(ctx, "3"), "VALIDATION_FAILED");
+    const cook = (await addMember(ctx, "kitchen", {}, "digest-week-cook")).ctx;
+    await expectAppError(setAgentWeekStart(cook, "7"), "FORBIDDEN");
+    await setAgentWeekStart(ctx, "7");
+    const monday = nextMonday(businessDate(ctx.timeZone));
+    const sunday = addDays(monday, 6);
+    // Mondays no longer start the week; the Sunday after does.
+    expect(await weeklyAgentDigest(ctx.organizationId, addDays(monday, 7))).toEqual({
+      members: 0,
+      notified: 0,
+    });
+    await weeklyAgentDigest(ctx.organizationId, sunday);
+    const n = await getDb().notification.findFirst({
+      where: {
+        organizationId: ctx.organizationId,
+        kind: "AGENT_WEEKLY_DIGEST",
+        dedupeKey: `agent-digest:${addDays(sunday, -7)}`,
+      },
+    });
+    expect(n?.params).toMatchObject({ from: addDays(sunday, -7), to: addDays(sunday, -1) });
+    // The Weekly page uses the same weeks.
+    const week = await weekOverview(ctx, sunday);
+    expect([week.from, week.to]).toEqual([sunday, addDays(sunday, 6)]);
+    const audit = await getDb().auditEvent.count({
+      where: { organizationId: ctx.organizationId, action: "agent.week_start_set" },
+    });
+    expect(audit).toBe(1);
+    await setAgentWeekStart(ctx, "1");
   });
 });
