@@ -5,6 +5,7 @@ import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import {
+  getBillingProfile,
   listBillingOrganizations,
   listPlans,
   listStatements,
@@ -20,6 +21,7 @@ import {
   giveCreditAction,
   recordPaymentAction,
   savePlanAction,
+  saveSellerAction,
   setTaxAction,
   voidPaymentAction,
 } from "./actions";
@@ -60,11 +62,12 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
     typeof sp.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month)
       ? sp.month
       : lastMonth();
-  const [format, plans, orgs, statements] = await Promise.all([
+  const [format, plans, orgs, statements, seller] = await Promise.all([
     getFormatter(),
     listPlans(who.operator),
     listBillingOrganizations(who.operator),
     listStatements(who.operator, month),
+    getBillingProfile(who.operator),
   ]);
   const active = plans.filter((p) => !p.archivedAt);
   const metric = (m: string) => t(`metrics.${m.replace(".", "_") as "agent_runs"}`);
@@ -74,6 +77,51 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted text-sm">{t("intro", { email: who.operator.email })}</p>
       </header>
+
+      <Card title={t("sellerTitle")}>
+        <ActionForm
+          action={saveSellerAction}
+          submitLabel={t("saveSeller")}
+          pendingLabel={t("saving")}
+        >
+          <p className="text-muted text-xs">{t("sellerHint")}</p>
+          {seller ? null : (
+            <p role="alert" className="text-danger text-sm">
+              {t("sellerMissing")}
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <TextField
+              name="legalName"
+              label={t("legalName")}
+              defaultValue={seller?.legalName ?? ""}
+              required
+            />
+            <TextField
+              name="vatNumber"
+              label={t("vatNumber")}
+              defaultValue={seller?.vatNumber ?? ""}
+              dir="ltr"
+            />
+            <TextField
+              name="crNumber"
+              label={t("crNumber")}
+              defaultValue={seller?.crNumber ?? ""}
+              dir="ltr"
+            />
+          </div>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium">{t("address")}</span>
+            <textarea
+              name="address"
+              maxLength={500}
+              rows={3}
+              defaultValue={seller?.address ?? ""}
+              className="border-border bg-surface w-full rounded-lg border p-2"
+            />
+          </label>
+        </ActionForm>
+      </Card>
 
       <Card title={t("plansTitle")}>
         {plans.length === 0 ? (
@@ -304,6 +352,14 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                     </ActionForm>
                   ) : (
                     <span className="text-muted text-xs">
+                      {s.invoiceNumber ? (
+                        <a
+                          href={`/platform/statements/${s.id}/pdf`}
+                          className="text-primary me-2 hover:underline"
+                        >
+                          <span className="ltr-value">{s.invoiceNumber}</span> · {t("invoicePdf")}
+                        </a>
+                      ) : null}
                       {t("issuedBy", {
                         who: s.issuedBy ?? "",
                         when: s.issuedAt
@@ -379,7 +435,13 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                             <span className="ltr-value tabular-nums">
                               {c.number} · {c.amount.toString()} {s.currency}
                             </span>{" "}
-                            · {c.reason} · {c.issuedBy}
+                            · {c.reason} · {c.issuedBy} ·{" "}
+                            <a
+                              href={`/platform/credit-notes/${c.id}/pdf`}
+                              className="text-primary hover:underline"
+                            >
+                              {t("creditNotePdf")}
+                            </a>
                           </li>
                         ))}
                       </ul>

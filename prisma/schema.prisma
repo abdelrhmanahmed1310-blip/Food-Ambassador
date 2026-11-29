@@ -9530,6 +9530,11 @@ model BillingStatement {
   issuedBy       String?   @map("issued_by")
   /// When payment is due, set when issued (ADR-166).
   dueOn          DateTime? @map("due_on") @db.Date
+  /// INV-YYYY-NNNNN, given when issued (ADR-169); statements issued before have none.
+  invoiceNumber  String?   @unique @map("invoice_number")
+  /// The platform's seller details and the organization's buyer details when issued (ADR-169).
+  seller         Json?
+  buyer          Json?
 
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   payments     BillingPayment[]
@@ -9562,6 +9567,20 @@ model BillingPayment {
 
   @@index([organizationId, statementId])
   @@map("billing_payments")
+}
+
+/// The platform's own details as seller on its invoices, entered by the operator (ADR-169). One row.
+model PlatformBillingProfile {
+  id        Int      @id @default(1)
+  legalName String   @map("legal_name")
+  /// Address lines as printed, one per line.
+  address   String   @default("")
+  vatNumber String?  @map("vat_number")
+  crNumber  String?  @map("cr_number")
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("platform_billing_profile")
 }
 
 /// A credit the platform operator gave on an issued statement, tax included (ADR-168). Fixed once made.

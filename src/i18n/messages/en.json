@@ -4887,7 +4887,15 @@
     "returnFrom": "Returned from",
     "returnReason": "Reason",
     "expectedCredit": "Credit expected (excl. VAT)",
-    "returnNoteText": "Please issue a credit note for the goods above, quoting this return number."
+    "returnNoteText": "Please issue a credit note for the goods above, quoting this return number.",
+    "period": "Period",
+    "plan": "Plan",
+    "againstInvoice": "Against invoice",
+    "reason": "Reason",
+    "creditNote": "Credit note",
+    "billingInvoiceNote": "Usage of Food Ambassador for the period, as metered; prices as in the plan.",
+    "creditNotesOnInvoice": "Credit notes on this invoice: {numbers}",
+    "creditNoteNote": "Reduces what is due on invoice {number}."
   },
   "api": {
     "title": "API keys",
@@ -8645,7 +8653,10 @@
     "voided": "voided: {reason}",
     "credited": "Credited",
     "creditNotesTitle": "Credit notes",
-    "creditTax": "of which tax {tax}"
+    "creditTax": "of which tax {tax}",
+    "invoice": "Invoice",
+    "invoicePdf": "PDF",
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -8742,6 +8753,17 @@
     "giveCredit": "Give credit note",
     "creditAmount": "Credit (tax included)",
     "creditReason": "Reason",
-    "creditGiven": "Credit note {number} given."
+    "creditGiven": "Credit note {number} given.",
+    "sellerTitle": "Seller details on invoices",
+    "sellerHint": "The platform's own details, printed on every invoice and credit note. Needed before issuing; issued invoices keep the details they were issued with.",
+    "legalName": "Legal name",
+    "address": "Address (one line each)",
+    "vatNumber": "VAT number",
+    "crNumber": "CR number",
+    "saveSeller": "Save seller details",
+    "sellerSaved": "Seller details saved.",
+    "sellerMissing": "Enter the seller details before issuing statements.",
+    "invoicePdf": "Invoice (PDF)",
+    "creditNotePdf": "PDF"
   }
 }

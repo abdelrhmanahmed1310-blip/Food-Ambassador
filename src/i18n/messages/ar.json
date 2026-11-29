@@ -4887,7 +4887,15 @@
     "returnFrom": "مُرتجَع من",
     "returnReason": "السبب",
     "expectedCredit": "المبلغ المتوقع (بدون الضريبة)",
-    "returnNoteText": "يرجى إصدار إشعار دائن للبضائع أعلاه مع ذكر رقم هذا المرتجع."
+    "returnNoteText": "يرجى إصدار إشعار دائن للبضائع أعلاه مع ذكر رقم هذا المرتجع.",
+    "period": "الفترة",
+    "plan": "الخطة",
+    "againstInvoice": "مقابل الفاتورة",
+    "reason": "السبب",
+    "creditNote": "إشعار دائن",
+    "billingInvoiceNote": "استخدام Food Ambassador خلال الفترة كما قيس، بالأسعار الواردة في الخطة.",
+    "creditNotesOnInvoice": "الإشعارات الدائنة على هذه الفاتورة: {numbers}",
+    "creditNoteNote": "يخفّض المستحق على الفاتورة {number}."
   },
   "api": {
     "title": "مفاتيح الواجهة البرمجية",
@@ -8645,7 +8653,10 @@
     "voided": "ملغاة: {reason}",
     "credited": "المخصوم بإشعار دائن",
     "creditNotesTitle": "الإشعارات الدائنة",
-    "creditTax": "منها ضريبة {tax}"
+    "creditTax": "منها ضريبة {tax}",
+    "invoice": "الفاتورة",
+    "invoicePdf": "PDF",
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -8742,6 +8753,17 @@
     "giveCredit": "أصدر إشعارًا دائنًا",
     "creditAmount": "المبلغ الدائن (شامل الضريبة)",
     "creditReason": "السبب",
-    "creditGiven": "صدر الإشعار الدائن {number}."
+    "creditGiven": "صدر الإشعار الدائن {number}.",
+    "sellerTitle": "بيانات البائع في الفواتير",
+    "sellerHint": "بيانات المنصة نفسها، تُطبع على كل فاتورة وإشعار دائن. مطلوبة قبل الإصدار؛ وتحتفظ الفواتير الصادرة بالبيانات التي صدرت بها.",
+    "legalName": "الاسم القانوني",
+    "address": "العنوان (سطر لكل جزء)",
+    "vatNumber": "الرقم الضريبي",
+    "crNumber": "رقم السجل التجاري",
+    "saveSeller": "احفظ بيانات البائع",
+    "sellerSaved": "حُفظت بيانات البائع.",
+    "sellerMissing": "أدخل بيانات البائع قبل إصدار الكشوف.",
+    "invoicePdf": "الفاتورة (PDF)",
+    "creditNotePdf": "PDF"
   }
 }

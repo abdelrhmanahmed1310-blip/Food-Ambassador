@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   computeStatement,
   crossedThreshold,
+  invoiceTitle,
   isListedEmail,
+  nextNumber,
   overdueWeek,
+  profileSchema,
   taxInCredit,
   paymentPosition,
   planSchema,
@@ -172,5 +175,28 @@ describe("credit notes (ADR-168)", () => {
     expect(taxInCredit("115", "15.0000")).toBe("15.00");
     expect(taxInCredit("10", "15")).toBe("1.30");
     expect(taxInCredit("10", null)).toBe("0.00");
+  });
+});
+
+describe("invoices (ADR-169)", () => {
+  it("numbers each year's series in order", () => {
+    expect(nextNumber("INV", 2026, null, 5)).toBe("INV-2026-00001");
+    expect(nextNumber("INV", 2026, "INV-2026-00041", 5)).toBe("INV-2026-00042");
+    expect(nextNumber("CN", 2027, null, 4)).toBe("CN-2027-0001");
+  });
+  it("is a tax invoice only with the seller's VAT number and tax on the statement", () => {
+    const seller = { name: "P", lines: [], vatNumber: "300000000000003", crNumber: null };
+    expect(invoiceTitle(seller, "VAT 15%")).toBe("TAX_INVOICE");
+    expect(invoiceTitle(seller, null)).toBe("INVOICE");
+    expect(invoiceTitle({ ...seller, vatNumber: null }, "VAT 15%")).toBe("INVOICE");
+  });
+  it("needs the seller's legal name; empty numbers are none", () => {
+    expect(profileSchema.parse({ legalName: " Co ", vatNumber: "" })).toEqual({
+      legalName: "Co",
+      address: "",
+      vatNumber: null,
+      crNumber: null,
+    });
+    expect(profileSchema.safeParse({ legalName: "" }).success).toBe(false);
   });
 });

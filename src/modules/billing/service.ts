@@ -8,6 +8,7 @@ import type { LimitKey } from "@/modules/usage/rules";
 import { limitWindow } from "@/modules/usage/rules";
 import { businessDate } from "@/modules/inventory/rules";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
+import { notFound } from "@/server/errors";
 import type { NewNotification } from "@/modules/notifications/service";
 import { crossedThreshold, overdueWeek, statementPosition, type StatementLine } from "./rules";
 
@@ -217,4 +218,32 @@ export async function notifyCreditNote(creditNoteId: string) {
     entityId: c.statementId,
     dedupeKey: `statement-credit:${c.id}`,
   });
+}
+
+// ─── Invoices for the organization (ADR-169) ───
+
+/** One of the organization's issued statements with its invoice details, for its PDF. */
+export async function myStatementForPrint(ctx: TenantContext, statementId: string) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const s = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.billingStatement.findFirst({
+      where: { organizationId: ctx.organizationId, id: statementId },
+      include: { creditNotes: { orderBy: { issuedAt: "asc" } } },
+    }),
+  );
+  if (!s || !s.invoiceNumber) throw notFound("Invoice");
+  return s;
+}
+
+/** One of the organization's credit notes with its statement, for its PDF. */
+export async function myCreditNoteForPrint(ctx: TenantContext, creditNoteId: string) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const c = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.billingCreditNote.findFirst({
+      where: { organizationId: ctx.organizationId, id: creditNoteId },
+      include: { statement: true },
+    }),
+  );
+  if (!c || !c.statement.invoiceNumber) throw notFound("Credit note");
+  return c;
 }

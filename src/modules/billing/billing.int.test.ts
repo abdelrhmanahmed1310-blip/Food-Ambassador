@@ -8,16 +8,27 @@ import {
   archivePlan,
   assignPlan,
   generateStatements,
+  creditNoteForPrint,
   giveCreditNote,
   issueStatement,
   listStatements,
   recordPayment,
+  saveBillingProfile,
   savePlan,
   setOrganizationTax,
+  statementForPrint,
   voidPayment,
   type PlatformOperator,
 } from "./platform";
-import { myBilling, remindOverdueStatements, warnUsageLimits } from "./service";
+import { invoicePdf, creditNotePdf } from "./print";
+import {
+  myBilling,
+  myCreditNoteForPrint,
+  myStatementForPrint,
+  remindOverdueStatements,
+  warnUsageLimits,
+} from "./service";
+import { renderPdf } from "@/server/pdf/document";
 
 /** Plans and prices from the platform operator, statements and limit warnings (ADR-147). */
 
@@ -72,6 +83,15 @@ describe("plans and statements (ADR-147)", () => {
     await recordUsage(ctx.organizationId, "agent.actions", 2, "REPLENISHMENT");
     await generateStatements(op, month());
     expect((await myBilling(ctx)).statements[0].total.toString()).toBe("505");
+    // Issuing makes an invoice, which needs the platform's seller details (ADR-169).
+    await getDb().platformBillingProfile.deleteMany({});
+    await expectAppError(issueStatement(op, mine.id), "BUSINESS_RULE_VIOLATION");
+    await saveBillingProfile(op, {
+      legalName: "Food Ambassador Platform Co",
+      address: "1 King Fahd Rd\nRiyadh 12211",
+      vatNumber: "300000000000003",
+      crNumber: "1010101010",
+    });
     await issueStatement(op, mine.id);
     await recordUsage(ctx.organizationId, "agent.actions", 100, "REPLENISHMENT");
     await generateStatements(op, month());
@@ -274,6 +294,80 @@ describe("plans and statements (ADR-147)", () => {
       getDb().billingCreditNote.update({ where: { id: note.id }, data: { reason: "x" } }),
     ).rejects.toThrow();
     await expect(getDb().billingCreditNote.delete({ where: { id: note.id } })).rejects.toThrow();
+    await assignPlan(op, other.organizationId, null);
+  });
+
+  it("issues each statement as a numbered invoice with the seller and buyer as they were (ADR-169)", async () => {
+    const plan = await savePlan(op, {
+      code: `${code}I`,
+      name: "Invoiced",
+      currency: "SAR",
+      monthlyFee: "100",
+    });
+    await assignPlan(op, other.organizationId, plan.id);
+    await setOrganizationTax(op, other.organizationId, { label: "VAT 15%", percent: "15" });
+    await generateStatements(op, "2026-05");
+    await generateStatements(op, "2026-06");
+    const [may, june] = await Promise.all(
+      ["2026-05", "2026-06"].map(async (m) =>
+        (await listStatements(op, m)).find((x) => x.organizationId === other.organizationId)!,
+      ),
+    );
+    await issueStatement(op, may.id);
+    await issueStatement(op, june.id);
+    const a = await statementForPrint(op, may.id);
+    const b = await statementForPrint(op, june.id);
+    expect(a.invoiceNumber).toMatch(/^INV-\d{4}-\d{5}$/);
+    expect(Number(b.invoiceNumber!.split("-")[2])).toBe(Number(a.invoiceNumber!.split("-")[2]) + 1);
+    expect(a.seller).toEqual({
+      name: "Food Ambassador Platform Co",
+      lines: ["1 King Fahd Rd", "Riyadh 12211"],
+      vatNumber: "300000000000003",
+      crNumber: "1010101010",
+    });
+    expect((a.buyer as { name: string }).name).toBeTruthy();
+    // Later seller changes do not touch issued invoices.
+    await saveBillingProfile(op, { legalName: "Renamed Co" });
+    expect(((await statementForPrint(op, may.id)).seller as { name: string }).name).toBe(
+      "Food Ambassador Platform Co",
+    );
+    // A draft is no invoice.
+    await generateStatements(op, "2026-07");
+    const july = (await listStatements(op, "2026-07")).find(
+      (x) => x.organizationId === other.organizationId,
+    )!;
+    await expectAppError(statementForPrint(op, july.id), "NOT_FOUND");
+
+    // The organization reads its own, settings managers only.
+    expect((await myStatementForPrint(other, may.id)).invoiceNumber).toBe(a.invoiceNumber);
+    await expectAppError(myStatementForPrint(ctx, may.id), "NOT_FOUND");
+    const cook = (await addMember(other, "kitchen", {}, "billing-invoice-cook")).ctx;
+    await expectAppError(myStatementForPrint(cook, may.id), "FORBIDDEN");
+
+    // The PDFs render, titled a tax invoice (seller VAT number and tax on the statement).
+    const tr = (k: string, v?: Record<string, string | number>) =>
+      v ? `${k} ${JSON.stringify(v)}` : k;
+    const f = {
+      money: (v: { toString(): string }, c: string) => `${v.toString()} ${c}`,
+      price: (v: { toString(): string }) => v.toString(),
+      quantity: (v: { toString(): string }) => v.toString(),
+      date: (d: Date) => d.toISOString().slice(0, 10),
+    };
+    const content = invoicePdf({ ...a, creditNotes: [] }, tr, tr, f);
+    expect(content.title).toBe("taxInvoice");
+    expect(content.totals.map(([k, v]) => [k, v])).toEqual([
+      ["net", "100 SAR"],
+      ["VAT 15%", "15 SAR"],
+      ["total", "115 SAR"],
+    ]);
+    const pdf = await renderPdf(content);
+    expect(Buffer.from(pdf.slice(0, 5)).toString()).toBe("%PDF-");
+    const note = await giveCreditNote(op, may.id, { amount: "11.5", reason: "Downtime" });
+    const cn = await myCreditNoteForPrint(other, note.id);
+    expect((await creditNoteForPrint(op, note.id)).statement.invoiceNumber).toBe(a.invoiceNumber);
+    const cnContent = creditNotePdf(cn, cn.statement, tr, f);
+    expect(cnContent.rows).toEqual([["Downtime", "10.00", "1.5", "11.5"]]);
+    expect(Buffer.from((await renderPdf(cnContent)).slice(0, 5)).toString()).toBe("%PDF-");
     await assignPlan(op, other.organizationId, null);
   });
 

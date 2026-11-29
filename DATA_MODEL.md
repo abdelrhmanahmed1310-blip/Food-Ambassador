@@ -1790,6 +1790,17 @@ Migration `20270213090000_billing_credit_notes`.
   statement; never changed or removed. Written by the platform; row-level
   security, the organization reads its own.
 
+### Invoices from the platform (ADR-169)
+
+Migration `20270214090000_billing_invoices`.
+
+- **platform_billing_profile**: one row (CK id = 1): `legal_name` (CK not
+  blank), `address` (lines), `vat_number`, `cr_number`, `updated_by`.
+  Platform only (row-level security, no tenant grant).
+- **billing_statements**: `invoice_number` (unique, CK INV-YYYY-NNNNN),
+  `seller` and `buyer` JSONB copied when issued (CK all three or none, and
+  only on issued statements).
+
 ### Global search (F2b, ADR-088)
 
 Migration `20261217090000_f2b_search`: extension `pg_trgm`; GIN trigram

@@ -262,3 +262,45 @@ export function overdueWeek(dueOn: string, today: string): number {
   const days = Math.round((Date.parse(today) - Date.parse(dueOn)) / 86_400_000);
   return Math.max(Math.floor((days - 1) / 7), 0);
 }
+
+// ─── Invoices (ADR-169) ───
+
+/** The platform's seller details, as the operator enters them. */
+export const profileSchema = z.object({
+  legalName: z.string().trim().min(1, { error: "required" }).max(200),
+  address: z.string().trim().max(500).default(""),
+  vatNumber: z
+    .string()
+    .trim()
+    .max(20)
+    .default("")
+    .transform((v) => v || null),
+  crNumber: z
+    .string()
+    .trim()
+    .max(20)
+    .default("")
+    .transform((v) => v || null),
+});
+
+/** A party on an invoice, as copied into the statement when issued. */
+export interface InvoiceParty {
+  name: string;
+  lines: string[];
+  vatNumber: string | null;
+  crNumber: string | null;
+}
+
+/** A tax invoice needs the seller's VAT number and tax on the statement; otherwise an invoice. */
+export function invoiceTitle(
+  seller: InvoiceParty | null,
+  taxLabel: string | null,
+): "TAX_INVOICE" | "INVOICE" {
+  return seller?.vatNumber && taxLabel ? "TAX_INVOICE" : "INVOICE";
+}
+
+/** The next number in a yearly series such as INV-2026-00001 or CN-2026-0001. */
+export function nextNumber(prefix: string, year: number, last: string | null, digits: number) {
+  const n = last ? Number(last.split("-")[2]) + 1 : 1;
+  return `${prefix}-${year}-${String(n).padStart(digits, "0")}`;
+}

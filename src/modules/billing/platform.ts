@@ -5,7 +5,7 @@ import { businessDate } from "@/modules/inventory/rules";
 import { USAGE_METRICS, type UsageMetric } from "@/modules/usage/rules";
 import { getCurrentUser } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
-import { withSystemTx } from "@/server/db/transactions";
+import { withSystemTx, type Tx } from "@/server/db/transactions";
 import { getEnv } from "@/server/env";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { logger } from "@/server/logger";
@@ -14,13 +14,16 @@ import {
   computeStatement,
   creditSchema,
   isListedEmail,
+  nextNumber,
   paymentSchema,
+  profileSchema,
   planSchema,
   statementPosition,
   taxInCredit,
   taxSchema,
   withTax,
   type BillingTax,
+  type InvoiceParty,
   type MetricPricing,
 } from "./rules";
 
@@ -338,6 +341,29 @@ export async function issueStatement(op: PlatformOperator, statementId: string, 
       throw businessRuleViolation("DUE_DATE_PAST", "The due date cannot be in the past", {
         field: "dueOn",
       });
+    // An issued statement is an invoice from the platform (ADR-169).
+    const profile = await tx.platformBillingProfile.findUnique({ where: { id: 1 } });
+    if (!profile)
+      throw businessRuleViolation(
+        "SELLER_DETAILS_MISSING",
+        "Enter the platform's seller details before issuing",
+      );
+    const seller: InvoiceParty = {
+      name: profile.legalName,
+      lines: profile.address
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean),
+      vatNumber: profile.vatNumber,
+      crNumber: profile.crNumber,
+    };
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('billing_invoice_numbers'))`;
+    const year = new Date().getUTCFullYear();
+    const last = await tx.billingStatement.findFirst({
+      where: { invoiceNumber: { startsWith: `INV-${year}-` } },
+      orderBy: { invoiceNumber: "desc" },
+      select: { invoiceNumber: true },
+    });
     await tx.billingStatement.update({
       where: { id: s.id },
       data: {
@@ -345,6 +371,9 @@ export async function issueStatement(op: PlatformOperator, statementId: string, 
         issuedAt: new Date(),
         issuedBy: op.email,
         dueOn: dueOn ? new Date(`${dueOn}T00:00:00Z`) : null,
+        invoiceNumber: nextNumber("INV", year, last?.invoiceNumber ?? null, 5),
+        seller: seller as unknown as object,
+        buyer: (await buyerInTx(tx, s.organizationId)) as unknown as object,
       },
     });
   });
@@ -461,12 +490,11 @@ export async function giveCreditNote(op: PlatformOperator, statementId: string, 
       orderBy: { number: "desc" },
       select: { number: true },
     });
-    const next = last ? Number(last.number.split("-")[2]) + 1 : 1;
     return tx.billingCreditNote.create({
       data: {
         organizationId: s.organizationId,
         statementId: s.id,
-        number: `CN-${year}-${String(next).padStart(4, "0")}`,
+        number: nextNumber("CN", year, last?.number ?? null, 4),
         amount: c.amount,
         taxAmount: taxInCredit(c.amount, s.taxPercent?.toString() ?? null),
         reason: c.reason,
@@ -477,4 +505,79 @@ export async function giveCreditNote(op: PlatformOperator, statementId: string, 
   log(op, "credit_note_given", { statementId, number: note.number, amount: c.amount });
   await tell("credit_note_given", () => notifyCreditNote(note.id));
   return note;
+}
+
+// ─── Invoices (ADR-169) ───
+
+/** The platform's seller details, or null before they are entered. */
+export async function getBillingProfile(op: PlatformOperator) {
+  if (!op) throw forbidden();
+  return withSystemTx((tx) => tx.platformBillingProfile.findUnique({ where: { id: 1 } }));
+}
+
+/** Save the platform's seller details; invoices already issued keep theirs. */
+export async function saveBillingProfile(op: PlatformOperator, raw: unknown) {
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const p = parsed.data;
+  await withSystemTx((tx) =>
+    tx.platformBillingProfile.upsert({
+      where: { id: 1 },
+      create: { id: 1, ...p, updatedBy: op.email },
+      update: { ...p, updatedBy: op.email },
+    }),
+  );
+  log(op, "billing_profile_saved", {});
+}
+
+/**
+ * The organization as buyer: its default company's e-invoicing seller name,
+ * national address, VAT and CR numbers when set (ADR-082/085), else its name.
+ */
+async function buyerInTx(tx: Tx, organizationId: string): Promise<InvoiceParty> {
+  const org = await tx.organization.findUniqueOrThrow({
+    where: { id: organizationId },
+    select: { name: true },
+  });
+  const company = await tx.company.findFirst({
+    where: { organizationId, isDefault: true },
+    select: { id: true, legalName: true, vatRegistered: true, vatNumber: true, crNumber: true },
+  });
+  const z = company
+    ? await tx.zatcaSettings.findUnique({
+        where: { organizationId_companyId: { organizationId, companyId: company.id } },
+      })
+    : null;
+  return {
+    name: z?.legalName ?? company?.legalName ?? org.name,
+    lines: z ? [`${z.building} ${z.street}, ${z.district}`, `${z.city} ${z.postalCode}`] : [],
+    vatNumber: company?.vatRegistered ? company.vatNumber : null,
+    crNumber: z?.crNumber ?? company?.crNumber ?? null,
+  };
+}
+
+/** An issued statement with its invoice details, for the operator's PDF. */
+export async function statementForPrint(op: PlatformOperator, statementId: string) {
+  if (!op) throw forbidden();
+  const s = await withSystemTx((tx) =>
+    tx.billingStatement.findUnique({
+      where: { id: statementId },
+      include: { creditNotes: { orderBy: { issuedAt: "asc" } } },
+    }),
+  );
+  if (!s || !s.invoiceNumber) throw notFound("Invoice");
+  return s;
+}
+
+/** A credit note with its statement, for the operator's PDF. */
+export async function creditNoteForPrint(op: PlatformOperator, creditNoteId: string) {
+  if (!op) throw forbidden();
+  const c = await withSystemTx((tx) =>
+    tx.billingCreditNote.findUnique({
+      where: { id: creditNoteId },
+      include: { statement: true },
+    }),
+  );
+  if (!c || !c.statement.invoiceNumber) throw notFound("Credit note");
+  return c;
 }

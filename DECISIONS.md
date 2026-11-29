@@ -5125,8 +5125,9 @@ preset: like prices, both come from the operator.
   the tax line, payments and status. The organization's settings managers
   see the subtotal, tax, total, payment status, balance, due date and the
   payments (not who recorded them) under Settings → Usage & limits.
-- **Not yet.** Collecting payment through a provider (card or online), a
-  tax invoice with the platform's seller details, payment reminders (built
+- **Not yet.** Collecting payment through a provider (card or online;
+  decided 2026-11-29 to stay manual for now), a tax invoice with the
+  platform's seller details (built in ADR-169), payment reminders (built
   in ADR-167), credit notes on issued statements (built in ADR-168).
 
 ### ADR-167 AgaaS: statement notifications and overdue reminders — Accepted (built)
@@ -5171,6 +5172,36 @@ note against it.
 - **Who sees what.** The operator console lists the credit notes with who
   gave them. Settings managers see the number, amount, tax part and reason
   under Settings → Usage & limits, and are notified (STATEMENT_CREDIT).
+
+### ADR-169 AgaaS: statements issued as invoices with the platform's seller details — Accepted (built)
+
+Decision (2026-11-29, with the product owner): an issued statement is the
+platform's invoice to the organization, as a numbered PDF with the
+platform's own seller details. The platform's invoices are not cleared or
+reported to ZATCA. Payments stay recorded by the operator (no provider for
+now).
+
+- **Seller details** (`platform_billing_profile`, one row, platform only):
+  legal name (required), address lines, VAT and CR numbers, entered by the
+  operator on /platform. Issuing needs them.
+- **On issue** the statement gets:
+  - an invoice number INV-YYYY-NNNNN, one after another within the year
+    across the platform (serialized with a lock);
+  - the seller details as they are then, and the organization as buyer —
+    its default company's e-invoicing seller name, national address, VAT
+    and CR numbers (ADR-082/085) when set, else its name.
+  - Both are copied, so later changes do not alter an issued invoice. A
+    CHECK keeps number, seller and buyer together, and only on issued
+    statements. Statements issued before this have no number and no PDF.
+- **The PDF** (ADR-089 layout, user's language): "Tax invoice" when the
+  seller has a VAT number and the statement carries tax, else "Invoice";
+  date, period, due date, plan, currency; the fee and usage lines; net,
+  the tax by its label, total; and the numbers of credit notes on it.
+- **Credit notes** (ADR-168) get their own PDF: number, date, the invoice
+  it is against, the reason, net, tax and total, with the same seller and
+  buyer.
+- **Who.** The operator from /platform; the organization's settings
+  managers from Settings → Usage & limits (their own only).
 
 ## Business assumptions (recorded, not invented rules)
 

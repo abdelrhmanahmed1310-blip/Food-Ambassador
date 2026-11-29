@@ -11,6 +11,7 @@ import {
   issueStatement,
   recordPayment,
   requireOperator,
+  saveBillingProfile,
   savePlan,
   setOrganizationTax,
   voidPayment,
@@ -144,5 +145,21 @@ export async function giveCreditAction(statementId: string, previous: S, formDat
     });
     revalidatePath("/platform");
     return { message: t("creditGiven", { number: note.number }) };
+  });
+}
+
+/** The platform's seller details on invoices (ADR-169). */
+export async function saveSellerAction(previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    await saveBillingProfile(await requireOperator(), {
+      legalName: v.legalName,
+      address: v.address ?? "",
+      vatNumber: v.vatNumber ?? "",
+      crNumber: v.crNumber ?? "",
+    });
+    revalidatePath("/platform");
+    return { message: t("sellerSaved") };
   });
 }

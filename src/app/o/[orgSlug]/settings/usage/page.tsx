@@ -78,6 +78,7 @@ export default async function UsagePage({
                     <Th>{t("total")}</Th>
                     <Th>{t("statementStatus")}</Th>
                     <Th>{t("payment")}</Th>
+                    <Th>{t("invoice")}</Th>
                   </tr>
                 </thead>
                 <tbody data-testid="statements">
@@ -127,6 +128,19 @@ export default async function UsagePage({
                           "—"
                         )}
                       </Td>
+                      <Td>
+                        {st.invoiceNumber ? (
+                          <a
+                            href={`${base}/statements/${st.id}/pdf`}
+                            className="text-primary hover:underline"
+                          >
+                            <span className="ltr-value">{st.invoiceNumber}</span> ·{" "}
+                            {t("invoicePdf")}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </Td>
                     </tr>
                   ))}
                 </tbody>
@@ -146,6 +160,18 @@ export default async function UsagePage({
                           ? ` (${t("creditTax", { tax: c.taxAmount.toString() })})`
                           : ""}{" "}
                         · {c.reason}
+                        {st.invoiceNumber ? (
+                          <>
+                            {" "}
+                            ·{" "}
+                            <a
+                              href={`${base}/credit-notes/${c.id}/pdf`}
+                              className="text-primary hover:underline"
+                            >
+                              {t("creditNotePdf")}
+                            </a>
+                          </>
+                        ) : null}
                       </li>
                     )),
                   )}
