@@ -4992,6 +4992,32 @@ With this, every action in the Agents inbox is also available over MCP:
 - drop a line;
 - lift a pause.
 
+### ADR-163 AgaaS: Run now, stopping actions and the kill switch over MCP — Accepted (built)
+
+Decision (2026-11-29): the controls on the Agents page that act on agents,
+not on a single proposal, are also available over MCP. Each tool goes
+through the same service as the page, with the same permission and audit
+(with the MCP request id):
+
+- **`run_agent_now`** (`mcp:decide`, settings managers): runs one agent as
+  Run now does (ADR-140) — as the agent's person when it is on, otherwise
+  as the key's person — and returns the run as `get_agent_run` does. It is
+  counted as an agent run in usage (ADR-146).
+- **`stop_agent_action`** (`mcp:decide`): stops one action an agent
+  scheduled (ADR-145) and returns it to the inbox as an open proposal, for
+  anyone who could decide it.
+- **`pause_agent_actions`** (`mcp:decide`, settings managers): the kill
+  switch. Pausing returns every scheduled action to the inbox and says how
+  many; resuming reschedules nothing. The tool tells the outside agent to
+  pause at once when asked and to confirm before resuming.
+- **`list_agent_proposals`** now also returns when each scheduled action
+  will be carried out (`scheduledFor`) and whether actions are paused
+  (`actionsPausedAt`), so an outside agent can see what is about to happen.
+
+Not over MCP yet: investigating a finding, turning an investigation into
+a follow-up, and explaining a run again, which call Claude and need their
+own metering decision.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

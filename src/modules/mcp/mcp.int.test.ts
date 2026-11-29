@@ -444,6 +444,74 @@ describe("MCP server (ADR-143)", () => {
     );
   });
 
+  it("runs an agent, stops a scheduled action and pauses all actions (ADR-163)", async () => {
+    expect((await call(readKey, "run_agent_now", { agent: "REPLENISHMENT" })).error?.code).toBe(
+      -32602,
+    );
+    const bad = await call(decideKey, "run_agent_now", { agent: "BARISTA" });
+    expect([bad.result?.isError, bad.result?.content[0].text]).toEqual([true, "Invalid input."]);
+    const ran = await call(decideKey, "run_agent_now", { agent: "REPLENISHMENT" });
+    const run = ran.result?.structuredContent as {
+      agent: string;
+      trigger: string;
+      status: string;
+      proposals: Array<{ id: string; status: string }>;
+    };
+    expect(run).toMatchObject({ agent: "REPLENISHMENT", trigger: "MANUAL", status: "SUCCEEDED" });
+    const open = run.proposals.filter((p) => p.status === "OPEN").map((p) => p.id);
+    expect(open.length).toBeGreaterThan(0);
+
+    // As if the agent had scheduled it after a hold (ADR-145).
+    const schedule = (id: string) =>
+      getDb().agentProposal.update({
+        where: { id },
+        data: { status: "SCHEDULED", scheduledFor: new Date(Date.now() + 3_600_000) },
+      });
+    await schedule(open[0]);
+    const listed = await call(readKey, "list_agent_proposals", { status: "SCHEDULED" });
+    const scheduled = listed.result?.structuredContent as {
+      actionsPausedAt: string | null;
+      proposals: Array<{ id: string; scheduledFor: string | null }>;
+    };
+    expect(scheduled.actionsPausedAt).toBeNull();
+    expect(scheduled.proposals.find((p) => p.id === open[0])?.scheduledFor).toBeTruthy();
+
+    const stopped = await call(decideKey, "stop_agent_action", { proposalId: open[0] });
+    expect(stopped.result?.structuredContent).toEqual({ proposalId: open[0], status: "OPEN" });
+    const stopAudit = await getDb().auditEvent.findFirstOrThrow({
+      where: {
+        organizationId: ctx.organizationId,
+        action: "agent.action_stopped",
+        entityId: open[0],
+      },
+    });
+    expect(stopAudit.requestId?.startsWith("mcp:")).toBe(true);
+    const again = await call(decideKey, "stop_agent_action", { proposalId: open[0] });
+    expect(again.result?.content[0].text).toBe("This action is no longer scheduled");
+
+    await schedule(open[0]);
+    const paused = await call(decideKey, "pause_agent_actions", { paused: true });
+    expect(paused.result?.structuredContent).toEqual({ paused: true, returnedToInbox: 1 });
+    expect((await getDb().agentProposal.findUniqueOrThrow({ where: { id: open[0] } })).status).toBe(
+      "OPEN",
+    );
+    const whilePaused = await call(readKey, "list_agent_proposals");
+    expect(
+      (whilePaused.result?.structuredContent as { actionsPausedAt: string | null }).actionsPausedAt,
+    ).toBeTruthy();
+    const resumed = await call(decideKey, "pause_agent_actions", { paused: false });
+    expect(resumed.result?.structuredContent).toEqual({ paused: false, returnedToInbox: 0 });
+    const pauseAudit = await getDb().auditEvent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, action: "agent.actions_paused" },
+    });
+    expect(pauseAudit.requestId?.startsWith("mcp:")).toBe(true);
+    const noFlag = await call(decideKey, "pause_agent_actions", {});
+    expect([noFlag.result?.isError, noFlag.result?.content[0].text]).toEqual([
+      true,
+      "Invalid input.",
+    ]);
+  });
+
   it("refuses missing, wrong-scope, revoked and company keys, and keys whose person left", async () => {
     const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
     expect((await rpc(null, ping)).status).toBe(401);

@@ -1320,7 +1320,7 @@ export async function stopScheduledAction(ctx: TenantContext, proposalId: string
 /** The kill switch: pause or resume every agent action in the organization. */
 export async function setAgentActionsPaused(ctx: TenantContext, paused: boolean) {
   assertPermission(ctx.grants, "org.settings.manage");
-  await withTenantTx(ctx.organizationId, async (tx) => {
+  return withTenantTx(ctx.organizationId, async (tx) => {
     await tx.organization.update({
       where: { id: ctx.organizationId },
       data: paused
@@ -1340,6 +1340,7 @@ export async function setAgentActionsPaused(ctx: TenantContext, paused: boolean)
       entityId: ctx.organizationId,
       changes: { returnedToInbox: back.count },
     });
+    return { paused, returnedToInbox: back.count };
   });
 }
 

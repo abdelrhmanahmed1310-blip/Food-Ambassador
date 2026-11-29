@@ -1,12 +1,16 @@
 import "server-only";
 import { z } from "zod";
 import {
+  agentControls,
   decideProposal,
   getRun,
   liftProposalPause,
   listProposals,
   listRuns,
   pausedProposals,
+  runAgentNow,
+  setAgentActionsPaused,
+  stopScheduledAction,
 } from "@/modules/agents/service";
 import { agentPerformance } from "@/modules/agents/performance";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -166,7 +170,7 @@ const agentTools: McpTool[] = [
     name: "list_agent_proposals",
     title: "Agent proposals",
     description:
-      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices), with their details. Open ones by default.",
+      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Also says whether agent actions are paused (actionsPausedAt).",
     inputSchema: strict({
       status: {
         type: "string",
@@ -187,8 +191,11 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => {
         const r = await listProposals(ctx, { status: i.status });
+        const { pausedAt } = await agentControls(ctx);
         return {
           status: r.status,
+          // The kill switch (ADR-145): while set, agents carry out nothing.
+          actionsPausedAt: pausedAt,
           proposals: r.items.map((p) => ({
             id: p.id,
             agent: p.agent.kind,
@@ -198,6 +205,7 @@ const agentTools: McpTool[] = [
             detail: p.detail,
             runId: p.runId,
             createdAt: p.createdAt,
+            scheduledFor: p.scheduledFor,
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
@@ -489,6 +497,65 @@ const agentTools: McpTool[] = [
       return attempt(async () =>
         dropProposalLine(ctx, i.proposalId, { sku: i.sku, reason: i.reason, note: i.note }),
       );
+    },
+  },
+  {
+    name: "run_agent_now",
+    title: "Run an agent now",
+    description:
+      "As this person (a settings manager), run one agent now, exactly as Run now on the Agents page: as the agent's person when it is switched on, otherwise as this person. It checks what it would on its schedule (the daily close: yesterday), records the run, and makes its proposals; one that may act within limits schedules its actions after the hold. Returns the run in full, as get_agent_run. Counts as an agent run in usage.",
+    inputSchema: strict(
+      { agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." } },
+      ["agent"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ agent: kind }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await runAgentNow(ctx, i.agent);
+        return runView(await getRun(ctx, r.runId));
+      });
+    },
+  },
+  {
+    name: "stop_agent_action",
+    title: "Stop an agent's scheduled action",
+    description:
+      "As this person, stop one action an agent scheduled to carry out itself (a SCHEDULED proposal from list_agent_proposals) before its hold ends, exactly as Stop in the Agents inbox: it goes back to the inbox as an open proposal for a person to decide. Anyone who could decide the proposal may stop it; audited.",
+    inputSchema: strict({ proposalId: { type: "string", description: "The proposal's ID." } }, [
+      "proposalId",
+    ]),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ proposalId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        await stopScheduledAction(ctx, i.proposalId);
+        return { proposalId: i.proposalId, status: "OPEN" };
+      });
+    },
+  },
+  {
+    name: "pause_agent_actions",
+    title: "Pause or resume all agent actions",
+    description:
+      "As this person (a settings manager), the kill switch of the Agents page: paused true stops every agent from carrying anything out and returns every scheduled action to the inbox as an open proposal; paused false lets agents that may act within limits act again (nothing returned to the inbox is rescheduled). Agents keep running and proposing either way. Audited. Pause at once when the person asks; confirm with them before resuming.",
+    inputSchema: strict(
+      { paused: { type: "boolean", description: "True to pause, false to resume." } },
+      ["paused"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ paused: z.boolean() }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => setAgentActionsPaused(ctx, i.paused));
     },
   },
 ];
