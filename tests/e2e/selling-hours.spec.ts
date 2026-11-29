@@ -21,11 +21,12 @@ test("a menu category sold only during its hours is hidden at the till outside t
   // Drinks only in hours that start in two hours.
   const setHours = async (from: number, to: number) => {
     await page.goto(`/o/${slug}/menu`);
-    await page.getByText("Edit category").click();
-    await page.getByLabel("Shown on menu boards from").fill(cairo(from));
-    await page.getByLabel("until").fill(cairo(to));
-    await page.getByRole("checkbox", { name: "Sell only during these hours" }).check();
-    await page.getByRole("button", { name: "Save" }).click();
+    const edit = page.locator("details").filter({ hasText: "Edit category" });
+    await edit.getByText("Edit category").click();
+    await edit.getByLabel("Shown on menu boards from").fill(cairo(from));
+    await edit.getByLabel("until").fill(cairo(to));
+    await edit.getByRole("checkbox", { name: "Sell only during these hours" }).check();
+    await edit.getByRole("button", { name: "Save" }).click();
     await expect(
       page.getByText(`On menu boards and on sale ${cairo(from)}–${cairo(to)} only.`),
     ).toBeVisible();
