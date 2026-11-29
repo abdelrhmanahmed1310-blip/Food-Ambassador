@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/components/forms/action-state";
-import { ActionForm, CheckboxGroup, SelectField, TextField } from "@/components/forms/fields";
+import {
+  ActionForm,
+  CheckboxField,
+  CheckboxGroup,
+  SelectField,
+  TextField,
+} from "@/components/forms/fields";
 import { inputClass } from "@/components/ui/styles";
 
 type Option = { value: string; label: string };
@@ -59,6 +65,14 @@ export function MenuCategoryForm({
           dir="ltr"
           optionalLabel={opt}
         />
+      </div>
+      <div className="space-y-1">
+        <CheckboxField
+          name="sellInHoursOnly"
+          label={t("menu.sellInHoursOnly")}
+          defaultChecked={defaults?.sellInHoursOnly === "true"}
+        />
+        <p className="text-muted text-xs">{t("menu.sellInHoursOnlyHint")}</p>
       </div>
     </ActionForm>
   );

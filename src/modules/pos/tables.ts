@@ -393,12 +393,18 @@ export async function addTabLines(ctx: TenantContext, tabId: string, rawInput: u
     const tab = await loadTab(tx, ctx, tabId, true);
     assertPermission(ctx.grants, "pos.tables", at(tab.branchId));
     assertOpen(tab);
+    const now = new Date();
     const priced = await priceLinesInTx(tx, ctx, {
       lines: parsed.data.lines,
       channel: tab.channel,
       branchId: tab.branchId,
       date: businessDate(tab.branch.timeZone ?? ctx.timeZone),
-      asOf: new Date(),
+      asOf: now,
+      // Selling hours when the item is added to the check (ADR-164).
+      saleTimes: {
+        timeZone: tab.branch.timeZone ?? ctx.timeZone,
+        at: parsed.data.lines.map(() => now),
+      },
     });
     let next = tab.lines.reduce((m, l) => Math.max(m, l.lineNo), 0);
     const created = [];

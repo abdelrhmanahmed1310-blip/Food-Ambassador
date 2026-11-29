@@ -5215,16 +5215,18 @@ enum MenuItemKind {
 }
 
 model MenuCategory {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  name           String
-  nameAr         String?   @map("name_ar")
-  sortOrder      Int       @default(0) @map("sort_order")
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  name            String
+  nameAr          String?   @map("name_ar")
+  sortOrder       Int       @default(0) @map("sort_order")
   /// Shown on menu boards only between these times (HH:MM, branch time; ADR-133), e.g. breakfast.
-  boardFrom      String?   @map("board_from")
-  boardTo        String?   @map("board_to")
-  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  boardFrom       String?   @map("board_from")
+  boardTo         String?   @map("board_to")
+  /// Sold at the till, kiosk and ordering page only during the hours above (ADR-164).
+  sellInHoursOnly Boolean   @default(false) @map("sell_in_hours_only")
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   items         MenuItem[]
