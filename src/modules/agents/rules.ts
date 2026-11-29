@@ -15,6 +15,7 @@ export const AGENT_KINDS = [
   "WASTE_EXPIRY",
   "LABOUR_SALES",
   "SUPPLIER_PRICES",
+  "WIN_BACK",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -40,6 +41,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   LABOUR_SALES: ["SUGGEST"],
   // Choosing a supplier stays a buyer's decision (ADR-181).
   SUPPLIER_PRICES: ["SUGGEST"],
+  // Messaging guests stays a person's decision (ADR-182).
+  WIN_BACK: ["SUGGEST"],
 };
 
 /**
@@ -246,6 +249,23 @@ export const supplierPricesSettings = z.object({
 });
 export type SupplierPricesSettings = z.infer<typeof supplierPricesSettings>;
 
+export const winBackSettings = z
+  .object({
+    investigateCritical,
+    /** A regular is lapsed after this many days without a visit (ADR-182)… */
+    lapsedDays: z.coerce.number().int().min(7).max(365).default(45),
+    /** …and lost (no longer counted) after this many. */
+    lostDays: z.coerce.number().int().min(14).max(1095).default(180),
+    /** A regular has at least this many paid orders in the last 365 days. */
+    minOrders: z.coerce.number().int().min(1).max(1000).default(3),
+    channel: z.enum(["SMS", "WHATSAPP", "EMAIL"]).default("SMS"),
+    /** The message the campaign draft carries, entered by a person; empty: nothing is proposed. */
+    message: z.string().trim().max(2000).default(""),
+    subject: z.string().trim().max(150).default(""),
+  })
+  .refine((s) => s.lostDays > s.lapsedDays, { error: "rangeReversed", path: ["lostDays"] });
+export type WinBackSettings = z.infer<typeof winBackSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
@@ -255,6 +275,7 @@ const SETTINGS = {
   WASTE_EXPIRY: wasteExpirySettings,
   LABOUR_SALES: labourSalesSettings,
   SUPPLIER_PRICES: supplierPricesSettings,
+  WIN_BACK: winBackSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -265,6 +286,7 @@ type SettingsOf = {
   WASTE_EXPIRY: WasteExpirySettings;
   LABOUR_SALES: LabourSalesSettings;
   SUPPLIER_PRICES: SupplierPricesSettings;
+  WIN_BACK: WinBackSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

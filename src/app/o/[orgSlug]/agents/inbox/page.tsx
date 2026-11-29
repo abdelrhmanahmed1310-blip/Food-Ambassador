@@ -79,6 +79,7 @@ const APPROVE_LABEL = {
   TRANSFER: "approveTransfer",
   ROSTER_REVIEW: "approveRosterReview",
   SUPPLIER_SWITCH: "approveSupplierSwitch",
+  WIN_BACK_CAMPAIGN: "approveWinBack",
   FOLLOW_UP: "approveFollowUp",
 } as const;
 
@@ -198,6 +199,7 @@ export default async function AgentInboxPage({
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
                   {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
+                  {p.kind === "WIN_BACK_CAMPAIGN" ? <WinBack p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -435,6 +437,51 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
         })}
       </p>
       {d.effectiveFrom ? <p>{t("priceFrom", { date: d.effectiveFrom })}</p> : null}
+    </>
+  );
+}
+
+/** Regulars who stopped coming; a segment and a draft campaign on approval (ADR-182). */
+function WinBack({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    count: number;
+    reachable: number;
+    spend: string;
+    currency: string;
+    lapsedDays: number;
+    lostDays: number;
+    minOrders: number;
+    channel: string;
+    message: string;
+    campaignId?: string;
+  };
+  return (
+    <>
+      <p>
+        {t("winBackLine", {
+          count: d.count,
+          reachable: d.reachable,
+          minOrders: d.minOrders,
+          lapsedDays: d.lapsedDays,
+          lostDays: d.lostDays,
+        })}
+      </p>
+      <p className="text-muted ltr-value tabular-nums">
+        {t("winBackSpend", { spend: d.spend, currency: d.currency, channel: d.channel })}
+      </p>
+      <blockquote className="border-border border-s-2 ps-3 text-sm whitespace-pre-line">
+        {d.message}
+      </blockquote>
+      {d.campaignId ? (
+        <Link
+          href={`${base}/pos/customers/campaigns/${d.campaignId}`}
+          className="text-primary hover:underline"
+        >
+          {t("winBackDraftMade")}
+        </Link>
+      ) : (
+        <p className="text-muted text-xs">{t("winBackNote")}</p>
+      )}
     </>
   );
 }

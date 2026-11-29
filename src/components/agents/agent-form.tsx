@@ -29,7 +29,8 @@ export function AgentForm({
     | "MENU_MARGIN"
     | "WASTE_EXPIRY"
     | "LABOUR_SALES"
-    | "SUPPLIER_PRICES";
+    | "SUPPLIER_PRICES"
+    | "WIN_BACK";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -61,6 +62,12 @@ export function AgentForm({
     priceRisePercent?: number;
     switchSavingPercent?: number;
     priceAgeDays?: number;
+    lapsedDays?: number;
+    lostDays?: number;
+    minOrders?: number;
+    channel?: string;
+    message?: string;
+    subject?: string;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -124,7 +131,14 @@ export function AgentForm({
     | "labourTargetsHint"
     | "priceRisePercent"
     | "switchSavingPercent"
-    | "priceAgeDays",
+    | "priceAgeDays"
+    | "lapsedDays"
+    | "lostDays"
+    | "minOrders"
+    | "channel"
+    | "winBackMessage"
+    | "winBackSubject"
+    | "winBackHint",
     string
   >;
 }) {
@@ -214,6 +228,53 @@ export function AgentForm({
               inputMode="numeric"
               dir="ltr"
             />
+          </>
+        ) : null}
+        {kind === "WIN_BACK" ? (
+          <>
+            <TextField
+              name="lapsedDays"
+              label={labels.lapsedDays}
+              defaultValue={String(defaults.lapsedDays ?? 45)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="lostDays"
+              label={labels.lostDays}
+              defaultValue={String(defaults.lostDays ?? 180)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="minOrders"
+              label={labels.minOrders}
+              defaultValue={String(defaults.minOrders ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <SelectField
+              name="channel"
+              label={labels.channel}
+              options={["SMS", "WHATSAPP", "EMAIL"].map((c) => ({ value: c, label: c }))}
+              defaultValue={defaults.channel ?? "SMS"}
+            />
+            <TextField
+              name="subject"
+              label={labels.winBackSubject}
+              defaultValue={defaults.subject ?? ""}
+            />
+            <label className="block text-sm sm:col-span-2">
+              <span className="mb-1 block font-medium">{labels.winBackMessage}</span>
+              <textarea
+                name="message"
+                maxLength={2000}
+                rows={3}
+                defaultValue={defaults.message ?? ""}
+                className="border-border bg-surface w-full rounded-lg border p-2"
+              />
+            </label>
+            <p className="text-muted text-xs sm:col-span-2">{labels.winBackHint}</p>
           </>
         ) : null}
         {kind === "SUPPLIER_PRICES" ? (

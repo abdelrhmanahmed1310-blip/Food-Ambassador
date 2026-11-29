@@ -23,6 +23,9 @@ import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
 import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
 import { canRunLabourSales, runLabourSales } from "./labour";
 import { canRunSupplierPrices, runSupplierPrices } from "./supplier-prices";
+import { canRunWinBack, runWinBack } from "./win-back";
+import { saveSegment } from "@/modules/crm/segments";
+import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
@@ -71,6 +74,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   WASTE_EXPIRY: canRunWasteExpiry,
   LABOUR_SALES: canRunLabourSales,
   SUPPLIER_PRICES: canRunSupplierPrices,
+  WIN_BACK: canRunWinBack,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -231,6 +235,9 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever manages customers (ADR-182).
+    case "WIN_BACK_CAMPAIGN":
+      return hasPermission(grants, "customers.manage");
     // Whoever manages suppliers (ADR-181).
     case "SUPPLIER_SWITCH":
       return hasPermission(grants, "suppliers.manage");
@@ -424,13 +431,19 @@ export async function runAgent(
                 ? await runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", agent.settings), count)
                 : kind === "LABOUR_SALES"
                   ? await runLabourSales(ctx, readSettings("LABOUR_SALES", agent.settings), count)
-                  : kind === "SUPPLIER_PRICES"
-                    ? await runSupplierPrices(
-                        ctx,
-                        readSettings("SUPPLIER_PRICES", agent.settings),
-                        count,
-                      )
-                    : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
+                  : kind === "WIN_BACK"
+                    ? await runWinBack(ctx, readSettings("WIN_BACK", agent.settings), count)
+                    : kind === "SUPPLIER_PRICES"
+                      ? await runSupplierPrices(
+                          ctx,
+                          readSettings("SUPPLIER_PRICES", agent.settings),
+                          count,
+                        )
+                      : await runMenuMargin(
+                          ctx,
+                          readSettings("MENU_MARGIN", agent.settings),
+                          count,
+                        );
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -856,6 +869,8 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
       or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
     if (hasPermission(ctx.grants, "recipes.manage"))
       or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+    // Win-back campaigns, for those who manage customers (ADR-182).
+    if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
     // Supplier switches, for those who manage suppliers (ADR-181).
     if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
     // Roster reviews, for those who manage the branch's rosters (ADR-178).
@@ -1103,6 +1118,29 @@ async function applyDecision(
       idempotencyKey: `agent-proposal:${p.id}`,
     });
     outcome = { effectiveFrom };
+  } else if (decision === "APPROVE" && p.kind === "WIN_BACK_CAMPAIGN") {
+    // A segment with the agent's conditions and a draft campaign on it (ADR-182).
+    const name = `Win-back ${String(detail.day)} ${p.id.slice(-4)}`;
+    const segment = await saveSegment(ctx, {
+      name,
+      description: "Regulars who stopped coming (agent proposal)",
+      rules: {
+        windowDays: "365",
+        minOrders: String(detail.minOrders),
+        notVisitedForDays: String(detail.lapsedDays),
+        visitedWithinDays: String(detail.lostDays),
+        consentOnly: "true",
+      },
+    });
+    const campaign = await saveCampaign(ctx, {
+      name,
+      channel: String(detail.channel),
+      segmentId: segment.id,
+      subject: String(detail.subject ?? "") || undefined,
+      body: String(detail.message),
+      skipIfMessagedWithinDays: "30",
+    });
+    outcome = { segmentId: segment.id, campaignId: campaign.id };
   } else if (decision === "APPROVE" && p.kind === "SUPPLIER_SWITCH" && p.entityId) {
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));

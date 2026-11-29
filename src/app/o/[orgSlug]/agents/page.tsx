@@ -209,6 +209,13 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   priceRisePercent: t("priceRisePercent"),
                   switchSavingPercent: t("switchSavingPercent"),
                   priceAgeDays: t("priceAgeDays"),
+                  lapsedDays: t("lapsedDays"),
+                  lostDays: t("lostDays"),
+                  minOrders: t("minOrders"),
+                  channel: t("channel"),
+                  winBackMessage: t("winBackMessage"),
+                  winBackSubject: t("winBackSubject"),
+                  winBackHint: t("winBackHint"),
                 }}
               />
               <div className="border-border border-t pt-4">

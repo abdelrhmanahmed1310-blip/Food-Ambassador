@@ -42,6 +42,10 @@ const FINDING_MEANINGS: Record<string, string> = {
     "about {quantity} of lot {lot} of {sku} in {warehouse} will likely be left unused when it expires on {date} ({days} days), worth {value} {currency}, judging by the warehouse's usage",
   WASTE_ABOVE_NORMAL:
     "{sku} in {warehouse}: {value} {currency} written off in the last 7 days against a weekly average of {average}",
+  LAPSED_REGULARS:
+    "{count} regular guests (at least {minOrders} paid orders in the last year) have not been back for {lapsedDays} to {lostDays} days; {reachable} agreed to receive offers; they spent {spend} {currency} in the year",
+  WIN_BACK_MESSAGE_MISSING:
+    "no win-back message is set in the agent's settings, so no campaign was proposed",
   SUPPLIER_PRICE_RISE:
     "supplier {supplier} charged {latest} {currency} per {unit} of {sku} on receipt {receipt}, {percent}% above its 90-day average of {average}",
   CHEAPER_SUPPLIER:
@@ -116,6 +120,7 @@ export const EXPLAIN_SYSTEM_PROMPT = [
   "- INVOICE_MATCHING reviews draft supplier invoices that fail the 3-way match and proposes accepting each with a credit note request for what was billed beyond the order and receipt (CREDIT_REQUEST).",
   "- FOOD_SAFETY checks per branch overdue corrective actions, open serious non-conformances, equipment calibration and maintenance, expired or expiring stock and the compliance score, and proposes non-conformances (RAISE_NC).",
   "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE), and an ingredient swap to a cheaper product of the same food with the same allergen statements (RECIPE_CHANGE), which becomes a draft recipe a person checks and activates.",
+  "- WIN_BACK finds regular guests who stopped coming and, with a message set by a person, proposes a win-back campaign (WIN_BACK_CAMPAIGN) whose approval makes a segment and a draft campaign; launching stays a person's.",
   "- SUPPLIER_PRICES reports supplier price rises on receipts against their 90-day average, and proposes making a cheaper approved supplier of the same product preferred (SUPPLIER_SWITCH), which a buyer approves.",
   "- LABOUR_SALES compares last week's labour cost with net sales against the organization's target, and hourly staffing with sales per labour hour against its range; it proposes reviewing next week's roster (ROSTER_REVIEW), which a manager takes on; it changes no shift.",
   "- WASTE_EXPIRY finds lots that will likely expire before the warehouse uses them, and products written off well above their weekly average; where another warehouse uses the product, it proposes a transfer (TRANSFER), which becomes a draft shipment a person dispatches.",

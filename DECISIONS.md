@@ -5492,6 +5492,34 @@ decision.
   `SUPPLIER_SWITCH` added to the check (migration
   `20270219090000_supplier_prices_agent`).
 
+### ADR-182 AgaaS: the customer win-back agent — Accepted (built)
+
+Decision (2026-11-29): a ninth agent finds regular guests who stopped
+coming and prepares a win-back campaign. It proposes only (autonomy
+SUGGEST); messaging guests stays a person's decision, and it never writes
+the message.
+
+- **Runs as** someone who manages customers (`customers.manage`).
+- **Lapsed regulars** (as segment conditions, ADR-118, so the segment made
+  later holds exactly the guests counted): at least N paid orders (default 3) in the last 365 days, last visit more than the lapsed days (default 45) and no more than the lost days (default 180) ago. Reported
+  (`LAPSED_REGULARS`) with how many, how many agreed to receive offers
+  (ADR-068) and what they spent in the year.
+- **The message is a person's.** The settings hold the channel (SMS,
+  WhatsApp, e-mail with a subject) and the message (`{name}` for the
+  first name, as campaigns allow). Without one it only reports and says
+  so (`WIN_BACK_MESSAGE_MISSING`).
+- **Proposal** (`WIN_BACK_CAMPAIGN`), when a message is set and someone is
+  reachable: not while another is open, nor within 30 days after one was
+  taken on. Approving, by whoever manages customers, saves a segment with
+  these conditions (consenting guests only) and a draft campaign on it
+  with the message, leaving out guests messaged in the last 30 days
+  (ADR-119). Launching stays a person's, and waits for a messaging
+  provider.
+- **Settings:** lapsed and lost days (lost after lapsed), minimum orders,
+  channel, message, subject.
+- **Schema.** Agent kind `WIN_BACK`; proposal kind `WIN_BACK_CAMPAIGN`
+  added to the check (migration `20270220090000_win_back_agent`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

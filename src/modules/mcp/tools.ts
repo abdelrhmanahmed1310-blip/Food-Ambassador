@@ -148,7 +148,7 @@ const agentTools: McpTool[] = [
     name: "list_agent_runs",
     title: "Agent runs",
     description:
-      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices) this person may see, newest first: status, day checked, counts and how many findings.",
+      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices, customer win-back) this person may see, newest first: status, day checked, counts and how many findings.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       limit: { type: "integer", minimum: 1, maximum: 100, description: "At most this many (20)." },
@@ -250,7 +250,7 @@ const agentTools: McpTool[] = [
     name: "decide_agent_proposal",
     title: "Decide an agent proposal",
     description:
-      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, sets a dish's new price, makes a draft recipe with an ingredient swap (RECIPE_CHANGE) for a person to check and activate on the recipe page, makes a draft stock shipment (TRANSFER) for a person to dispatch, records that a manager takes on a roster review (ROSTER_REVIEW; no shift is changed), or makes a cheaper approved supplier the product's preferred one (SUPPLIER_SWITCH). Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
+      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, sets a dish's new price, makes a draft recipe with an ingredient swap (RECIPE_CHANGE) for a person to check and activate on the recipe page, makes a draft stock shipment (TRANSFER) for a person to dispatch, records that a manager takes on a roster review (ROSTER_REVIEW; no shift is changed), makes a cheaper approved supplier the product's preferred one (SUPPLIER_SWITCH), or makes a segment and a draft win-back campaign (WIN_BACK_CAMPAIGN; launching stays a person's). Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },

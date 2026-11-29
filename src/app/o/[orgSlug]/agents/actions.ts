@@ -68,6 +68,14 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    WIN_BACK: () => ({
+      lapsedDays: v("lapsedDays") || "45",
+      lostDays: v("lostDays") || "180",
+      minOrders: v("minOrders") || "3",
+      channel: v("channel") || "SMS",
+      message: v("message"),
+      subject: v("subject"),
+    }),
     SUPPLIER_PRICES: () => ({
       priceRisePercent: v("priceRisePercent") || "10",
       switchSavingPercent: v("switchSavingPercent") || "5",

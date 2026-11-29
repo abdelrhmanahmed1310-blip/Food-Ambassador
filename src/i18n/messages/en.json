@@ -8292,6 +8292,10 @@
       "SUPPLIER_PRICES": {
         "name": "Supplier prices agent",
         "does": "Each day it checks prices on goods received against each supplier's 90-day average and reports rises, and proposes making a cheaper approved supplier of the same product preferred. Prices are compared per base unit and in one currency only; a buyer decides."
+      },
+      "WIN_BACK": {
+        "name": "Customer win-back agent",
+        "does": "Each day it finds regular guests who have stopped coming, how many agreed to receive offers and what they spent, and proposes a win-back campaign with the message you set. Approving makes a segment and a draft campaign; launching stays yours and waits for a messaging provider."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8326,6 +8330,9 @@
       },
       "SUPPLIER_PRICES": {
         "SUGGEST": "Propose cheaper suppliers (a buyer approves)"
+      },
+      "WIN_BACK": {
+        "SUGGEST": "Propose win-back campaigns (you approve; a draft is made)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8369,7 +8376,8 @@
       "FOLLOW_UP": "Follow-up",
       "TRANSFER": "Transfer",
       "ROSTER_REVIEW": "Roster review",
-      "SUPPLIER_SWITCH": "Supplier switch"
+      "SUPPLIER_SWITCH": "Supplier switch",
+      "WIN_BACK_CAMPAIGN": "Win-back campaign"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8452,7 +8460,9 @@
       "STAFFING_UNDER": "{branch}: {day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} are needed.",
       "LABOUR_TARGETS_MISSING": "No labour cost target or sales-per-labour-hour range is set; enter them in the agent's settings.",
       "SUPPLIER_PRICE_RISE": "{supplier} charged {latest} {currency} per {unit} of {sku} (receipt {receipt}), {percent}% above its 90-day average of {average}.",
-      "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}."
+      "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}.",
+      "LAPSED_REGULARS": "{count, plural, one {# regular has} other {# regulars have}} not been back for {lapsedDays}–{lostDays} days ({minOrders}+ orders in the year); {reachable} agreed to offers; they spent {spend} {currency}.",
+      "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8660,7 +8670,19 @@
     "supplierSwitchNote": "From each supplier's last price, per base unit. Approving makes it preferred, so reorder plans order from it; open orders are not changed.",
     "priceRisePercent": "Report a price rise above (%)",
     "switchSavingPercent": "Propose a supplier cheaper by at least (%)",
-    "priceAgeDays": "Compare prices no older than (days)"
+    "priceAgeDays": "Compare prices no older than (days)",
+    "approveWinBack": "Make the segment and a draft campaign",
+    "winBackLine": "{count, plural, one {# regular} other {# regulars}} ({minOrders}+ orders a year) not back for {lapsedDays}–{lostDays} days; {reachable} agreed to offers",
+    "winBackSpend": "They spent {spend} {currency} in the last year · {channel}",
+    "winBackNote": "Approving makes a segment with these conditions and a draft campaign with this message. You review and launch it; sending waits for a messaging provider.",
+    "winBackDraftMade": "Draft campaign made — review it",
+    "lapsedDays": "Lapsed after (days without a visit)",
+    "lostDays": "Lost after (days)",
+    "minOrders": "A regular has at least (orders a year)",
+    "channel": "Channel",
+    "winBackMessage": "Win-back message ('{name}' for the guest's first name)",
+    "winBackSubject": "E-mail subject",
+    "winBackHint": "The agent never writes the message: without one it only reports. Messages go only to guests who agreed to receive offers."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
