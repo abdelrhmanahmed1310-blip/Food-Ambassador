@@ -156,6 +156,9 @@ model Organization {
   /// The plan the organization is billed on (ADR-147), set by the platform operator.
   billingPlanId              String?            @map("billing_plan_id") @db.Uuid
   billingPlanSince           DateTime?          @map("billing_plan_since") @db.Date
+  /// Tax on the platform's statements, entered by the platform operator (ADR-166); both or neither.
+  billingTaxLabel            String?            @map("billing_tax_label")
+  billingTaxPercent          Decimal?           @map("billing_tax_percent") @db.Decimal(7, 4)
   billingPlan                BillingPlan?       @relation(fields: [billingPlanId], references: [id], onDelete: Restrict)
   createdByUserId            String?            @map("created_by_user_id") @db.Uuid
   createdAt                  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -331,6 +334,7 @@ model Organization {
   oauthTokens                  OAuthToken[]
   usageDaily                   UsageDaily[]
   billingStatements            BillingStatement[]
+  billingPayments              BillingPayment[]
   agentInvestigations          AgentInvestigation[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -9512,15 +9516,50 @@ model BillingStatement {
   plan           Json
   /// [{ kind, metric, used, included, billable, unitPrice, per, amount }]
   lines          Json
+  /// The lines' sum, before tax (ADR-166).
+  subtotal       Decimal   @db.Decimal(19, 4)
+  /// The organization's tax when the statement was made; both or neither.
+  taxLabel       String?   @map("tax_label")
+  taxPercent     Decimal?  @map("tax_percent") @db.Decimal(7, 4)
+  taxAmount      Decimal   @default(0) @map("tax_amount") @db.Decimal(19, 4)
+  /// Subtotal plus tax.
   total          Decimal   @db.Decimal(19, 4)
   generatedAt    DateTime  @default(now()) @map("generated_at") @db.Timestamptz(3)
   issuedAt       DateTime? @map("issued_at") @db.Timestamptz(3)
   issuedBy       String?   @map("issued_by")
+  /// When payment is due, set when issued (ADR-166).
+  dueOn          DateTime? @map("due_on") @db.Date
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  payments     BillingPayment[]
 
   @@unique([organizationId, month])
+  @@unique([organizationId, id])
   @@map("billing_statements")
+}
+
+/// A payment the platform operator recorded against an issued statement (ADR-166). Voided, never removed.
+model BillingPayment {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  statementId    String    @map("statement_id") @db.Uuid
+  amount         Decimal   @db.Decimal(19, 4)
+  paidOn         DateTime  @map("paid_on") @db.Date
+  /// BANK_TRANSFER, CARD, CASH or OTHER.
+  method         String
+  /// The bank or card reference, as the operator has it.
+  reference      String?
+  recordedBy     String    @map("recorded_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz(3)
+  voidedBy       String?   @map("voided_by")
+  voidReason     String?   @map("void_reason")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  statement    BillingStatement @relation(fields: [organizationId, statementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, statementId])
+  @@map("billing_payments")
 }
 
 // ─── Claude investigates agent findings (ADR-148) ───

@@ -116,3 +116,87 @@ export function crossedThreshold(used: number, limit: number | null): 80 | 100 |
   if (limit === 0 || used >= limit) return 100;
   return used * 100 >= limit * 80 ? 80 : null;
 }
+
+// ─── Tax and payments (ADR-166) ───
+
+/**
+ * The tax an operator enters for an organization: a label as it should read
+ * on the statement (e.g. "VAT 15%") and a percent. Nothing is preset; both
+ * empty means no tax.
+ */
+export const taxSchema = z
+  .object({
+    label: z.string().trim().max(40).default(""),
+    percent: z
+      .string()
+      .trim()
+      .regex(/^(\d{1,3})(\.\d{1,4})?$|^$/, { error: "invalidDecimal" })
+      .default(""),
+  })
+  .transform((v, c) => {
+    if (!v.label && !v.percent) return null;
+    if (!v.label || !v.percent) {
+      c.addIssue({ code: "custom", path: [v.label ? "percent" : "label"], message: "required" });
+      return z.NEVER;
+    }
+    if (new Decimal(v.percent).gt(100)) {
+      c.addIssue({ code: "custom", path: ["percent"], message: "tooLarge" });
+      return z.NEVER;
+    }
+    return { label: v.label, percent: new Decimal(v.percent).toFixed(4) };
+  });
+export type BillingTax = { label: string; percent: string } | null;
+
+/** Subtotal, tax at the organization's percent (rounded half up to the cent) and total. */
+export function withTax(subtotal: string, tax: BillingTax) {
+  const sub = new Decimal(subtotal);
+  const amount = tax
+    ? sub.times(tax.percent).dividedBy(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP)
+    : new Decimal(0);
+  return {
+    subtotal: sub.toFixed(2),
+    taxLabel: tax?.label ?? null,
+    taxPercent: tax?.percent ?? null,
+    taxAmount: amount.toFixed(2),
+    total: sub.plus(amount).toFixed(2),
+  };
+}
+
+export const PAYMENT_METHODS = ["BANK_TRANSFER", "CARD", "CASH", "OTHER"] as const;
+
+export const paymentSchema = z.object({
+  amount: z
+    .string()
+    .trim()
+    .regex(/^\d{1,12}(\.\d{1,2})?$/, { error: "invalidDecimal" })
+    .refine((v) => new Decimal(v).gt(0), { error: "mustBePositive" }),
+  paidOn: z.iso.date({ error: "invalidDate" }),
+  method: z.enum(PAYMENT_METHODS, { error: "invalidOption" }),
+  reference: z.string().trim().max(100).optional(),
+});
+
+export type PaymentStatus = "PAID" | "PART_PAID" | "UNPAID";
+
+/**
+ * Where an issued statement stands from its payments that are not voided:
+ * paid, the balance, the status, and whether it is overdue (unpaid after its
+ * due date).
+ */
+export function paymentPosition(
+  total: string,
+  payments: ReadonlyArray<{ amount: string; voided: boolean }>,
+  dueOn: string | null,
+  today: string,
+) {
+  const paid = payments
+    .filter((p) => !p.voided)
+    .reduce((sum, p) => sum.plus(p.amount), new Decimal(0));
+  const balance = Decimal.max(new Decimal(total).minus(paid), 0);
+  const status: PaymentStatus = balance.isZero() ? "PAID" : paid.gt(0) ? "PART_PAID" : "UNPAID";
+  return {
+    paid: paid.toFixed(2),
+    balance: balance.toFixed(2),
+    status,
+    overdue: status !== "PAID" && dueOn !== null && dueOn < today,
+  };
+}

@@ -1762,6 +1762,23 @@ Migration `20270203090000_billing_plans`.
   (CK ≥ 0). An issued statement cannot be changed or removed (trigger).
   Row-level security; the organization reads its own.
 
+### Tax and payments on statements (ADR-166)
+
+Migration `20270212090000_billing_tax_payments`.
+
+- **organizations.billing_tax_label / billing_tax_percent**: the tax the
+  platform operator entered (CK both or neither, 0–100 %).
+- **billing_statements**: `subtotal` (the lines; existing statements got
+  their total), `tax_label`, `tax_percent` (copied when the draft is made;
+  CK both or neither), `tax_amount` (CK ≥ 0, 0 without tax), `total`
+  (CK = subtotal + tax), `due_on` (set when issued).
+- **billing_payments**: organization, statement (composite FK), `amount`
+  (CK > 0), `paid_on`, `method` BANK_TRANSFER | CARD | CASH | OTHER,
+  `reference`, `recorded_by` (operator email), void time, operator and
+  reason (CK all or none). Trigger: inserted only against an issued
+  statement; never deleted; only ever changed to void it, once. Written by
+  the platform; row-level security, the organization reads its own.
+
 ### Global search (F2b, ADR-088)
 
 Migration `20261217090000_f2b_search`: extension `pg_trgm`; GIN trigram

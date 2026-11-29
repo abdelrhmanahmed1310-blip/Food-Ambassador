@@ -8612,7 +8612,28 @@
     "statementStatuses": {
       "DRAFT": "Draft",
       "ISSUED": "Issued"
-    }
+    },
+    "subtotal": "Before tax",
+    "tax": "Tax",
+    "paid": "Paid",
+    "balance": "Still due",
+    "dueOn": "Due on",
+    "payment": "Payment",
+    "overdue": "Overdue",
+    "payStatus": {
+      "PAID": "Paid",
+      "PART_PAID": "Part paid",
+      "UNPAID": "Unpaid"
+    },
+    "paymentsTitle": "Payments received",
+    "paymentLine": "{date} · {amount} {currency} · {method}",
+    "methods": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CARD": "Card",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "voided": "voided: {reason}"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -8655,7 +8676,6 @@
       "ISSUED": "Issued"
     },
     "issue": "Issue",
-    "issueConfirm": "Issue this statement? It cannot be changed afterwards.",
     "issuedBy": "Issued by {who} on {when}",
     "lines": "Statement lines",
     "item": "Item",
@@ -8671,6 +8691,40 @@
       "ai_input_tokens": "AI input tokens",
       "ai_output_tokens": "AI output tokens",
       "mcp_calls": "MCP tool calls"
-    }
+    },
+    "issueHint": "Once issued, a statement cannot be changed. The due date is optional.",
+    "issued": "Statement issued.",
+    "tax": "Tax on statements",
+    "taxLabel": "Tax label (as on the statement)",
+    "taxPercent": "Tax %",
+    "saveTax": "Save tax",
+    "taxSaved": "Tax saved. Drafts follow it when refreshed.",
+    "dueOn": "Due on",
+    "subtotalLine": "Subtotal {amount} {currency}",
+    "noTax": "no tax",
+    "totalLine": "Total {amount} {currency}",
+    "paidLine": "Paid {paid}, still due {balance} {currency}",
+    "dueLine": "due {date}",
+    "overdue": "Overdue",
+    "payStatus": {
+      "PAID": "Paid",
+      "PART_PAID": "Part paid",
+      "UNPAID": "Unpaid"
+    },
+    "methods": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CARD": "Card",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "recordPayment": "Record payment",
+    "paymentRecorded": "Payment recorded.",
+    "paidOn": "Paid on",
+    "method": "Method",
+    "reference": "Reference",
+    "voidPayment": "Void",
+    "voidReason": "Why void it",
+    "paymentVoided": "Payment voided.",
+    "voidedBecause": "Voided: {reason}"
   }
 }

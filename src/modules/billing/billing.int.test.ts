@@ -10,7 +10,10 @@ import {
   generateStatements,
   issueStatement,
   listStatements,
+  recordPayment,
   savePlan,
+  setOrganizationTax,
+  voidPayment,
   type PlatformOperator,
 } from "./platform";
 import { myBilling, warnUsageLimits } from "./service";
@@ -84,6 +87,87 @@ describe("plans and statements (ADR-147)", () => {
     // A plan in use cannot be archived.
     await expectAppError(archivePlan(op, plan.id), "BUSINESS_RULE_VIOLATION");
     await expectAppError(generateStatements(op, "2026-13"), "BUSINESS_RULE_VIOLATION");
+  });
+
+  it("adds the operator's tax, records payments against issued statements and voids them (ADR-166)", async () => {
+    const plan = await savePlan(op, {
+      code: `${code}X`,
+      name: "Taxed",
+      currency: "SAR",
+      monthlyFee: "100",
+    });
+    await assignPlan(op, other.organizationId, plan.id);
+    await expectAppError(
+      setOrganizationTax(op, other.organizationId, { label: "VAT", percent: "" }),
+      "VALIDATION_FAILED",
+    );
+    await setOrganizationTax(op, other.organizationId, { label: "VAT 15%", percent: "15" });
+    const m = "2026-01";
+    await generateStatements(op, m);
+    const draft = (await listStatements(op, m)).find(
+      (s) => s.organizationId === other.organizationId,
+    )!;
+    expect(
+      [draft.subtotal, draft.taxLabel, draft.taxAmount, draft.total].map((v) => v?.toString()),
+    ).toEqual(["100", "VAT 15%", "15", "115"]);
+    expect(draft.position).toBeNull();
+    // Drafts follow a change of tax.
+    await setOrganizationTax(op, other.organizationId, { label: "", percent: "" });
+    await generateStatements(op, m);
+    const untaxed = (await listStatements(op, m)).find((s) => s.id === draft.id)!;
+    expect([untaxed.taxLabel, untaxed.total.toString()]).toEqual([null, "100"]);
+    await setOrganizationTax(op, other.organizationId, { label: "VAT 15%", percent: "15" });
+    await generateStatements(op, m);
+
+    const pay = { amount: "50", paidOn: "2026-02-03", method: "BANK_TRANSFER", reference: "TT-1" };
+    await expectAppError(recordPayment(op, draft.id, pay), "BUSINESS_RULE_VIOLATION");
+    await expectAppError(
+      issueStatement(op, draft.id, { dueOn: "2020-01-01" }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    const due = businessDate("Africa/Cairo");
+    await issueStatement(op, draft.id, { dueOn: "2099-12-31" });
+
+    await expectAppError(
+      recordPayment(op, draft.id, { ...pay, amount: "116" }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    await expectAppError(
+      recordPayment(op, draft.id, { ...pay, paidOn: "2099-01-01" }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    await expectAppError(recordPayment(op, draft.id, { ...pay, amount: "0" }), "VALIDATION_FAILED");
+    const first = await recordPayment(op, draft.id, pay);
+    let view = (await myBilling(other)).statements[0];
+    expect(view.position).toEqual({
+      paid: "50.00",
+      balance: "65.00",
+      status: "PART_PAID",
+      overdue: false,
+    });
+    expect(view.dueOn?.toISOString().slice(0, 10)).toBe("2099-12-31");
+    expect(view.payments[0]).not.toHaveProperty("recordedBy");
+    // Each organization sees only its own payments.
+    expect((await myBilling(ctx)).statements.every((s) => s.payments.length === 0)).toBe(true);
+
+    await expectAppError(voidPayment(op, first.id, { reason: "" }), "VALIDATION_FAILED");
+    await voidPayment(op, first.id, { reason: "Wrong statement" });
+    await expectAppError(voidPayment(op, first.id, { reason: "Again" }), "BUSINESS_RULE_VIOLATION");
+    await recordPayment(op, draft.id, { ...pay, amount: "115", paidOn: due, method: "CARD" });
+    view = (await myBilling(other)).statements[0];
+    expect(view.position).toMatchObject({ paid: "115.00", balance: "0.00", status: "PAID" });
+    expect(view.payments.map((p) => p.voidReason)).toEqual(["Wrong statement", null]);
+    await expectAppError(
+      recordPayment(op, draft.id, { ...pay, amount: "1" }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+
+    // The database keeps payments: never removed, never changed but voided once.
+    await expect(getDb().billingPayment.delete({ where: { id: first.id } })).rejects.toThrow();
+    await expect(
+      getDb().billingPayment.update({ where: { id: first.id }, data: { amount: "1" } }),
+    ).rejects.toThrow();
+    await assignPlan(op, other.organizationId, null);
   });
 
   it("warns settings managers once at 80 % and once at the limit", async () => {

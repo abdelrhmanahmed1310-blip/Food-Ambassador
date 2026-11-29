@@ -8612,7 +8612,28 @@
     "statementStatuses": {
       "DRAFT": "مسودة",
       "ISSUED": "صادر"
-    }
+    },
+    "subtotal": "قبل الضريبة",
+    "tax": "الضريبة",
+    "paid": "المدفوع",
+    "balance": "المتبقي",
+    "dueOn": "تاريخ الاستحقاق",
+    "payment": "الدفع",
+    "overdue": "متأخر",
+    "payStatus": {
+      "PAID": "مدفوع",
+      "PART_PAID": "مدفوع جزئيًا",
+      "UNPAID": "غير مدفوع"
+    },
+    "paymentsTitle": "الدفعات المستلمة",
+    "paymentLine": "{date} · {amount} {currency} · {method}",
+    "methods": {
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "CASH": "نقدًا",
+      "OTHER": "أخرى"
+    },
+    "voided": "ملغاة: {reason}"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -8655,7 +8676,6 @@
       "ISSUED": "صادر"
     },
     "issue": "إصدار",
-    "issueConfirm": "هل تريد إصدار هذا الكشف؟ لا يمكن تعديله بعد ذلك.",
     "issuedBy": "أصدره {who} في {when}",
     "lines": "بنود الكشف",
     "item": "البند",
@@ -8671,6 +8691,40 @@
       "ai_input_tokens": "رموز الإدخال للذكاء الاصطناعي",
       "ai_output_tokens": "رموز الإخراج للذكاء الاصطناعي",
       "mcp_calls": "استدعاءات أدوات MCP"
-    }
+    },
+    "issueHint": "لا يمكن تغيير الكشف بعد إصداره. تاريخ الاستحقاق اختياري.",
+    "issued": "صدر الكشف.",
+    "tax": "الضريبة على الكشوف",
+    "taxLabel": "اسم الضريبة (كما يظهر في الكشف)",
+    "taxPercent": "نسبة الضريبة %",
+    "saveTax": "احفظ الضريبة",
+    "taxSaved": "حُفظت الضريبة. تتبعها المسودات عند تحديثها.",
+    "dueOn": "تاريخ الاستحقاق",
+    "subtotalLine": "المجموع قبل الضريبة {amount} {currency}",
+    "noTax": "بلا ضريبة",
+    "totalLine": "الإجمالي {amount} {currency}",
+    "paidLine": "المدفوع {paid}، والمتبقي {balance} {currency}",
+    "dueLine": "يستحق في {date}",
+    "overdue": "متأخر",
+    "payStatus": {
+      "PAID": "مدفوع",
+      "PART_PAID": "مدفوع جزئيًا",
+      "UNPAID": "غير مدفوع"
+    },
+    "methods": {
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "CASH": "نقدًا",
+      "OTHER": "أخرى"
+    },
+    "recordPayment": "سجّل دفعة",
+    "paymentRecorded": "سُجّلت الدفعة.",
+    "paidOn": "تاريخ الدفع",
+    "method": "طريقة الدفع",
+    "reference": "المرجع",
+    "voidPayment": "إلغاء",
+    "voidReason": "سبب الإلغاء",
+    "paymentVoided": "أُلغيت الدفعة.",
+    "voidedBecause": "ملغاة: {reason}"
   }
 }

@@ -9,7 +9,17 @@ import { withSystemTx } from "@/server/db/transactions";
 import { getEnv } from "@/server/env";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { logger } from "@/server/logger";
-import { computeStatement, isListedEmail, planSchema, type MetricPricing } from "./rules";
+import {
+  computeStatement,
+  isListedEmail,
+  paymentPosition,
+  paymentSchema,
+  planSchema,
+  taxSchema,
+  withTax,
+  type BillingTax,
+  type MetricPricing,
+} from "./rules";
 
 /**
  * The platform operator's side of billing (DECISIONS.md ADR-147): plans and
@@ -17,6 +27,8 @@ import { computeStatement, isListedEmail, planSchema, type MetricPricing } from 
  * metered usage (ADR-146). An operator is a signed-in person whose email is
  * in PLATFORM_ADMIN_EMAILS and who has two-factor sign-in on. Statements are
  * drafts until issued; an issued statement is fixed (database trigger).
+ * Tax per organization and payments recorded against issued statements are
+ * ADR-166.
  */
 
 export interface PlatformOperator {
@@ -118,6 +130,8 @@ export async function listBillingOrganizations(op: PlatformOperator) {
         name: true,
         slug: true,
         billingPlanSince: true,
+        billingTaxLabel: true,
+        billingTaxPercent: true,
         billingPlan: { select: { id: true, code: true, name: true } },
       },
       orderBy: { name: "asc" },
@@ -152,6 +166,34 @@ export async function assignPlan(
     });
   });
   log(op, "plan_assigned", { organizationId, planId });
+}
+
+/**
+ * The tax on an organization's statements (ADR-166), as the operator enters
+ * it; empty label and percent for none. Drafts follow it when refreshed;
+ * issued statements keep theirs.
+ */
+export async function setOrganizationTax(
+  op: PlatformOperator,
+  organizationId: string,
+  raw: unknown,
+) {
+  const parsed = taxSchema.safeParse(raw ?? {});
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const tax = parsed.data;
+  await withSystemTx(async (tx) => {
+    const org = await tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true },
+    });
+    if (!org) throw notFound("Organization");
+    await tx.organization.update({
+      where: { id: org.id },
+      data: { billingTaxLabel: tax?.label ?? null, billingTaxPercent: tax?.percent ?? null },
+    });
+  });
+  log(op, "tax_set", { organizationId, tax });
+  return tax;
 }
 
 // ─── Statements ───
@@ -192,7 +234,7 @@ export async function generateStatementsFor(rawMonth: string, op: PlatformOperat
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", billingPlanId: { not: null } },
-      select: { id: true, billingPlan: true },
+      select: { id: true, billingPlan: true, billingTaxLabel: true, billingTaxPercent: true },
     }),
   );
   let made = 0;
@@ -210,6 +252,11 @@ export async function generateStatementsFor(rawMonth: string, op: PlatformOperat
       monthlyFee: new Decimal(plan.monthlyFee.toString()).toFixed(2),
       pricing,
     };
+    const tax: BillingTax =
+      o.billingTaxLabel && o.billingTaxPercent
+        ? { label: o.billingTaxLabel, percent: o.billingTaxPercent.toString() }
+        : null;
+    const totals = withTax(statement.total, tax);
     const done = await withSystemTx(async (tx) => {
       const existing = await tx.billingStatement.findUnique({
         where: { organizationId_month: { organizationId: o.id, month: month.data } },
@@ -219,7 +266,7 @@ export async function generateStatementsFor(rawMonth: string, op: PlatformOperat
         currency: plan.currency,
         plan: snapshot,
         lines: statement.lines as unknown as object[],
-        total: statement.total,
+        ...totals,
         generatedAt: new Date(),
       };
       if (existing) await tx.billingStatement.update({ where: { id: existing.id }, data });
@@ -242,22 +289,133 @@ export async function listStatements(op: PlatformOperator, rawMonth: string) {
   return withSystemTx((tx) =>
     tx.billingStatement.findMany({
       where: { month: month.data },
-      include: { organization: { select: { name: true, slug: true } } },
+      include: {
+        organization: { select: { name: true, slug: true, timeZone: true } },
+        payments: { orderBy: { createdAt: "asc" } },
+      },
       orderBy: { organization: { name: "asc" } },
     }),
+  ).then((rows) =>
+    rows.map((s) => ({
+      ...s,
+      position: s.status === "ISSUED" ? positionOf(s, businessDate(s.organization.timeZone)) : null,
+    })),
   );
 }
 
-/** Issue a statement: from then on it is fixed. */
-export async function issueStatement(op: PlatformOperator, statementId: string) {
+/** Where an issued statement stands from its payments (ADR-166). */
+export function positionOf(
+  s: {
+    total: { toString(): string };
+    dueOn: Date | null;
+    payments: ReadonlyArray<{ amount: { toString(): string }; voidedAt: Date | null }>;
+  },
+  today: string,
+) {
+  return paymentPosition(
+    s.total.toString(),
+    s.payments.map((p) => ({ amount: p.amount.toString(), voided: p.voidedAt !== null })),
+    s.dueOn ? s.dueOn.toISOString().slice(0, 10) : null,
+    today,
+  );
+}
+
+const dueSchema = z.object({ dueOn: z.union([z.iso.date(), z.literal("")]).optional() });
+
+/**
+ * Issue a statement: from then on it is fixed. A due date, if given, is on
+ * or after the organization's today (ADR-166).
+ */
+export async function issueStatement(op: PlatformOperator, statementId: string, raw: unknown = {}) {
+  const parsed = dueSchema.safeParse(raw ?? {});
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const dueOn = parsed.data.dueOn || null;
   await withSystemTx(async (tx) => {
-    const s = await tx.billingStatement.findUnique({ where: { id: statementId } });
+    const s = await tx.billingStatement.findUnique({
+      where: { id: statementId },
+      include: { organization: { select: { timeZone: true } } },
+    });
     if (!s) throw notFound("Statement");
     if (s.status === "ISSUED") throw businessRuleViolation("STATEMENT_ISSUED", "Already issued");
+    if (dueOn && dueOn < businessDate(s.organization.timeZone))
+      throw businessRuleViolation("DUE_DATE_PAST", "The due date cannot be in the past", {
+        field: "dueOn",
+      });
     await tx.billingStatement.update({
       where: { id: s.id },
-      data: { status: "ISSUED", issuedAt: new Date(), issuedBy: op.email },
+      data: {
+        status: "ISSUED",
+        issuedAt: new Date(),
+        issuedBy: op.email,
+        dueOn: dueOn ? new Date(`${dueOn}T00:00:00Z`) : null,
+      },
     });
   });
-  log(op, "statement_issued", { statementId });
+  log(op, "statement_issued", { statementId, dueOn });
+}
+
+// ─── Payments (ADR-166) ───
+
+/**
+ * Record a payment the operator received against an issued statement: never
+ * more than the balance, never dated after the organization's today.
+ */
+export async function recordPayment(op: PlatformOperator, statementId: string, raw: unknown) {
+  const parsed = paymentSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const p = parsed.data;
+  const payment = await withSystemTx(async (tx) => {
+    // One payment at a time per statement, so two cannot pass the balance together.
+    await tx.$queryRaw`SELECT 1 FROM "billing_statements" WHERE "id" = ${statementId}::uuid FOR UPDATE`;
+    const s = await tx.billingStatement.findUnique({
+      where: { id: statementId },
+      include: { organization: { select: { timeZone: true } }, payments: true },
+    });
+    if (!s) throw notFound("Statement");
+    if (s.status !== "ISSUED")
+      throw businessRuleViolation("STATEMENT_NOT_ISSUED", "Issue the statement first");
+    const today = businessDate(s.organization.timeZone);
+    if (p.paidOn > today)
+      throw businessRuleViolation("PAID_IN_FUTURE", "The payment date cannot be in the future", {
+        field: "paidOn",
+      });
+    const { balance } = positionOf(s, today);
+    if (new Decimal(p.amount).gt(balance))
+      throw businessRuleViolation("PAYMENT_ABOVE_BALANCE", `At most ${balance} is still due`, {
+        field: "amount",
+      });
+    return tx.billingPayment.create({
+      data: {
+        organizationId: s.organizationId,
+        statementId: s.id,
+        amount: p.amount,
+        paidOn: new Date(`${p.paidOn}T00:00:00Z`),
+        method: p.method,
+        reference: p.reference || null,
+        recordedBy: op.email,
+      },
+    });
+  });
+  log(op, "payment_recorded", { statementId, paymentId: payment.id, amount: p.amount });
+  return payment;
+}
+
+const voidSchema = z.object({ reason: z.string().trim().min(1, { error: "required" }).max(300) });
+
+/** Void a payment recorded by mistake, with the reason; it stays on record. */
+export async function voidPayment(op: PlatformOperator, paymentId: string, raw: unknown) {
+  const parsed = voidSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withSystemTx(async (tx) => {
+    const r = await tx.billingPayment.updateMany({
+      where: { id: paymentId, voidedAt: null },
+      data: { voidedAt: new Date(), voidedBy: op.email, voidReason: parsed.data.reason },
+    });
+    if (r.count === 0) {
+      const exists = await tx.billingPayment.findUnique({ where: { id: paymentId } });
+      if (!exists) throw notFound("Payment");
+      throw businessRuleViolation("PAYMENT_VOIDED", "This payment is already voided");
+    }
+  });
+  log(op, "payment_voided", { paymentId });
 }

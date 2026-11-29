@@ -4598,9 +4598,10 @@ operator.
 - **Limit warnings.** An hourly job (`usage.warn`) tells settings managers
   once per period when a limit passes 80 % (USAGE_LIMIT_NEAR) and when it
   is reached (USAGE_LIMIT_REACHED).
-- **Not yet.** Taxes on statements, payment collection, credit notes on
-  issued statements, plan changes in the middle of a month (the plan at
-  statement time applies to the whole month).
+- **Not yet.** Taxes on statements and payments (built in ADR-166),
+  payment collection by a provider, credit notes on issued statements,
+  plan changes in the middle of a month (the plan at statement time
+  applies to the whole month).
 
 ### ADR-148 AgaaS: Claude investigates agent findings — Accepted (built)
 
@@ -5092,6 +5093,41 @@ left for later in ADR-142.
   ingredients"); it can be switched off.
 - **Schema.** `RECIPE_CHANGE` added to the proposal kind check (migration
   `20270211090000_recipe_change_proposals`).
+
+### ADR-166 AgaaS: tax and payments on statements — Accepted (built)
+
+Decision (2026-11-29): statements (ADR-147) carry the tax the platform
+operator enters, and the operator records the payments received against
+issued statements. No payment provider is chosen and no tax rule is
+preset: like prices, both come from the operator.
+
+- **Tax, per organization.**
+  - The operator enters a label, as it should read on the statement (for
+    example "VAT 15%"), and a percent from 0 to 100. Both empty means no
+    tax. Nothing is preset or guessed from the organization's country,
+    because the platform's own tax position (registration, reverse charge,
+    exports) is the operator's to decide.
+  - When a draft is made, the tax is copied into it: subtotal (the lines),
+    tax on the subtotal rounded half up to the cent, total. Drafts follow a
+    change when refreshed; issued statements keep theirs.
+  - Statements made before this have no tax; their subtotal is their total.
+- **Issuing** can set a due date, on or after the organization's today.
+- **Payments.**
+  - Recorded by the operator against an issued statement only: amount (up
+    to what is still due), date paid (not after the organization's today),
+    method (bank transfer, card, cash, other) and a reference.
+  - A payment recorded by mistake is voided with a reason, once; it stays
+    on record and stops counting. Payments are never removed or changed
+    otherwise (database trigger).
+  - From the payments not voided: paid, still due, and PAID / PART_PAID /
+    UNPAID; overdue when not paid after the due date.
+- **Who sees what.** The operator console shows the tax per organization,
+  the tax line, payments and status. The organization's settings managers
+  see the subtotal, tax, total, payment status, balance, due date and the
+  payments (not who recorded them) under Settings → Usage & limits.
+- **Not yet.** Collecting payment through a provider (card or online), a
+  tax invoice with the platform's seller details, payment reminders,
+  credit notes on issued statements.
 
 ## Business assumptions (recorded, not invented rules)
 

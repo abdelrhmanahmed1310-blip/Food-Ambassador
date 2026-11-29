@@ -8,7 +8,7 @@ import type { LimitKey } from "@/modules/usage/rules";
 import { limitWindow } from "@/modules/usage/rules";
 import { businessDate } from "@/modules/inventory/rules";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
-import { crossedThreshold, type StatementLine } from "./rules";
+import { crossedThreshold, paymentPosition, type StatementLine } from "./rules";
 
 /**
  * The organization's side of billing (DECISIONS.md ADR-147): its plan and
@@ -30,11 +30,42 @@ export async function myBilling(ctx: TenantContext) {
       where: { organizationId: ctx.organizationId },
       orderBy: { month: "desc" },
       take: 24,
+      include: {
+        payments: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            amount: true,
+            paidOn: true,
+            method: true,
+            reference: true,
+            voidedAt: true,
+            voidReason: true,
+          },
+        },
+      },
     });
+    const today = businessDate(ctx.timeZone);
     return {
       plan: org.billingPlan,
       since: org.billingPlanSince,
-      statements: statements.map((s) => ({ ...s, lines: s.lines as unknown as StatementLine[] })),
+      statements: statements.map((s) => ({
+        ...s,
+        lines: s.lines as unknown as StatementLine[],
+        // Paid, balance and status of an issued statement (ADR-166).
+        position:
+          s.status === "ISSUED"
+            ? paymentPosition(
+                s.total.toString(),
+                s.payments.map((p) => ({
+                  amount: p.amount.toString(),
+                  voided: p.voidedAt !== null,
+                })),
+                s.dueOn ? s.dueOn.toISOString().slice(0, 10) : null,
+                today,
+              )
+            : null,
+      })),
     };
   });
 }
