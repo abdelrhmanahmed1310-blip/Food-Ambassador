@@ -143,16 +143,18 @@ describe("agent performance (ADR-150)", () => {
       "INVOICE_MATCHING",
       "FOOD_SAFETY",
       "MENU_MARGIN",
+      "WASTE_EXPIRY",
     ]);
   });
 
   it("shows each person only the agents they may see", async () => {
     const analyst = (await addMember(ctx, "analyst", {}, "perf-analyst")).ctx;
-    // An analyst sees the POS, food safety and recipe costs, not purchasing or invoices.
+    // An analyst sees the POS, food safety, recipe costs and stock values, not purchasing or invoices.
     expect((await agentPerformance(analyst)).map((a) => a.kind)).toEqual([
       "DAILY_CLOSE",
       "FOOD_SAFETY",
       "MENU_MARGIN",
+      "WASTE_EXPIRY",
     ]);
     const cook = (await addMember(ctx, "kitchen", {}, "perf-cook")).ctx;
     await expectAppError(agentPerformance(cook), "FORBIDDEN");

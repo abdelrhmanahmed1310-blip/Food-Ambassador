@@ -76,6 +76,7 @@ const APPROVE_LABEL = {
   RAISE_NC: "approveNc",
   PRICE_CHANGE: "approvePrice",
   RECIPE_CHANGE: "approveRecipe",
+  TRANSFER: "approveTransfer",
   FOLLOW_UP: "approveFollowUp",
 } as const;
 
@@ -192,6 +193,7 @@ export default async function AgentInboxPage({
                   {p.kind === "RAISE_NC" ? <RaiseNc p={p} base={base} t={t} /> : null}
                   {p.kind === "PRICE_CHANGE" ? <PriceChange p={p} base={base} t={t} /> : null}
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
+                  {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -429,6 +431,54 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
         })}
       </p>
       {d.effectiveFrom ? <p>{t("priceFrom", { date: d.effectiveFrom })}</p> : null}
+    </>
+  );
+}
+
+/** Stock likely to expire unused, sent where it will be used; a draft shipment on approval (ADR-177). */
+function Transfer({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    from: string;
+    to: string;
+    sku: string;
+    name: string;
+    lot: string;
+    expiresOn: string;
+    quantity: string;
+    unit: string;
+    surplus: string;
+    value: string;
+    currency: string;
+    shipmentId?: string;
+    shipment?: string;
+  };
+  return (
+    <>
+      <p>
+        <span className="ltr-value">
+          {d.from} → {d.to}
+        </span>{" "}
+        · {d.sku} {d.name}
+      </p>
+      <p className="text-muted ltr-value tabular-nums">
+        {t("transferLine", {
+          quantity: d.quantity,
+          unit: d.unit,
+          lot: d.lot,
+          date: d.expiresOn,
+          surplus: d.surplus,
+          value: d.value,
+          currency: d.currency,
+        })}
+      </p>
+      {d.shipmentId ? (
+        <Link
+          href={`${base}/inventory/shipments/${d.shipmentId}`}
+          className="text-primary hover:underline"
+        >
+          {t("transferDraftMade", { number: d.shipment ?? "" })}
+        </Link>
+      ) : null}
     </>
   );
 }

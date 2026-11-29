@@ -20,6 +20,8 @@ import { canRunDailyClose, runDailyClose } from "./daily-close";
 import { canRunFoodSafety, runFoodSafety } from "./food-safety";
 import { canRunInvoiceMatching, runInvoiceMatching } from "./invoice-matching";
 import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
+import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
+import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
 import { WEEK_STARTS, isoWeekday } from "./digest-rules";
 import { explainRun, explainRunNow } from "./explain";
@@ -63,6 +65,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   INVOICE_MATCHING: canRunInvoiceMatching,
   FOOD_SAFETY: canRunFoodSafety,
   MENU_MARGIN: canRunMenuMargin,
+  WASTE_EXPIRY: canRunWasteExpiry,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -223,6 +226,15 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever may move stock out of the source warehouse (ADR-177).
+    case "TRANSFER":
+      return (
+        p.warehouseId !== null &&
+        hasPermission(grants, "inventory.transfer", {
+          branchId: warehouseBranch.get(p.warehouseId) ?? undefined,
+          warehouseId: p.warehouseId,
+        })
+      );
     case "FOLLOW_UP": {
       // Whoever could do the agent's own work, or manages settings.
       const kind = (p.detail as { agentKind?: AgentKindCode } | undefined)?.agentKind;
@@ -395,7 +407,9 @@ export async function runAgent(
             ? await runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", agent.settings), count)
             : kind === "FOOD_SAFETY"
               ? await runFoodSafety(ctx, readSettings("FOOD_SAFETY", agent.settings), count)
-              : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
+              : kind === "WASTE_EXPIRY"
+                ? await runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", agent.settings), count)
+                : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -821,6 +835,19 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
       or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
     if (hasPermission(ctx.grants, "recipes.manage"))
       or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+    // Transfers, for those who may move stock out of the source warehouse (ADR-177).
+    const transfer = accessibleScope(ctx.grants, "inventory.transfer");
+    if (transfer.all) or.push({ kind: "TRANSFER" });
+    else if (transfer.branchIds.length || transfer.warehouseIds.length) {
+      const whs = await tx.warehouse.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          OR: [{ branchId: { in: transfer.branchIds } }, { id: { in: transfer.warehouseIds } }],
+        },
+        select: { id: true },
+      });
+      or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
+    }
     const followKinds = AGENT_KINDS.filter(
       (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
     );
@@ -1048,6 +1075,22 @@ async function applyDecision(
       idempotencyKey: `agent-proposal:${p.id}`,
     });
     outcome = { effectiveFrom };
+  } else if (decision === "APPROVE" && p.kind === "TRANSFER" && p.warehouseId) {
+    // A draft shipment with the lot, for a person to dispatch (ADR-177).
+    const shipment = await withTenantTx(ctx.organizationId, async (tx) => {
+      const s = await createShipmentInTx(tx, ctx, {
+        fromWarehouseId: p.warehouseId!,
+        toWarehouseId: String(detail.toWarehouseId),
+        note: `Use before ${String(detail.expiresOn)} (agent proposal)`,
+      });
+      await addShipmentLineInTx(tx, ctx, s.id, {
+        balanceId: String(detail.balanceId),
+        quantity: String(detail.quantity),
+        uomId: String(detail.uomId),
+      });
+      return s;
+    });
+    outcome = { shipmentId: shipment.id, shipment: shipment.number };
   } else if (decision === "APPROVE" && p.kind === "RECIPE_CHANGE" && p.entityId) {
     // A new draft with the swap, for a person to check and activate (ADR-165).
     const r = await bulkReplaceIngredient(ctx, [p.entityId], {
@@ -1429,6 +1472,12 @@ export async function agentFormOptions(ctx: TenantContext) {
       orderBy: { code: "asc" },
     }),
     branches: await tx.branch.findMany({
+      where: { organizationId: ctx.organizationId, archivedAt: null },
+      select: { id: true, code: true, name: true },
+      orderBy: { code: "asc" },
+    }),
+    // Every active warehouse, for the waste & expiry agent (ADR-177).
+    stockWarehouses: await tx.warehouse.findMany({
       where: { organizationId: ctx.organizationId, archivedAt: null },
       select: { id: true, code: true, name: true },
       orderBy: { code: "asc" },

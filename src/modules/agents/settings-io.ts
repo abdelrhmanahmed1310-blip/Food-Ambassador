@@ -18,7 +18,10 @@ type Settings = Record<string, unknown>;
 /** Every agent's settings as an outside agent reads them. */
 export async function agentSettingsView(ctx: TenantContext) {
   const [agents, options] = await Promise.all([listAgents(ctx), agentFormOptions(ctx)]);
-  const whCode = new Map(options.warehouses.map((w) => [w.id, w.code]));
+  // The waste & expiry agent covers every warehouse; the others those with reorder rules.
+  const whCode = new Map(
+    [...options.stockWarehouses, ...options.warehouses].map((w) => [w.id, w.code]),
+  );
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
   const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
   return agents.map((a) => {
@@ -126,7 +129,13 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
     ...(current.settings as Settings),
     ...plain,
     ...(warehouses !== undefined
-      ? { warehouseIds: byCode(options.warehouses, warehouses, "warehouse") }
+      ? {
+          warehouseIds: byCode(
+            kind === "WASTE_EXPIRY" ? options.stockWarehouses : options.warehouses,
+            warehouses,
+            "warehouse",
+          ),
+        }
       : {}),
     ...(branches !== undefined ? { branchIds: byCode(options.branches, branches, "branch") } : {}),
     ...(supplierLimits !== undefined ? { supplierLimits: limitsByCode(supplierLimits) } : {}),

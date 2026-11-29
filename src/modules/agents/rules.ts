@@ -12,6 +12,7 @@ export const AGENT_KINDS = [
   "INVOICE_MATCHING",
   "FOOD_SAFETY",
   "MENU_MARGIN",
+  "WASTE_EXPIRY",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -31,6 +32,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   INVOICE_MATCHING: ["SUGGEST"],
   FOOD_SAFETY: ["SUGGEST", "ACT"],
   MENU_MARGIN: ["SUGGEST", "ACT"],
+  // Moving stock between branches stays a person's decision (ADR-177).
+  WASTE_EXPIRY: ["SUGGEST"],
 };
 
 /**
@@ -186,12 +189,31 @@ export const menuMarginSettings = z.object({
 });
 export type MenuMarginSettings = z.infer<typeof menuMarginSettings>;
 
+export const wasteExpirySettings = z.object({
+  investigateCritical,
+  /** Empty: every warehouse the agent's person may see stock values for (ADR-177). */
+  warehouseIds: z.array(uuid).max(200).default([]),
+  /** Lots expiring within this many days are checked against usage. */
+  horizonDays: z.coerce.number().int().min(1).max(30).default(7),
+  /** Average daily usage is taken over this many days. */
+  usageDays: z.coerce.number().int().min(7).max(90).default(28),
+  /** A week's waste of a product above its weekly average by more than this percent… */
+  wasteIncreasePercent: z.coerce.number().min(0).max(1000).default(100),
+  /** …and at least this value (in the warehouse's currency), is reported. */
+  minWasteValue: z
+    .string()
+    .regex(/^\d{1,9}(\.\d{1,2})?$/)
+    .default("0"),
+});
+export type WasteExpirySettings = z.infer<typeof wasteExpirySettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
   INVOICE_MATCHING: invoiceMatchingSettings,
   FOOD_SAFETY: foodSafetySettings,
   MENU_MARGIN: menuMarginSettings,
+  WASTE_EXPIRY: wasteExpirySettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -199,6 +221,7 @@ type SettingsOf = {
   INVOICE_MATCHING: InvoiceMatchingSettings;
   FOOD_SAFETY: FoodSafetySettings;
   MENU_MARGIN: MenuMarginSettings;
+  WASTE_EXPIRY: WasteExpirySettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

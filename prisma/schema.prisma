@@ -9247,6 +9247,8 @@ enum AgentKind {
   FOOD_SAFETY
   /// Turns dishes above their food cost target into price proposals (ADR-142).
   MENU_MARGIN
+  /// Finds stock likely to expire unused and waste above normal; proposes transfers (ADR-177).
+  WASTE_EXPIRY
 }
 
 enum AgentAutonomy {
@@ -9353,7 +9355,7 @@ model AgentProposal {
   organizationId  String              @map("organization_id") @db.Uuid
   agentId         String              @map("agent_id") @db.Uuid
   runId           String              @map("run_id") @db.Uuid
-  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165) or FOLLOW_UP (ADR-149).
+  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177) or FOLLOW_UP (ADR-149).
   kind            String
   status          AgentProposalStatus @default(OPEN)
   title           String

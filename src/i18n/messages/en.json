@@ -8279,6 +8279,10 @@
       "MENU_MARGIN": {
         "name": "Menu & margin agent",
         "does": "Each day it reads the food cost report and, for every dish above its food cost target, proposes the price that brings it back to the target. Dishes with incomplete costs are reported, never priced. Till prices on menu items are not changed."
+      },
+      "WASTE_EXPIRY": {
+        "name": "Waste & expiry agent",
+        "does": "Each day it checks lots that expire soon against what each warehouse uses, reports what will likely be left unused and its value, and proposes sending it to a warehouse that uses the product. It also reports products written off well above their weekly average."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8304,6 +8308,9 @@
       "MENU_MARGIN": {
         "SUGGEST": "Propose new prices (you approve)",
         "ACT": "Act within limits: set new prices up to the rise below"
+      },
+      "WASTE_EXPIRY": {
+        "SUGGEST": "Propose transfers (you approve; a draft shipment is made)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8344,7 +8351,8 @@
       "RAISE_NC": "Non-conformance",
       "PRICE_CHANGE": "New price",
       "RECIPE_CHANGE": "Ingredient swap",
-      "FOLLOW_UP": "Follow-up"
+      "FOLLOW_UP": "Follow-up",
+      "TRANSFER": "Transfer"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8419,7 +8427,9 @@
       "NO_TARGET": "{count, plural, one {# dish has} other {# dishes have}} no food cost target; set one for the organization or the dish.",
       "SUBSTITUTE_ALLERGENS_DIFFER": "{count, plural, one {# cheaper product of the same food was} other {# cheaper products of the same food were}} not proposed because the allergen statements differ.",
       "PAUSED_BY_REJECTIONS": "{count, plural, one {# proposal was held back} other {# proposals were held back}}: people rejected the same item twice in 30 days as not needed or already done.",
-      "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done."
+      "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done.",
+      "AT_RISK_EXPIRY": "{warehouse}: {sku} lot {lot} expires on {date} ({days} days); about {quantity} will likely be left unused ({value} {currency}).",
+      "WASTE_ABOVE_NORMAL": "{warehouse}: {sku} written off for {value} {currency} in the last 7 days, against a weekly average of {average}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8582,7 +8592,15 @@
     },
     "limitSuggestionBasis": "From {approved} approvals in the last {days} days: the highest approved was {highest}; the lowest rejected as the wrong amount was {rejected}. The suggestion is the highest approved below that rejection. Nothing changes unless you use it.",
     "limitSuggestionApply": "Use this limit",
-    "limitSuggestionApplied": "Limit set to {value}."
+    "limitSuggestionApplied": "Limit set to {value}.",
+    "approveTransfer": "Make a draft shipment",
+    "transferLine": "{quantity} {unit} of lot {lot}, expiring {date}; {surplus} likely unused here ({value} {currency})",
+    "transferDraftMade": "Draft shipment {number} made — dispatch it",
+    "horizonDays": "Check lots expiring within (days)",
+    "usageDays": "Average usage over (days)",
+    "wasteIncreasePercent": "Waste above weekly average by (%)",
+    "minWasteValue": "Report waste from (value)",
+    "stockWarehousesHint": "None ticked: every warehouse the agent's person may see stock values for."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

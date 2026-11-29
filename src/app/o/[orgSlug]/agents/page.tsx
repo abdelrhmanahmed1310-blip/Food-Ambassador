@@ -148,6 +148,10 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                     value: b.id,
                     label: `${b.code} — ${b.name}`,
                   })),
+                  stockWarehouses: o.stockWarehouses.map((w) => ({
+                    value: w.id,
+                    label: `${w.code} — ${w.name}`,
+                  })),
                   suppliers: o.suppliers.map((s) => ({
                     value: s.id,
                     label: `${s.code} — ${s.name}`,
@@ -192,6 +196,11 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   supplierLimitsHint: t("supplierLimitsHint"),
                   warehouseLimitsTitle: t("warehouseLimitsTitle"),
                   warehouseLimitsHint: t("warehouseLimitsHint"),
+                  horizonDays: t("horizonDays"),
+                  usageDays: t("usageDays"),
+                  wasteIncreasePercent: t("wasteIncreasePercent"),
+                  minWasteValue: t("minWasteValue"),
+                  stockWarehousesHint: t("stockWarehousesHint"),
                 }}
               />
               <div className="border-border border-t pt-4">

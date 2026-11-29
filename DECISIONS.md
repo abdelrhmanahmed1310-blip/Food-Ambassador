@@ -5343,6 +5343,48 @@ settings managers, who accept it or not.
   (validation, audit, lending of access). The agent only acts on it if it
   is already allowed to act within limits (ADR-151).
 
+### ADR-177 AgaaS: the waste & expiry agent — Accepted (built)
+
+Decision (2026-11-29, with the product owner): a sixth agent looks at the
+cost side of stock: what will likely expire before it is used, and waste
+above normal. It proposes only (autonomy SUGGEST); moving stock between
+branches stays a person's decision.
+
+- **Runs as** someone with `inventory.valuation.view`, over the warehouses
+  they may see stock values for (or those chosen in its settings). Daily,
+  like the others, with the same identity, metering, explanation,
+  investigation, performance and MCP rules.
+- **Stock at risk of expiry.**
+  - Lots (available, not on recall hold, not yet expired) expiring within
+    the horizon (default 7 days).
+  - Average daily usage per warehouse and product over the usage window
+    (default 28 days), counted as stock health counts usage (ADR-106):
+    consumption and customer deliveries, net of reversals.
+  - Likely unused = all usable stock of the product in the warehouse minus
+    usage until the expiry day, at most the lot itself. No usage means the
+    whole lot is at risk.
+  - Reported with quantity, days left and value at the warehouse's moving
+    average cost (ADR-021), largest value first, at most 30.
+  - Expired stock is the food safety agent's (ADR-142), not repeated.
+- **Transfer proposals** (`TRANSFER`): when another active warehouse with
+  the same currency uses the product, the one that could use the most of
+  it before the expiry day — after one day in transit, on top of what it
+  already holds — gets up to the likely unused quantity (and no more than
+  is available in the source bucket). Approving, by whoever may move stock
+  out of the source warehouse (`inventory.transfer`), makes a draft
+  shipment with that lot (ADR-026 shipments); a person dispatches it. If
+  the stock changed meanwhile, the approval is refused.
+- **Waste above normal.** Per warehouse and product, write-offs (net of
+  reversals, at their ledger value) in the last 7 days against the weekly
+  average of the 8 weeks before: reported when above that average by the
+  set percent (default 100 %) and at least the set value (default 0, in
+  the warehouse's currency). A product with no earlier weeks has no normal
+  and is not reported. At most 30, largest first.
+- **Settings:** warehouses, horizon days, usage days, waste increase
+  percent, minimum waste value.
+- **Schema.** Agent kind `WASTE_EXPIRY`; proposal kind `TRANSFER` added to
+  the check (migration `20270216090000_waste_expiry_agent`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

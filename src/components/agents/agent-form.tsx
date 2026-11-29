@@ -21,7 +21,13 @@ export function AgentForm({
   labels,
 }: {
   action: Action;
-  kind: "REPLENISHMENT" | "DAILY_CLOSE" | "INVOICE_MATCHING" | "FOOD_SAFETY" | "MENU_MARGIN";
+  kind:
+    | "REPLENISHMENT"
+    | "DAILY_CLOSE"
+    | "INVOICE_MATCHING"
+    | "FOOD_SAFETY"
+    | "MENU_MARGIN"
+    | "WASTE_EXPIRY";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -42,6 +48,10 @@ export function AgentForm({
     maxDailyAmount?: string;
     supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
     warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
+    horizonDays?: number;
+    usageDays?: number;
+    wasteIncreasePercent?: number;
+    minWasteValue?: string;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -56,6 +66,7 @@ export function AgentForm({
     branches: Option[];
     bases: Option[];
     suppliers: Option[];
+    stockWarehouses: Option[];
   };
   labels: Record<
     | "save"
@@ -91,7 +102,12 @@ export function AgentForm({
     | "supplierLimitsTitle"
     | "supplierLimitsHint"
     | "warehouseLimitsTitle"
-    | "warehouseLimitsHint",
+    | "warehouseLimitsHint"
+    | "horizonDays"
+    | "usageDays"
+    | "wasteIncreasePercent"
+    | "minWasteValue"
+    | "stockWarehousesHint",
     string
   >;
 }) {
@@ -179,6 +195,38 @@ export function AgentForm({
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
               inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
+        {kind === "WASTE_EXPIRY" ? (
+          <>
+            <TextField
+              name="horizonDays"
+              label={labels.horizonDays}
+              defaultValue={String(defaults.horizonDays ?? 7)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="usageDays"
+              label={labels.usageDays}
+              defaultValue={String(defaults.usageDays ?? 28)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="wasteIncreasePercent"
+              label={labels.wasteIncreasePercent}
+              defaultValue={String(defaults.wasteIncreasePercent ?? 100)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="minWasteValue"
+              label={labels.minWasteValue}
+              defaultValue={defaults.minWasteValue ?? "0"}
+              inputMode="decimal"
               dir="ltr"
             />
           </>
@@ -324,6 +372,17 @@ export function AgentForm({
             defaultValues={defaults.warehouseIds}
           />
           <p className="text-muted mt-1 text-xs">{labels.warehousesHint}</p>
+        </div>
+      ) : null}
+      {kind === "WASTE_EXPIRY" && options.stockWarehouses.length ? (
+        <div>
+          <CheckboxGroup
+            name="warehouseIds"
+            legend={labels.warehouses}
+            options={options.stockWarehouses}
+            defaultValues={defaults.warehouseIds}
+          />
+          <p className="text-muted mt-1 text-xs">{labels.stockWarehousesHint}</p>
         </div>
       ) : null}
       {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY") && options.branches.length ? (
