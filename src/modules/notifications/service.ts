@@ -36,6 +36,7 @@ export const NOTIFICATION_KINDS = [
   "STATEMENT_ISSUED",
   "STATEMENT_PAYMENT",
   "STATEMENT_OVERDUE",
+  "STATEMENT_CREDIT",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

@@ -9,13 +9,15 @@ import { withSystemTx } from "@/server/db/transactions";
 import { getEnv } from "@/server/env";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { logger } from "@/server/logger";
-import { notifyStatementIssued, notifyStatementPayment } from "./service";
+import { notifyCreditNote, notifyStatementIssued, notifyStatementPayment } from "./service";
 import {
   computeStatement,
+  creditSchema,
   isListedEmail,
-  paymentPosition,
   paymentSchema,
   planSchema,
+  statementPosition,
+  taxInCredit,
   taxSchema,
   withTax,
   type BillingTax,
@@ -302,31 +304,16 @@ export async function listStatements(op: PlatformOperator, rawMonth: string) {
       include: {
         organization: { select: { name: true, slug: true, timeZone: true } },
         payments: { orderBy: { createdAt: "asc" } },
+        creditNotes: { orderBy: { issuedAt: "asc" } },
       },
       orderBy: { organization: { name: "asc" } },
     }),
   ).then((rows) =>
     rows.map((s) => ({
       ...s,
-      position: s.status === "ISSUED" ? positionOf(s, businessDate(s.organization.timeZone)) : null,
+      position:
+        s.status === "ISSUED" ? statementPosition(s, businessDate(s.organization.timeZone)) : null,
     })),
-  );
-}
-
-/** Where an issued statement stands from its payments (ADR-166). */
-export function positionOf(
-  s: {
-    total: { toString(): string };
-    dueOn: Date | null;
-    payments: ReadonlyArray<{ amount: { toString(): string }; voidedAt: Date | null }>;
-  },
-  today: string,
-) {
-  return paymentPosition(
-    s.total.toString(),
-    s.payments.map((p) => ({ amount: p.amount.toString(), voided: p.voidedAt !== null })),
-    s.dueOn ? s.dueOn.toISOString().slice(0, 10) : null,
-    today,
   );
 }
 
@@ -380,7 +367,11 @@ export async function recordPayment(op: PlatformOperator, statementId: string, r
     await tx.$queryRaw`SELECT 1 FROM "billing_statements" WHERE "id" = ${statementId}::uuid FOR UPDATE`;
     const s = await tx.billingStatement.findUnique({
       where: { id: statementId },
-      include: { organization: { select: { timeZone: true } }, payments: true },
+      include: {
+        organization: { select: { timeZone: true } },
+        payments: true,
+        creditNotes: true,
+      },
     });
     if (!s) throw notFound("Statement");
     if (s.status !== "ISSUED")
@@ -390,7 +381,7 @@ export async function recordPayment(op: PlatformOperator, statementId: string, r
       throw businessRuleViolation("PAID_IN_FUTURE", "The payment date cannot be in the future", {
         field: "paidOn",
       });
-    const { balance } = positionOf(s, today);
+    const { balance } = statementPosition(s, today);
     if (new Decimal(p.amount).gt(balance))
       throw businessRuleViolation("PAYMENT_ABOVE_BALANCE", `At most ${balance} is still due`, {
         field: "amount",
@@ -431,4 +422,59 @@ export async function voidPayment(op: PlatformOperator, paymentId: string, raw: 
   });
   log(op, "payment_voided", { paymentId });
   await tell("payment_voided", () => notifyStatementPayment(paymentId));
+}
+
+// ─── Credit notes (ADR-168) ───
+
+/**
+ * Give a credit note on an issued statement, tax included at the
+ * statement's percent: never more than is still due (no refunds), with the
+ * reason. Numbered CN-YYYY-NNNN across the platform; fixed once made.
+ */
+export async function giveCreditNote(op: PlatformOperator, statementId: string, raw: unknown) {
+  const parsed = creditSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const c = parsed.data;
+  const note = await withSystemTx(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "billing_statements" WHERE "id" = ${statementId}::uuid FOR UPDATE`;
+    const s = await tx.billingStatement.findUnique({
+      where: { id: statementId },
+      include: {
+        organization: { select: { timeZone: true } },
+        payments: true,
+        creditNotes: true,
+      },
+    });
+    if (!s) throw notFound("Statement");
+    if (s.status !== "ISSUED")
+      throw businessRuleViolation("STATEMENT_NOT_ISSUED", "Issue the statement first");
+    const { balance } = statementPosition(s, businessDate(s.organization.timeZone));
+    if (new Decimal(c.amount).gt(balance))
+      throw businessRuleViolation("CREDIT_ABOVE_BALANCE", `At most ${balance} is still due`, {
+        field: "amount",
+      });
+    // One number at a time.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('billing_credit_notes'))`;
+    const year = new Date().getUTCFullYear();
+    const last = await tx.billingCreditNote.findFirst({
+      where: { number: { startsWith: `CN-${year}-` } },
+      orderBy: { number: "desc" },
+      select: { number: true },
+    });
+    const next = last ? Number(last.number.split("-")[2]) + 1 : 1;
+    return tx.billingCreditNote.create({
+      data: {
+        organizationId: s.organizationId,
+        statementId: s.id,
+        number: `CN-${year}-${String(next).padStart(4, "0")}`,
+        amount: c.amount,
+        taxAmount: taxInCredit(c.amount, s.taxPercent?.toString() ?? null),
+        reason: c.reason,
+        issuedBy: op.email,
+      },
+    });
+  });
+  log(op, "credit_note_given", { statementId, number: note.number, amount: c.amount });
+  await tell("credit_note_given", () => notifyCreditNote(note.id));
+  return note;
 }

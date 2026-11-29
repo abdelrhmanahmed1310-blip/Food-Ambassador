@@ -8,6 +8,7 @@ import {
   archivePlan,
   assignPlan,
   generateStatements,
+  giveCreditNote,
   issueStatement,
   listStatements,
   recordPayment,
@@ -141,6 +142,7 @@ describe("plans and statements (ADR-147)", () => {
     let view = (await myBilling(other)).statements[0];
     expect(view.position).toEqual({
       paid: "50.00",
+      credited: "0.00",
       balance: "65.00",
       status: "PART_PAID",
       overdue: false,
@@ -207,6 +209,72 @@ describe("plans and statements (ADR-147)", () => {
     });
     await remindOverdueStatements(new Date("2099-07-20T12:00:00Z"));
     expect(await overdue()).toBe(2);
+  });
+
+  it("gives credit notes on issued statements, up to what is still due (ADR-168)", async () => {
+    const plan = await savePlan(op, {
+      code: `${code}C`,
+      name: "Credited",
+      currency: "SAR",
+      monthlyFee: "200",
+    });
+    await assignPlan(op, other.organizationId, plan.id);
+    await setOrganizationTax(op, other.organizationId, { label: "VAT 15%", percent: "15" });
+    const m = "2026-04";
+    await generateStatements(op, m);
+    const s = (await listStatements(op, m)).find((x) => x.organizationId === other.organizationId)!;
+    expect(s.total.toString()).toBe("230");
+    const credit = { amount: "23", reason: "Outage on 12 April" };
+    await expectAppError(giveCreditNote(op, s.id, credit), "BUSINESS_RULE_VIOLATION");
+    await issueStatement(op, s.id);
+    await expectAppError(giveCreditNote(op, s.id, { ...credit, reason: "" }), "VALIDATION_FAILED");
+    const note = await giveCreditNote(op, s.id, credit);
+    expect(note.number).toMatch(/^CN-\d{4}-\d{4}$/);
+    expect([note.amount.toString(), note.taxAmount.toString(), note.issuedBy]).toEqual([
+      "23",
+      "3",
+      op.email,
+    ]);
+    await recordPayment(op, s.id, {
+      amount: "200",
+      paidOn: businessDate(other.timeZone),
+      method: "BANK_TRANSFER",
+    });
+    // Never more than is still due: 230 − 23 − 200 = 7.
+    await expectAppError(
+      giveCreditNote(op, s.id, { ...credit, amount: "8" }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    await expectAppError(
+      recordPayment(op, s.id, {
+        amount: "8",
+        paidOn: businessDate(other.timeZone),
+        method: "CASH",
+      }),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    const second = await giveCreditNote(op, s.id, { amount: "7", reason: "Goodwill" });
+    expect(Number(second.number.split("-")[2])).toBe(Number(note.number.split("-")[2]) + 1);
+    const view = (await myBilling(other)).statements.find((x) => x.id === s.id)!;
+    expect(view.position).toMatchObject({
+      paid: "200.00",
+      credited: "30.00",
+      balance: "0.00",
+      status: "PAID",
+    });
+    expect(view.creditNotes.map((c) => c.reason)).toEqual(["Outage on 12 April", "Goodwill"]);
+    expect(view.creditNotes[0]).not.toHaveProperty("issuedBy");
+    expect(
+      await getDb().notification.count({
+        where: { organizationId: other.organizationId, kind: "STATEMENT_CREDIT" },
+      }),
+    ).toBeGreaterThanOrEqual(2);
+    // Fixed once made.
+    await expect(
+      getDb().billingCreditNote.update({ where: { id: note.id }, data: { reason: "x" } }),
+    ).rejects.toThrow();
+    await expect(getDb().billingCreditNote.delete({ where: { id: note.id } })).rejects.toThrow();
+    await assignPlan(op, other.organizationId, null);
   });
 
   it("warns settings managers once at 80 % and once at the limit", async () => {

@@ -7,6 +7,7 @@ import {
   archivePlan,
   assignPlan,
   generateStatements,
+  giveCreditNote,
   issueStatement,
   recordPayment,
   requireOperator,
@@ -129,5 +130,19 @@ export async function voidPaymentAction(paymentId: string, previous: S, formData
     });
     revalidatePath("/platform");
     return { message: t("paymentVoided") };
+  });
+}
+
+/** A credit note on an issued statement, tax included (ADR-168). */
+export async function giveCreditAction(statementId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    const note = await giveCreditNote(await requireOperator(), statementId, {
+      amount: v.amount,
+      reason: v.reason,
+    });
+    revalidatePath("/platform");
+    return { message: t("creditGiven", { number: note.number }) };
   });
 }

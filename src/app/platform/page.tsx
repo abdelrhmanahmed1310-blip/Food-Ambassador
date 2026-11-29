@@ -17,6 +17,7 @@ import {
   assignPlanAction,
   generateStatementsAction,
   issueStatementAction,
+  giveCreditAction,
   recordPaymentAction,
   savePlanAction,
   setTaxAction,
@@ -329,6 +330,7 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                     <p className="ltr-value tabular-nums">
                       {t("paidLine", {
                         paid: s.position.paid,
+                        credited: s.position.credited,
                         balance: s.position.balance,
                         currency: s.currency,
                       })}
@@ -370,7 +372,37 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                         ))}
                       </ul>
                     ) : null}
-                    {s.position.status !== "PAID" ? (
+                    {s.creditNotes.length ? (
+                      <ul className="divide-border divide-y" data-testid="credit-notes">
+                        {s.creditNotes.map((c) => (
+                          <li key={c.id} className="py-1">
+                            <span className="ltr-value tabular-nums">
+                              {c.number} · {c.amount.toString()} {s.currency}
+                            </span>{" "}
+                            · {c.reason} · {c.issuedBy}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {s.position.balance !== "0.00" ? (
+                      <ActionForm
+                        action={giveCreditAction.bind(null, s.id)}
+                        submitLabel={t("giveCredit")}
+                        pendingLabel={t("saving")}
+                        submitVariant="secondary"
+                        className="flex flex-wrap items-end gap-2"
+                      >
+                        <TextField
+                          name="amount"
+                          label={t("creditAmount")}
+                          inputMode="decimal"
+                          dir="ltr"
+                          required
+                        />
+                        <TextField name="reason" label={t("creditReason")} required />
+                      </ActionForm>
+                    ) : null}
+                    {s.position.balance !== "0.00" ? (
                       <ActionForm
                         action={recordPaymentAction.bind(null, s.id)}
                         submitLabel={t("recordPayment")}

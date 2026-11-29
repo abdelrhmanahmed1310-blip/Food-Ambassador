@@ -113,7 +113,11 @@ export default async function UsagePage({
                                 : t(`payStatus.${st.position.status}`)}
                             </Badge>
                             <div className="ltr-value text-xs tabular-nums">
-                              {t("paid")} {st.position.paid} · {t("balance")} {st.position.balance}
+                              {t("paid")} {st.position.paid}
+                              {st.position.credited !== "0.00"
+                                ? ` · ${t("credited")} ${st.position.credited}`
+                                : ""}{" "}
+                              · {t("balance")} {st.position.balance}
                               {st.dueOn
                                 ? ` · ${t("dueOn")} ${st.dueOn.toISOString().slice(0, 10)}`
                                 : ""}
@@ -127,6 +131,26 @@ export default async function UsagePage({
                   ))}
                 </tbody>
               </Table>
+            ) : null}
+            {billing.statements.some((st) => st.creditNotes.length) ? (
+              <div>
+                <h3 className="mb-1 font-medium">{t("creditNotesTitle")}</h3>
+                <ul className="space-y-1" data-testid="credit-notes">
+                  {billing.statements.flatMap((st) =>
+                    st.creditNotes.map((c) => (
+                      <li key={c.id}>
+                        <span className="ltr-value tabular-nums">
+                          {c.number} · {st.month} · {c.amount.toString()} {st.currency}
+                        </span>
+                        {c.taxAmount.toString() !== "0"
+                          ? ` (${t("creditTax", { tax: c.taxAmount.toString() })})`
+                          : ""}{" "}
+                        · {c.reason}
+                      </li>
+                    )),
+                  )}
+                </ul>
+              </div>
             ) : null}
             {billing.statements.some((st) => st.payments.length) ? (
               <div>

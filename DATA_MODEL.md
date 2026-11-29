@@ -1779,6 +1779,17 @@ Migration `20270212090000_billing_tax_payments`.
   statement; never deleted; only ever changed to void it, once. Written by
   the platform; row-level security, the organization reads its own.
 
+### Credit notes on statements (ADR-168)
+
+Migration `20270213090000_billing_credit_notes`.
+
+- **billing_credit_notes**: organization, statement (composite FK),
+  `number` (unique, CK CN-YYYY-NNNN), `amount` tax included (CK > 0),
+  `tax_amount` (CK 0 ≤ tax ≤ amount), `reason` (CK not blank),
+  `issued_by` (operator email), `issued_at`. Trigger: only on an issued
+  statement; never changed or removed. Written by the platform; row-level
+  security, the organization reads its own.
+
 ### Global search (F2b, ADR-088)
 
 Migration `20261217090000_f2b_search`: extension `pg_trgm`; GIN trigram

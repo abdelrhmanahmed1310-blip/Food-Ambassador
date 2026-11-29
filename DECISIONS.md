@@ -5127,7 +5127,7 @@ preset: like prices, both come from the operator.
   payments (not who recorded them) under Settings → Usage & limits.
 - **Not yet.** Collecting payment through a provider (card or online), a
   tax invoice with the platform's seller details, payment reminders (built
-  in ADR-167), credit notes on issued statements.
+  in ADR-167), credit notes on issued statements (built in ADR-168).
 
 ### ADR-167 AgaaS: statement notifications and overdue reminders — Accepted (built)
 
@@ -5146,6 +5146,31 @@ person like other notifications.
   (`billing.overdue`) checks, in each organization's time zone.
 - A notification that fails is logged and never undoes the operator's
   action. Nothing is sent outside the app (no email provider yet, Q-10).
+
+### ADR-168 AgaaS: credit notes on issued statements — Accepted (built)
+
+Decision (2026-11-29): an issued statement stays fixed (ADR-147); to
+reduce what an organization owes, the platform operator gives a credit
+note against it.
+
+- **Amount and reason.** Tax included, at the statement's own tax percent;
+  the tax part (amount × p ÷ (100 + p), rounded half up to the cent) is
+  kept with it. A reason is required.
+- **Never more than is still due** (total − credit notes − payments not
+  voided). So there are no refunds and no credit balances: a statement
+  already paid in full cannot be credited. Refunds wait for payment
+  collection through a provider.
+- **Numbering.** CN-YYYY-NNNN across the platform, one after another
+  within the year (serialized with a lock).
+- **Fixed.** Given only on an issued statement and never changed or
+  removed (database trigger). Written by the platform; row-level security,
+  the organization reads its own.
+- **Effect.** The balance goes down by the credit. A statement cleared by
+  credit notes alone is CREDITED; with any payment, PAID. Overdue
+  reminders (ADR-167) stop when nothing is due.
+- **Who sees what.** The operator console lists the credit notes with who
+  gave them. Settings managers see the number, amount, tax part and reason
+  under Settings → Usage & limits, and are notified (STATEMENT_CREDIT).
 
 ## Business assumptions (recorded, not invented rules)
 

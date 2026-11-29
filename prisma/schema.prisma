@@ -335,6 +335,7 @@ model Organization {
   usageDaily                   UsageDaily[]
   billingStatements            BillingStatement[]
   billingPayments              BillingPayment[]
+  billingCreditNotes           BillingCreditNote[]
   agentInvestigations          AgentInvestigation[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -9532,6 +9533,7 @@ model BillingStatement {
 
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   payments     BillingPayment[]
+  creditNotes  BillingCreditNote[]
 
   @@unique([organizationId, month])
   @@unique([organizationId, id])
@@ -9560,6 +9562,27 @@ model BillingPayment {
 
   @@index([organizationId, statementId])
   @@map("billing_payments")
+}
+
+/// A credit the platform operator gave on an issued statement, tax included (ADR-168). Fixed once made.
+model BillingCreditNote {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  statementId    String   @map("statement_id") @db.Uuid
+  /// CN-YYYY-NNNN, numbered across the platform per year.
+  number         String   @unique
+  /// Including tax at the statement's percent.
+  amount         Decimal  @db.Decimal(19, 4)
+  taxAmount      Decimal  @default(0) @map("tax_amount") @db.Decimal(19, 4)
+  reason         String
+  issuedBy       String   @map("issued_by")
+  issuedAt       DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  statement    BillingStatement @relation(fields: [organizationId, statementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, statementId])
+  @@map("billing_credit_notes")
 }
 
 // ─── Claude investigates agent findings (ADR-148) ───

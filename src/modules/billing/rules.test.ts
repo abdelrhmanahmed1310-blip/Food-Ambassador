@@ -4,6 +4,7 @@ import {
   crossedThreshold,
   isListedEmail,
   overdueWeek,
+  taxInCredit,
   paymentPosition,
   planSchema,
   taxSchema,
@@ -117,13 +118,20 @@ describe("tax and payments (ADR-166)", () => {
     const pay = (amount: string, voided = false) => ({ amount, voided });
     expect(paymentPosition("100", [], "2026-12-15", "2026-12-01")).toEqual({
       paid: "0.00",
+      credited: "0.00",
       balance: "100.00",
       status: "UNPAID",
       overdue: false,
     });
     expect(
       paymentPosition("100", [pay("40"), pay("60", true)], "2026-12-15", "2026-12-16"),
-    ).toEqual({ paid: "40.00", balance: "60.00", status: "PART_PAID", overdue: true });
+    ).toEqual({
+      paid: "40.00",
+      credited: "0.00",
+      balance: "60.00",
+      status: "PART_PAID",
+      overdue: true,
+    });
     expect(paymentPosition("100", [pay("100")], "2026-12-15", "2026-12-16")).toMatchObject({
       status: "PAID",
       overdue: false,
@@ -139,5 +147,30 @@ describe("overdueWeek (ADR-167)", () => {
     expect(overdueWeek("2026-12-15", "2026-12-22")).toBe(0);
     expect(overdueWeek("2026-12-15", "2026-12-23")).toBe(1);
     expect(overdueWeek("2026-12-15", "2027-01-13")).toBe(4);
+  });
+});
+
+describe("credit notes (ADR-168)", () => {
+  it("lowers the balance; a statement cleared by credit alone is CREDITED", () => {
+    const pay = (amount: string) => ({ amount, voided: false });
+    expect(paymentPosition("115", [pay("50")], "2026-12-15", "2026-12-16", "15")).toEqual({
+      paid: "50.00",
+      credited: "15.00",
+      balance: "50.00",
+      status: "PART_PAID",
+      overdue: true,
+    });
+    expect(paymentPosition("115", [], null, "2026-12-16", "115")).toMatchObject({
+      status: "CREDITED",
+      balance: "0.00",
+      overdue: false,
+    });
+    expect(paymentPosition("115", [pay("15")], null, "2026-12-16", "100").status).toBe("PAID");
+    expect(paymentPosition("115", [], null, "2026-12-16", "15").status).toBe("UNPAID");
+  });
+  it("takes the tax part out of a credit at the statement's percent", () => {
+    expect(taxInCredit("115", "15.0000")).toBe("15.00");
+    expect(taxInCredit("10", "15")).toBe("1.30");
+    expect(taxInCredit("10", null)).toBe("0.00");
   });
 });

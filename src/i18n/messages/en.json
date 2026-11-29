@@ -4750,7 +4750,8 @@
       "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents; {waiting} waiting for you",
       "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
-      "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due"
+      "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
+      "STATEMENT_CREDIT": "Credit note {number} of {amount} {currency} on the {month} statement; still due {balance} {currency}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4773,7 +4774,8 @@
       "AGENT_WEEKLY_DIGEST": "Weekly agent summary",
       "STATEMENT_ISSUED": "Statements issued",
       "STATEMENT_PAYMENT": "Payments on statements",
-      "STATEMENT_OVERDUE": "Overdue statements"
+      "STATEMENT_OVERDUE": "Overdue statements",
+      "STATEMENT_CREDIT": "Credit notes on statements"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -8629,7 +8631,8 @@
     "payStatus": {
       "PAID": "Paid",
       "PART_PAID": "Part paid",
-      "UNPAID": "Unpaid"
+      "UNPAID": "Unpaid",
+      "CREDITED": "Credited"
     },
     "paymentsTitle": "Payments received",
     "paymentLine": "{date} · {amount} {currency} · {method}",
@@ -8639,7 +8642,10 @@
       "CASH": "Cash",
       "OTHER": "Other"
     },
-    "voided": "voided: {reason}"
+    "voided": "voided: {reason}",
+    "credited": "Credited",
+    "creditNotesTitle": "Credit notes",
+    "creditTax": "of which tax {tax}"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -8709,13 +8715,14 @@
     "subtotalLine": "Subtotal {amount} {currency}",
     "noTax": "no tax",
     "totalLine": "Total {amount} {currency}",
-    "paidLine": "Paid {paid}, still due {balance} {currency}",
+    "paidLine": "Paid {paid}, credited {credited}, still due {balance} {currency}",
     "dueLine": "due {date}",
     "overdue": "Overdue",
     "payStatus": {
       "PAID": "Paid",
       "PART_PAID": "Part paid",
-      "UNPAID": "Unpaid"
+      "UNPAID": "Unpaid",
+      "CREDITED": "Credited"
     },
     "methods": {
       "BANK_TRANSFER": "Bank transfer",
@@ -8731,6 +8738,10 @@
     "voidPayment": "Void",
     "voidReason": "Why void it",
     "paymentVoided": "Payment voided.",
-    "voidedBecause": "Voided: {reason}"
+    "voidedBecause": "Voided: {reason}",
+    "giveCredit": "Give credit note",
+    "creditAmount": "Credit (tax included)",
+    "creditReason": "Reason",
+    "creditGiven": "Credit note {number} given."
   }
 }

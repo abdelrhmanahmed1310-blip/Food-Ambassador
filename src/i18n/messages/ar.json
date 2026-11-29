@@ -4750,7 +4750,8 @@
       "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء؛ {waiting} بانتظارك",
       "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
-      "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}"
+      "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
+      "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4773,7 +4774,8 @@
       "AGENT_WEEKLY_DIGEST": "ملخص الوكلاء الأسبوعي",
       "STATEMENT_ISSUED": "الكشوف الصادرة",
       "STATEMENT_PAYMENT": "الدفعات على الكشوف",
-      "STATEMENT_OVERDUE": "الكشوف المتأخرة"
+      "STATEMENT_OVERDUE": "الكشوف المتأخرة",
+      "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -8629,7 +8631,8 @@
     "payStatus": {
       "PAID": "مدفوع",
       "PART_PAID": "مدفوع جزئيًا",
-      "UNPAID": "غير مدفوع"
+      "UNPAID": "غير مدفوع",
+      "CREDITED": "مخصوم بإشعار دائن"
     },
     "paymentsTitle": "الدفعات المستلمة",
     "paymentLine": "{date} · {amount} {currency} · {method}",
@@ -8639,7 +8642,10 @@
       "CASH": "نقدًا",
       "OTHER": "أخرى"
     },
-    "voided": "ملغاة: {reason}"
+    "voided": "ملغاة: {reason}",
+    "credited": "المخصوم بإشعار دائن",
+    "creditNotesTitle": "الإشعارات الدائنة",
+    "creditTax": "منها ضريبة {tax}"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -8709,13 +8715,14 @@
     "subtotalLine": "المجموع قبل الضريبة {amount} {currency}",
     "noTax": "بلا ضريبة",
     "totalLine": "الإجمالي {amount} {currency}",
-    "paidLine": "المدفوع {paid}، والمتبقي {balance} {currency}",
+    "paidLine": "المدفوع {paid}، والمخصوم {credited}، والمتبقي {balance} {currency}",
     "dueLine": "يستحق في {date}",
     "overdue": "متأخر",
     "payStatus": {
       "PAID": "مدفوع",
       "PART_PAID": "مدفوع جزئيًا",
-      "UNPAID": "غير مدفوع"
+      "UNPAID": "غير مدفوع",
+      "CREDITED": "مخصوم بإشعار دائن"
     },
     "methods": {
       "BANK_TRANSFER": "تحويل بنكي",
@@ -8731,6 +8738,10 @@
     "voidPayment": "إلغاء",
     "voidReason": "سبب الإلغاء",
     "paymentVoided": "أُلغيت الدفعة.",
-    "voidedBecause": "ملغاة: {reason}"
+    "voidedBecause": "ملغاة: {reason}",
+    "giveCredit": "أصدر إشعارًا دائنًا",
+    "creditAmount": "المبلغ الدائن (شامل الضريبة)",
+    "creditReason": "السبب",
+    "creditGiven": "صدر الإشعار الدائن {number}."
   }
 }
