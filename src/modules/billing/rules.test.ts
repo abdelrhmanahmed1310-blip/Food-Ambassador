@@ -3,6 +3,7 @@ import {
   computeStatement,
   crossedThreshold,
   isListedEmail,
+  overdueWeek,
   paymentPosition,
   planSchema,
   taxSchema,
@@ -129,5 +130,14 @@ describe("tax and payments (ADR-166)", () => {
     });
     expect(paymentPosition("0", [], null, "2026-12-16").status).toBe("PAID");
     expect(paymentPosition("10", [], null, "2030-01-01").overdue).toBe(false);
+  });
+});
+
+describe("overdueWeek (ADR-167)", () => {
+  it("counts weeks from the day after the due date", () => {
+    expect(overdueWeek("2026-12-15", "2026-12-16")).toBe(0);
+    expect(overdueWeek("2026-12-15", "2026-12-22")).toBe(0);
+    expect(overdueWeek("2026-12-15", "2026-12-23")).toBe(1);
+    expect(overdueWeek("2026-12-15", "2027-01-13")).toBe(4);
   });
 });

@@ -9,6 +9,7 @@ import { withSystemTx } from "@/server/db/transactions";
 import { getEnv } from "@/server/env";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { logger } from "@/server/logger";
+import { notifyStatementIssued, notifyStatementPayment } from "./service";
 import {
   computeStatement,
   isListedEmail,
@@ -63,6 +64,15 @@ export async function requireOperator(): Promise<PlatformOperator> {
 
 const log = (op: PlatformOperator, action: string, fields: Record<string, unknown>) =>
   logger.info(`platform.${action}`, { operator: op.id, ...fields });
+
+/** Tell the organization (ADR-167); a failed notification never undoes the operator's work. */
+async function tell(what: string, send: () => Promise<unknown>) {
+  try {
+    await send();
+  } catch (error) {
+    logger.warn(`platform.notify_failed`, { what, error: String(error) });
+  }
+}
 
 // ─── Plans ───
 
@@ -352,6 +362,7 @@ export async function issueStatement(op: PlatformOperator, statementId: string, 
     });
   });
   log(op, "statement_issued", { statementId, dueOn });
+  await tell("statement_issued", () => notifyStatementIssued(statementId));
 }
 
 // ─── Payments (ADR-166) ───
@@ -397,6 +408,7 @@ export async function recordPayment(op: PlatformOperator, statementId: string, r
     });
   });
   log(op, "payment_recorded", { statementId, paymentId: payment.id, amount: p.amount });
+  await tell("payment_recorded", () => notifyStatementPayment(payment.id));
   return payment;
 }
 
@@ -418,4 +430,5 @@ export async function voidPayment(op: PlatformOperator, paymentId: string, raw: 
     }
   });
   log(op, "payment_voided", { paymentId });
+  await tell("payment_voided", () => notifyStatementPayment(paymentId));
 }

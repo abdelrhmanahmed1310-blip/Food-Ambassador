@@ -4747,7 +4747,10 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} other {نفّذ الوكلاء # إجراءات}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} other {سينفّذ الوكلاء # إجراءات}} خلال {hours} ساعة ما لم يُوقَف}}",
       "USAGE_LIMIT_NEAR": "تجاوز الاستخدام 80% من أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
       "USAGE_LIMIT_REACHED": "بلغ الاستخدام أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
-      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء؛ {waiting} بانتظارك"
+      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء؛ {waiting} بانتظارك",
+      "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
+      "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
+      "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4767,7 +4770,10 @@
       "AGENT_ACTIONS": "إجراءات ينفّذها الوكلاء ضمن حدودهم",
       "USAGE_LIMIT_NEAR": "اقتراب الاستخدام من حد",
       "USAGE_LIMIT_REACHED": "بلوغ حد الاستخدام",
-      "AGENT_WEEKLY_DIGEST": "ملخص الوكلاء الأسبوعي"
+      "AGENT_WEEKLY_DIGEST": "ملخص الوكلاء الأسبوعي",
+      "STATEMENT_ISSUED": "الكشوف الصادرة",
+      "STATEMENT_PAYMENT": "الدفعات على الكشوف",
+      "STATEMENT_OVERDUE": "الكشوف المتأخرة"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",

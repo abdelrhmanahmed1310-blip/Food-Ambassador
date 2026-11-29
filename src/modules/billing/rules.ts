@@ -200,3 +200,9 @@ export function paymentPosition(
     overdue: status !== "PAID" && dueOn !== null && dueOn < today,
   };
 }
+
+/** Which overdue week it is (0 the first week after the due date), for one reminder a week. */
+export function overdueWeek(dueOn: string, today: string): number {
+  const days = Math.round((Date.parse(today) - Date.parse(dueOn)) / 86_400_000);
+  return Math.max(Math.floor((days - 1) / 7), 0);
+}

@@ -2,7 +2,7 @@ import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import { dueAgents, executeDueActions, runScheduledAgent } from "@/modules/agents/service";
 import { generateStatementsFor } from "@/modules/billing/platform";
-import { warnUsageLimits } from "@/modules/billing/service";
+import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/service";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -154,6 +154,8 @@ const HANDLERS = {
   "billing.statements": async (payload) => ({
     made: (await generateStatementsFor(String(payload.month), null)).made,
   }),
+  // Reminders of statements unpaid after their due date (ADR-167), once a week.
+  "billing.overdue": async () => remindOverdueStatements(),
 } satisfies Record<string, Handler>;
 export type JobKind = keyof typeof HANDLERS;
 export const JOB_KINDS = Object.keys(HANDLERS) as JobKind[];
@@ -183,6 +185,11 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "usage.warn",
       dedupeKey: `usage.warn:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "billing.overdue",
+      dedupeKey: `billing.overdue:${now.toISOString().slice(0, 13)}`,
       maxAttempts: 1,
     });
     if (now.getUTCDate() === 1) {

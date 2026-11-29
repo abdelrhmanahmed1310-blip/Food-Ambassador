@@ -16,7 +16,7 @@ import {
   voidPayment,
   type PlatformOperator,
 } from "./platform";
-import { myBilling, warnUsageLimits } from "./service";
+import { myBilling, remindOverdueStatements, warnUsageLimits } from "./service";
 
 /** Plans and prices from the platform operator, statements and limit warnings (ADR-147). */
 
@@ -167,7 +167,46 @@ describe("plans and statements (ADR-147)", () => {
     await expect(
       getDb().billingPayment.update({ where: { id: first.id }, data: { amount: "1" } }),
     ).rejects.toThrow();
+    // The organization's settings managers were told (ADR-167).
+    const notes = await getDb().notification.findMany({
+      where: { organizationId: other.organizationId, kind: { startsWith: "STATEMENT_" } },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(notes.map((n) => [n.kind, (n.params as { voided?: number }).voided ?? null])).toEqual([
+      ["STATEMENT_ISSUED", null],
+      ["STATEMENT_PAYMENT", 0],
+      ["STATEMENT_PAYMENT", 1],
+      ["STATEMENT_PAYMENT", 0],
+    ]);
+    expect(notes[0].params).toMatchObject({ month: m, total: "115.00", due: "2099-12-31" });
+    expect(notes.every((n) => n.link === "/settings/usage")).toBe(true);
     await assignPlan(op, other.organizationId, null);
+  });
+
+  it("reminds of an unpaid statement after its due date, once a week (ADR-167)", async () => {
+    const m = "2026-03";
+    await generateStatements(op, m);
+    const s = (await listStatements(op, m)).find((x) => x.organizationId === ctx.organizationId)!;
+    await issueStatement(op, s.id, { dueOn: "2099-06-30" });
+    const overdue = () =>
+      getDb().notification.count({
+        where: { organizationId: ctx.organizationId, kind: "STATEMENT_OVERDUE", entityId: s.id },
+      });
+    await remindOverdueStatements(new Date("2099-06-30T12:00:00Z"));
+    expect(await overdue()).toBe(0);
+    await remindOverdueStatements(new Date("2099-07-01T12:00:00Z"));
+    await remindOverdueStatements(new Date("2099-07-05T12:00:00Z"));
+    expect(await overdue()).toBe(1);
+    await remindOverdueStatements(new Date("2099-07-08T12:00:00Z"));
+    expect(await overdue()).toBe(2);
+    // Paid: no more reminders.
+    await recordPayment(op, s.id, {
+      amount: s.total.toString(),
+      paidOn: businessDate(ctx.timeZone),
+      method: "BANK_TRANSFER",
+    });
+    await remindOverdueStatements(new Date("2099-07-20T12:00:00Z"));
+    expect(await overdue()).toBe(2);
   });
 
   it("warns settings managers once at 80 % and once at the limit", async () => {

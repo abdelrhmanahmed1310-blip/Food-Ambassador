@@ -5126,8 +5126,26 @@ preset: like prices, both come from the operator.
   see the subtotal, tax, total, payment status, balance, due date and the
   payments (not who recorded them) under Settings → Usage & limits.
 - **Not yet.** Collecting payment through a provider (card or online), a
-  tax invoice with the platform's seller details, payment reminders,
-  credit notes on issued statements.
+  tax invoice with the platform's seller details, payment reminders (built
+  in ADR-167), credit notes on issued statements.
+
+### ADR-167 AgaaS: statement notifications and overdue reminders — Accepted (built)
+
+Decision (2026-11-29): the organization's settings managers are told about
+their statements in the app, through the notification service (ADR-087),
+with a link to Settings → Usage & limits. Each can be switched off per
+person like other notifications.
+
+- **STATEMENT_ISSUED** when the operator issues a statement: the month,
+  the total and the due date, if any.
+- **STATEMENT_PAYMENT** when the operator records a payment, or voids one:
+  the amount and what is still due.
+- **STATEMENT_OVERDUE** for an issued statement unpaid after its due date:
+  the day after it passes, then once a week (one notification per week
+  overdue, through the dedupe key) until it is paid. An hourly job
+  (`billing.overdue`) checks, in each organization's time zone.
+- A notification that fails is logged and never undoes the operator's
+  action. Nothing is sent outside the app (no email provider yet, Q-10).
 
 ## Business assumptions (recorded, not invented rules)
 

@@ -8,7 +8,8 @@ import type { LimitKey } from "@/modules/usage/rules";
 import { limitWindow } from "@/modules/usage/rules";
 import { businessDate } from "@/modules/inventory/rules";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
-import { crossedThreshold, paymentPosition, type StatementLine } from "./rules";
+import type { NewNotification } from "@/modules/notifications/service";
+import { crossedThreshold, overdueWeek, paymentPosition, type StatementLine } from "./rules";
 
 /**
  * The organization's side of billing (DECISIONS.md ADR-147): its plan and
@@ -103,6 +104,99 @@ export async function warnUsageLimits() {
         return users.length ? 1 : 0;
       });
     }
+  }
+  return { sent };
+}
+
+// ─── Statement notifications (ADR-167) ───
+
+/** Tell the organization's settings managers about its statement. */
+async function notifySettingsManagers(organizationId: string, n: NewNotification) {
+  return withTenantTx(organizationId, async (tx) => {
+    const users = (await membersWithGrantsInTx(tx, organizationId))
+      .filter((m) => hasPermission(m.grants, "org.settings.manage"))
+      .map((m) => m.userId);
+    return notifyInTx(tx, organizationId, users, { link: "/settings/usage", ...n });
+  });
+}
+
+/** A statement was issued: what it comes to and when it is due. */
+export async function notifyStatementIssued(statementId: string) {
+  const s = await withSystemTx((tx) =>
+    tx.billingStatement.findUniqueOrThrow({ where: { id: statementId } }),
+  );
+  return notifySettingsManagers(s.organizationId, {
+    kind: "STATEMENT_ISSUED",
+    params: {
+      month: s.month,
+      total: s.total.toFixed(2),
+      currency: s.currency,
+      due: s.dueOn ? s.dueOn.toISOString().slice(0, 10) : "none",
+    },
+    entityType: "billing_statement",
+    entityId: s.id,
+    dedupeKey: `statement-issued:${s.id}`,
+  });
+}
+
+/** A payment was recorded or voided: what was received and what is still due. */
+export async function notifyStatementPayment(paymentId: string) {
+  const p = await withSystemTx((tx) =>
+    tx.billingPayment.findUniqueOrThrow({
+      where: { id: paymentId },
+      include: { statement: { include: { payments: true } } },
+    }),
+  );
+  const position = paymentPosition(
+    p.statement.total.toString(),
+    p.statement.payments.map((x) => ({ amount: x.amount.toString(), voided: x.voidedAt !== null })),
+    null,
+    "",
+  );
+  return notifySettingsManagers(p.organizationId, {
+    kind: "STATEMENT_PAYMENT",
+    params: {
+      month: p.statement.month,
+      amount: p.amount.toFixed(2),
+      currency: p.statement.currency,
+      balance: position.balance,
+      voided: p.voidedAt ? 1 : 0,
+    },
+    entityType: "billing_statement",
+    entityId: p.statementId,
+    dedupeKey: `statement-payment:${p.id}:${p.voidedAt ? "void" : "paid"}`,
+  });
+}
+
+/**
+ * For the job runner: remind settings managers of issued statements still
+ * unpaid after their due date — when it passes, then once a week.
+ */
+export async function remindOverdueStatements(now = new Date()) {
+  const rows = await withSystemTx((tx) =>
+    tx.billingStatement.findMany({
+      where: { status: "ISSUED", dueOn: { not: null }, organization: { status: "ACTIVE" } },
+      include: { payments: true, organization: { select: { timeZone: true } } },
+    }),
+  );
+  let sent = 0;
+  for (const s of rows) {
+    const today = businessDate(s.organization.timeZone, now);
+    const due = s.dueOn!.toISOString().slice(0, 10);
+    const position = paymentPosition(
+      s.total.toString(),
+      s.payments.map((x) => ({ amount: x.amount.toString(), voided: x.voidedAt !== null })),
+      due,
+      today,
+    );
+    if (!position.overdue) continue;
+    sent += await notifySettingsManagers(s.organizationId, {
+      kind: "STATEMENT_OVERDUE",
+      params: { month: s.month, balance: position.balance, currency: s.currency, due },
+      entityType: "billing_statement",
+      entityId: s.id,
+      dedupeKey: `statement-overdue:${s.id}:${overdueWeek(due, today)}`,
+    });
   }
   return { sent };
 }

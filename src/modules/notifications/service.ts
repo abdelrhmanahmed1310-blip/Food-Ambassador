@@ -33,6 +33,9 @@ export const NOTIFICATION_KINDS = [
   "AGENT_WEEKLY_DIGEST",
   "USAGE_LIMIT_NEAR",
   "USAGE_LIMIT_REACHED",
+  "STATEMENT_ISSUED",
+  "STATEMENT_PAYMENT",
+  "STATEMENT_OVERDUE",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
