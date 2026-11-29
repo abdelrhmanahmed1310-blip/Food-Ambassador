@@ -163,6 +163,27 @@ describe("actionsWithinLimits (ADR-145)", () => {
         { baseCurrency: "SAR", actedToday: d("0") },
       ),
     ).toEqual([0, 3, 4]);
+    // A warehouse's cap applies on top (ADR-174): within both, or it waits.
+    const W1 = "00000000-0000-7000-8000-0000000000f1";
+    const capped = readSettings("REPLENISHMENT", {
+      maxOrderAmount: "1000",
+      maxDailyAmount: "100000",
+      supplierLimits: [{ supplierId: A, maxOrderAmount: "3000" }],
+      warehouseLimits: [{ warehouseId: W1, maxOrderAmount: "2000" }],
+    });
+    expect(
+      actionsWithinLimits(
+        "REPLENISHMENT",
+        capped,
+        [
+          { ...order(0, "2500", A), warehouseId: W1 },
+          { ...order(1, "1500", A), warehouseId: W1 },
+          { ...order(2, "2500", A), warehouseId: null },
+          { ...order(3, "900"), warehouseId: W1 },
+        ],
+        { baseCurrency: "SAR", actedToday: d("0") },
+      ),
+    ).toEqual([1, 2, 3]);
     // The same supplier twice is not a valid setting.
     expect(
       readSettings("REPLENISHMENT", {

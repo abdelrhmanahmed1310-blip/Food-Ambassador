@@ -42,6 +42,12 @@ export async function saveAgentAction(
           ? [{ supplierId: k.slice("supplierLimit_".length), maxOrderAmount: String(val).trim() }]
           : [],
       ),
+      // A per-order cap per warehouse; empty for none (ADR-174).
+      warehouseLimits: [...formData.entries()].flatMap(([k, val]) =>
+        k.startsWith("warehouseLimit_") && String(val).trim() !== ""
+          ? [{ warehouseId: k.slice("warehouseLimit_".length), maxOrderAmount: String(val).trim() }]
+          : [],
+      ),
       holdHours: v("holdHours") || "4",
     }),
     DAILY_CLOSE: () => ({

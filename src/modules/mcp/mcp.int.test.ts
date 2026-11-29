@@ -463,6 +463,17 @@ describe("MCP server (ADR-143)", () => {
       settings: { supplierLimits: [{ supplier: "NOPE", maxOrderAmount: "1" }] },
     });
     expect(unknownSupplier.result?.content[0].text).toBe("Unknown supplier: NOPE");
+    // And warehouse caps by warehouse code (ADR-174).
+    const caps = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }] },
+    });
+    expect(
+      (caps.result?.structuredContent as { settings: Record<string, unknown> }).settings,
+    ).toMatchObject({
+      warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }],
+      supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }],
+    });
   });
 
   it("runs an agent, stops a scheduled action and pauses all actions (ADR-163)", async () => {

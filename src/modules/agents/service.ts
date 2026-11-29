@@ -398,7 +398,12 @@ export async function runAgent(
               : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
-    const saved: Array<{ id: string; kind: string; detail: Prisma.JsonValue }> = [];
+    const saved: Array<{
+      id: string;
+      kind: string;
+      detail: Prisma.JsonValue;
+      warehouseId: string | null;
+    }> = [];
     await withTenantTx(organizationId, async (tx) => {
       // Suggestions replace the last run's open ones for the same warehouse (drafts count as on order).
       const suggestWarehouses = result.proposals.flatMap((p) =>
@@ -491,7 +496,7 @@ export async function runAgent(
               entityType: p.entityType ?? null,
               entityId: p.entityId ?? null,
             },
-            select: { id: true, kind: true, detail: true },
+            select: { id: true, kind: true, detail: true, warehouseId: true },
           }),
         );
       await tx.agentRun.update({
@@ -1135,7 +1140,12 @@ async function scheduleActions(
   ctx: TenantContext,
   agent: { id: string; settings: Prisma.JsonValue },
   kind: AgentKindCode,
-  saved: ReadonlyArray<{ id: string; kind: string; detail: Prisma.JsonValue }>,
+  saved: ReadonlyArray<{
+    id: string;
+    kind: string;
+    detail: Prisma.JsonValue;
+    warehouseId: string | null;
+  }>,
 ) {
   const org = ctx.organizationId;
   if (await actionsPaused(org)) return;
@@ -1161,7 +1171,12 @@ async function scheduleActions(
   const picked = actionsWithinLimits(
     kind,
     settings,
-    saved.map((p, index) => ({ index, kind: p.kind, detail: p.detail as Record<string, unknown> })),
+    saved.map((p, index) => ({
+      index,
+      kind: p.kind,
+      detail: p.detail as Record<string, unknown>,
+      warehouseId: p.warehouseId,
+    })),
     { baseCurrency: ctx.baseCurrency, actedToday },
   ).map((i) => saved[i]);
   // The organization's monthly limit on agent actions (ADR-146), counting what is already scheduled.

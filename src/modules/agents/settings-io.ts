@@ -22,11 +22,13 @@ export async function agentSettingsView(ctx: TenantContext) {
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
   const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
   return agents.map((a) => {
-    const { warehouseIds, branchIds, supplierLimits, ...rest } = a.settings as Settings & {
-      warehouseIds?: string[];
-      branchIds?: string[];
-      supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
-    };
+    const { warehouseIds, branchIds, supplierLimits, warehouseLimits, ...rest } =
+      a.settings as Settings & {
+        warehouseIds?: string[];
+        branchIds?: string[];
+        supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
+        warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
+      };
     return {
       agent: a.kind,
       enabled: a.enabled,
@@ -43,6 +45,14 @@ export async function agentSettingsView(ctx: TenantContext) {
               supplierLimits: supplierLimits.flatMap((l) => {
                 const supplier = spCode.get(l.supplierId);
                 return supplier ? [{ supplier, maxOrderAmount: l.maxOrderAmount }] : [];
+              }),
+            }
+          : {}),
+        ...(warehouseLimits
+          ? {
+              warehouseLimits: warehouseLimits.flatMap((l) => {
+                const warehouse = whCode.get(l.warehouseId);
+                return warehouse ? [{ warehouse, maxOrderAmount: l.maxOrderAmount }] : [];
               }),
             }
           : {}),
@@ -93,7 +103,16 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       return hit.id;
     });
   };
-  const { warehouses, branches, supplierLimits, ...plain } = given;
+  const { warehouses, branches, supplierLimits, warehouseLimits, ...plain } = given;
+  const warehouseLimitsByCode = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "warehouseLimits must be a list");
+    return raw.map((l) => {
+      const { warehouse, maxOrderAmount } = (l ?? {}) as Record<string, unknown>;
+      const [warehouseId] = byCode(options.warehouses, [warehouse], "warehouse");
+      return { warehouseId, maxOrderAmount };
+    });
+  };
   const limitsByCode = (raw: unknown) => {
     if (!Array.isArray(raw))
       throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "supplierLimits must be a list");
@@ -111,6 +130,9 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       : {}),
     ...(branches !== undefined ? { branchIds: byCode(options.branches, branches, "branch") } : {}),
     ...(supplierLimits !== undefined ? { supplierLimits: limitsByCode(supplierLimits) } : {}),
+    ...(warehouseLimits !== undefined
+      ? { warehouseLimits: warehouseLimitsByCode(warehouseLimits) }
+      : {}),
   };
   await updateAgent(ctx, kind, {
     enabled: patch.enabled ?? current.enabled,

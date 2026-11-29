@@ -4522,7 +4522,8 @@ same services and approval chains.
   - `organizations` gains `agent_actions_paused_at` and `_by_user_id`
     (CHECK: both or neither).
 - **Not yet.** Per-branch or per-supplier limits (per supplier built in
-  ADR-171), acting on credit requests, limits learnt from approval history.
+  ADR-171, per warehouse in ADR-174), acting on credit requests, limits
+  learnt from approval history.
 
 ### ADR-146 AgaaS: usage metering, limits and the monthly statement — Accepted (built)
 
@@ -5275,6 +5276,24 @@ Saturday or Sunday.
   week.
 - Changing the day takes effect from the next digest; weeks already sent
   are not resent.
+
+### ADR-174 AgaaS: per-warehouse caps for the replenishment agent — Accepted (built)
+
+Decision (2026-11-29): besides per-supplier amounts (ADR-171), a settings
+manager can cap what the replenishment agent submits by itself for one
+warehouse — for example a small branch store, or 0 so a warehouse's orders
+always wait for a person.
+
+- **Setting** `warehouseLimits`: up to 200 warehouses, each once, with a
+  per-order cap in the organization's currency.
+- **A cap, not a replacement.** An order must be within the supplier's
+  amount (or `maxOrderAmount`) and within its warehouse's cap, so the lower
+  applies; the daily amount still covers everything together. Warehouses
+  not listed have no cap of their own.
+- The proposal's warehouse decides (proposals already carry it).
+- **Where.** On the Agents page under the limits, each warehouse with
+  reorder rules has a field (empty for none). Over MCP (ADR-160) by
+  warehouse code: `warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }]`.
 
 ## Business assumptions (recorded, not invented rules)
 

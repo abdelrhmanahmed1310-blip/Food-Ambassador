@@ -41,6 +41,7 @@ export function AgentForm({
     maxOrderAmount?: string;
     maxDailyAmount?: string;
     supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
+    warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -88,7 +89,9 @@ export function AgentForm({
     | "proposeRecipeChanges"
     | "proposeRecipeChangesHint"
     | "supplierLimitsTitle"
-    | "supplierLimitsHint",
+    | "supplierLimitsHint"
+    | "warehouseLimitsTitle"
+    | "warehouseLimitsHint",
     string
   >;
 }) {
@@ -278,6 +281,29 @@ export function AgentForm({
                     label={s.label}
                     defaultValue={
                       defaults.supplierLimits?.find((l) => l.supplierId === s.value)
+                        ?.maxOrderAmount ?? ""
+                    }
+                    inputMode="decimal"
+                    dir="ltr"
+                  />
+                ))}
+              </div>
+            </details>
+          ) : null}
+          {kind === "REPLENISHMENT" && options.warehouses.length ? (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                {labels.warehouseLimitsTitle}
+              </summary>
+              <p className="text-muted mt-1 text-xs">{labels.warehouseLimitsHint}</p>
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                {options.warehouses.map((w) => (
+                  <TextField
+                    key={w.value}
+                    name={`warehouseLimit_${w.value}`}
+                    label={w.label}
+                    defaultValue={
+                      defaults.warehouseLimits?.find((l) => l.warehouseId === w.value)
                         ?.maxOrderAmount ?? ""
                     }
                     inputMode="decimal"

@@ -190,6 +190,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
                   supplierLimitsTitle: t("supplierLimitsTitle"),
                   supplierLimitsHint: t("supplierLimitsHint"),
+                  warehouseLimitsTitle: t("warehouseLimitsTitle"),
+                  warehouseLimitsHint: t("warehouseLimitsHint"),
                 }}
               />
               <div className="border-border border-t pt-4">

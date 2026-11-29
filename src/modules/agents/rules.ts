@@ -97,6 +97,23 @@ export const replenishmentSettings = z.object({
       error: "duplicate",
     })
     .default([]),
+  /**
+   * Per warehouse, a per-order cap on top of the supplier's or general amount
+   * (ADR-174): an order must be within both; 0 means that warehouse's orders
+   * always wait for a person.
+   */
+  warehouseLimits: z
+    .array(
+      z.object({
+        warehouseId: uuid,
+        maxOrderAmount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
+      }),
+    )
+    .max(200)
+    .refine((l) => new Set(l.map((x) => x.warehouseId)).size === l.length, {
+      error: "duplicate",
+    })
+    .default([]),
   holdHours: holdHours.default(4),
 });
 export type ReplenishmentSettings = z.infer<typeof replenishmentSettings>;
@@ -372,6 +389,8 @@ export interface ActionCandidate {
   index: number;
   kind: string;
   detail: Record<string, unknown>;
+  /** The warehouse a purchase order is for (ADR-174). */
+  warehouseId?: string | null;
 }
 
 /**
@@ -393,6 +412,9 @@ export function actionsWithinLimits(
     const bySupplier = new Map(
       (s.supplierLimits ?? []).map((l) => [l.supplierId, new Decimal(l.maxOrderAmount)]),
     );
+    const byWarehouse = new Map(
+      (s.warehouseLimits ?? []).map((l) => [l.warehouseId, new Decimal(l.maxOrderAmount)]),
+    );
     let left = new Decimal(s.maxDailyAmount).minus(context.actedToday);
     for (const c of candidates) {
       if (c.kind !== "PURCHASE_ORDER" || c.detail.currency !== context.baseCurrency) continue;
@@ -400,7 +422,10 @@ export function actionsWithinLimits(
       const total = new Decimal(c.detail.total);
       const supplierId = typeof c.detail.supplierId === "string" ? c.detail.supplierId : "";
       const perOrder = bySupplier.get(supplierId) ?? general;
+      // The warehouse's own cap applies as well (ADR-174).
+      const cap = c.warehouseId ? byWarehouse.get(c.warehouseId) : undefined;
       if (total.isZero() || total.gt(perOrder) || total.gt(left)) continue;
+      if (cap && total.gt(cap)) continue;
       left = left.minus(total);
       picked.push(c.index);
     }
