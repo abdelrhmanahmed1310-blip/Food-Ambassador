@@ -8672,7 +8672,8 @@
       "agent_approvals": "Agent proposals approved by people",
       "ai_input_tokens": "AI input tokens",
       "ai_output_tokens": "AI output tokens",
-      "mcp_calls": "MCP tool calls"
+      "mcp_calls": "MCP tool calls",
+      "agent_days_on": "Agent-days switched on"
     },
     "noPrices": "Quantities only: prices and plans are agreed outside the app. Days follow the organization's time zone.",
     "planTitle": "Plan and statements",
@@ -8770,7 +8771,8 @@
       "agent_approvals": "Agent proposals approved by people",
       "ai_input_tokens": "AI input tokens",
       "ai_output_tokens": "AI output tokens",
-      "mcp_calls": "MCP tool calls"
+      "mcp_calls": "MCP tool calls",
+      "agent_days_on": "Agent-days switched on"
     },
     "issueHint": "Once issued, a statement cannot be changed. The due date is optional.",
     "issued": "Statement issued.",

@@ -3,6 +3,7 @@ import { isoWeekday } from "@/modules/agents/digest-rules";
 import { dueAgents, executeDueActions, runScheduledAgent } from "@/modules/agents/service";
 import { generateStatementsFor } from "@/modules/billing/platform";
 import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/service";
+import { recordAgentDays } from "@/modules/usage/service";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -154,6 +155,8 @@ const HANDLERS = {
   "billing.statements": async (payload) => ({
     made: (await generateStatementsFor(String(payload.month), null)).made,
   }),
+  // One agent-day for each agent switched on, once a day (ADR-179).
+  "usage.agentDays": async (payload) => recordAgentDays(String(payload.organizationId)),
   // Reminders of statements unpaid after their due date (ADR-167), once a week.
   "billing.overdue": async () => remindOverdueStatements(),
 } satisfies Record<string, Handler>;
@@ -255,6 +258,14 @@ export async function scheduleRecurringJobs(now = new Date()) {
     });
     for (const o of orgs) {
       const local = localDateHour(now, o.timeZone);
+      // Agent-days are counted once a day, from the first hour (ADR-179).
+      added += await enqueueJobInTx(tx, {
+        organizationId: o.id,
+        kind: "usage.agentDays",
+        payload: { organizationId: o.id },
+        dedupeKey: `usage.agentDays:${o.id}:${local.date}`,
+        maxAttempts: 1,
+      });
       if (local.hour < DIGEST_HOUR) continue;
       added += await enqueueJobInTx(tx, {
         organizationId: o.id,

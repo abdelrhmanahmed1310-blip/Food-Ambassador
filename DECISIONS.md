@@ -5423,6 +5423,26 @@ agent changes no shift.
 - **Schema.** Agent kind `LABOUR_SALES`; proposal kind `ROSTER_REVIEW`
   added to the check (migration `20270217090000_labour_sales_agent`).
 
+### ADR-179 AgaaS: billing per agent switched on — Accepted (built)
+
+Decision (2026-11-29, with the product owner): plans can charge for each
+agent an organization has switched on, prorated by the days it was on —
+the "billing by agent" of ADR-140. Charging by outcome was already
+possible: plans price proposals approved (`agent.approvals`) and actions
+agents carried out (`agent.actions`).
+
+- **A metered item, not a new kind of price.** `agent.days_on`: once a day
+  per organization (job `usage.agentDays`, from the first hour in its time
+  zone, once per local day), one for each agent switched on, by agent,
+  while the agents module is on. It shows in the usage page, the usage
+  statement CSV and in limits like the other items.
+- **Priced by the operator** like any item (ADR-147): an amount included,
+  a price, per 1 / 1 000 / 1 000 000 units. A monthly fee per agent is
+  entered as a price per agent-day (for example 100 a month ≈ 3.3333 a
+  day); nothing is preset.
+- The item is added to the usage metric check (migration
+  `20270218090000_agent_days`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
