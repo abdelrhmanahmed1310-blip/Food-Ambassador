@@ -5520,6 +5520,26 @@ the message.
 - **Schema.** Agent kind `WIN_BACK`; proposal kind `WIN_BACK_CAMPAIGN`
   added to the check (migration `20270220090000_win_back_agent`).
 
+### ADR-183 AgaaS: agent health alerts — Accepted (built)
+
+Decision (2026-11-29, with the product owner): an agent that quietly stops
+working is worse than one that is off, so the app watches the switched-on
+agents and says when one needs a person.
+
+- **Issues** (pure rules, `health-rules.ts`):
+  - **FAILING**: its last two runs failed.
+  - **NO_ACCESS**: the person it runs as (ADR-140) no longer has the access
+    its work needs — left the organization or changed role. It is switched
+    on again as someone who can.
+  - **NOT_RUNNING**: no run since its last scheduled slot (the latest of its
+    weekdays at its hour, ADR-157, in the organization's time zone), once 2
+    hours have passed; not before the agent was last saved.
+- **Where.** On the Agents overview (ADR-180) as a red badge per agent; and
+  an hourly job (`agents.health`) notifies settings managers in the app
+  (`AGENT_HEALTH`), once a day per agent and issue, with a link to the
+  overview. Nothing is sent outside the app.
+- Read-only; no agent is switched off or changed by it.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

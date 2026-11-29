@@ -4752,7 +4752,8 @@
       "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
-      "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}"
+      "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}",
+      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} other {استعادة العملاء}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4776,7 +4777,8 @@
       "STATEMENT_ISSUED": "الكشوف الصادرة",
       "STATEMENT_PAYMENT": "الدفعات على الكشوف",
       "STATEMENT_OVERDUE": "الكشوف المتأخرة",
-      "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف"
+      "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف",
+      "AGENT_HEALTH": "الوكلاء المتعثرون أو المتوقفون"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -8682,7 +8684,12 @@
     "channel": "القناة",
     "winBackMessage": "رسالة الاستعادة ('{name}' للاسم الأول للضيف)",
     "winBackSubject": "موضوع البريد الإلكتروني",
-    "winBackHint": "لا يكتب الوكيل الرسالة أبدًا: دونها يكتفي بالإبلاغ. لا تُرسل الرسائل إلا للضيوف الذين وافقوا على تلقي العروض."
+    "winBackHint": "لا يكتب الوكيل الرسالة أبدًا: دونها يكتفي بالإبلاغ. لا تُرسل الرسائل إلا للضيوف الذين وافقوا على تلقي العروض.",
+    "health": {
+      "FAILING": "فشلت آخر دورتين",
+      "NO_ACCESS": "فقد شخصه الصلاحية التي يحتاجها",
+      "NOT_RUNNING": "لم يعمل في موعده"
+    }
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

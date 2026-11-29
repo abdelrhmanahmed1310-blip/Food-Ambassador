@@ -4,6 +4,7 @@ import { dueAgents, executeDueActions, runScheduledAgent } from "@/modules/agent
 import { generateStatementsFor } from "@/modules/billing/platform";
 import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/service";
 import { recordAgentDays } from "@/modules/usage/service";
+import { alertAgentHealth } from "@/modules/agents/health";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -155,6 +156,8 @@ const HANDLERS = {
   "billing.statements": async (payload) => ({
     made: (await generateStatementsFor(String(payload.month), null)).made,
   }),
+  // Agents failing, without access or not running, hourly (ADR-183).
+  "agents.health": async () => alertAgentHealth(),
   // One agent-day for each agent switched on, once a day (ADR-179).
   "usage.agentDays": async (payload) => recordAgentDays(String(payload.organizationId)),
   // Reminders of statements unpaid after their due date (ADR-167), once a week.
@@ -188,6 +191,11 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "usage.warn",
       dedupeKey: `usage.warn:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "agents.health",
+      dedupeKey: `agents.health:${now.toISOString().slice(0, 13)}`,
       maxAttempts: 1,
     });
     added += await enqueueJobInTx(tx, {

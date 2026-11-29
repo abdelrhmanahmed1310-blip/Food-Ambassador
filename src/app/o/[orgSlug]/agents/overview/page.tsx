@@ -128,6 +128,11 @@ export default async function AgentsOverviewPage({
                     ) : (
                       <Badge tone="neutral">{t("off")}</Badge>
                     )}
+                    {a.health.map((h) => (
+                      <div key={h} className="mt-1">
+                        <Badge tone="danger">{t(`health.${h}`)}</Badge>
+                      </div>
+                    ))}
                     {a.enabled ? (
                       <div className="text-muted mt-1 text-xs">
                         {t(`autonomy.${a.kind}.${a.autonomy}` as "autonomy.REPLENISHMENT.SUGGEST")}

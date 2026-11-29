@@ -4,6 +4,7 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { usageSummary } from "@/modules/usage/service";
 import { withTenantTx } from "@/server/db/transactions";
 import { forbidden } from "@/server/errors";
+import { agentHealth } from "./health";
 import { agentPerformance } from "./performance";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
 import { agentControls, canSeeAgents, canSeeKind, listProposals } from "./service";
@@ -19,7 +20,7 @@ export async function agentsOverview(ctx: TenantContext) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
   const manager = hasPermission(ctx.grants, "org.settings.manage");
-  const [agents, lastRuns, open, scheduled, perf, controls, usage] = await Promise.all([
+  const [agents, lastRuns, open, scheduled, perf, controls, usage, health] = await Promise.all([
     withTenantTx(ctx.organizationId, (tx) =>
       tx.agent.findMany({
         where: { organizationId: ctx.organizationId, kind: { in: [...kinds] } },
@@ -43,6 +44,7 @@ export async function agentsOverview(ctx: TenantContext) {
     agentPerformance(ctx, 1),
     agentControls(ctx),
     manager ? usageSummary(ctx) : Promise.resolve(null),
+    agentHealth(ctx.organizationId),
   ]);
   const waiting = (kind: AgentKindCode) => open.items.filter((p) => p.agent.kind === kind).length;
   const agentDays = (kind: AgentKindCode) =>
@@ -83,6 +85,8 @@ export async function agentsOverview(ctx: TenantContext) {
             }
           : null,
         agentDays: agentDays(kind),
+        // Failing, without access or not running (ADR-183).
+        health: health.get(kind) ?? [],
       };
     }),
   };
