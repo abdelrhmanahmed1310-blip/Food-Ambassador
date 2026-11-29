@@ -22,6 +22,8 @@ import { canRunInvoiceMatching, runInvoiceMatching } from "./invoice-matching";
 import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
 import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
 import { canRunLabourSales, runLabourSales } from "./labour";
+import { canRunSupplierPrices, runSupplierPrices } from "./supplier-prices";
+import { setPreferredSupplier } from "@/modules/procurement/suppliers";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
 import { WEEK_STARTS, isoWeekday } from "./digest-rules";
@@ -68,6 +70,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   MENU_MARGIN: canRunMenuMargin,
   WASTE_EXPIRY: canRunWasteExpiry,
   LABOUR_SALES: canRunLabourSales,
+  SUPPLIER_PRICES: canRunSupplierPrices,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -228,6 +231,9 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever manages suppliers (ADR-181).
+    case "SUPPLIER_SWITCH":
+      return hasPermission(grants, "suppliers.manage");
     // Whoever manages the branch's rosters (ADR-178).
     case "ROSTER_REVIEW":
       return (
@@ -418,7 +424,13 @@ export async function runAgent(
                 ? await runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", agent.settings), count)
                 : kind === "LABOUR_SALES"
                   ? await runLabourSales(ctx, readSettings("LABOUR_SALES", agent.settings), count)
-                  : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
+                  : kind === "SUPPLIER_PRICES"
+                    ? await runSupplierPrices(
+                        ctx,
+                        readSettings("SUPPLIER_PRICES", agent.settings),
+                        count,
+                      )
+                    : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -844,6 +856,8 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
       or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
     if (hasPermission(ctx.grants, "recipes.manage"))
       or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+    // Supplier switches, for those who manage suppliers (ADR-181).
+    if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
     // Roster reviews, for those who manage the branch's rosters (ADR-178).
     const rosters = accessibleScope(ctx.grants, "rosters.manage");
     if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
@@ -1089,6 +1103,10 @@ async function applyDecision(
       idempotencyKey: `agent-proposal:${p.id}`,
     });
     outcome = { effectiveFrom };
+  } else if (decision === "APPROVE" && p.kind === "SUPPLIER_SWITCH" && p.entityId) {
+    // The cheaper supplier becomes the product's preferred source (ADR-181).
+    await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
+    outcome = { preferredSet: true };
   } else if (decision === "APPROVE" && p.kind === "TRANSFER" && p.warehouseId) {
     // A draft shipment with the lot, for a person to dispatch (ADR-177).
     const shipment = await withTenantTx(ctx.organizationId, async (tx) => {

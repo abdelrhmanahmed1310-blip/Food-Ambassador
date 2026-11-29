@@ -28,7 +28,8 @@ export function AgentForm({
     | "FOOD_SAFETY"
     | "MENU_MARGIN"
     | "WASTE_EXPIRY"
-    | "LABOUR_SALES";
+    | "LABOUR_SALES"
+    | "SUPPLIER_PRICES";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -57,6 +58,9 @@ export function AgentForm({
     minSalesPerLabourHour?: string | null;
     maxSalesPerLabourHour?: string | null;
     weeks?: number;
+    priceRisePercent?: number;
+    switchSavingPercent?: number;
+    priceAgeDays?: number;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -117,7 +121,10 @@ export function AgentForm({
     | "minSalesPerLabourHour"
     | "maxSalesPerLabourHour"
     | "labourWeeks"
-    | "labourTargetsHint",
+    | "labourTargetsHint"
+    | "priceRisePercent"
+    | "switchSavingPercent"
+    | "priceAgeDays",
     string
   >;
 }) {
@@ -204,6 +211,31 @@ export function AgentForm({
               name="expiringWithinDays"
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
+        {kind === "SUPPLIER_PRICES" ? (
+          <>
+            <TextField
+              name="priceRisePercent"
+              label={labels.priceRisePercent}
+              defaultValue={String(defaults.priceRisePercent ?? 10)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="switchSavingPercent"
+              label={labels.switchSavingPercent}
+              defaultValue={String(defaults.switchSavingPercent ?? 5)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="priceAgeDays"
+              label={labels.priceAgeDays}
+              defaultValue={String(defaults.priceAgeDays ?? 90)}
               inputMode="numeric"
               dir="ltr"
             />

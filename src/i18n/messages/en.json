@@ -8288,6 +8288,10 @@
       "LABOUR_SALES": {
         "name": "Labour vs sales agent",
         "does": "Each day it compares last week's labour cost with net sales against your target, and staffing hour by hour with sales per labour hour against your range, and proposes reviewing next week's roster where hours look over- or under-staffed. It changes no shift; targets are yours to enter."
+      },
+      "SUPPLIER_PRICES": {
+        "name": "Supplier prices agent",
+        "does": "Each day it checks prices on goods received against each supplier's 90-day average and reports rises, and proposes making a cheaper approved supplier of the same product preferred. Prices are compared per base unit and in one currency only; a buyer decides."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8319,6 +8323,9 @@
       },
       "LABOUR_SALES": {
         "SUGGEST": "Propose roster reviews (a manager takes them on)"
+      },
+      "SUPPLIER_PRICES": {
+        "SUGGEST": "Propose cheaper suppliers (a buyer approves)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8361,7 +8368,8 @@
       "RECIPE_CHANGE": "Ingredient swap",
       "FOLLOW_UP": "Follow-up",
       "TRANSFER": "Transfer",
-      "ROSTER_REVIEW": "Roster review"
+      "ROSTER_REVIEW": "Roster review",
+      "SUPPLIER_SWITCH": "Supplier switch"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8442,7 +8450,9 @@
       "LABOUR_SHARE_HIGH": "{branch}: labour was {share}% of sales in the week from {week} ({cost} of {sales} {currency}), above the {target}% target.",
       "STAFFING_OVER": "{branch}: {day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} would do.",
       "STAFFING_UNDER": "{branch}: {day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} are needed.",
-      "LABOUR_TARGETS_MISSING": "No labour cost target or sales-per-labour-hour range is set; enter them in the agent's settings."
+      "LABOUR_TARGETS_MISSING": "No labour cost target or sales-per-labour-hour range is set; enter them in the agent's settings.",
+      "SUPPLIER_PRICE_RISE": "{supplier} charged {latest} {currency} per {unit} of {sku} (receipt {receipt}), {percent}% above its 90-day average of {average}.",
+      "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8644,7 +8654,13 @@
     "overviewNoRun": "Not run yet",
     "overviewRuns": "Runs",
     "overviewInbox": "Inbox",
-    "overviewSettings": "Settings"
+    "overviewSettings": "Settings",
+    "approveSupplierSwitch": "Make it the preferred supplier",
+    "supplierSwitchLine": "{from} at {fromPrice} → {to} at {toPrice} {currency} per {unit} ({saving}% less)",
+    "supplierSwitchNote": "From each supplier's last price, per base unit. Approving makes it preferred, so reorder plans order from it; open orders are not changed.",
+    "priceRisePercent": "Report a price rise above (%)",
+    "switchSavingPercent": "Propose a supplier cheaper by at least (%)",
+    "priceAgeDays": "Compare prices no older than (days)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

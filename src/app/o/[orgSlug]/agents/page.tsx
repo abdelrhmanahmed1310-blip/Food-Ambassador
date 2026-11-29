@@ -206,6 +206,9 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   maxSalesPerLabourHour: t("maxSalesPerLabourHour"),
                   labourWeeks: t("labourWeeks"),
                   labourTargetsHint: t("labourTargetsHint"),
+                  priceRisePercent: t("priceRisePercent"),
+                  switchSavingPercent: t("switchSavingPercent"),
+                  priceAgeDays: t("priceAgeDays"),
                 }}
               />
               <div className="border-border border-t pt-4">

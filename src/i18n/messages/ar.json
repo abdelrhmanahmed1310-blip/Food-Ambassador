@@ -8288,6 +8288,10 @@
       "LABOUR_SALES": {
         "name": "وكيل العمالة مقابل المبيعات",
         "does": "يقارن يوميًا تكلفة العمالة للأسبوع الماضي بصافي المبيعات مقابل هدفك، والتوظيف ساعة بساعة بالمبيعات لكل ساعة عمل مقابل النطاق الذي تحدده، ويقترح مراجعة جدول الأسبوع القادم حيث تبدو الساعات زائدة أو ناقصة الموظفين. لا يغيّر أي وردية؛ والأهداف تحددها أنت."
+      },
+      "SUPPLIER_PRICES": {
+        "name": "وكيل أسعار الموردين",
+        "does": "يفحص يوميًا أسعار البضائع المستلمة مقابل متوسط كل مورّد في 90 يومًا ويبلّغ عن الارتفاعات، ويقترح جعل مورّد معتمد أرخص للمنتج نفسه هو المورّد المفضّل. تُقارن الأسعار لكل وحدة أساسية وبعملة واحدة فقط؛ والقرار للمشتري."
       }
     },
     "autonomyLabel": "حدود صلاحية الوكيل",
@@ -8319,6 +8323,9 @@
       },
       "LABOUR_SALES": {
         "SUGGEST": "اقتراح مراجعات الجدول (يتولاها المدير)"
+      },
+      "SUPPLIER_PRICES": {
+        "SUGGEST": "اقتراح موردين أرخص (يوافق المشتري)"
       }
     },
     "enabled": "مفعّل (يعمل يوميًا)",
@@ -8361,7 +8368,8 @@
       "RECIPE_CHANGE": "استبدال مكوّن",
       "FOLLOW_UP": "متابعة",
       "TRANSFER": "تحويل",
-      "ROSTER_REVIEW": "مراجعة الجدول"
+      "ROSTER_REVIEW": "مراجعة الجدول",
+      "SUPPLIER_SWITCH": "تغيير المورّد"
     },
     "draftOrder": "مسودة الطلب {number}",
     "linesTotal": "{lines, plural, one {بند واحد} other {# بنود}}، {total} {currency}",
@@ -8442,7 +8450,9 @@
       "LABOUR_SHARE_HIGH": "{branch}: كانت العمالة {share}% من المبيعات في الأسبوع الذي يبدأ {week} ({cost} من {sales} {currency})، فوق الهدف {target}%.",
       "STAFFING_OVER": "{branch}: {day, select, 1 {الاثنين} 2 {الثلاثاء} 3 {الأربعاء} 4 {الخميس} 5 {الجمعة} 6 {السبت} other {الأحد}} {from}:00–{to}:00 كان فيه {staff} موظفين في المتوسط مقابل {sales} {currency} في الساعة — ويكفي نحو {suggested}.",
       "STAFFING_UNDER": "{branch}: {day, select, 1 {الاثنين} 2 {الثلاثاء} 3 {الأربعاء} 4 {الخميس} 5 {الجمعة} 6 {السبت} other {الأحد}} {from}:00–{to}:00 كان فيه {staff} موظفين في المتوسط مقابل {sales} {currency} في الساعة — ويلزم نحو {suggested}.",
-      "LABOUR_TARGETS_MISSING": "لم يُحدَّد هدف لتكلفة العمالة ولا نطاق للمبيعات لكل ساعة عمل؛ أدخلها في إعدادات الوكيل."
+      "LABOUR_TARGETS_MISSING": "لم يُحدَّد هدف لتكلفة العمالة ولا نطاق للمبيعات لكل ساعة عمل؛ أدخلها في إعدادات الوكيل.",
+      "SUPPLIER_PRICE_RISE": "{supplier} سعّر {sku} بـ {latest} {currency} لكل {unit} (الاستلام {receipt})، أعلى بنسبة {percent}% من متوسطه في 90 يومًا {average}.",
+      "CHEAPER_SUPPLIER": "{sku}: {to} بسعر {toPrice} {currency} لكل {unit} أرخص بنسبة {saving}% من المورّد المفضّل {from} بسعر {fromPrice}."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -8644,7 +8654,13 @@
     "overviewNoRun": "لم يعمل بعد",
     "overviewRuns": "الدورات",
     "overviewInbox": "الوارد",
-    "overviewSettings": "الإعدادات"
+    "overviewSettings": "الإعدادات",
+    "approveSupplierSwitch": "اجعله المورّد المفضّل",
+    "supplierSwitchLine": "{from} بسعر {fromPrice} ← {to} بسعر {toPrice} {currency} لكل {unit} (أقل بنسبة {saving}%)",
+    "supplierSwitchNote": "من آخر سعر لكل مورّد، لكل وحدة أساسية. الموافقة تجعله المفضّل فتطلب خطط إعادة الطلب منه؛ ولا تتغير الطلبات المفتوحة.",
+    "priceRisePercent": "أبلغ عن ارتفاع السعر فوق (%)",
+    "switchSavingPercent": "اقترح مورّدًا أرخص بنسبة لا تقل عن (%)",
+    "priceAgeDays": "قارن الأسعار التي لا يزيد عمرها عن (أيام)"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

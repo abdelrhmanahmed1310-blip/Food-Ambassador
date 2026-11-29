@@ -5463,6 +5463,35 @@ each page.
 - **Read only**, through the same services as the other Agents pages, so
   the same rules on who sees what apply; nothing is stored.
 
+### ADR-181 AgaaS: the supplier prices agent — Accepted (built)
+
+Decision (2026-11-29): an eighth agent watches what suppliers charge. It
+proposes only (autonomy SUGGEST); choosing a supplier stays a buyer's
+decision.
+
+- **Runs as** someone who manages suppliers across the organization
+  (`suppliers.manage`) and may see the catalog.
+- **Price rises.** For each supplier and product received in the last 7
+  days: the latest posted receipt's price per base unit against the
+  quantity-weighted average of that supplier's receipts of the product in
+  the 90 days before it, in the receipts' currency. Above the set percent
+  (default 10 %): `SUPPLIER_PRICE_RISE` (WARNING), largest first, at most 30. The same rise is reported on each run for the 7 days.
+- **A cheaper supplier.** Among the product's approved, active suppliers
+  with a price no older than the set age (default 90 days), each price
+  turned into a price per base unit through the supplier's purchase unit,
+  compared only in the preferred supplier's currency: the cheapest other
+  one, if it saves at least the set percent (default 5 %), is reported
+  (`CHEAPER_SUPPLIER`) and proposed as preferred (`SUPPLIER_SWITCH`, one
+  open per product; not again for 30 days after an approval).
+- **Approving**, by whoever manages suppliers, makes it the product's only
+  preferred supplier (`setPreferredSupplier`, audited
+  `supplier.preferred_set` with the previous ones). Reorder planning then
+  orders from it; open orders are not changed.
+- **Settings:** price rise percent, switch saving percent, price age days.
+- **Schema.** Agent kind `SUPPLIER_PRICES`; proposal kind
+  `SUPPLIER_SWITCH` added to the check (migration
+  `20270219090000_supplier_prices_agent`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

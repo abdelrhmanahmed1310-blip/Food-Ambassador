@@ -30,7 +30,8 @@ export interface NewProposal {
     | "PRICE_CHANGE"
     | "RECIPE_CHANGE"
     | "TRANSFER"
-    | "ROSTER_REVIEW";
+    | "ROSTER_REVIEW"
+    | "SUPPLIER_SWITCH";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

@@ -78,6 +78,7 @@ const APPROVE_LABEL = {
   RECIPE_CHANGE: "approveRecipe",
   TRANSFER: "approveTransfer",
   ROSTER_REVIEW: "approveRosterReview",
+  SUPPLIER_SWITCH: "approveSupplierSwitch",
   FOLLOW_UP: "approveFollowUp",
 } as const;
 
@@ -196,6 +197,7 @@ export default async function AgentInboxPage({
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
+                  {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -433,6 +435,48 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
         })}
       </p>
       {d.effectiveFrom ? <p>{t("priceFrom", { date: d.effectiveFrom })}</p> : null}
+    </>
+  );
+}
+
+/** A cheaper approved supplier for a product, made preferred on approval (ADR-181). */
+function SupplierSwitch({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    sku: string;
+    name: string;
+    from: string;
+    fromName: string;
+    to: string;
+    toName: string;
+    fromPrice: string;
+    toPrice: string;
+    unit: string;
+    saving: string;
+    currency: string;
+    productId: string;
+  };
+  return (
+    <>
+      <p>
+        <Link
+          href={`${base}/catalog/products/${d.productId}`}
+          className="text-primary hover:underline"
+        >
+          {d.sku} {d.name}
+        </Link>
+      </p>
+      <p className="ltr-value tabular-nums">
+        {t("supplierSwitchLine", {
+          from: `${d.from} ${d.fromName}`,
+          to: `${d.to} ${d.toName}`,
+          fromPrice: d.fromPrice,
+          toPrice: d.toPrice,
+          unit: d.unit,
+          currency: d.currency,
+          saving: d.saving,
+        })}
+      </p>
+      <p className="text-muted text-xs">{t("supplierSwitchNote")}</p>
     </>
   );
 }

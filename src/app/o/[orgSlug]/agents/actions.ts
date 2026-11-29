@@ -68,6 +68,11 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    SUPPLIER_PRICES: () => ({
+      priceRisePercent: v("priceRisePercent") || "10",
+      switchSavingPercent: v("switchSavingPercent") || "5",
+      priceAgeDays: v("priceAgeDays") || "90",
+    }),
     LABOUR_SALES: () => ({
       branchIds: formData.getAll("branchIds").map(String),
       labourTargetPercent: v("labourTargetPercent"),

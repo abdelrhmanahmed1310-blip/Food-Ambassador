@@ -145,6 +145,7 @@ describe("agent performance (ADR-150)", () => {
       "MENU_MARGIN",
       "WASTE_EXPIRY",
       "LABOUR_SALES",
+      "SUPPLIER_PRICES",
     ]);
   });
 

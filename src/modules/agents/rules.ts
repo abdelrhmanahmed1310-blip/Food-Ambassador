@@ -14,6 +14,7 @@ export const AGENT_KINDS = [
   "MENU_MARGIN",
   "WASTE_EXPIRY",
   "LABOUR_SALES",
+  "SUPPLIER_PRICES",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -37,6 +38,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   WASTE_EXPIRY: ["SUGGEST"],
   // Who works when is a manager's decision (ADR-178).
   LABOUR_SALES: ["SUGGEST"],
+  // Choosing a supplier stays a buyer's decision (ADR-181).
+  SUPPLIER_PRICES: ["SUGGEST"],
 };
 
 /**
@@ -232,6 +235,17 @@ export const labourSalesSettings = z.object({
 });
 export type LabourSalesSettings = z.infer<typeof labourSalesSettings>;
 
+export const supplierPricesSettings = z.object({
+  investigateCritical,
+  /** A receipt price above the 90-day average by more than this percent is reported (ADR-181). */
+  priceRisePercent: z.coerce.number().min(0).max(1000).default(10),
+  /** Another approved supplier cheaper by at least this percent is proposed as preferred. */
+  switchSavingPercent: z.coerce.number().min(0).max(100).default(5),
+  /** Prices older than this are not compared. */
+  priceAgeDays: z.coerce.number().int().min(7).max(365).default(90),
+});
+export type SupplierPricesSettings = z.infer<typeof supplierPricesSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
@@ -240,6 +254,7 @@ const SETTINGS = {
   MENU_MARGIN: menuMarginSettings,
   WASTE_EXPIRY: wasteExpirySettings,
   LABOUR_SALES: labourSalesSettings,
+  SUPPLIER_PRICES: supplierPricesSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -249,6 +264,7 @@ type SettingsOf = {
   MENU_MARGIN: MenuMarginSettings;
   WASTE_EXPIRY: WasteExpirySettings;
   LABOUR_SALES: LabourSalesSettings;
+  SUPPLIER_PRICES: SupplierPricesSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];
