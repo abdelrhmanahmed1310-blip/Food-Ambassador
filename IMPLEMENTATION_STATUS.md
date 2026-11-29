@@ -23,12 +23,12 @@ Last updated: 2026-11-29 (Menu categories sold only during their hours, ADR-164;
 
 Rules: DECISIONS.md ADR-164. Migration `20270211090000_menu_category_selling_hours`.
 
-| Area     | What works                                                                                                                                       | Where                          |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| Setting  | "Sell only during these hours" on a menu category, using its hours (branch time, may run past midnight); needs the hours (form and database)    | Menu → Edit category           |
-| Server   | Items outside their hours refused with the item and its hours: counter orders at the time taken (offline queue included), checks when an item is added, guest orders when placed; delivery platforms not checked | `pos/hours-rules.ts`, `priceLinesInTx` |
-| Screens  | Till, check screen, kiosk and ordering page hide items outside their hours; the till refuses such a scan and stops payment while the cart holds one | Till, checks, `/order`, `/kiosk` |
-| Not yet  | Hours per branch or weekday; fixed time-based prices (promotions already give a percentage off by weekday and time)                             |                                |
+| Area    | What works                                                                                                                                                                                                       | Where                                  |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Setting | "Sell only during these hours" on a menu category, using its hours (branch time, may run past midnight); needs the hours (form and database)                                                                     | Menu → Edit category                   |
+| Server  | Items outside their hours refused with the item and its hours: counter orders at the time taken (offline queue included), checks when an item is added, guest orders when placed; delivery platforms not checked | `pos/hours-rules.ts`, `priceLinesInTx` |
+| Screens | Till, check screen, kiosk and ordering page hide items outside their hours; the till refuses such a scan and stops payment while the cart holds one                                                              | Till, checks, `/order`, `/kiosk`       |
+| Not yet | Hours per branch or weekday; fixed time-based prices (promotions already give a percentage off by weekday and time)                                                                                              |                                        |
 
 Checks: `pnpm check` pass (unit 525; new: selling hours start inclusive, end exclusive, past midnight, all day without hours); `selling-hours.int.test.ts` 7/7 (hours required in form and database; till in and out of hours; boards-only hours do not limit selling; an order queued offline in hours accepted after they end; the till gets each category's hours; checked when added to a check; guest orders refused out of hours); `selling-hours.spec.ts` 1/1 (Cola hidden at the till outside its hours, sold inside them). Full `pnpm test:integration` and `pnpm test:e2e`: running.
 
