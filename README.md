@@ -53,15 +53,13 @@ traceability, point of sale, sales/invoice workflows and analytics.
 > simplified invoices (POS4a — not yet validated against ZATCA), and
 > discounts: timed promotions, coupons and manual discounts (POS5a), customers with loyalty points and gift cards (POS5b), delivery platform orders (POS5c, [docs/DELIVERY.md](docs/DELIVERY.md)), and online ordering and self-order kiosks (POS5d). See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-| Document                                                   | Contents                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------- |
-| [PROJECT_PLAN.md](PROJECT_PLAN.md)                         | Milestones, dependencies, acceptance criteria, backlog, risks |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                         | Module boundaries, security model, structure                  |
-| [DATA_MODEL.md](DATA_MODEL.md)                             | Entities, constraints, inventory invariants, formulas         |
-| [DECISIONS.md](DECISIONS.md)                               | ADRs, assumptions, open questions                             |
-| [docs/SUPY_FEATURE_MAP.md](docs/SUPY_FEATURE_MAP.md)       | Supy capability review and gap analysis                       |
-| [docs/FOODICS_FEATURE_MAP.md](docs/FOODICS_FEATURE_MAP.md) | Foodics capability review and POS scope                       |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)       | What is done, in progress and not started                     |
+| Document                                             | Contents                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| [PROJECT_PLAN.md](PROJECT_PLAN.md)                   | Milestones, dependencies, acceptance criteria, backlog, risks |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                   | Module boundaries, security model, structure                  |
+| [DATA_MODEL.md](DATA_MODEL.md)                       | Entities, constraints, inventory invariants, formulas         |
+| [DECISIONS.md](DECISIONS.md)                         | ADRs, assumptions, open questions                             |
+| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | What is done, in progress and not started                     |
 
 ## Requirements
 
