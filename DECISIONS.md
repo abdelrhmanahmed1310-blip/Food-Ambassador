@@ -4760,8 +4760,8 @@ a fixed list, so owners see what holds an agent back before letting it act
 - **Performance page.** It shows, per agent, its rejected proposals over the
   same six months by reason: most frequent first, ties in list order.
   Rejections from before this change count as "no reason recorded".
-- **Not yet.** Per-reason trends by month, and reasons feeding the agents'
-  own rules.
+- **Not yet.** Per-reason trends by month (built in ADR-172), and reasons
+  feeding the agents' own rules.
 
 ### ADR-153 AgaaS: weekly agent digest — Accepted (built)
 
@@ -5242,6 +5242,20 @@ a supplier's orders always wait for a person.
   `supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }]`.
 - Same audit and "whoever saves it lends their access" rule as the other
   settings.
+
+### ADR-172 AgaaS: rejection reasons month by month — Accepted (built)
+
+Decision (2026-11-29): besides the top reasons over the whole period
+(ADR-152), the Performance page shows, per agent, how many of its
+proposals were rejected for each reason in each month, so a change in why
+people say no is visible (for example "wrong amount" falling after a
+setting was fixed).
+
+- Counted from the same rejected proposals as the totals (by the month the
+  proposal was made, in the organization's time zone), with the same
+  ranking; reasons with no rejection in the period are not listed.
+- On the page under "Reasons month by month"; over MCP in
+  `get_agent_performance` as `reasonsByMonth`, oldest month first.
 
 ## Business assumptions (recorded, not invented rules)
 

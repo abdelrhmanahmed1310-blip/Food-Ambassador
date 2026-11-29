@@ -10,6 +10,7 @@ import { createWarehouse } from "@/modules/sites/warehouses";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
+import { agentPerformance } from "./performance";
 import { PERFORMANCE_HEADERS, agentPerformanceCsv } from "./performance-export";
 import { decideProposal, listProposals, runAgentNow, updateAgent } from "./service";
 
@@ -88,6 +89,17 @@ describe("agent performance export (ADR-170)", () => {
     expect(Number(now[col("proposals")])).toBeGreaterThanOrEqual(1);
     // A month with nothing decided has no approval percent.
     expect(menu.find((r) => r[col("month")] !== month)![col("approval_percent")]).toBe("");
+  });
+
+  it("counts rejection reasons month by month (ADR-172)", async () => {
+    const [menu] = (await agentPerformance(ctx, 3)).filter((a) => a.kind === "MENU_MARGIN");
+    const month = businessDate(ctx.timeZone).slice(0, 7);
+    expect(menu.reasonsByMonth.map((m) => m.month)).toHaveLength(3);
+    expect(menu.reasonsByMonth.at(-1)).toEqual({
+      month,
+      reasons: [{ reason: "BAD_TIMING", count: 1 }],
+    });
+    expect(menu.reasonsByMonth[0].reasons).toEqual([]);
   });
 
   it("is only for people who may see the agents", async () => {

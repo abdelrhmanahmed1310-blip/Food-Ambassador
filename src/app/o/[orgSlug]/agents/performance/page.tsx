@@ -83,6 +83,37 @@ export default async function AgentPerformancePage({
                     .join(" · ")}
                 </p>
               ) : null}
+              {a.rejectionReasons.length ? (
+                <details data-testid={`reason-trend-${a.kind}`}>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    {t("reasonTrend")}
+                  </summary>
+                  <Table label={t("reasonTrend")}>
+                    <thead>
+                      <tr>
+                        <Th>{t("rejectReason")}</Th>
+                        {a.reasonsByMonth.map((m) => (
+                          <Th key={m.month}>
+                            <span className="ltr-value">{m.month}</span>
+                          </Th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {a.rejectionReasons.map((r) => (
+                        <tr key={r.reason}>
+                          <Td>{t(`rejectionReasons.${r.reason}`)}</Td>
+                          {a.reasonsByMonth.map((m) => (
+                            <Td key={m.month} className="tabular-nums">
+                              {n(m.reasons.find((x) => x.reason === r.reason)?.count ?? 0)}
+                            </Td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </details>
+              ) : null}
               <Table label={t(`kinds.${a.kind}.name`)}>
                 <thead>
                   <tr>

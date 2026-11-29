@@ -29,7 +29,15 @@ export async function agentPerformance(
   ctx: TenantContext,
   monthCount = 6,
 ): Promise<
-  Array<AgentSummary & { rejectionReasons: Array<{ reason: CountedReason; count: number }> }>
+  Array<
+    AgentSummary & {
+      rejectionReasons: Array<{ reason: CountedReason; count: number }>;
+      reasonsByMonth: Array<{
+        month: string;
+        reasons: Array<{ reason: CountedReason; count: number }>;
+      }>;
+    }
+  >
 > {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
@@ -94,14 +102,16 @@ export async function agentPerformance(
       GROUP BY 1, 2`;
     // Why people rejected (ADR-152), over the same proposals as the rejected count.
     const reasons = await tx.$queryRaw<
-      Array<{ kind: string; reason: string | null; count: unknown }>
+      Array<{ kind: string; month: string; reason: string | null; count: unknown }>
     >`
-      SELECT a."kind"::text AS kind, p."rejection_reason" AS reason, count(*) AS count
+      SELECT a."kind"::text AS kind,
+        to_char(p."created_at" AT TIME ZONE ${tz}, 'YYYY-MM') AS month,
+        p."rejection_reason" AS reason, count(*) AS count
       FROM "agent_proposals" p JOIN "agents" a ON a."id" = p."agent_id"
       WHERE p."organization_id" = ${org}::uuid AND p."status"::text = 'REJECTED'
         AND p."kind" <> 'FOLLOW_UP'
         AND (p."created_at" AT TIME ZONE ${tz})::date >= ${from}::date
-      GROUP BY 1, 2`;
+      GROUP BY 1, 2, 3`;
     return { runs, findings, proposals, stopped, investigations, reasons };
   });
 
@@ -143,13 +153,17 @@ export async function agentPerformance(
       const m = at(r);
       if (m) m.aiTokens += n(r.tokens);
     }
+    const mine = rows.reasons
+      .filter((r) => r.kind === kind)
+      .map((r) => ({ month: r.month, reason: r.reason, count: n(r.count) }));
     return {
       ...summarize(kind, [...byMonth.values()]),
-      rejectionReasons: rankReasons(
-        rows.reasons
-          .filter((r) => r.kind === kind)
-          .map((r) => ({ reason: r.reason, count: n(r.count) })),
-      ),
+      rejectionReasons: rankReasons(mine),
+      // The same reasons month by month, oldest first (ADR-172).
+      reasonsByMonth: months.map((month) => ({
+        month,
+        reasons: rankReasons(mine.filter((r) => r.month === month)),
+      })),
     };
   });
 }

@@ -292,7 +292,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_performance",
     title: "Agent performance",
     description:
-      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE.",
+      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals, overall and month by month. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       months: { type: "integer", minimum: 1, maximum: 12, description: "How many months (6)." },
@@ -322,6 +322,7 @@ const agentTools: McpTool[] = [
             totals: a.totals,
             months: a.months,
             rejectionReasons: a.rejectionReasons,
+            reasonsByMonth: a.reasonsByMonth,
             ...(t ? { autonomy: t.autonomy, nextStep: t.step } : {}),
           };
         });
