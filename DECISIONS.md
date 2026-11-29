@@ -5443,6 +5443,26 @@ agents carried out (`agent.actions`).
 - The item is added to the usage metric check (migration
   `20270218090000_agent_days`).
 
+### ADR-180 AgaaS: the Agents overview — Accepted (built)
+
+Decision (2026-11-29, with the product owner): one page is the front door
+to the agents, so an owner sees all seven at a glance instead of opening
+each page.
+
+- **Where.** Agents → Overview, the first tab of the Agents group; the
+  main menu's "Agents" opens it.
+- **Tiles:** proposals waiting for this person (as in their inbox),
+  actions scheduled by agents, whether agent actions are paused; for
+  settings managers also this month's AI tokens and agent actions against
+  their limits (ADR-146) and agent-days (ADR-179).
+- **A row per agent the person may see:** on or off and its autonomy, the
+  last run with its status (linked), proposals waiting for this person,
+  this month's runs (and failed), approved, rejected and done by the
+  agent, AI tokens; for settings managers the agent-days this month. Links
+  to runs, inbox and (settings managers) settings.
+- **Read only**, through the same services as the other Agents pages, so
+  the same rules on who sees what apply; nothing is stored.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

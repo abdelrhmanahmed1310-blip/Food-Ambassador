@@ -1,0 +1,89 @@
+import "server-only";
+import { hasPermission } from "@/modules/access/authorize";
+import type { TenantContext } from "@/modules/tenancy/context";
+import { usageSummary } from "@/modules/usage/service";
+import { withTenantTx } from "@/server/db/transactions";
+import { forbidden } from "@/server/errors";
+import { agentPerformance } from "./performance";
+import { AGENT_KINDS, type AgentKindCode } from "./rules";
+import { agentControls, canSeeAgents, canSeeKind, listProposals } from "./service";
+
+/**
+ * The Agents overview (DECISIONS.md ADR-180): every agent the person may see
+ * on one page — on or off, how far it may go, its last run, what waits for
+ * this person, and this month's record. Settings managers also see this
+ * month's usage against the limits and the agent-days each agent counted.
+ * Read through the same services as the other Agents pages.
+ */
+export async function agentsOverview(ctx: TenantContext) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
+  const manager = hasPermission(ctx.grants, "org.settings.manage");
+  const [agents, lastRuns, open, scheduled, perf, controls, usage] = await Promise.all([
+    withTenantTx(ctx.organizationId, (tx) =>
+      tx.agent.findMany({
+        where: { organizationId: ctx.organizationId, kind: { in: [...kinds] } },
+        select: { kind: true, enabled: true, autonomy: true },
+      }),
+    ),
+    withTenantTx(ctx.organizationId, async (tx) => {
+      const out = new Map<string, { id: string; status: string; startedAt: Date }>();
+      for (const kind of kinds) {
+        const r = await tx.agentRun.findFirst({
+          where: { organizationId: ctx.organizationId, agent: { kind } },
+          orderBy: { startedAt: "desc" },
+          select: { id: true, status: true, startedAt: true },
+        });
+        if (r) out.set(kind, r);
+      }
+      return out;
+    }),
+    listProposals(ctx, { status: "OPEN" }),
+    listProposals(ctx, { status: "SCHEDULED" }),
+    agentPerformance(ctx, 1),
+    agentControls(ctx),
+    manager ? usageSummary(ctx) : Promise.resolve(null),
+  ]);
+  const waiting = (kind: AgentKindCode) => open.items.filter((p) => p.agent.kind === kind).length;
+  const agentDays = (kind: AgentKindCode) =>
+    usage?.lines
+      .filter((l) => l.metric === "agent.days_on" && l.dimension === kind)
+      .reduce((a, l) => a + l.quantity, 0) ?? null;
+  return {
+    actionsPausedAt: controls.pausedAt,
+    waiting: open.items.length,
+    scheduled: scheduled.items.length,
+    usage: usage
+      ? {
+          aiTokens: { used: usage.used.aiTokensPerMonth, limit: usage.limits.aiTokensPerMonth },
+          agentActions: {
+            used: usage.used.agentActionsPerMonth,
+            limit: usage.limits.agentActionsPerMonth,
+          },
+          agentDays: usage.totals["agent.days_on"],
+        }
+      : null,
+    agents: kinds.map((kind) => {
+      const a = agents.find((x) => x.kind === kind);
+      const month = perf.find((p) => p.kind === kind)?.months.at(-1) ?? null;
+      return {
+        kind,
+        enabled: a?.enabled ?? false,
+        autonomy: a?.autonomy ?? "SUGGEST",
+        lastRun: lastRuns.get(kind) ?? null,
+        waiting: waiting(kind),
+        month: month
+          ? {
+              runs: month.runs,
+              failedRuns: month.failedRuns,
+              approved: month.approved,
+              rejected: month.rejected,
+              acted: month.actedByAgent,
+              aiTokens: month.aiTokens,
+            }
+          : null,
+        agentDays: agentDays(kind),
+      };
+    }),
+  };
+}

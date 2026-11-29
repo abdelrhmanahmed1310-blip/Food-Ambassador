@@ -282,7 +282,8 @@
     "agentsSettings": "Agents",
     "usage": "Usage & limits",
     "agentsWeek": "Weekly",
-    "agentsPerformance": "Performance"
+    "agentsPerformance": "Performance",
+    "agentsOverview": "Overview"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -8621,7 +8622,29 @@
     "minSalesPerLabourHour": "Sales per labour hour, at least",
     "maxSalesPerLabourHour": "Sales per labour hour, at most",
     "labourWeeks": "Weeks of clock-ins and sales to look at",
-    "labourTargetsHint": "Nothing is preset: empty targets are not checked. Hours are judged on clock-ins; labour cost is straight time at monthly pay, as on the roster."
+    "labourTargetsHint": "Nothing is preset: empty targets are not checked. Hours are judged on clock-ins; labour cost is straight time at monthly pay, as on the roster.",
+    "overviewTitle": "Agents overview",
+    "overviewIntro": "Every agent you may see: whether it is on, its last run, what waits for you and this month's record.",
+    "tileWaiting": "Waiting for you",
+    "tileScheduled": "Scheduled by agents",
+    "tileActions": "Agent actions",
+    "tileActionsPaused": "Paused",
+    "tileActionsOn": "On",
+    "tileAiTokens": "AI tokens this month",
+    "tileAgentActions": "Agent actions this month",
+    "tileAgentDays": "Agent-days this month",
+    "ofLimit": "{used} of {limit}",
+    "overviewAgents": "Agents",
+    "overviewStatus": "Status",
+    "overviewLastRun": "Last run",
+    "overviewWaiting": "Waiting for you",
+    "overviewMonth": "This month",
+    "overviewAgentDays": "Agent-days",
+    "overviewMonthLine": "{runs, plural, one {# run} other {# runs}} ({failed} failed) · {approved} approved · {rejected} rejected · {acted} done by the agent",
+    "overviewNoRun": "Not run yet",
+    "overviewRuns": "Runs",
+    "overviewInbox": "Inbox",
+    "overviewSettings": "Settings"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

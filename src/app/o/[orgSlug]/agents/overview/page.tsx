@@ -1,0 +1,182 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { hasPermission } from "@/modules/access/authorize";
+import { agentsOverview } from "@/modules/agents/overview";
+import { canSeeAgents } from "@/modules/agents/service";
+import { requireTenant } from "@/modules/tenancy/require-tenant";
+
+/** Every agent on one page: status, last run, what waits, this month (ADR-180). */
+export default async function AgentsOverviewPage({
+  params,
+}: PageProps<"/o/[orgSlug]/agents/overview">) {
+  const { orgSlug } = await params;
+  const ctx = await requireTenant(orgSlug);
+  if (!canSeeAgents(ctx)) notFound();
+  const [t, format, o] = await Promise.all([
+    getTranslations("agents"),
+    getFormatter(),
+    agentsOverview(ctx),
+  ]);
+  const base = `/o/${orgSlug}`;
+  const n = (v: number) => format.number(v);
+  const when = (d: Date) =>
+    format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.timeZone });
+  const ofLimit = (used: number, limit: number | null) =>
+    limit === null ? n(used) : t("ofLimit", { used: n(used), limit: n(limit) });
+  const manager = hasPermission(ctx.grants, "org.settings.manage");
+  const tiles: Array<{ label: string; value: string; href?: string; accent?: boolean }> = [
+    {
+      label: t("tileWaiting"),
+      value: n(o.waiting),
+      href: `${base}/agents/inbox`,
+      accent: o.waiting > 0,
+    },
+    {
+      label: t("tileScheduled"),
+      value: n(o.scheduled),
+      href: `${base}/agents/inbox?status=SCHEDULED`,
+    },
+    {
+      label: t("tileActions"),
+      value: o.actionsPausedAt ? t("tileActionsPaused") : t("tileActionsOn"),
+    },
+    ...(o.usage
+      ? [
+          {
+            label: t("tileAiTokens"),
+            value: ofLimit(o.usage.aiTokens.used, o.usage.aiTokens.limit),
+          },
+          {
+            label: t("tileAgentActions"),
+            value: ofLimit(o.usage.agentActions.used, o.usage.agentActions.limit),
+          },
+          { label: t("tileAgentDays"), value: n(o.usage.agentDays) },
+        ]
+      : []),
+  ];
+  return (
+    <>
+      <PageHeader title={t("overviewTitle")} description={t("overviewIntro")} />
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" data-testid="agents-tiles">
+          {tiles.map((k) => {
+            const body = (
+              <>
+                <p
+                  className={`text-xs font-medium ${k.accent ? "text-primary-foreground/85" : "text-muted"}`}
+                >
+                  {k.label}
+                </p>
+                <p className="ltr-value mt-2 text-2xl font-bold tabular-nums">{k.value}</p>
+              </>
+            );
+            const cls = `block rounded-xl border p-4 shadow-sm ${k.accent ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface"}`;
+            return k.href ? (
+              <Link key={k.label} href={k.href} className={`${cls} hover:shadow`}>
+                {body}
+              </Link>
+            ) : (
+              <div key={k.label} className={cls}>
+                {body}
+              </div>
+            );
+          })}
+        </div>
+        <Card title={t("overviewAgents")}>
+          <Table label={t("overviewAgents")}>
+            <thead>
+              <tr>
+                <Th>{t("weekAgent")}</Th>
+                <Th>{t("overviewStatus")}</Th>
+                <Th>{t("overviewLastRun")}</Th>
+                <Th>{t("overviewWaiting")}</Th>
+                <Th>{t("overviewMonth")}</Th>
+                <Th>{t("perfTokens")}</Th>
+                {manager ? <Th>{t("overviewAgentDays")}</Th> : null}
+              </tr>
+            </thead>
+            <tbody data-testid="agents-overview">
+              {o.agents.map((a) => (
+                <tr key={a.kind}>
+                  <Td>
+                    <span className="font-medium">{t(`kinds.${a.kind}.name`)}</span>
+                    <div className="text-xs">
+                      <Link
+                        href={`${base}/agents/runs`}
+                        className="text-primary me-2 hover:underline"
+                      >
+                        {t("overviewRuns")}
+                      </Link>
+                      <Link
+                        href={`${base}/agents/inbox`}
+                        className="text-primary me-2 hover:underline"
+                      >
+                        {t("overviewInbox")}
+                      </Link>
+                      {manager ? (
+                        <Link href={`${base}/agents`} className="text-primary hover:underline">
+                          {t("overviewSettings")}
+                        </Link>
+                      ) : null}
+                    </div>
+                  </Td>
+                  <Td>
+                    {a.enabled ? (
+                      <Badge tone="success">{t("on")}</Badge>
+                    ) : (
+                      <Badge tone="neutral">{t("off")}</Badge>
+                    )}
+                    {a.enabled ? (
+                      <div className="text-muted mt-1 text-xs">
+                        {t(`autonomy.${a.kind}.${a.autonomy}` as "autonomy.REPLENISHMENT.SUGGEST")}
+                      </div>
+                    ) : null}
+                  </Td>
+                  <Td>
+                    {a.lastRun ? (
+                      <Link
+                        href={`${base}/agents/runs/${a.lastRun.id}`}
+                        className="hover:underline"
+                      >
+                        <Badge
+                          tone={
+                            a.lastRun.status === "FAILED"
+                              ? "danger"
+                              : a.lastRun.status === "RUNNING"
+                                ? "warning"
+                                : "success"
+                          }
+                        >
+                          {t(`status.${a.lastRun.status as "SUCCEEDED"}`)}
+                        </Badge>{" "}
+                        <span className="text-xs">{when(a.lastRun.startedAt)}</span>
+                      </Link>
+                    ) : (
+                      <span className="text-muted text-xs">{t("overviewNoRun")}</span>
+                    )}
+                  </Td>
+                  <Td className="tabular-nums">{n(a.waiting)}</Td>
+                  <Td className="text-xs">
+                    {a.month
+                      ? t("overviewMonthLine", {
+                          runs: a.month.runs,
+                          failed: a.month.failedRuns,
+                          approved: a.month.approved,
+                          rejected: a.month.rejected,
+                          acted: a.month.acted,
+                        })
+                      : "—"}
+                  </Td>
+                  <Td className="tabular-nums">{a.month ? n(a.month.aiTokens) : "—"}</Td>
+                  {manager ? <Td className="tabular-nums">{n(a.agentDays ?? 0)}</Td> : null}
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
+      </div>
+    </>
+  );
+}

@@ -282,7 +282,8 @@
     "agentsSettings": "الوكلاء",
     "usage": "الاستخدام والحدود",
     "agentsWeek": "أسبوعي",
-    "agentsPerformance": "الأداء"
+    "agentsPerformance": "الأداء",
+    "agentsOverview": "نظرة عامة"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -8621,7 +8622,29 @@
     "minSalesPerLabourHour": "المبيعات لكل ساعة عمل، على الأقل",
     "maxSalesPerLabourHour": "المبيعات لكل ساعة عمل، على الأكثر",
     "labourWeeks": "أسابيع الحضور والمبيعات التي يُنظر فيها",
-    "labourTargetsHint": "لا شيء مُعدّ مسبقًا: الأهداف الفارغة لا تُفحص. تُقاس الساعات من تسجيلات الحضور؛ وتكلفة العمالة بالأجر العادي من الراتب الشهري كما في الجدول."
+    "labourTargetsHint": "لا شيء مُعدّ مسبقًا: الأهداف الفارغة لا تُفحص. تُقاس الساعات من تسجيلات الحضور؛ وتكلفة العمالة بالأجر العادي من الراتب الشهري كما في الجدول.",
+    "overviewTitle": "نظرة عامة على الوكلاء",
+    "overviewIntro": "كل وكيل يمكنك رؤيته: هل هو مفعّل، وآخر دورة له، وما ينتظرك، وسجل هذا الشهر.",
+    "tileWaiting": "بانتظارك",
+    "tileScheduled": "مجدولة من الوكلاء",
+    "tileActions": "إجراءات الوكلاء",
+    "tileActionsPaused": "متوقفة",
+    "tileActionsOn": "مفعّلة",
+    "tileAiTokens": "رموز الذكاء الاصطناعي هذا الشهر",
+    "tileAgentActions": "إجراءات الوكلاء هذا الشهر",
+    "tileAgentDays": "أيام تشغيل الوكلاء هذا الشهر",
+    "ofLimit": "{used} من {limit}",
+    "overviewAgents": "الوكلاء",
+    "overviewStatus": "الحالة",
+    "overviewLastRun": "آخر دورة",
+    "overviewWaiting": "بانتظارك",
+    "overviewMonth": "هذا الشهر",
+    "overviewAgentDays": "أيام التشغيل",
+    "overviewMonthLine": "{runs, plural, one {دورة واحدة} other {# دورات}} ({failed} فاشلة) · {approved} موافق عليها · {rejected} مرفوضة · {acted} نفذها الوكيل",
+    "overviewNoRun": "لم يعمل بعد",
+    "overviewRuns": "الدورات",
+    "overviewInbox": "الوارد",
+    "overviewSettings": "الإعدادات"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
