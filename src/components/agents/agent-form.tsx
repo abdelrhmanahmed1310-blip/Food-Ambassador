@@ -40,6 +40,7 @@ export function AgentForm({
     effectiveInDays?: number;
     maxOrderAmount?: string;
     maxDailyAmount?: string;
+    supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -53,6 +54,7 @@ export function AgentForm({
     warehouses: Option[];
     branches: Option[];
     bases: Option[];
+    suppliers: Option[];
   };
   labels: Record<
     | "save"
@@ -84,7 +86,9 @@ export function AgentForm({
     | "investigateCritical"
     | "investigateCriticalHint"
     | "proposeRecipeChanges"
-    | "proposeRecipeChangesHint",
+    | "proposeRecipeChangesHint"
+    | "supplierLimitsTitle"
+    | "supplierLimitsHint",
     string
   >;
 }) {
@@ -260,6 +264,29 @@ export function AgentForm({
               dir="ltr"
             />
           </div>
+          {kind === "REPLENISHMENT" && options.suppliers.length ? (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                {labels.supplierLimitsTitle}
+              </summary>
+              <p className="text-muted mt-1 text-xs">{labels.supplierLimitsHint}</p>
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                {options.suppliers.map((s) => (
+                  <TextField
+                    key={s.value}
+                    name={`supplierLimit_${s.value}`}
+                    label={s.label}
+                    defaultValue={
+                      defaults.supplierLimits?.find((l) => l.supplierId === s.value)
+                        ?.maxOrderAmount ?? ""
+                    }
+                    inputMode="decimal"
+                    dir="ltr"
+                  />
+                ))}
+              </div>
+            </details>
+          ) : null}
         </fieldset>
       ) : null}
       {kind === "REPLENISHMENT" && options.warehouses.length ? (

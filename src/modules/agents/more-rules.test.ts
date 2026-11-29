@@ -132,6 +132,47 @@ describe("actionsWithinLimits (ADR-145)", () => {
       actionsWithinLimits("REPLENISHMENT", readSettings("REPLENISHMENT", {}), [po(0, "1")], ctx),
     ).toEqual([]);
   });
+  it("uses a supplier's own per-order amount in place of the general one (ADR-171)", () => {
+    const A = "00000000-0000-7000-8000-00000000000a";
+    const B = "00000000-0000-7000-8000-00000000000b";
+    const C = "00000000-0000-7000-8000-00000000000c";
+    const settings = readSettings("REPLENISHMENT", {
+      maxOrderAmount: "1000",
+      maxDailyAmount: "100000",
+      supplierLimits: [
+        { supplierId: A, maxOrderAmount: "3000" },
+        { supplierId: B, maxOrderAmount: "0" },
+      ],
+    });
+    const order = (index: number, total: string, supplierId?: string) => ({
+      index,
+      kind: "PURCHASE_ORDER",
+      detail: { total, currency: "SAR", ...(supplierId ? { supplierId } : {}) },
+    });
+    expect(
+      actionsWithinLimits(
+        "REPLENISHMENT",
+        settings,
+        [
+          order(0, "2500", A),
+          order(1, "10", B),
+          order(2, "2500", C),
+          order(3, "900", C),
+          order(4, "900"),
+        ],
+        { baseCurrency: "SAR", actedToday: d("0") },
+      ),
+    ).toEqual([0, 3, 4]);
+    // The same supplier twice is not a valid setting.
+    expect(
+      readSettings("REPLENISHMENT", {
+        supplierLimits: [
+          { supplierId: A, maxOrderAmount: "1" },
+          { supplierId: A, maxOrderAmount: "2" },
+        ],
+      }).supplierLimits,
+    ).toEqual([]);
+  });
 
   it("caps non-conformances and price rises per run", () => {
     const nc = (index: number) => ({ index, kind: "RAISE_NC", detail: {} });

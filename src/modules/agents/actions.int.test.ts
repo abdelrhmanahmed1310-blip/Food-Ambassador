@@ -137,6 +137,8 @@ describe("acting within limits (ADR-145)", () => {
     const run = await runAgentNow(ctx, "REPLENISHMENT");
     p = (await proposals("PURCHASE_ORDER")).at(-1)!;
     expect([p.status, p.actedByAgent]).toEqual(["APPROVED", true]);
+    // The supplier is on the proposal, for its own limit (ADR-171).
+    expect((p.detail as { supplierId?: string }).supplierId).toBe(mills);
     const order = await getDb().purchaseOrder.findUniqueOrThrow({ where: { id: p.entityId! } });
     expect(order.status).not.toBe("DRAFT");
     const audit = await getDb().auditEvent.findFirstOrThrow({

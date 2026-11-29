@@ -4521,8 +4521,8 @@ same services and approval chains.
     proposal is the agent's doing, and decided means a decision time.
   - `organizations` gains `agent_actions_paused_at` and `_by_user_id`
     (CHECK: both or neither).
-- **Not yet.** Per-branch or per-supplier limits, acting on credit requests,
-  limits learnt from approval history.
+- **Not yet.** Per-branch or per-supplier limits (per supplier built in
+  ADR-171), acting on credit requests, limits learnt from approval history.
 
 ### ADR-146 AgaaS: usage metering, limits and the monthly statement — Accepted (built)
 
@@ -5219,6 +5219,29 @@ downloaded, for people's own reports and for comparing with other data.
 - Excel is made from the same rows (`?format=xlsx`, ADR-089).
 - The approval percent is one shared rule for the page, the readiness hint
   and the export.
+
+### ADR-171 AgaaS: per-supplier limits for the replenishment agent — Accepted (built)
+
+Decision (2026-11-29): a settings manager can give a supplier its own
+per-order amount for the replenishment agent acting within limits
+(ADR-145), for example a higher one for a trusted staple supplier, or 0 so
+a supplier's orders always wait for a person.
+
+- **Setting** `supplierLimits`: up to 100 suppliers, each once, with a
+  per-order amount in the organization's currency. It replaces
+  `maxOrderAmount` for that supplier's draft orders; suppliers not listed
+  use `maxOrderAmount`. The daily amount (`maxDailyAmount`) still applies
+  to everything together, and nothing in another currency is ever within a
+  limit.
+- **The proposal** now carries the supplier's id, so the limit is matched
+  to the supplier. Draft orders proposed before this use the general
+  amount.
+- **Where.** The Agents page lists, under the limits, each supplier with
+  products set up (up to 100) with an amount field; empty uses the general
+  amount. Over MCP (ADR-160) the setting reads and takes supplier codes:
+  `supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }]`.
+- Same audit and "whoever saves it lends their access" rule as the other
+  settings.
 
 ## Business assumptions (recorded, not invented rules)
 

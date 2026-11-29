@@ -81,6 +81,22 @@ export const replenishmentSettings = z.object({
   maxOrderAmount: limitAmount,
   /** …and at most this much a day in all. */
   maxDailyAmount: limitAmount,
+  /**
+   * Per supplier, a per-order amount in place of maxOrderAmount (ADR-171);
+   * 0 means that supplier's orders always wait for a person.
+   */
+  supplierLimits: z
+    .array(
+      z.object({
+        supplierId: uuid,
+        maxOrderAmount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
+      }),
+    )
+    .max(100)
+    .refine((l) => new Set(l.map((x) => x.supplierId)).size === l.length, {
+      error: "duplicate",
+    })
+    .default([]),
   holdHours: holdHours.default(4),
 });
 export type ReplenishmentSettings = z.infer<typeof replenishmentSettings>;
@@ -372,12 +388,18 @@ export function actionsWithinLimits(
   const picked: number[] = [];
   if (kind === "REPLENISHMENT") {
     const s = settings as ReplenishmentSettings;
-    const perOrder = new Decimal(s.maxOrderAmount);
+    const general = new Decimal(s.maxOrderAmount);
+    // A supplier's own per-order amount wins over the general one (ADR-171).
+    const bySupplier = new Map(
+      (s.supplierLimits ?? []).map((l) => [l.supplierId, new Decimal(l.maxOrderAmount)]),
+    );
     let left = new Decimal(s.maxDailyAmount).minus(context.actedToday);
     for (const c of candidates) {
       if (c.kind !== "PURCHASE_ORDER" || c.detail.currency !== context.baseCurrency) continue;
       if (typeof c.detail.total !== "string" || !/^\d+(\.\d+)?$/.test(c.detail.total)) continue;
       const total = new Decimal(c.detail.total);
+      const supplierId = typeof c.detail.supplierId === "string" ? c.detail.supplierId : "";
+      const perOrder = bySupplier.get(supplierId) ?? general;
       if (total.isZero() || total.gt(perOrder) || total.gt(left)) continue;
       left = left.minus(total);
       picked.push(c.index);

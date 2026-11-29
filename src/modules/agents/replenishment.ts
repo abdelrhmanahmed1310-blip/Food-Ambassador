@@ -59,7 +59,7 @@ async function orderSummaryInTx(tx: Tx, ctx: TenantContext, orderId: string) {
       number: true,
       currency: true,
       totalAmount: true,
-      supplier: { select: { code: true, name: true } },
+      supplier: { select: { id: true, code: true, name: true } },
       _count: { select: { lines: true } },
     },
   });
@@ -67,6 +67,7 @@ async function orderSummaryInTx(tx: Tx, ctx: TenantContext, orderId: string) {
     orderNumber: o.number,
     supplier: o.supplier.name,
     supplierCode: o.supplier.code,
+    supplierId: o.supplier.id,
     lines: o._count.lines,
     total: new Decimal(o.totalAmount.toString()).toFixed(2),
     currency: o.currency,

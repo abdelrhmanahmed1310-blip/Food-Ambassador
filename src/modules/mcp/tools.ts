@@ -390,7 +390,7 @@ const agentTools: McpTool[] = [
     name: "update_agent_settings",
     title: "Change an agent's settings",
     description:
-      "As this person (a settings manager), change some of one agent's settings, exactly as saving the Agents page; what is not given stays as it is. Read get_agent_settings first. Settings are validated as on the page; warehouses and branches are given by code. Switching an agent on, or saving it while on, lends it this person's access. To let an agent act within limits, prefer change_agent_trust, which reads its record first. Confirm the change with the person before calling.",
+      "As this person (a settings manager), change some of one agent's settings, exactly as saving the Agents page; what is not given stays as it is. Read get_agent_settings first. Settings are validated as on the page; warehouses and branches are given by code, and supplier limits as [{ supplier: code, maxOrderAmount }]. Switching an agent on, or saving it while on, lends it this person's access. To let an agent act within limits, prefer change_agent_trust, which reads its record first. Confirm the change with the person before calling.",
     inputSchema: strict(
       {
         agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." },
@@ -416,7 +416,7 @@ const agentTools: McpTool[] = [
         settings: {
           type: "object",
           description:
-            "Some of the agent's own settings, by the names get_agent_settings returns (warehouses and branches as lists of codes).",
+            "Some of the agent's own settings, by the names get_agent_settings returns (warehouses and branches as lists of codes; supplierLimits with supplier codes).",
         },
       },
       ["agent"],

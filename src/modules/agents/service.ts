@@ -1389,5 +1389,12 @@ export async function agentFormOptions(ctx: TenantContext) {
       select: { id: true, code: true, name: true },
       orderBy: { code: "asc" },
     }),
+    // Suppliers the replenishment agent can order from, for their own limits (ADR-171).
+    suppliers: await tx.supplier.findMany({
+      where: { organizationId: ctx.organizationId, products: { some: {} } },
+      select: { id: true, code: true, name: true },
+      orderBy: { code: "asc" },
+      take: 100,
+    }),
   }));
 }

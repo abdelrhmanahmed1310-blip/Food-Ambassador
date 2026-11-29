@@ -35,6 +35,12 @@ export async function saveAgentAction(
       basis: v("basis") || "MIN_MAX",
       maxOrderAmount: v("maxOrderAmount") || "0",
       maxDailyAmount: v("maxDailyAmount") || "0",
+      // A per-order amount per supplier; empty uses the general one (ADR-171).
+      supplierLimits: [...formData.entries()].flatMap(([k, val]) =>
+        k.startsWith("supplierLimit_") && String(val).trim() !== ""
+          ? [{ supplierId: k.slice("supplierLimit_".length), maxOrderAmount: String(val).trim() }]
+          : [],
+      ),
       holdHours: v("holdHours") || "4",
     }),
     DAILY_CLOSE: () => ({

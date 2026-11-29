@@ -442,6 +442,27 @@ describe("MCP server (ADR-143)", () => {
     expect(last.result?.content[0].text).toBe(
       "This is the only line; reject the suggestion instead",
     );
+
+    // Supplier limits are read and set by supplier code (ADR-171).
+    const limits = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }] },
+    });
+    expect(
+      (limits.result?.structuredContent as { settings: Record<string, unknown> }).settings
+        .supplierLimits,
+    ).toEqual([{ supplier: "MILLS", maxOrderAmount: "300" }]);
+    const stored = await getDb().agent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, kind: "REPLENISHMENT" },
+    });
+    expect(
+      (stored.settings as { supplierLimits: Array<{ supplierId: string }> }).supplierLimits[0],
+    ).toMatchObject({ supplierId: mills });
+    const unknownSupplier = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { supplierLimits: [{ supplier: "NOPE", maxOrderAmount: "1" }] },
+    });
+    expect(unknownSupplier.result?.content[0].text).toBe("Unknown supplier: NOPE");
   });
 
   it("runs an agent, stops a scheduled action and pauses all actions (ADR-163)", async () => {

@@ -124,6 +124,10 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                     value: b.id,
                     label: `${b.code} — ${b.name}`,
                   })),
+                  suppliers: o.suppliers.map((s) => ({
+                    value: s.id,
+                    label: `${s.code} — ${s.name}`,
+                  })),
                   bases: (["MIN_MAX", "FORECAST"] as const).map((k) => ({
                     value: k,
                     label: t(`bases.${k}`),
@@ -160,6 +164,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   investigateCriticalHint: t("investigateCriticalHint"),
                   proposeRecipeChanges: t("proposeRecipeChanges"),
                   proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
+                  supplierLimitsTitle: t("supplierLimitsTitle"),
+                  supplierLimitsHint: t("supplierLimitsHint"),
                 }}
               />
               <div className="border-border border-t pt-4">
