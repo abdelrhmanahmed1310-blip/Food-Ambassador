@@ -5016,7 +5016,38 @@ through the same service as the page, with the same permission and audit
 
 Not over MCP yet: investigating a finding, turning an investigation into
 a follow-up, and explaining a run again, which call Claude and need their
-own metering decision.
+own metering decision (made in ADR-164).
+
+### ADR-164 AgaaS: investigations, follow-ups and explanations over MCP — Accepted (built)
+
+Decision (2026-11-29): the run page's Claude features are also available
+over MCP, through the same services, permissions and audit. The metering
+decision left open in ADR-163:
+
+- **Same metering as the page.** Claude's tokens are counted as AI tokens
+  (ADR-146) and the organization's monthly AI limit stops them; the call is
+  also counted as an MCP call. No separate MCP allowance: the organization
+  pays for tokens however they are asked for.
+- **`mcp:decide`, not `mcp:read`.** They spend the organization's tokens
+  and write records, so a read-only key cannot call them.
+- **No repeat by accident.** An outside agent may loop where a person would
+  not click twice, so `investigate_agent_finding` returns the finding's
+  latest successful investigation (`reused: true`) without calling Claude,
+  unless `again` is set.
+
+The tools:
+
+- **`investigate_agent_finding`**: a finding by its index in the run
+  (ADR-148), for someone who may use the assistant, with the assistant on.
+- **`follow_up_from_investigation`**: the investigation's next step into
+  the inbox as a FOLLOW_UP (ADR-149); the same investigation gives the same
+  follow-up.
+- **`explain_agent_run`**: writes the run's explanation again (ADR-141);
+  when it could not, it says why.
+- **`get_agent_run`** and **`run_agent_now`** now return each finding's
+  index and its latest investigation, as the run page shows them.
+
+With this, every action on the Agents pages is available over MCP.
 
 ## Business assumptions (recorded, not invented rules)
 

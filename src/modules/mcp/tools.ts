@@ -3,12 +3,16 @@ import { z } from "zod";
 import {
   agentControls,
   decideProposal,
+  explainAgentRun,
+  followUpFromInvestigation,
   getRun,
+  investigateAgentFinding,
   liftProposalPause,
   listProposals,
   listRuns,
   pausedProposals,
   runAgentNow,
+  runInvestigations,
   setAgentActionsPaused,
   stopScheduledAction,
 } from "@/modules/agents/service";
@@ -86,8 +90,28 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> | nul
 
 const invalid: McpToolResult = { ok: false, error: "Invalid input." };
 
+type Investigation = NonNullable<
+  Awaited<ReturnType<typeof runInvestigations>> extends Map<number, infer V> ? V : never
+>;
+
+/** An investigation as an outside agent reads it (ADR-148): no user ids. */
+const investigationView = (inv: Investigation) => ({
+  id: inv.id,
+  findingIndex: inv.findingIndex,
+  status: inv.status,
+  automatic: inv.automatic,
+  result: inv.result,
+  error: inv.error,
+  model: inv.model,
+  toolCalls: inv.toolCalls,
+  createdAt: inv.createdAt,
+});
+
 /** A run as an outside agent reads it: no user ids. */
-const runView = (r: Awaited<ReturnType<typeof getRun>>) => ({
+const runView = (
+  r: Awaited<ReturnType<typeof getRun>>,
+  investigations: Map<number, Investigation> = new Map(),
+) => ({
   id: r.id,
   agent: r.agent.kind,
   autonomy: r.agent.autonomy,
@@ -97,12 +121,17 @@ const runView = (r: Awaited<ReturnType<typeof getRun>>) => ({
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
   summary: r.summary,
-  findings: r.findings.map((f) => ({
-    severity: f.severity,
-    code: f.code,
-    params: f.params,
-    link: f.link ?? null,
-  })),
+  findings: r.findings.map((f, index) => {
+    const inv = investigations.get(index);
+    return {
+      index,
+      severity: f.severity,
+      code: f.code,
+      params: f.params,
+      link: f.link ?? null,
+      investigation: inv ? investigationView(inv) : null,
+    };
+  }),
   error: r.error,
   explanation: r.explanation,
   proposals: r.proposals.map((p) => ({
@@ -155,7 +184,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_run",
     title: "Agent run",
     description:
-      "One agent run in full: its findings (severity, code, parameters), counts, the proposals it made, and Claude's English and Arabic explanation when written.",
+      "One agent run in full: its findings (index, severity, code, parameters, and Claude's latest investigation of each when there is one), counts, the proposals it made, and Claude's English and Arabic explanation when written.",
     inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
     scope: "mcp:read",
     readOnly: true,
@@ -163,7 +192,9 @@ const agentTools: McpTool[] = [
     async run(ctx, input) {
       const i = parse(z.object({ runId: uuid }), input);
       if (!i) return invalid;
-      return attempt(async () => runView(await getRun(ctx, i.runId)));
+      return attempt(async () =>
+        runView(await getRun(ctx, i.runId), await runInvestigations(ctx, i.runId)),
+      );
     },
   },
   {
@@ -516,7 +547,7 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => {
         const r = await runAgentNow(ctx, i.agent);
-        return runView(await getRun(ctx, r.runId));
+        return runView(await getRun(ctx, r.runId), await runInvestigations(ctx, r.runId));
       });
     },
   },
@@ -556,6 +587,91 @@ const agentTools: McpTool[] = [
       const i = parse(z.object({ paused: z.boolean() }).strict(), input);
       if (!i) return invalid;
       return attempt(async () => setAgentActionsPaused(ctx, i.paused));
+    },
+  },
+  {
+    name: "investigate_agent_finding",
+    title: "Have Claude investigate a finding",
+    description:
+      "As this person (who may use the assistant), have Claude investigate one finding of a successful agent run, exactly as Investigate on the run page: Claude reads more with read-only tools, with this person's access, and writes a summary, likely causes and one draft next step (MESSAGE, CHECK or CHANGE) in English and Arabic. Nothing is changed or sent. Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. When the finding already has a successful investigation it is returned as it is (reused: true) unless again is true. Give the finding's index from get_agent_run.",
+    inputSchema: strict(
+      {
+        runId: { type: "string", description: "The run's ID." },
+        findingIndex: { type: "integer", minimum: 0, description: "The finding's index." },
+        again: {
+          type: "boolean",
+          description: "Investigate again even when it was already investigated.",
+        },
+      },
+      ["runId", "findingIndex"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            runId: uuid,
+            findingIndex: z.number().int().min(0).max(999),
+            again: z.boolean().optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        if (!i.again) {
+          const latest = (await runInvestigations(ctx, i.runId)).get(i.findingIndex);
+          if (latest?.status === "OK") return { reused: true, ...investigationView(latest) };
+        }
+        await investigateAgentFinding(ctx, i.runId, i.findingIndex);
+        const made = (await runInvestigations(ctx, i.runId)).get(i.findingIndex)!;
+        return { reused: false, ...investigationView(made) };
+      });
+    },
+  },
+  {
+    name: "follow_up_from_investigation",
+    title: "Add an investigation's next step to the inbox",
+    description:
+      "As this person (who may use the assistant), add the next step of a successful investigation to the Agents inbox as a follow-up proposal (FOLLOW_UP), exactly as on the run page; a person accepts it with decide_agent_proposal. Adding the same investigation again returns the follow-up already made. Nothing is changed or sent.",
+    inputSchema: strict(
+      { investigationId: { type: "string", description: "The investigation's ID." } },
+      ["investigationId"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ investigationId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => ({
+        proposalId: (await followUpFromInvestigation(ctx, i.investigationId)).id,
+      }));
+    },
+  },
+  {
+    name: "explain_agent_run",
+    title: "Have Claude explain a run again",
+    description:
+      "As this person (who may use the assistant), have Claude write the explanation of a successful agent run again, in English and Arabic, from business data only, exactly as Explain again on the run page. Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. Read get_agent_run first: most runs are already explained.",
+    inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ runId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await explainAgentRun(ctx, i.runId);
+        const run = await getRun(ctx, i.runId);
+        return {
+          explained: r.explained,
+          explanation: r.explained ? run.explanation : null,
+          error: r.explained ? null : (run.explanationError ?? "The run could not be explained."),
+        };
+      });
     },
   },
 ];
