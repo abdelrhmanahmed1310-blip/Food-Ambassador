@@ -4708,7 +4708,8 @@ organization's calendar), what happened.
   `agent_proposals` (status, `acted_by_agent`, decision times),
   `audit_events` (`agent.action_stopped`), and `agent_investigations`
   (tokens), all filtered by organization.
-- **Not yet.** Charts, comparing branches, exporting the figures.
+- **Not yet.** Charts, comparing branches, exporting the figures (built in
+  ADR-170).
 
 ### ADR-151 AgaaS: trust from performance — Accepted (built)
 
@@ -5202,6 +5203,22 @@ now).
   buyer.
 - **Who.** The operator from /platform; the organization's settings
   managers from Settings → Usage & limits (their own only).
+
+### ADR-170 AgaaS: agent performance as CSV and Excel — Accepted (built)
+
+Decision (2026-11-29): the Performance page's figures (ADR-150) can be
+downloaded, for people's own reports and for comparing with other data.
+
+- One row per agent the person may see and month (up to 12 months, 12 by
+  default, `?months=`): runs, failed runs, findings by severity,
+  proposals, approved, rejected, approval percent (approved ÷ decided by
+  people; empty when none), superseded, open, carried out by the agent,
+  stopped, follow-ups taken, median hours to a decision, AI tokens.
+- The same service as the page, so the same rule on who may see which
+  agent; machine-readable English column names like other exports.
+- Excel is made from the same rows (`?format=xlsx`, ADR-089).
+- The approval percent is one shared rule for the page, the readiness hint
+  and the export.
 
 ## Business assumptions (recorded, not invented rules)
 

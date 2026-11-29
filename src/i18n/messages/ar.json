@@ -8564,7 +8564,9 @@
     "weekNoRuns": "لا عمليات تشغيل هذا الأسبوع.",
     "weekProposals": "الاقتراحات المقدمة",
     "weekNoProposals": "لا اقتراحات هذا الأسبوع.",
-    "weekRunCounts": "{findings} نتيجة، {proposals} اقتراح"
+    "weekRunCounts": "{findings} نتيجة، {proposals} اقتراح",
+    "performanceCsv": "تنزيل (CSV)",
+    "performanceXlsx": "تنزيل (Excel)"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

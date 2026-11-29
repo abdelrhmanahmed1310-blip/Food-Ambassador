@@ -35,7 +35,26 @@ export default async function AgentPerformancePage({
   const tone = { READY: "success", MIXED: "warning", TOO_FEW: "neutral" } as const;
   return (
     <>
-      <PageHeader title={t("performanceTitle")} description={t("performanceIntro")} />
+      <PageHeader
+        title={t("performanceTitle")}
+        description={t("performanceIntro")}
+        actions={
+          <>
+            <a
+              href={`/o/${orgSlug}/agents/performance/export`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceCsv")}
+            </a>
+            <a
+              href={`/o/${orgSlug}/agents/performance/export?format=xlsx`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceXlsx")}
+            </a>
+          </>
+        }
+      />
       <div className="space-y-6">
         <Alert tone="info">
           {t("readinessRule", {

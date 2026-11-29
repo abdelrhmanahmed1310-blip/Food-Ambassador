@@ -8564,7 +8564,9 @@
     "weekNoRuns": "No runs this week.",
     "weekProposals": "Proposals made",
     "weekNoProposals": "No proposals this week.",
-    "weekRunCounts": "{findings, plural, one {# finding} other {# findings}}, {proposals, plural, one {# proposal} other {# proposals}}"
+    "weekRunCounts": "{findings, plural, one {# finding} other {# findings}}, {proposals, plural, one {# proposal} other {# proposals}}",
+    "performanceCsv": "Download (CSV)",
+    "performanceXlsx": "Download (Excel)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
