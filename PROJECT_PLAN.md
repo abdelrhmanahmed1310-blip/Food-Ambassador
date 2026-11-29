@@ -334,7 +334,7 @@ sign-in (ADR-073) and a nonce-based Content Security Policy (ADR-074).
 Production planning from branch demand, production orders that consume
 ingredients and produce lot-tracked batches, internal branch orders, and
 external B2B customers with orders, delivery notes and sales invoices. Added
-after the Supy capability review (`docs/SUPY_FEATURE_MAP.md`).
+after a review of competitor capabilities.
 
 **M9a — Production ✅ (ADR-045):** production orders consume ingredients
 FEFO and put the output into stock as a lot at exactly their value, with
@@ -418,8 +418,6 @@ website, self-order kiosk, and delivery-platform order intake (Q-18).
 - **POS5e (built, ADR-071):** online prepayment (Moyasar validation pending), pick-up times, promotions on the guest page, manual ready and hand-over.
 
 ---
-
-Competitor reviews: `docs/SUPY_FEATURE_MAP.md` and `docs/FOODICS_FEATURE_MAP.md`.
 
 ## Prioritized backlog (next items)
 
