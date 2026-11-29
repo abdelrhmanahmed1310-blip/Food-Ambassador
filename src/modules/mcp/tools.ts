@@ -201,7 +201,7 @@ const agentTools: McpTool[] = [
     name: "list_agent_proposals",
     title: "Agent proposals",
     description:
-      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Also says whether agent actions are paused (actionsPausedAt).",
+      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Also says whether agent actions are paused (actionsPausedAt).",
     inputSchema: strict({
       status: {
         type: "string",
@@ -249,7 +249,7 @@ const agentTools: McpTool[] = [
     name: "decide_agent_proposal",
     title: "Decide an agent proposal",
     description:
-      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, or sets a dish's new price. Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
+      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, sets a dish's new price, or makes a draft recipe with an ingredient swap (RECIPE_CHANGE) for a person to check and activate on the recipe page. Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },

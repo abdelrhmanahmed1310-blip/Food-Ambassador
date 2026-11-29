@@ -8327,6 +8327,7 @@
       "CREDIT_REQUEST": "Credit request",
       "RAISE_NC": "Non-conformance",
       "PRICE_CHANGE": "New price",
+      "RECIPE_CHANGE": "Ingredient swap",
       "FOLLOW_UP": "Follow-up"
     },
     "draftOrder": "Draft order {number}",
@@ -8400,6 +8401,7 @@
       "COST_INCOMPLETE": "{count, plural, one {# dish has} other {# dishes have}} an incomplete cost and cannot be checked: {dishes}.",
       "NO_DISH_PRICE": "{count, plural, one {# dish has} other {# dishes have}} no selling price: {dishes}.",
       "NO_TARGET": "{count, plural, one {# dish has} other {# dishes have}} no food cost target; set one for the organization or the dish.",
+      "SUBSTITUTE_ALLERGENS_DIFFER": "{count, plural, one {# cheaper product of the same food was} other {# cheaper products of the same food were}} not proposed because the allergen statements differ.",
       "PAUSED_BY_REJECTIONS": "{count, plural, one {# proposal was held back} other {# proposals were held back}}: people rejected the same item twice in 30 days as not needed or already done.",
       "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done."
     },
@@ -8421,6 +8423,12 @@
     "approveCredit": "Accept the invoice and request the credit",
     "approveNc": "Raise the non-conformance",
     "approvePrice": "{days, plural, =0 {Set the new price from today} one {Set the new price from tomorrow} other {Set the new price in # days}}",
+    "approveRecipe": "Make a draft recipe with this swap",
+    "swapFromTo": "{from} → {to}",
+    "swapSameFood": "Same library food and the same allergen statements. The draft is checked and activated on the recipe page.",
+    "swapDraftMade": "Draft recipe made — check and activate it",
+    "proposeRecipeChanges": "Propose cheaper ingredients",
+    "proposeRecipeChangesHint": "For dishes above their target, also propose swapping an ingredient for a cheaper product of the same library food with the same allergen statements. Approving makes a draft recipe; the agent never changes a recipe itself.",
     "creditInvoice": "Invoice {number} (supplier ref. {reference})",
     "creditTotal": "credit to request: {total} {currency} before VAT",
     "creditReasons": {

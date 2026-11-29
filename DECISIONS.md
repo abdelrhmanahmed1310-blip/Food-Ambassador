@@ -5049,6 +5049,50 @@ The tools:
 
 With this, every action on the Agents pages is available over MCP.
 
+### ADR-165 AgaaS: recipe-change proposals from the menu & margin agent — Accepted (built)
+
+Decision (2026-11-29): for a dish above its food cost target, the menu &
+margin agent also proposes a recipe change: swapping one ingredient for a
+cheaper product of the **same generic library food** (ADR-136). This was
+left for later in ADR-142.
+
+- **Where substitutes come from.** Only the organization's own records,
+  never a guess: another active product linked to the same library food,
+  so the same food with the same nutrient profile, from another brand or
+  supplier. No other kind of swap is proposed.
+- **When it is proposed.** All of these must hold:
+  - every allergen statement (ADR-040) is the same as the product it
+    replaces, with no statement counting as UNKNOWN, so the dish's
+    allergen label cannot change;
+  - each of the dish's lines with the product converts into the
+    substitute's base unit;
+  - the substitute has a cost (the same sources and policy as the food
+    cost report), and the lines cost less with it at the same quantity.
+  - Of those, the swap that saves the most for the dish is proposed. Only
+    the dish's own lines are looked at, not those inside sub-recipes.
+  - A cheaper product that was held back only because its allergens
+    differ is reported (INFO `SUBSTITUTE_ALLERGENS_DIFFER`).
+  - A dish with an open draft is not proposed (summary `draftsOpen`),
+    because the swap could not be drafted.
+- **The proposal** (`RECIPE_CHANGE`, one open per dish, beside the
+  `PRICE_CHANGE` for the same dish): the products swapped, the number of
+  lines, the cost per portion and the food cost before and after, and the
+  target. Rejection reasons and pauses work as for other proposals
+  (ADR-152, ADR-155).
+- **Approving** makes a new draft of the recipe with the swap, through
+  bulk ingredient replacement (ADR-032) with the approver's
+  `recipes.manage`. The active recipe does not change: a person checks the
+  draft and activates it on the recipe page. If the dish has a draft by
+  then, or no longer uses the product, the approval is refused and the
+  proposal stays open. It is not proposed again for 30 days after approval.
+- **Never acted on by the agent.** A recipe change affects taste, prep and
+  labels, so it is never carried out within limits (ADR-145); only price
+  rises are.
+- **Switch.** On by default in the agent's settings ("Propose cheaper
+  ingredients"); it can be switched off.
+- **Schema.** `RECIPE_CHANGE` added to the proposal kind check (migration
+  `20270211090000_recipe_change_proposals`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

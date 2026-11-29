@@ -44,6 +44,7 @@ export function AgentForm({
     maxIncreasePercent?: number;
     holdHours?: number;
     investigateCritical?: boolean;
+    proposeRecipeChanges?: boolean;
   };
   options: {
     autonomy: Option[];
@@ -81,7 +82,9 @@ export function AgentForm({
     | "maxIncreasePercent"
     | "holdHours"
     | "investigateCritical"
-    | "investigateCriticalHint",
+    | "investigateCriticalHint"
+    | "proposeRecipeChanges"
+    | "proposeRecipeChangesHint",
     string
   >;
 }) {
@@ -96,6 +99,16 @@ export function AgentForm({
         />
         <p className="text-muted mt-1 text-xs">{labels.investigateCriticalHint}</p>
       </div>
+      {kind === "MENU_MARGIN" ? (
+        <div>
+          <CheckboxField
+            name="proposeRecipeChanges"
+            label={labels.proposeRecipeChanges}
+            defaultChecked={defaults.proposeRecipeChanges ?? true}
+          />
+          <p className="text-muted mt-1 text-xs">{labels.proposeRecipeChangesHint}</p>
+        </div>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           name="autonomy"

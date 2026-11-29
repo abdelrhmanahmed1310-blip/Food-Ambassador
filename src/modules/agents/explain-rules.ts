@@ -38,6 +38,8 @@ const FINDING_MEANINGS: Record<string, string> = {
     "{count} dishes have ingredients without a cost, so their food cost cannot be checked",
   NO_DISH_PRICE: "{count} dishes have no selling price",
   NO_TARGET: "{count} dishes have no food cost target",
+  SUBSTITUTE_ALLERGENS_DIFFER:
+    "{count} cheaper products of the same food were not proposed as swaps because their allergen statements differ",
   PAUSED_LINES:
     "{count} products were left out of order suggestions because people dropped them twice in 30 days as not needed or already done",
   PAUSED_BY_REJECTIONS:
@@ -97,7 +99,7 @@ export const EXPLAIN_SYSTEM_PROMPT = [
   "- REPLENISHMENT reads reorder levels or the demand forecast per warehouse and proposes purchase lines (SUGGEST) or prepares draft purchase orders (DRAFT). Nothing reaches a supplier until a person approves.",
   "- INVOICE_MATCHING reviews draft supplier invoices that fail the 3-way match and proposes accepting each with a credit note request for what was billed beyond the order and receipt (CREDIT_REQUEST).",
   "- FOOD_SAFETY checks per branch overdue corrective actions, open serious non-conformances, equipment calibration and maintenance, expired or expiring stock and the compliance score, and proposes non-conformances (RAISE_NC).",
-  "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE).",
+  "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE), and an ingredient swap to a cheaper product of the same food with the same allergen statements (RECIPE_CHANGE), which becomes a draft recipe a person checks and activates.",
   "- Proposals take effect only when a person approves them, except that an agent allowed to act within limits carries out small ones itself after a hold during which a person can stop them (status SCHEDULED or acted by the agent).",
   "",
   "How to write:",

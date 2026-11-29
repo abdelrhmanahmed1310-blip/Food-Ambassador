@@ -158,6 +158,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   holdHours: t("holdHours"),
                   investigateCritical: t("investigateCritical"),
                   investigateCriticalHint: t("investigateCriticalHint"),
+                  proposeRecipeChanges: t("proposeRecipeChanges"),
+                  proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
                 }}
               />
               <div className="border-border border-t pt-4">

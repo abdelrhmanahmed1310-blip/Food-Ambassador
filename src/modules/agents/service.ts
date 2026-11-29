@@ -14,7 +14,7 @@ import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
 import { addDays, businessDate } from "@/modules/inventory/rules";
-import { addRecipePrice } from "@/modules/recipes/menu";
+import { addRecipePrice, bulkReplaceIngredient } from "@/modules/recipes/menu";
 import { recordUsage, usageLeft, withinLimit } from "@/modules/usage/service";
 import { canRunDailyClose, runDailyClose } from "./daily-close";
 import { canRunFoodSafety, runFoodSafety } from "./food-safety";
@@ -221,6 +221,7 @@ function mayDecide(
         p.branchId !== null && hasPermission(grants, "foodsafety.record", { branchId: p.branchId })
       );
     case "PRICE_CHANGE":
+    case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
     case "FOLLOW_UP": {
       // Whoever could do the agent's own work, or manages settings.
@@ -813,7 +814,8 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
     if (foodSafety.all) or.push({ kind: "RAISE_NC" });
     else if (foodSafety.branchIds.length)
       or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
-    if (hasPermission(ctx.grants, "recipes.manage")) or.push({ kind: "PRICE_CHANGE" });
+    if (hasPermission(ctx.grants, "recipes.manage"))
+      or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
     const followKinds = AGENT_KINDS.filter(
       (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
     );
@@ -1041,6 +1043,24 @@ async function applyDecision(
       idempotencyKey: `agent-proposal:${p.id}`,
     });
     outcome = { effectiveFrom };
+  } else if (decision === "APPROVE" && p.kind === "RECIPE_CHANGE" && p.entityId) {
+    // A new draft with the swap, for a person to check and activate (ADR-165).
+    const r = await bulkReplaceIngredient(ctx, [p.entityId], {
+      fromProductId: String(detail.fromProductId),
+      toProductId: String(detail.toProductId),
+      factor: "1",
+    });
+    const skip = r.skipped[0]?.reason;
+    if (skip)
+      throw businessRuleViolation(
+        `RECIPE_CHANGE_${skip}`,
+        skip === "HAS_DRAFT"
+          ? "The dish has an open draft; activate or discard it first"
+          : skip === "NOT_USED"
+            ? "The dish no longer uses this ingredient"
+            : "The new ingredient cannot be measured in the recipe's units",
+      );
+    outcome = { draftVersionId: r.done[0].versionId };
   }
   await withTenantTx(ctx.organizationId, async (tx) => {
     const done = await tx.agentProposal.updateMany({

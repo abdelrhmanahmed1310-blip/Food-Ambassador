@@ -132,6 +132,17 @@ export type FoodSafetySettings = z.infer<typeof foodSafetySettings>;
 
 export const menuMarginSettings = z.object({
   investigateCritical,
+  /**
+   * Also propose swapping an ingredient for a cheaper product of the same
+   * library food with the same allergen statements (ADR-165). On unless
+   * switched off.
+   */
+  proposeRecipeChanges: z
+    .preprocess(
+      (v) => (v === undefined ? true : v === true || v === "on" || v === "true"),
+      z.boolean(),
+    )
+    .default(true),
   /** An approved price starts this many days after approval. */
   effectiveInDays: z.coerce.number().int().min(0).max(30).default(1),
   /** Act within limits (ADR-145): a price rise up to this percent… */

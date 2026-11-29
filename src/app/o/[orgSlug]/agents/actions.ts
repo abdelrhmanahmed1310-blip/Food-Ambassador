@@ -59,6 +59,7 @@ export async function saveAgentAction(
       maxIncreasePercent: v("maxIncreasePercent") || "5",
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "24",
+      proposeRecipeChanges: formData.get("proposeRecipeChanges") === "on",
     }),
   };
   const settings = {

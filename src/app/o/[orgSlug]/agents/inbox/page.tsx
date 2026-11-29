@@ -75,6 +75,7 @@ const APPROVE_LABEL = {
   CREDIT_REQUEST: "approveCredit",
   RAISE_NC: "approveNc",
   PRICE_CHANGE: "approvePrice",
+  RECIPE_CHANGE: "approveRecipe",
   FOLLOW_UP: "approveFollowUp",
 } as const;
 
@@ -190,6 +191,7 @@ export default async function AgentInboxPage({
                   {p.kind === "CREDIT_REQUEST" ? <CreditRequest p={p} base={base} t={t} /> : null}
                   {p.kind === "RAISE_NC" ? <RaiseNc p={p} base={base} t={t} /> : null}
                   {p.kind === "PRICE_CHANGE" ? <PriceChange p={p} base={base} t={t} /> : null}
+                  {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -427,6 +429,52 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
         })}
       </p>
       {d.effectiveFrom ? <p>{t("priceFrom", { date: d.effectiveFrom })}</p> : null}
+    </>
+  );
+}
+
+/** A same-food ingredient swap, made as a draft recipe on approval (ADR-165). */
+function RecipeChange({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    dish: string;
+    from: { sku: string; name: string };
+    to: { sku: string; name: string };
+    costPerPortion: string;
+    newCostPerPortion: string;
+    foodCostPercent: string;
+    newFoodCostPercent: string;
+    targetPercent: string;
+    currency: string;
+    draftVersionId?: string;
+  };
+  return (
+    <>
+      <p>
+        <Link href={`${base}/recipes/${p.entityId}`} className="text-primary hover:underline">
+          {d.dish}
+        </Link>{" "}
+        ·{" "}
+        <span className="ltr-value">
+          {t("swapFromTo", {
+            from: `${d.from.sku} ${d.from.name}`,
+            to: `${d.to.sku} ${d.to.name}`,
+          })}
+        </span>
+      </p>
+      <p className="text-muted">
+        {t("foodCostFromTo", {
+          from: d.foodCostPercent,
+          to: d.newFoodCostPercent,
+          target: d.targetPercent,
+          cost: `${d.costPerPortion} → ${d.newCostPerPortion} ${d.currency}`,
+        })}
+      </p>
+      <p className="text-muted">{t("swapSameFood")}</p>
+      {d.draftVersionId ? (
+        <Link href={`${base}/recipes/${p.entityId}`} className="text-primary hover:underline">
+          {t("swapDraftMade")}
+        </Link>
+      ) : null}
     </>
   );
 }

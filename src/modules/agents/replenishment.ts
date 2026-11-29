@@ -22,7 +22,8 @@ export function canRunReplenishment(ctx: TenantContext) {
 }
 
 export interface NewProposal {
-  kind: "PURCHASE_ORDER" | "REORDER" | "CREDIT_REQUEST" | "RAISE_NC" | "PRICE_CHANGE";
+  kind:
+    "PURCHASE_ORDER" | "REORDER" | "CREDIT_REQUEST" | "RAISE_NC" | "PRICE_CHANGE" | "RECIPE_CHANGE";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

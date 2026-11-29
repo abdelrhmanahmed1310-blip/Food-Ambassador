@@ -95,6 +95,7 @@ describe("settings and autonomy", () => {
       readSettings("MENU_MARGIN", { effectiveInDays: "3", investigateCritical: "on" }),
     ).toEqual({
       investigateCritical: true,
+      proposeRecipeChanges: true,
       effectiveInDays: 3,
       maxIncreasePercent: 5,
       maxActionsPerRun: 3,
@@ -152,14 +153,16 @@ describe("actionsWithinLimits (ADR-145)", () => {
         "MENU_MARGIN",
         readSettings("MENU_MARGIN", { maxIncreasePercent: "5", maxActionsPerRun: "2" }),
         [
-          price(0, "25", "26"),
-          price(1, "25", "33.34"),
-          price(2, "20", "21"),
-          price(3, "10", "10.1"),
+          // A recipe change is never carried out by the agent (ADR-165).
+          { index: 0, kind: "RECIPE_CHANGE", detail: { price: "10", newPrice: "10.1" } },
+          price(1, "25", "26"),
+          price(2, "25", "33.34"),
+          price(3, "20", "21"),
+          price(4, "10", "10.1"),
         ],
         { baseCurrency: "SAR", actedToday: d("0") },
       ),
-    ).toEqual([0, 2]);
+    ).toEqual([1, 3]);
     expect(
       actionsWithinLimits("INVOICE_MATCHING", {}, [nc(0)], {
         baseCurrency: "SAR",
