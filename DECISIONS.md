@@ -4992,6 +4992,29 @@ With this, every action in the Agents inbox is also available over MCP:
 - drop a line;
 - lift a pause.
 
+### ADR-163 Render demo without demo data — Accepted (built)
+
+Decision (2026-11-29): the Render demo (ADR-076) no longer loads the
+`[DEMO]` seed, and its existing demo data is removed by emptying the whole
+database.
+
+- `render.yaml` runs only `prisma migrate deploy` before each deploy.
+  `ALLOW_DEMO_SEED` and `SEED_PASSWORD` are gone from the Blueprint.
+- The database is emptied with `prisma migrate reset --force` from the web
+  service's Shell. It drops the schema and re-applies every migration, so
+  no append-only rule is bypassed. Picking out only the `[DEMO]`
+  organizations is not possible without bypassing those rules: about 30
+  tables (ledger, audit, ZATCA, salaries and others) refuse deletes.
+- Rehearsed here on PostgreSQL 16 with a non-superuser owner that can create
+  roles, as on Render. Demo seeded (2 organizations, 5 users, 37 ledger
+  entries, 144 audit events), then emptied: 0 rows each. Afterwards the
+  120 migrations, 144 triggers and 810 `fa_tenant` grants were all back.
+  `fa_tenant` is created only if missing, so it survives the reset.
+- After the reset, the first person signs up at `/sign-up` and creates an
+  organization. `PLATFORM_ADMIN_EMAILS` still names the operators (ADR-147).
+- `prisma/seed.ts` stays for local development (`pnpm db:seed`). It still
+  refuses `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
