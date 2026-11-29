@@ -4709,8 +4709,8 @@ organization's calendar), what happened.
   `agent_proposals` (status, `acted_by_agent`, decision times),
   `audit_events` (`agent.action_stopped`), and `agent_investigations`
   (tokens), all filtered by organization.
-- **Not yet.** Charts, comparing branches, exporting the figures (built in
-  ADR-170).
+- **Not yet.** Charts (built in ADR-175), comparing branches, exporting the
+  figures (built in ADR-170).
 
 ### ADR-151 AgaaS: trust from performance — Accepted (built)
 
@@ -5294,6 +5294,25 @@ always wait for a person.
 - **Where.** On the Agents page under the limits, each warehouse with
   reorder rules has a field (empty for none). Over MCP (ADR-160) by
   warehouse code: `warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }]`.
+
+### ADR-175 AgaaS: a decisions chart per agent on the Performance page — Accepted (built)
+
+Decision (2026-11-29): above each agent's monthly table, a chart shows
+what happened to its proposals each month: approved by people, rejected,
+and carried out by the agent itself, as stacked bars with the month's
+total on top. Trust grows when the bars shift from people approving to the
+agent acting with few rejections.
+
+- Server-rendered SVG, no chart library or script (like the dashboard's
+  sales chart); months left to right in both languages; hovering a month
+  names its figures; the table below gives the same numbers as text.
+- Colours are the first three slots of a categorical palette checked with
+  the data-visualization validator for colour-blind separation, in light
+  and dark (the dark steps are their own). They are app tokens
+  `--series-1..3`, so other charts reuse them in the same order. Two light
+  steps are below 3:1 against the surface, which the legend and the table
+  cover.
+- No chart when the agent has no decisions in the period.
 
 ## Business assumptions (recorded, not invented rules)
 

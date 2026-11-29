@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { ActionForm, CheckboxField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { DecisionsChart } from "@/components/agents/decisions-chart";
 import { hasPermission } from "@/modules/access/authorize";
 import { agentPerformance } from "@/modules/agents/performance";
 import {
@@ -114,6 +115,21 @@ export default async function AgentPerformancePage({
                   </Table>
                 </details>
               ) : null}
+              <DecisionsChart
+                months={a.months.map((m) => ({
+                  month: m.month,
+                  approved: m.approved,
+                  rejected: m.rejected,
+                  acted: m.actedByAgent,
+                }))}
+                label={t("decisionsChart")}
+                names={{
+                  approved: t("perfApproved"),
+                  rejected: t("perfRejected"),
+                  acted: t("perfActed"),
+                }}
+                formatNumber={n}
+              />
               <Table label={t(`kinds.${a.kind}.name`)}>
                 <thead>
                   <tr>
