@@ -5385,6 +5385,44 @@ branches stays a person's decision.
 - **Schema.** Agent kind `WASTE_EXPIRY`; proposal kind `TRANSFER` added to
   the check (migration `20270216090000_waste_expiry_agent`).
 
+### ADR-178 AgaaS: the labour vs sales agent — Accepted (built)
+
+Decision (2026-11-29, with the product owner): a seventh agent compares
+what labour cost and where people worked with what was sold. It proposes
+only (autonomy SUGGEST); who works when stays a manager's decision, and the
+agent changes no shift.
+
+- **Runs as** someone with `rosters.manage`, `payroll.view` and POS view,
+  over the branches they manage rosters for (or those chosen).
+- **Every target is entered**, none preset: a labour cost target (% of net
+  sales) and a range of sales per labour hour (at least / at most). Empty
+  targets are not checked; with none set it reports that and judges
+  nothing (`LABOUR_TARGETS_MISSING`).
+- **Labour share**, last full roster week (Monday to Sunday, the rosters'
+  week, ADR-128): worked labour cost as the roster shows it (published
+  shifts compared with clock-ins, straight time at monthly pay; shifts of
+  people without a salary record are counted and named as not costed)
+  against POS net sales of paid orders that week. Above the target:
+  `LABOUR_SHARE_HIGH` (WARNING).
+- **Staffing by hour**, over the last N full weeks (default 4): worked
+  minutes per local weekday and hour from clock-in sessions with both
+  punches (a missing punch is never guessed), and POS net sales by the
+  hour they were ordered. Averaged per week; an hour with people at work
+  whose sales per staff-hour are below the minimum is over-staffed, above
+  the maximum under-staffed. Consecutive hours of a weekday in the same
+  direction form one band (at most 20 per branch), with the average staff,
+  average sales an hour and a suggested headcount (sales ÷ the middle of
+  the range). Hours with nobody at work are not judged.
+- **Roster review proposals** (`ROSTER_REVIEW`): one per branch and coming
+  week when there are bands, listing them; never proposed twice for the
+  same branch and week, whatever happened to it. Taking it on, by whoever
+  manages the branch's rosters, records the decision; the manager adjusts
+  the roster.
+- **Settings:** branches, labour target, the sales-per-labour-hour range,
+  weeks to look at.
+- **Schema.** Agent kind `LABOUR_SALES`; proposal kind `ROSTER_REVIEW`
+  added to the check (migration `20270217090000_labour_sales_agent`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

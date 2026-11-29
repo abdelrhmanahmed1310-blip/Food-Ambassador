@@ -99,6 +99,7 @@ describe("agent settings (ADR-140)", () => {
       ["FOOD_SAFETY", false],
       ["MENU_MARGIN", false],
       ["WASTE_EXPIRY", false],
+      ["LABOUR_SALES", false],
     ]);
     await replenishment("SUGGEST");
     const on = (await listAgents(ctx)).find((a) => a.kind === "REPLENISHMENT")!;

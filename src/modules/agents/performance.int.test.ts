@@ -144,6 +144,7 @@ describe("agent performance (ADR-150)", () => {
       "FOOD_SAFETY",
       "MENU_MARGIN",
       "WASTE_EXPIRY",
+      "LABOUR_SALES",
     ]);
   });
 

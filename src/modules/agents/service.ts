@@ -21,6 +21,7 @@ import { canRunFoodSafety, runFoodSafety } from "./food-safety";
 import { canRunInvoiceMatching, runInvoiceMatching } from "./invoice-matching";
 import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
 import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
+import { canRunLabourSales, runLabourSales } from "./labour";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
 import { WEEK_STARTS, isoWeekday } from "./digest-rules";
@@ -66,6 +67,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   FOOD_SAFETY: canRunFoodSafety,
   MENU_MARGIN: canRunMenuMargin,
   WASTE_EXPIRY: canRunWasteExpiry,
+  LABOUR_SALES: canRunLabourSales,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -226,6 +228,11 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever manages the branch's rosters (ADR-178).
+    case "ROSTER_REVIEW":
+      return (
+        p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
+      );
     // Whoever may move stock out of the source warehouse (ADR-177).
     case "TRANSFER":
       return (
@@ -409,7 +416,9 @@ export async function runAgent(
               ? await runFoodSafety(ctx, readSettings("FOOD_SAFETY", agent.settings), count)
               : kind === "WASTE_EXPIRY"
                 ? await runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", agent.settings), count)
-                : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
+                : kind === "LABOUR_SALES"
+                  ? await runLabourSales(ctx, readSettings("LABOUR_SALES", agent.settings), count)
+                  : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -835,6 +844,11 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
       or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
     if (hasPermission(ctx.grants, "recipes.manage"))
       or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+    // Roster reviews, for those who manage the branch's rosters (ADR-178).
+    const rosters = accessibleScope(ctx.grants, "rosters.manage");
+    if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
+    else if (rosters.branchIds.length)
+      or.push({ kind: "ROSTER_REVIEW", branchId: { in: rosters.branchIds } });
     // Transfers, for those who may move stock out of the source warehouse (ADR-177).
     const transfer = accessibleScope(ctx.grants, "inventory.transfer");
     if (transfer.all) or.push({ kind: "TRANSFER" });

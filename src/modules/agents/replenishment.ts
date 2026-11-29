@@ -29,7 +29,8 @@ export interface NewProposal {
     | "RAISE_NC"
     | "PRICE_CHANGE"
     | "RECIPE_CHANGE"
-    | "TRANSFER";
+    | "TRANSFER"
+    | "ROSTER_REVIEW";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

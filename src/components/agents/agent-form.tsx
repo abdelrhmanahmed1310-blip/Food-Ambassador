@@ -27,7 +27,8 @@ export function AgentForm({
     | "INVOICE_MATCHING"
     | "FOOD_SAFETY"
     | "MENU_MARGIN"
-    | "WASTE_EXPIRY";
+    | "WASTE_EXPIRY"
+    | "LABOUR_SALES";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -52,6 +53,10 @@ export function AgentForm({
     usageDays?: number;
     wasteIncreasePercent?: number;
     minWasteValue?: string;
+    labourTargetPercent?: number | null;
+    minSalesPerLabourHour?: string | null;
+    maxSalesPerLabourHour?: string | null;
+    weeks?: number;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
@@ -107,7 +112,12 @@ export function AgentForm({
     | "usageDays"
     | "wasteIncreasePercent"
     | "minWasteValue"
-    | "stockWarehousesHint",
+    | "stockWarehousesHint"
+    | "labourTargetPercent"
+    | "minSalesPerLabourHour"
+    | "maxSalesPerLabourHour"
+    | "labourWeeks"
+    | "labourTargetsHint",
     string
   >;
 }) {
@@ -197,6 +207,43 @@ export function AgentForm({
               inputMode="numeric"
               dir="ltr"
             />
+          </>
+        ) : null}
+        {kind === "LABOUR_SALES" ? (
+          <>
+            <TextField
+              name="labourTargetPercent"
+              label={labels.labourTargetPercent}
+              defaultValue={
+                defaults.labourTargetPercent === null || defaults.labourTargetPercent === undefined
+                  ? ""
+                  : String(defaults.labourTargetPercent)
+              }
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="minSalesPerLabourHour"
+              label={labels.minSalesPerLabourHour}
+              defaultValue={defaults.minSalesPerLabourHour ?? ""}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="maxSalesPerLabourHour"
+              label={labels.maxSalesPerLabourHour}
+              defaultValue={defaults.maxSalesPerLabourHour ?? ""}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="weeks"
+              label={labels.labourWeeks}
+              defaultValue={String(defaults.weeks ?? 4)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <p className="text-muted text-xs sm:col-span-2">{labels.labourTargetsHint}</p>
           </>
         ) : null}
         {kind === "WASTE_EXPIRY" ? (
@@ -385,7 +432,8 @@ export function AgentForm({
           <p className="text-muted mt-1 text-xs">{labels.stockWarehousesHint}</p>
         </div>
       ) : null}
-      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY") && options.branches.length ? (
+      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY" || kind === "LABOUR_SALES") &&
+      options.branches.length ? (
         <div>
           <CheckboxGroup
             name="branchIds"

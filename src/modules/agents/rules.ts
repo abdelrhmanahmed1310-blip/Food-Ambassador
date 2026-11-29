@@ -13,6 +13,7 @@ export const AGENT_KINDS = [
   "FOOD_SAFETY",
   "MENU_MARGIN",
   "WASTE_EXPIRY",
+  "LABOUR_SALES",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -34,6 +35,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   MENU_MARGIN: ["SUGGEST", "ACT"],
   // Moving stock between branches stays a person's decision (ADR-177).
   WASTE_EXPIRY: ["SUGGEST"],
+  // Who works when is a manager's decision (ADR-178).
+  LABOUR_SALES: ["SUGGEST"],
 };
 
 /**
@@ -207,6 +210,28 @@ export const wasteExpirySettings = z.object({
 });
 export type WasteExpirySettings = z.infer<typeof wasteExpirySettings>;
 
+const optionalAmount = z
+  .union([z.literal(""), z.null(), z.string().regex(/^\d{1,9}(\.\d{1,2})?$/)])
+  .transform((v) => (v ? v : null))
+  .default(null);
+export const labourSalesSettings = z.object({
+  investigateCritical,
+  /** Empty: every branch the agent's person manages rosters for (ADR-178). */
+  branchIds: z.array(uuid).max(200).default([]),
+  /** Labour cost above this share of net sales is reported; none: not checked. */
+  labourTargetPercent: z
+    .union([z.literal(""), z.null(), z.coerce.number().min(0).max(100)])
+    .transform((v) => (v === "" || v === null ? null : v))
+    .default(null),
+  /** Sales per worked staff-hour below this: over-staffed; none: not checked. */
+  minSalesPerLabourHour: optionalAmount,
+  /** …above this: under-staffed. */
+  maxSalesPerLabourHour: optionalAmount,
+  /** Weeks of clock-ins and sales the hourly pattern is averaged over. */
+  weeks: z.coerce.number().int().min(1).max(8).default(4),
+});
+export type LabourSalesSettings = z.infer<typeof labourSalesSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
@@ -214,6 +239,7 @@ const SETTINGS = {
   FOOD_SAFETY: foodSafetySettings,
   MENU_MARGIN: menuMarginSettings,
   WASTE_EXPIRY: wasteExpirySettings,
+  LABOUR_SALES: labourSalesSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -222,6 +248,7 @@ type SettingsOf = {
   FOOD_SAFETY: FoodSafetySettings;
   MENU_MARGIN: MenuMarginSettings;
   WASTE_EXPIRY: WasteExpirySettings;
+  LABOUR_SALES: LabourSalesSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

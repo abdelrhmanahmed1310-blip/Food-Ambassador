@@ -68,6 +68,13 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    LABOUR_SALES: () => ({
+      branchIds: formData.getAll("branchIds").map(String),
+      labourTargetPercent: v("labourTargetPercent"),
+      minSalesPerLabourHour: v("minSalesPerLabourHour"),
+      maxSalesPerLabourHour: v("maxSalesPerLabourHour"),
+      weeks: v("weeks") || "4",
+    }),
     WASTE_EXPIRY: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),
       horizonDays: v("horizonDays") || "7",

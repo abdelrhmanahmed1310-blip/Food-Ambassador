@@ -8283,6 +8283,10 @@
       "WASTE_EXPIRY": {
         "name": "Waste & expiry agent",
         "does": "Each day it checks lots that expire soon against what each warehouse uses, reports what will likely be left unused and its value, and proposes sending it to a warehouse that uses the product. It also reports products written off well above their weekly average."
+      },
+      "LABOUR_SALES": {
+        "name": "Labour vs sales agent",
+        "does": "Each day it compares last week's labour cost with net sales against your target, and staffing hour by hour with sales per labour hour against your range, and proposes reviewing next week's roster where hours look over- or under-staffed. It changes no shift; targets are yours to enter."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8311,6 +8315,9 @@
       },
       "WASTE_EXPIRY": {
         "SUGGEST": "Propose transfers (you approve; a draft shipment is made)"
+      },
+      "LABOUR_SALES": {
+        "SUGGEST": "Propose roster reviews (a manager takes them on)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8352,7 +8359,8 @@
       "PRICE_CHANGE": "New price",
       "RECIPE_CHANGE": "Ingredient swap",
       "FOLLOW_UP": "Follow-up",
-      "TRANSFER": "Transfer"
+      "TRANSFER": "Transfer",
+      "ROSTER_REVIEW": "Roster review"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8429,7 +8437,11 @@
       "PAUSED_BY_REJECTIONS": "{count, plural, one {# proposal was held back} other {# proposals were held back}}: people rejected the same item twice in 30 days as not needed or already done.",
       "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done.",
       "AT_RISK_EXPIRY": "{warehouse}: {sku} lot {lot} expires on {date} ({days} days); about {quantity} will likely be left unused ({value} {currency}).",
-      "WASTE_ABOVE_NORMAL": "{warehouse}: {sku} written off for {value} {currency} in the last 7 days, against a weekly average of {average}."
+      "WASTE_ABOVE_NORMAL": "{warehouse}: {sku} written off for {value} {currency} in the last 7 days, against a weekly average of {average}.",
+      "LABOUR_SHARE_HIGH": "{branch}: labour was {share}% of sales in the week from {week} ({cost} of {sales} {currency}), above the {target}% target.",
+      "STAFFING_OVER": "{branch}: {day, select, 1 {Mon} 2 {Tue} 3 {Wed} 4 {Thu} 5 {Fri} 6 {Sat} other {Sun}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} would do.",
+      "STAFFING_UNDER": "{branch}: {day, select, 1 {Mon} 2 {Tue} 3 {Wed} 4 {Thu} 5 {Fri} 6 {Sat} other {Sun}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} are needed.",
+      "LABOUR_TARGETS_MISSING": "No labour cost target or sales-per-labour-hour range is set; enter them in the agent's settings."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8600,7 +8612,16 @@
     "usageDays": "Average usage over (days)",
     "wasteIncreasePercent": "Waste above weekly average by (%)",
     "minWasteValue": "Report waste from (value)",
-    "stockWarehousesHint": "None ticked: every warehouse the agent's person may see stock values for."
+    "stockWarehousesHint": "None ticked: every warehouse the agent's person may see stock values for.",
+    "approveRosterReview": "I'll review next week's roster",
+    "rosterReviewTitle": "{branch}: roster for the week from {week}",
+    "rosterBand": "{day, select, 1 {Mon} 2 {Tue} 3 {Wed} 4 {Thu} 5 {Fri} 6 {Sat} other {Sun}} {from}:00–{to}:00: {direction, select, OVER {over-staffed} other {under-staffed}} — {staff} on average, about {suggested} for {sales} {currency} an hour",
+    "rosterReviewNote": "From clock-ins and sales over the last {weeks, plural, one {week} other {# weeks}}. Taking it on changes no shift; adjust the roster yourself.",
+    "labourTargetPercent": "Labour cost target (% of net sales)",
+    "minSalesPerLabourHour": "Sales per labour hour, at least",
+    "maxSalesPerLabourHour": "Sales per labour hour, at most",
+    "labourWeeks": "Weeks of clock-ins and sales to look at",
+    "labourTargetsHint": "Nothing is preset: empty targets are not checked. Hours are judged on clock-ins; labour cost is straight time at monthly pay, as on the roster."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

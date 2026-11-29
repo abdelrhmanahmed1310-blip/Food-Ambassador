@@ -77,6 +77,7 @@ const APPROVE_LABEL = {
   PRICE_CHANGE: "approvePrice",
   RECIPE_CHANGE: "approveRecipe",
   TRANSFER: "approveTransfer",
+  ROSTER_REVIEW: "approveRosterReview",
   FOLLOW_UP: "approveFollowUp",
 } as const;
 
@@ -194,6 +195,7 @@ export default async function AgentInboxPage({
                   {p.kind === "PRICE_CHANGE" ? <PriceChange p={p} base={base} t={t} /> : null}
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
+                  {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -431,6 +433,54 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
         })}
       </p>
       {d.effectiveFrom ? <p>{t("priceFrom", { date: d.effectiveFrom })}</p> : null}
+    </>
+  );
+}
+
+/** Hours to staff differently next week, for the manager to take on (ADR-178). */
+function RosterReview({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    branch: string;
+    week: string;
+    weeksLookedAt: number;
+    currency: string;
+    bands: Array<{
+      weekday: number;
+      from: number;
+      to: number;
+      direction: "OVER" | "UNDER";
+      avgStaff: string;
+      suggestedStaff: string;
+      avgSales: string;
+    }>;
+  };
+  return (
+    <>
+      <p>
+        <Link
+          href={`${base}/hr/rosters?branch=${p.branchId}&week=${d.week}`}
+          className="text-primary hover:underline"
+        >
+          {t("rosterReviewTitle", { branch: d.branch, week: d.week })}
+        </Link>
+      </p>
+      <ul className="divide-border divide-y">
+        {d.bands.map((b, i) => (
+          <li key={i} className="py-1">
+            {t("rosterBand", {
+              day: b.weekday,
+              from: String(b.from).padStart(2, "0"),
+              to: String(b.to).padStart(2, "0"),
+              direction: b.direction,
+              staff: b.avgStaff,
+              suggested: b.suggestedStaff,
+              sales: b.avgSales,
+              currency: d.currency,
+            })}
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted text-xs">{t("rosterReviewNote", { weeks: d.weeksLookedAt })}</p>
     </>
   );
 }
