@@ -4523,7 +4523,7 @@ same services and approval chains.
     (CHECK: both or neither).
 - **Not yet.** Per-branch or per-supplier limits (per supplier built in
   ADR-171, per warehouse in ADR-174), acting on credit requests, limits
-  learnt from approval history.
+  learnt from approval history (suggested, not applied, in ADR-176).
 
 ### ADR-146 AgaaS: usage metering, limits and the monthly statement — Accepted (built)
 
@@ -5313,6 +5313,35 @@ agent acting with few rejections.
   steps are below 3:1 against the surface, which the legend and the table
   cover.
 - No chart when the agent has no decisions in the period.
+
+### ADR-176 AgaaS: limits suggested from approval history — Accepted (built)
+
+Decision (2026-11-29, with the product owner: suggest only, never apply
+alone): the app works out a limit from what people decided and shows it to
+settings managers, who accept it or not.
+
+- **Which limits.** The replenishment agent's per-order amount
+  (`maxOrderAmount`, from purchase-order proposals in the organization's
+  currency) and the menu & margin agent's price-rise percent
+  (`maxIncreasePercent`, from price proposals). Food safety's count per
+  run is not learnt.
+- **The rule** (pure, `limit-rules.ts`), over proposals people decided in
+  the last 90 days (approvals by the agent itself do not count):
+  - the highest value they approved that is below the lowest value they
+    rejected as "wrong amount";
+  - rejections for other reasons (not needed, already done, timing…) say
+    nothing about size and are ignored;
+  - no suggestion with fewer than 10 approvals, when nothing approved is
+    below that rejection, or when it equals the current setting.
+  - Amounts are rounded down to the cent, percents to one decimal.
+- **Where.** On the Performance page under each agent (settings managers):
+  the suggestion, the current value and the figures behind it, with "Use
+  this limit". Over MCP, `get_agent_performance` returns `limitSuggestion`;
+  an outside agent saves it with `update_agent_settings` after the person
+  confirms.
+- **Accepting** saves through the same settings service as the Agents page
+  (validation, audit, lending of access). The agent only acts on it if it
+  is already allowed to act within limits (ADR-151).
 
 ## Business assumptions (recorded, not invented rules)
 

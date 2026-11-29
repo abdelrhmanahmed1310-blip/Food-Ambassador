@@ -1,5 +1,6 @@
 "use server";
 
+import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
 import type { AgentKindCode } from "@/modules/agents/rules";
@@ -276,5 +277,19 @@ export async function setWeekStartAction(orgSlug: string, previous: S, formData:
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
     return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Accept the limit suggested from approval history (ADR-176). */
+export async function applyLimitAction(
+  orgSlug: string,
+  kind: AgentKindCode,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const s = await applyLimitSuggestion(ctx, kind);
+    return { message: t("limitSuggestionApplied", { value: s.suggested }) };
   });
 }

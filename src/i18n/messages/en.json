@@ -8574,7 +8574,15 @@
     "weekStartHint": "The weekly agent summary goes out on this day for the week just ended, and the Weekly page uses the same weeks.",
     "warehouseLimitsTitle": "Limits per warehouse",
     "warehouseLimitsHint": "A per-order cap for a warehouse's orders, on top of the amount above or the supplier's: an order must be within both. Empty for none; 0 means that warehouse's orders always wait for a person.",
-    "decisionsChart": "Decisions by month"
+    "decisionsChart": "Decisions by month",
+    "limitSuggestionTitle": "Suggested limit",
+    "limitSuggestion": {
+      "maxOrderAmount": "Per-order amount: {suggested} (now {current})",
+      "maxIncreasePercent": "Price rise up to {suggested} % (now {current} %)"
+    },
+    "limitSuggestionBasis": "From {approved} approvals in the last {days} days: the highest approved was {highest}; the lowest rejected as the wrong amount was {rejected}. The suggestion is the highest approved below that rejection. Nothing changes unless you use it.",
+    "limitSuggestionApply": "Use this limit",
+    "limitSuggestionApplied": "Limit set to {value}."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

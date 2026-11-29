@@ -17,6 +17,7 @@ import {
   stopScheduledAction,
 } from "@/modules/agents/service";
 import { agentPerformance } from "@/modules/agents/performance";
+import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { agentTrustSteps, changeAgentTrust } from "@/modules/agents/trust";
 import { agentSettingsView, updateAgentSettings } from "@/modules/agents/settings-io";
@@ -292,7 +293,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_performance",
     title: "Agent performance",
     description:
-      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals, overall and month by month. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE.",
+      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals, overall and month by month. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE; and limitSuggestion: a per-order amount (replenishment) or price-rise percent (menu & margin) worked out from the last 90 days of decisions — the highest value people approved below the lowest they rejected as the wrong amount, with at least 10 approvals — only a suggestion; to use it, confirm with the person and save it with update_agent_settings.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       months: { type: "integer", minimum: 1, maximum: 12, description: "How many months (6)." },
@@ -310,9 +311,11 @@ const agentTools: McpTool[] = [
         const perf = (await agentPerformance(ctx, i.months ?? 6)).filter(
           (a) => !i.agent || a.kind === i.agent,
         );
-        const steps = hasPermission(ctx.grants, "org.settings.manage")
+        const manager = hasPermission(ctx.grants, "org.settings.manage");
+        const steps = manager
           ? await agentTrustSteps(ctx, new Map(perf.map((a) => [a.kind, a.readiness])))
           : [];
+        const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
         const agents = perf.map((a) => {
           const t = steps.find((s) => s.kind === a.kind);
           return {
@@ -324,6 +327,9 @@ const agentTools: McpTool[] = [
             rejectionReasons: a.rejectionReasons,
             reasonsByMonth: a.reasonsByMonth,
             ...(t ? { autonomy: t.autonomy, nextStep: t.step } : {}),
+            ...(manager
+              ? { limitSuggestion: suggestions.find((s) => s.agent === a.kind) ?? null }
+              : {}),
           };
         });
         return { agents };

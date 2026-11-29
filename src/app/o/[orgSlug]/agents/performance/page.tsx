@@ -14,7 +14,8 @@ import {
 import { canSeeAgents } from "@/modules/agents/service";
 import { agentTrustSteps } from "@/modules/agents/trust";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { changeTrustAction } from "../actions";
+import { applyLimitAction, changeTrustAction } from "../actions";
+import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 
 /** How each agent did, month by month, from what was recorded (ADR-150). */
 export default async function AgentPerformancePage({
@@ -29,9 +30,12 @@ export default async function AgentPerformancePage({
     agentPerformance(ctx),
   ]);
   // Owners can let an agent act from its record, or take it back (ADR-151).
-  const trust = hasPermission(ctx.grants, "org.settings.manage")
+  const manager = hasPermission(ctx.grants, "org.settings.manage");
+  const trust = manager
     ? await agentTrustSteps(ctx, new Map(agents.map((a) => [a.kind, a.readiness])))
     : [];
+  // Limits suggested from approval history, for settings managers (ADR-176).
+  const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
   const n = (v: number) => format.number(v);
   const tone = { READY: "success", MIXED: "warning", TOO_FEW: "neutral" } as const;
   return (
@@ -174,6 +178,39 @@ export default async function AgentPerformancePage({
                   ))}
                 </tbody>
               </Table>
+              {(() => {
+                const s = suggestions.find((x) => x.agent === a.kind);
+                if (!s) return null;
+                return (
+                  <div
+                    className="border-border space-y-2 border-t pt-3"
+                    data-testid={`limit-suggestion-${a.kind}`}
+                  >
+                    <h3 className="text-sm font-semibold">{t("limitSuggestionTitle")}</h3>
+                    <p className="text-sm">
+                      {t(`limitSuggestion.${s.setting}`, {
+                        suggested: s.suggested,
+                        current: s.current,
+                      })}
+                    </p>
+                    <p className="text-muted text-xs">
+                      {t("limitSuggestionBasis", {
+                        approved: s.approved,
+                        days: s.windowDays,
+                        highest: s.highestApproved,
+                        rejected: s.lowestWrongAmount ?? "—",
+                      })}
+                    </p>
+                    <ActionForm
+                      action={applyLimitAction.bind(null, orgSlug, a.kind)}
+                      submitLabel={t("limitSuggestionApply")}
+                      submitVariant="secondary"
+                    >
+                      <span />
+                    </ActionForm>
+                  </div>
+                );
+              })()}
               {(() => {
                 const tr = trust.find((x) => x.kind === a.kind);
                 if (!tr || (tr.step.step === "NONE" && tr.step.reason === "NOT_OFFERED"))

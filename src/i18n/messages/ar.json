@@ -8574,7 +8574,15 @@
     "weekStartHint": "يُرسل ملخص الوكلاء الأسبوعي في هذا اليوم عن الأسبوع المنتهي، وتستخدم صفحة الأسبوع الأسابيع نفسها.",
     "warehouseLimitsTitle": "حدود لكل مستودع",
     "warehouseLimitsHint": "حد أقصى لكل طلب من طلبات المستودع، إضافة إلى المبلغ أعلاه أو مبلغ المورّد: يجب أن يكون الطلب ضمن الاثنين. اتركه فارغًا لعدم وجود حد؛ و0 يعني أن طلبات هذا المستودع تنتظر دائمًا قرار شخص.",
-    "decisionsChart": "القرارات شهرًا بشهر"
+    "decisionsChart": "القرارات شهرًا بشهر",
+    "limitSuggestionTitle": "حد مقترح",
+    "limitSuggestion": {
+      "maxOrderAmount": "المبلغ لكل طلب: {suggested} (الآن {current})",
+      "maxIncreasePercent": "رفع السعر حتى {suggested} % (الآن {current} %)"
+    },
+    "limitSuggestionBasis": "من {approved} موافقة خلال آخر {days} يومًا: أعلى قيمة مُوافق عليها {highest}؛ وأدنى قيمة رُفضت لأن المبلغ خاطئ {rejected}. الاقتراح هو أعلى قيمة مُوافق عليها دون ذلك الرفض. لا يتغيّر شيء ما لم تستخدمه.",
+    "limitSuggestionApply": "استخدم هذا الحد",
+    "limitSuggestionApplied": "ضُبط الحد على {value}."
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
