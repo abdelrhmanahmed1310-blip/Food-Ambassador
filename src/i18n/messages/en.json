@@ -1042,7 +1042,8 @@
     "AGENT_RECORD_NOT_READY": "Confirm you have read the agent's record before letting it act.",
     "PROPOSAL_NOT_PAUSING": "This rejection does not stop the agent proposing it.",
     "PROPOSAL_NO_LINES": "Only order suggestions have lines to drop.",
-    "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead."
+    "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead.",
+    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
   },
   "notFound": {
     "title": "Page not found",
@@ -3495,7 +3496,10 @@
     "boardHoursShown": "On menu boards {from}–{to} only.",
     "editCategory": "Edit category",
     "sellOn": "Sold on",
-    "priceNowHint": "Leave the price empty to add a price later."
+    "priceNowHint": "Leave the price empty to add a price later.",
+    "sellInHoursOnly": "Sell only during these hours",
+    "sellInHoursOnlyHint": "The till, kiosks and the online ordering page then offer these items only between the times above. Delivery platforms keep their own menu hours.",
+    "sellHoursShown": "On menu boards and on sale {from}–{to} only."
   },
   "pos": {
     "title": "Point of sale",
@@ -3847,7 +3851,8 @@
     "scan": "Scan a barcode",
     "scanPlaceholder": "Scan or type a barcode",
     "scanAdd": "Add",
-    "scanNotFound": "No item on sale here has the barcode {code}."
+    "scanNotFound": "No item on sale here has the barcode {code}.",
+    "itemOutsideHours": "{item} is sold only between {from} and {to}."
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",

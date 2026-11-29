@@ -7,6 +7,8 @@ import { buttonClass, inputClass } from "@/components/ui/styles";
 import { Decimal } from "@/lib/decimal";
 import { promotionFor, saleMoment } from "@/modules/pos/discounts";
 import { matchBarcode } from "@/modules/pos/barcode-match";
+import { clockIn } from "@/modules/pos/board-rules";
+import { onSaleAt } from "@/modules/pos/hours-rules";
 import { lineAmounts } from "@/modules/pos/rules";
 import type { PublicMenu } from "@/modules/pos/ordering";
 import type { GuestOrderResult } from "@/app/order/actions";
@@ -79,6 +81,10 @@ export function GuestOrdering({
     [menu.promotions],
   );
   const moment = saleMoment(channel, menu.timeZone, clock);
+  // Only what is on sale now: categories sold in hours appear in their hours (ADR-164).
+  const onSale = items.filter((i) =>
+    onSaleAt(i.category.sellingHours, clockIn(menu.timeZone, clock)),
+  );
   const promoOf = (item: MenuItemView) =>
     promotionFor({ id: item.id, categoryId: item.category.id }, moment, promotions);
   const slotLabel = (iso: string) =>
@@ -242,23 +248,25 @@ export function GuestOrdering({
           >
             {t("all")}
           </button>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={chip(category === c.id)}
-              onClick={() => setCategory(c.id)}
-            >
-              {named(c, locale)}
-            </button>
-          ))}
+          {categories
+            .filter((c) => onSale.some((i) => i.category.id === c.id))
+            .map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={chip(category === c.id)}
+                onClick={() => setCategory(c.id)}
+              >
+                {named(c, locale)}
+              </button>
+            ))}
         </div>
         {kiosk ? (
           <form
             className="flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              const item = matchBarcode(items, scan);
+              const item = matchBarcode(onSale, scan);
               setScan("");
               if (!item) {
                 setScanMessage(t("scanNotFound"));
@@ -294,7 +302,7 @@ export function GuestOrdering({
         <ul
           className={`grid gap-2 ${kiosk ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"}`}
         >
-          {(category ? items.filter((i) => i.category.id === category) : items).map((i) => (
+          {(category ? onSale.filter((i) => i.category.id === category) : onSale).map((i) => (
             <li key={i.id}>
               <button
                 type="button"
