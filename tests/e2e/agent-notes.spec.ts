@@ -85,8 +85,9 @@ test("agent proposals: a follow-up from an outside agent gets a note in the inbo
 
   // The note shows in the activity timeline too (ADR-188).
   await page.goto(`/o/${slug}/agents/activity?type=COMMENTED`);
-  await expect(page.locator('[data-testid="activity-event"][data-type="COMMENTED"]')).toContainText(
-    "Checking with the morning shift.",
-  );
+  const notes = page.locator('[data-testid="activity-event"][data-type="COMMENTED"]');
+  await expect(notes).toHaveCount(2);
+  await expect(notes.filter({ hasText: "Checking with the morning shift." })).toHaveCount(1);
+  await expect(notes.filter({ hasText: "Done by hand" })).toHaveCount(1);
   await context.close();
 });
