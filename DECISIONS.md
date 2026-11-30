@@ -5559,6 +5559,29 @@ suggest in front of a person, the way Claude's investigations do (ADR-149).
   agents per run, so a looping agent cannot flood the inbox; audited
   (`agent.follow_up_created`, with the MCP request id).
 
+### ADR-185 AgaaS: preview an agent before switching it on — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a settings manager can see
+what an agent would find and propose with its settings before it runs for
+real, to tune thresholds and targets without filling the inbox.
+
+- **Preview** runs the agent's own work once, as the person asking (who
+  must be able to do that work), with the agent's saved settings — or, in
+  the service, settings as typed, validated like a save. The agent can be
+  off.
+- **Nothing is kept**: no run, no proposal, no draft (always as SUGGEST, so
+  replenishment drafts no orders), no Claude explanation or investigation,
+  no usage counted, no notification.
+- It shows the findings and the proposals by kind and title. A real run
+  also leaves out what people paused (ADR-155) or approved recently, and
+  keeps one open proposal per record, which a preview does not apply.
+- **Where.** "Preview with the saved settings" under each agent on the
+  Agents page opens a read-only page; over MCP, `preview_agent`
+  (`mcp:read`, settings managers) after saving settings with
+  `update_agent_settings`.
+- The per-agent work is one function shared by real runs and previews, so
+  a preview cannot drift from what a run does.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

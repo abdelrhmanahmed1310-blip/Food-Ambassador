@@ -12,6 +12,7 @@ import {
   listProposals,
   listRuns,
   pausedProposals,
+  previewAgent,
   runAgentNow,
   runInvestigations,
   setAgentActionsPaused,
@@ -392,6 +393,36 @@ const agentTools: McpTool[] = [
       return attempt(async () => ({
         agents: (await agentSettingsView(ctx)).filter((a) => !i.agent || a.agent === i.agent),
       }));
+    },
+  },
+  {
+    name: "preview_agent",
+    title: "Preview an agent",
+    description:
+      "For a settings manager: what one agent would find and propose now with its saved settings, run as this person (who must be able to do its work) — nothing is saved, proposed, drafted or sent, Claude is not called and no usage is counted. Use it to tune settings before switching an agent on: save them with update_agent_settings (the agent can stay off), then preview. A real run also leaves out what people paused or approved recently.",
+    inputSchema: strict(
+      { agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." } },
+      ["agent"],
+    ),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ agent: kind }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await previewAgent(ctx, i.agent);
+        return {
+          agent: i.agent,
+          summary: r.summary,
+          findings: r.findings.map((f) => ({
+            severity: f.severity,
+            code: f.code,
+            params: f.params,
+          })),
+          proposals: r.proposals.map((p) => ({ kind: p.kind, title: p.title })),
+        };
+      });
     },
   },
   {

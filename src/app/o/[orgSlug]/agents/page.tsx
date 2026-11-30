@@ -227,6 +227,12 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                 >
                   <p className="text-muted text-xs">{t("runNowHint")}</p>
                 </ActionForm>
+                <Link
+                  href={`/o/${orgSlug}/agents/preview/${a.kind}`}
+                  className="text-primary mt-2 inline-block text-sm hover:underline"
+                >
+                  {t("previewLink")}
+                </Link>
               </div>
             </div>
           </Card>

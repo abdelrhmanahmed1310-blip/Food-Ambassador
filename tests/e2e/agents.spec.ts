@@ -89,5 +89,9 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await page.getByTestId("process-tabs").getByRole("link", { name: "Weekly" }).click();
   await expect(page.getByRole("heading", { name: "Agent week" })).toBeVisible();
   await expect(page.getByTestId("week-DAILY_CLOSE")).toBeVisible();
+  // ADR-185: a preview with the saved settings, nothing saved.
+  await page.goto(`/o/${slug}/agents/preview/MENU_MARGIN`);
+  await expect(page.getByRole("heading", { name: "Preview: Menu & margin agent" })).toBeVisible();
+  await expect(page.getByText("Nothing to propose.")).toBeVisible();
   await context.close();
 });

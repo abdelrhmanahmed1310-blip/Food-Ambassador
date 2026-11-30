@@ -8690,7 +8690,15 @@
       "NO_ACCESS": "Its person lost the access it needs",
       "NOT_RUNNING": "Did not run when scheduled"
     },
-    "fromOutsideAgent": "Suggested by an outside agent: {source}"
+    "fromOutsideAgent": "Suggested by an outside agent: {source}",
+    "previewTitle": "Preview: {agent}",
+    "previewIntro": "What the agent would find and propose now with its saved settings, as you. Nothing is saved, proposed or sent.",
+    "previewBack": "Back to the agents",
+    "previewRefused": "You cannot preview this agent: you would need the access its work needs yourself.",
+    "previewProposals": "It would propose",
+    "previewNoProposals": "Nothing to propose.",
+    "previewNote": "A real run also leaves out what people paused or approved recently, and keeps one open proposal per record.",
+    "previewLink": "Preview with the saved settings"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

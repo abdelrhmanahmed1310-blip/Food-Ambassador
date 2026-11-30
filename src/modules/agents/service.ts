@@ -399,51 +399,7 @@ export async function runAgent(
         "AGENT_RUN_AS_NO_ACCESS",
         "The agent's person cannot do its work",
       );
-    const result: {
-      summary: Record<string, unknown>;
-      findings: Finding[];
-      proposals: NewProposal[];
-      businessDate?: string;
-    } =
-      kind === "REPLENISHMENT"
-        ? await runReplenishment(
-            ctx,
-            readSettings("REPLENISHMENT", agent.settings),
-            // Acting within limits starts from drafts, like DRAFT (ADR-145).
-            agent.autonomy === "SUGGEST" ? "SUGGEST" : "DRAFT",
-            count,
-          )
-        : kind === "DAILY_CLOSE"
-          ? {
-              ...(await runDailyClose(
-                ctx,
-                readSettings("DAILY_CLOSE", agent.settings),
-                opts.date ?? null,
-                count,
-              )),
-              proposals: [],
-            }
-          : kind === "INVOICE_MATCHING"
-            ? await runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", agent.settings), count)
-            : kind === "FOOD_SAFETY"
-              ? await runFoodSafety(ctx, readSettings("FOOD_SAFETY", agent.settings), count)
-              : kind === "WASTE_EXPIRY"
-                ? await runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", agent.settings), count)
-                : kind === "LABOUR_SALES"
-                  ? await runLabourSales(ctx, readSettings("LABOUR_SALES", agent.settings), count)
-                  : kind === "WIN_BACK"
-                    ? await runWinBack(ctx, readSettings("WIN_BACK", agent.settings), count)
-                    : kind === "SUPPLIER_PRICES"
-                      ? await runSupplierPrices(
-                          ctx,
-                          readSettings("SUPPLIER_PRICES", agent.settings),
-                          count,
-                        )
-                      : await runMenuMargin(
-                          ctx,
-                          readSettings("MENU_MARGIN", agent.settings),
-                          count,
-                        );
+    const result = await runKind(kind, ctx, agent.settings, agent.autonomy, count, opts.date);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -596,6 +552,98 @@ export async function runAgent(
     await finish({ status: "FAILED", error: errorText(error) });
     return { runId: run.id, status: "FAILED" as const, error: errorText(error) };
   }
+}
+
+type KindResult = {
+  summary: Record<string, unknown>;
+  findings: Finding[];
+  proposals: NewProposal[];
+  businessDate?: string;
+};
+
+/** One agent's own work, as a person, with its settings (shared by runs and previews, ADR-185). */
+async function runKind(
+  kind: AgentKindCode,
+  ctx: TenantContext,
+  settings: unknown,
+  autonomy: string,
+  count: () => void,
+  date?: string,
+): Promise<KindResult> {
+  switch (kind) {
+    case "REPLENISHMENT":
+      return runReplenishment(
+        ctx,
+        readSettings("REPLENISHMENT", settings),
+        // Acting within limits starts from drafts, like DRAFT (ADR-145).
+        autonomy === "SUGGEST" ? "SUGGEST" : "DRAFT",
+        count,
+      );
+    case "DAILY_CLOSE":
+      return {
+        ...(await runDailyClose(ctx, readSettings("DAILY_CLOSE", settings), date ?? null, count)),
+        proposals: [],
+      };
+    case "INVOICE_MATCHING":
+      return runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", settings), count);
+    case "FOOD_SAFETY":
+      return runFoodSafety(ctx, readSettings("FOOD_SAFETY", settings), count);
+    case "WASTE_EXPIRY":
+      return runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", settings), count);
+    case "LABOUR_SALES":
+      return runLabourSales(ctx, readSettings("LABOUR_SALES", settings), count);
+    case "WIN_BACK":
+      return runWinBack(ctx, readSettings("WIN_BACK", settings), count);
+    case "SUPPLIER_PRICES":
+      return runSupplierPrices(ctx, readSettings("SUPPLIER_PRICES", settings), count);
+    case "MENU_MARGIN":
+      return runMenuMargin(ctx, readSettings("MENU_MARGIN", settings), count);
+  }
+}
+
+/**
+ * Preview an agent (ADR-185): its work with the settings as typed, as the
+ * person asking, without saving anything — no run, no proposals, no drafts
+ * (always as SUGGEST), no Claude, no usage. Before the inbox's pauses and
+ * the one-open-per-record rule, which only a real run applies.
+ */
+export async function previewAgent(
+  ctx: TenantContext,
+  kind: AgentKindCode,
+  /** Settings as typed; left out, the agent's saved settings. */
+  rawSettings?: unknown,
+) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  if (!featureOn(ctx, FEATURE)) throw forbidden("Agents are switched off");
+  if (!AGENT_KINDS.includes(kind)) throw notFound("Agent");
+  if (!canRun(kind, ctx))
+    throw businessRuleViolation(
+      "AGENT_RUN_AS_NO_ACCESS",
+      "You cannot do this agent's work yourself",
+    );
+  const stored =
+    rawSettings === undefined
+      ? ((
+          await withTenantTx(ctx.organizationId, (tx) =>
+            tx.agent.findFirst({
+              where: { organizationId: ctx.organizationId, kind },
+              select: { settings: true },
+            }),
+          )
+        )?.settings ?? {})
+      : rawSettings;
+  const parsed = settingsSchema(kind).safeParse(stored ?? {});
+  if (!parsed.success) throw validationFailed(parsed.error);
+  let calls = 0;
+  const r = await runKind(kind, ctx, parsed.data, "SUGGEST", () => {
+    calls += 1;
+  });
+  return {
+    summary: r.summary,
+    findings: r.findings,
+    proposals: r.proposals.map((p) => ({ kind: p.kind, title: p.title, detail: p.detail })),
+    reads: calls,
+  };
 }
 
 /**
