@@ -25,13 +25,14 @@ export async function ChatScreen({
 }: {
   ctx: TenantContext;
   orgSlug: string;
-  mode: "BUSINESS" | "CONSULTANT";
+  mode: "BUSINESS" | "CONSULTANT" | "AGENTS";
   chosenId: unknown;
   examples?: string[];
   intro?: string;
 }) {
   const t = await getTranslations("assistant");
-  const page = mode === "CONSULTANT" ? "consultant" : "assistant";
+  const page =
+    mode === "CONSULTANT" ? "consultant" : mode === "AGENTS" ? "agents/ask" : "assistant";
   const { enabled, conversations } = await listConversations(ctx, mode);
   const chosen = typeof chosenId === "string" && isUuid(chosenId) ? chosenId : null;
   const conversation =
@@ -39,7 +40,12 @@ export async function ChatScreen({
       ? await getConversation(ctx, chosen)
       : null;
   const base = `/o/${orgSlug}`;
-  const answerLabel = mode === "CONSULTANT" ? t("consultantLabel") : t("assistantLabel");
+  const answerLabel =
+    mode === "CONSULTANT"
+      ? t("consultantLabel")
+      : mode === "AGENTS"
+        ? t("agentsLabel")
+        : t("assistantLabel");
   const hint = mode === "CONSULTANT" ? t("consultantQuestionHint") : undefined;
 
   if (!enabled)
@@ -145,7 +151,11 @@ export async function ChatScreen({
           </>
         )}
         <Alert tone="info">
-          {mode === "CONSULTANT" ? t("consultantGovernance") : t("governance")}
+          {mode === "CONSULTANT"
+            ? t("consultantGovernance")
+            : mode === "AGENTS"
+              ? t("agentsGovernance")
+              : t("governance")}
         </Alert>
       </div>
     </div>

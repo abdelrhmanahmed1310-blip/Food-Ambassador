@@ -5652,6 +5652,29 @@ opening the inbox, runs and audit log separately.
 - **Export:** CSV and Excel of the same rows (ADR-089), and an MCP read
   tool `get_agent_activity` with the same rules.
 
+### ADR-189 AgaaS: ask your agents — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a manager can ask, in
+English or Arabic, what the agents found, proposed and did and what needs
+them now, on Agents → Ask. Claude answers from the agents' own records.
+
+- **A third assistant mode, AGENTS,** next to the business assistant
+  (ADR-122) and the food consultant (ADR-131): same key and switch, daily
+  question limit, monthly AI limit (ADR-146), personal-data scrubbing,
+  private conversations kept 90 days, and an audit that records the tools
+  read, never the question. It needs the assistant right and an agent the
+  person may see; conversations are listed apart and keep their mode.
+- **Read-only agent tools:** `agents_overview`, `agent_activity` (the
+  ADR-188 timeline), `agent_run`, `agent_proposals` and `agent_performance`,
+  each calling the service behind the matching page as the person asking,
+  so it sees only what they may see. People appear as "you", "a person" or
+  "the agent"; no staff names are sent to the model.
+- **It never acts:** nothing is approved, rejected, stopped, run or changed
+  from a conversation; the answer says where to act (inbox, settings,
+  Performance). Answers link the pages they read.
+- Tested with a scripted stand-in for Claude; live once an organization's
+  key passes the connection test, as for the other assistant modes.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -101,6 +101,10 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await page.getByTestId("activity-filter").getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/type=RUN/);
   await expect(page.getByTestId("activity-event")).toHaveCount(2);
+  // ADR-189: asking the agents needs the assistant, which is off here.
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Ask" }).click();
+  await expect(page.getByRole("heading", { name: "Ask your agents" })).toBeVisible();
+  await expect(page.getByText("The assistant is not switched on.")).toBeVisible();
   // ADR-185: a preview with the saved settings, nothing saved.
   await page.goto(`/o/${slug}/agents/preview/MENU_MARGIN`);
   await expect(page.getByRole("heading", { name: "Preview: Menu & margin agent" })).toBeVisible();

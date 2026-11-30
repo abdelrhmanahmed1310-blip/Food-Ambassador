@@ -284,7 +284,8 @@
     "agentsWeek": "Weekly",
     "agentsPerformance": "Performance",
     "agentsOverview": "Overview",
-    "agentsActivity": "Activity"
+    "agentsActivity": "Activity",
+    "agentsAsk": "Ask"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -6688,7 +6689,9 @@
     "consultantLabel": "Food consultant",
     "tryAsking": "Try asking",
     "consultantGovernance": "The food consultant runs on Claude (Anthropic) with the key in the assistant settings. It reads only the recipes, costs, allergens and nutrition you may see, sends no guest or staff details, and is a guide, not a replacement for your food-safety plan, local regulations or a qualified professional. Your conversations are kept 90 days and only you can read them.",
-    "consultantQuestionHint": "Ask in Arabic or English. Do not include guests' or staff members' personal details: e-mail addresses and phone numbers are removed."
+    "consultantQuestionHint": "Ask in Arabic or English. Do not include guests' or staff members' personal details: e-mail addresses and phone numbers are removed.",
+    "agentsLabel": "Agents",
+    "agentsGovernance": "Answers are worked out by Claude (Anthropic) from the agents' records only — runs, findings, proposals and decisions you may see, with people shown as 'you' or 'a person'. It cannot approve, stop or change anything. Conversations are private to you and deleted after 90 days without use."
   },
   "payroll": {
     "title": "Payroll",
@@ -8745,7 +8748,14 @@
       "TRUST_LOWERED": "Back to proposing",
       "ACTIONS_PAUSED": "All actions paused",
       "ACTIONS_RESUMED": "Actions resumed"
-    }
+    },
+    "askTitle": "Ask your agents",
+    "askHint": "Ask in English or Arabic what the agents found, proposed and did, and what needs you now. Claude answers from the agents' records.",
+    "askIntro": "Answers come only from the agents' runs, proposals, activity and performance that you may see. Nothing is approved, run or changed from here.",
+    "askExample1": "What did the agents do this week?",
+    "askExample2": "Which proposals are waiting for me, and which will the agents carry out by themselves?",
+    "askExample3": "Why were the replenishment agent's proposals rejected last month?",
+    "askExample4": "Is any agent failing or not running?"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

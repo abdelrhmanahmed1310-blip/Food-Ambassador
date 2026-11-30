@@ -7703,10 +7703,11 @@ model AssistantSettings {
   @@map("assistant_settings")
 }
 
-/// Which helper a conversation is with (ADR-131): the business assistant or the food consultant.
+/// Which helper a conversation is with (ADR-131): the business assistant, the food consultant or the agents (ADR-189).
 enum AssistantMode {
   BUSINESS
   CONSULTANT
+  AGENTS
 }
 
 /// One person's conversation with the assistant; only its author reads it.
