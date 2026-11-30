@@ -1866,6 +1866,13 @@ export async function setAgentWeekStart(ctx: TenantContext, raw: unknown) {
   });
 }
 
+/** The built-in quick notes in English, used when the organization has none (ADR-198). */
+export const BUILT_IN_NOTES_EN = [
+  "Checking with the supplier",
+  "Done by hand",
+  "Waiting for the delivery",
+] as const;
+
 /** At most this many quick notes, each at most this long (ADR-198). */
 export const MAX_NOTE_TEMPLATES = 10;
 export const NOTE_TEMPLATE_LENGTH = 80;

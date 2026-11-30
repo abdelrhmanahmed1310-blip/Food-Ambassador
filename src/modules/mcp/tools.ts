@@ -18,6 +18,7 @@ import {
   setAgentActionsPaused,
   stopScheduledAction,
   addProposalComment,
+  BUILT_IN_NOTES_EN,
   mentionableFor,
 } from "@/modules/agents/service";
 import { agentActivity } from "@/modules/agents/activity";
@@ -306,7 +307,7 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => {
         const r = await listProposals(ctx, { status: i.status });
-        const { pausedAt } = await agentControls(ctx);
+        const { pausedAt, noteTemplates } = await agentControls(ctx);
         // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
         const mentionable = await mentionableFor(
           ctx,
@@ -316,6 +317,8 @@ const agentTools: McpTool[] = [
           status: r.status,
           // The kill switch (ADR-145): while set, agents carry out nothing.
           actionsPausedAt: pausedAt,
+          // The wording people use for notes (ADR-198, ADR-199): the organization's, else built-in.
+          quickNotes: noteTemplates.length ? noteTemplates : [...BUILT_IN_NOTES_EN],
           proposals: r.items.map((p) => ({
             id: p.id,
             agent: p.agent.kind,
@@ -720,7 +723,7 @@ const agentTools: McpTool[] = [
     name: "comment_on_agent_proposal",
     title: "Leave a note on an agent proposal",
     description:
-      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. Optionally ask one teammate to look (ADR-196): mentionUserId from the proposal's `mentionable` in list_agent_proposals; they get an in-app notification. Confirm with the person before asking someone. E-mail addresses and phone numbers are removed. Audited without the text.",
+      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. Prefer one of the organization's quickNotes from list_agent_proposals when it fits, so notes read the same as people's (ADR-199). Optionally ask one teammate to look (ADR-196): mentionUserId from the proposal's `mentionable` in list_agent_proposals; they get an in-app notification. Confirm with the person before asking someone. E-mail addresses and phone numbers are removed. Audited without the text.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },
