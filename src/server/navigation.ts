@@ -52,6 +52,7 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/agents/inbox`, label: t("agentsInbox") },
       { href: `${base}/agents/runs`, label: t("agentsRuns") },
       { href: `${base}/agents/week`, label: t("agentsWeek") },
+      { href: `${base}/agents/activity`, label: t("agentsActivity") },
       { href: `${base}/agents/performance`, label: t("agentsPerformance") },
     );
   if (hasPermission(ctx.grants, "org.settings.manage"))

@@ -89,7 +89,8 @@ Notes per agent:
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.
 - [ ] Each Monday (or the chosen week start): the weekly summary and the
       Weekly page with the customer; look at rejection reasons by month
-      (Performance) to see what to tune.
+      (Performance) to see what to tune, and at Activity (ADR-188) for what
+      the agents did alone and who stopped what.
 - [ ] Health alerts are addressed the same day: a failing agent, an agent
       whose person lost access, or one that did not run.
 

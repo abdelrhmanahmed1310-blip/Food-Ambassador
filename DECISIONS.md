@@ -5627,6 +5627,31 @@ accepting supplier differences to people. Like the other acting agents
   audited and shown as done by the agent. Labour vs sales, daily close and
   win-back still only propose.
 
+### ADR-188 AgaaS: agent activity timeline — Accepted (built)
+
+Decision (2026-11-30, with the product owner): one feed, Agents → Activity,
+of everything the agents did and what people did with it, newest first, so
+a manager can answer "what happened with the agents this week" without
+opening the inbox, runs and audit log separately.
+
+- **Built only from existing records:** runs (ran or failed, with findings
+  and proposal counts), proposals (made; scheduled to act, with the time it
+  was due; approved by a person; done by the agent; rejected with the
+  reason), stops of scheduled actions from the audit trail, and — for
+  settings managers only — settings changes, trust raised or lowered and
+  the kill switch. No new table.
+- **Each person sees what they already could:** runs of the agents they
+  may see (as on Runs) and the proposals they could decide (as in the
+  Inbox; the inbox's rules are now one shared function). Another
+  organization sees nothing.
+- **Filters:** agent, branch, event and days (the last 7 by default, at
+  most 92, never the future). A branch keeps its proposals, including those
+  for its warehouses, and leaves out runs and organization-wide events,
+  which belong to no branch; the page says so. At most 500 events are shown,
+  with a note to narrow the filters.
+- **Export:** CSV and Excel of the same rows (ADR-089), and an MCP read
+  tool `get_agent_activity` with the same rules.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

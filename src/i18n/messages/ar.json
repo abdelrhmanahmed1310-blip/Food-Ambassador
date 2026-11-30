@@ -283,7 +283,8 @@
     "usage": "الاستخدام والحدود",
     "agentsWeek": "أسبوعي",
     "agentsPerformance": "الأداء",
-    "agentsOverview": "نظرة عامة"
+    "agentsOverview": "نظرة عامة",
+    "agentsActivity": "النشاط"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -8703,7 +8704,48 @@
     "previewLink": "عاين بالإعدادات المحفوظة",
     "maxTransferValue": "تحويلات بقيمة حتى (0: لا شيء دون موافقة)",
     "maxCreditAmount": "طلبات إشعار دائن حتى (0: لا شيء دون موافقة)",
-    "actSavingPercent": "غيّر وحدك بدءًا من توفير (%)"
+    "actSavingPercent": "غيّر وحدك بدءًا من توفير (%)",
+    "activityTitle": "نشاط الوكلاء",
+    "activityIntro": "كل ما فعله الوكلاء وما فعله الناس به، الأحدث أولًا: الدورات والاقتراحات والإجراءات المنفذة دون موافقة والإيقافات والقرارات.",
+    "activityAll": "الكل",
+    "activityAllAgents": "كل الوكلاء",
+    "activityBranch": "الفرع",
+    "activityEvent": "الحدث",
+    "activityFrom": "من",
+    "activityTo": "إلى",
+    "activityApply": "تطبيق",
+    "activityWhen": "متى",
+    "activityWhat": "ماذا",
+    "activityBy": "بواسطة",
+    "activityTheAgent": "الوكيل",
+    "activityNone": "لا نشاط للوكلاء في هذه الأيام.",
+    "activityTruncated": "تُعرض آخر 500 حدث فقط. ضيّق الأيام أو المرشحات لرؤية البقية.",
+    "activityBranchNote": "لفرع واحد: اقتراحاته وقراراته. الدورات والإعدادات لا تخص فرعًا فتُستبعد.",
+    "activityRunDetail": "ملاحظات: {findings} (حرجة: {critical}) · اقتراحات: {proposals}",
+    "activityDue": "يُنفذ في {due} ما لم يُوقف",
+    "activityReturned": "أُعيد إلى الوارد: {count}",
+    "activityOn": "شُغّل",
+    "activityOff": "أُوقف",
+    "autonomyName": {
+      "SUGGEST": "يقترح",
+      "DRAFT": "يُعد مسودات",
+      "ACT": "يعمل ضمن الحدود"
+    },
+    "activityTypes": {
+      "RUN": "دورة",
+      "RUN_FAILED": "فشلت الدورة",
+      "PROPOSED": "اقتراح",
+      "SCHEDULED": "مجدول للتنفيذ",
+      "APPROVED": "موافق عليه",
+      "REJECTED": "مرفوض",
+      "ACTED": "نفّذه الوكيل",
+      "STOPPED": "أُوقف",
+      "SETTINGS_CHANGED": "تغيّرت الإعدادات",
+      "TRUST_RAISED": "سُمح له بالعمل",
+      "TRUST_LOWERED": "عاد إلى الاقتراح",
+      "ACTIONS_PAUSED": "أُوقفت كل الإجراءات",
+      "ACTIONS_RESUMED": "استؤنفت الإجراءات"
+    }
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

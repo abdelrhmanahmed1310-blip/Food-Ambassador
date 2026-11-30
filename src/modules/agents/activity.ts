@@ -1,0 +1,274 @@
+import "server-only";
+import { toCsv } from "@/lib/csv";
+import type { Prisma } from "@/generated/prisma/client";
+import { hasPermission } from "@/modules/access/authorize";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
+import type { TenantContext } from "@/modules/tenancy/context";
+import { withTenantTx } from "@/server/db/transactions";
+import { forbidden } from "@/server/errors";
+import {
+  ACTIVITY_HEADERS,
+  ACTIVITY_TYPES,
+  activityCsvRow,
+  activityWindow,
+  proposalEvents,
+  sortActivity,
+  type ActivityEvent,
+  type ActivityType,
+} from "./activity-rules";
+import { AGENT_KINDS, type AgentKindCode } from "./rules";
+import { canSeeAgents, canSeeKind, visibleProposalsInTx } from "./service";
+
+/**
+ * The agent activity timeline (DECISIONS.md ADR-188): runs, proposals,
+ * actions the agents took alone, stops and people's decisions, plus — for
+ * settings managers — settings, trust and kill-switch changes. Each person
+ * sees runs of the agents they may see and the proposals they could decide,
+ * exactly as on the Runs and Inbox pages. A branch filter keeps the
+ * proposals for that branch (or its warehouses) and leaves out runs and
+ * organization-wide events, which belong to no branch.
+ */
+
+const MAX_EVENTS = 500;
+const SETTINGS_ACTIONS: Record<string, ActivityType> = {
+  "agent.updated": "SETTINGS_CHANGED",
+  "agent.trust_raised": "TRUST_RAISED",
+  "agent.trust_lowered": "TRUST_LOWERED",
+  "agent.actions_paused": "ACTIONS_PAUSED",
+  "agent.actions_resumed": "ACTIONS_RESUMED",
+};
+
+export type ActivityFilter = {
+  agent?: unknown;
+  branch?: unknown;
+  type?: unknown;
+  from?: unknown;
+  to?: unknown;
+};
+
+export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const org = ctx.organizationId;
+  const tz = ctx.timeZone;
+  const { from, to } = activityWindow(raw, businessDate(tz));
+  const start = zonedInstant(from, "00:00", tz);
+  const end = zonedInstant(addDays(to, 1), "00:00", tz);
+  const seen = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
+  const agent = seen.find((k) => k === raw.agent) ?? null;
+  const type = ACTIVITY_TYPES.find((t) => t === raw.type) ?? null;
+  const settingsManager = hasPermission(ctx.grants, "org.settings.manage");
+  const window = { gte: start, lt: end };
+
+  const result = await withTenantTx(org, async (tx) => {
+    const branch =
+      typeof raw.branch === "string" && /^[0-9a-f-]{36}$/i.test(raw.branch)
+        ? await tx.branch.findFirst({
+            where: { organizationId: org, id: raw.branch },
+            select: { id: true },
+          })
+        : null;
+    const events: ActivityEvent[] = [];
+
+    // Runs of the agents this person may see; they belong to no branch.
+    if (!branch) {
+      const runs = await tx.agentRun.findMany({
+        where: {
+          organizationId: org,
+          startedAt: window,
+          status: { not: "RUNNING" },
+          agent: { kind: { in: agent ? [agent] : [...seen] } },
+        },
+        orderBy: { startedAt: "desc" },
+        take: MAX_EVENTS,
+        select: {
+          id: true,
+          status: true,
+          startedAt: true,
+          findings: true,
+          error: true,
+          startedByUserId: true,
+          agent: { select: { kind: true } },
+          _count: { select: { proposals: true } },
+        },
+      });
+      for (const r of runs) {
+        const findings = Array.isArray(r.findings)
+          ? (r.findings as Array<{ severity?: string }>)
+          : [];
+        events.push({
+          key: `${r.id}:RUN`,
+          at: r.startedAt,
+          type: r.status === "FAILED" ? "RUN_FAILED" : "RUN",
+          kind: r.agent.kind as AgentKindCode,
+          title: "",
+          actorUserId: r.startedByUserId,
+          params:
+            r.status === "FAILED"
+              ? { error: (r.error ?? "").slice(0, 200) }
+              : {
+                  findings: findings.length,
+                  critical: findings.filter((f) => f.severity === "CRITICAL").length,
+                  proposals: r._count.proposals,
+                },
+          link: `agents/runs/${r.id}`,
+        });
+      }
+    }
+
+    // Stops of scheduled actions, from the audit trail (ADR-145).
+    const stops = await tx.auditEvent.findMany({
+      where: {
+        organizationId: org,
+        action: "agent.action_stopped",
+        entityType: "agent_proposal",
+        occurredAt: window,
+      },
+      orderBy: { occurredAt: "desc" },
+      take: MAX_EVENTS,
+      select: { id: true, entityId: true, actorUserId: true, occurredAt: true },
+    });
+
+    // Proposals this person could decide, made, decided or stopped in the window.
+    const visible = await visibleProposalsInTx(tx, ctx);
+    if (visible.length) {
+      const and: Prisma.AgentProposalWhereInput[] = [{ OR: visible }];
+      if (agent) and.push({ agent: { kind: agent } });
+      if (branch) {
+        const whs = await tx.warehouse.findMany({
+          where: { organizationId: org, branchId: branch.id },
+          select: { id: true },
+        });
+        and.push({
+          OR: [{ branchId: branch.id }, { warehouseId: { in: whs.map((w) => w.id) } }],
+        });
+      }
+      const stoppedIds = stops.flatMap((s) => (s.entityId ? [s.entityId] : []));
+      const proposals = await tx.agentProposal.findMany({
+        where: {
+          organizationId: org,
+          AND: and,
+          OR: [
+            { createdAt: window },
+            { decidedAt: window },
+            ...(stoppedIds.length ? [{ id: { in: stoppedIds } }] : []),
+          ],
+        },
+        orderBy: { createdAt: "desc" },
+        take: MAX_EVENTS,
+        select: {
+          id: true,
+          kind: true,
+          title: true,
+          status: true,
+          createdAt: true,
+          decidedAt: true,
+          decidedByUserId: true,
+          actedByAgent: true,
+          scheduledFor: true,
+          rejectionReason: true,
+          agent: { select: { kind: true } },
+        },
+      });
+      const byId = new Map(proposals.map((p) => [p.id, p]));
+      for (const p of proposals)
+        events.push(
+          ...proposalEvents({ ...p, agentKind: p.agent.kind as AgentKindCode }, start, end),
+        );
+      for (const s of stops) {
+        const p = s.entityId ? byId.get(s.entityId) : undefined;
+        if (!p) continue;
+        events.push({
+          key: `${s.id}:STOPPED`,
+          at: s.occurredAt,
+          type: "STOPPED",
+          kind: p.agent.kind as AgentKindCode,
+          title: p.title,
+          actorUserId: s.actorUserId,
+          params: { proposal: p.kind },
+          link: `agents/inbox?status=${p.status}`,
+        });
+      }
+    }
+
+    // Settings, trust and the kill switch: for settings managers, organization-wide.
+    if (settingsManager && !branch) {
+      const audits = await tx.auditEvent.findMany({
+        where: {
+          organizationId: org,
+          action: { in: Object.keys(SETTINGS_ACTIONS) },
+          occurredAt: window,
+        },
+        orderBy: { occurredAt: "desc" },
+        take: MAX_EVENTS,
+        select: { id: true, action: true, actorUserId: true, occurredAt: true, changes: true },
+      });
+      for (const a of audits) {
+        const c = (a.changes ?? {}) as Record<string, unknown>;
+        const kind = seen.find((k) => k === c.kind) ?? null;
+        const evType = SETTINGS_ACTIONS[a.action];
+        const orgWide = evType === "ACTIONS_PAUSED" || evType === "ACTIONS_RESUMED";
+        if (!orgWide && !kind) continue;
+        if (agent && kind !== agent) continue;
+        const params: Record<string, string | number> = {};
+        if (evType === "SETTINGS_CHANGED") {
+          if (typeof c.enabled === "boolean") params.enabled = c.enabled ? "on" : "off";
+          if (typeof c.autonomy === "string") params.autonomy = c.autonomy;
+        } else if (orgWide) {
+          if (typeof c.returnedToInbox === "number") params.returned = c.returnedToInbox;
+        } else {
+          if (typeof c.from === "string") params.from = c.from;
+          if (typeof c.to === "string") params.to = c.to;
+        }
+        events.push({
+          key: `${a.id}:${evType}`,
+          at: a.occurredAt,
+          type: evType,
+          kind,
+          title: "",
+          actorUserId: a.actorUserId,
+          params,
+          link: orgWide ? "agents" : "agents/performance",
+        });
+      }
+    }
+
+    const filtered = sortActivity(type ? events.filter((e) => e.type === type) : events);
+    const shown = filtered.slice(0, MAX_EVENTS);
+    const userIds = [...new Set(shown.flatMap((e) => (e.actorUserId ? [e.actorUserId] : [])))];
+    const users = userIds.length
+      ? await tx.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true } })
+      : [];
+    return {
+      events: shown,
+      truncated: filtered.length > MAX_EVENTS,
+      people: Object.fromEntries(users.map((u) => [u.id, u.name])) as Record<string, string>,
+      branchId: branch?.id ?? null,
+    };
+  });
+  return { from, to, agent, type, ...result };
+}
+
+/** The same feed as CSV (Excel from the same rows, ADR-089). */
+export async function agentActivityCsv(ctx: TenantContext, raw: ActivityFilter = {}) {
+  const a = await agentActivity(ctx, raw);
+  return toCsv(
+    ACTIVITY_HEADERS,
+    a.events.map((e) =>
+      activityCsvRow(e, e.actorUserId ? (a.people[e.actorUserId] ?? null) : null),
+    ),
+  );
+}
+
+/** Branches to filter the timeline by. */
+export async function activityBranches(ctx: TenantContext) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  return withTenantTx(ctx.organizationId, (tx) =>
+    tx.branch.findMany({
+      where: { organizationId: ctx.organizationId },
+      orderBy: { code: "asc" },
+      select: { id: true, code: true, name: true },
+      take: 500,
+    }),
+  );
+}

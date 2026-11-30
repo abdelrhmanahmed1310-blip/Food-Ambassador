@@ -960,6 +960,64 @@ export async function runInvestigations(ctx: TenantContext, runId: string) {
 export const explainAgentRun = (ctx: TenantContext, runId: string) =>
   explainRunNow(ctx, runId, (kind) => canSeeKind(ctx, kind));
 
+/** Where-clauses for the proposals this person could decide (ADR-142); none: nothing. */
+export async function visibleProposalsInTx(
+  tx: Tx,
+  ctx: TenantContext,
+): Promise<Prisma.AgentProposalWhereInput[]> {
+  const purchasing = accessibleScope(ctx.grants, "purchasing.manage");
+  const foodSafety = accessibleScope(ctx.grants, "foodsafety.record");
+  // Each person sees the proposals they could decide (ADR-142).
+  const or: Prisma.AgentProposalWhereInput[] = [];
+  if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER"] } });
+  else if (purchasing.branchIds.length || purchasing.warehouseIds.length) {
+    const whs = await tx.warehouse.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        OR: [{ branchId: { in: purchasing.branchIds } }, { id: { in: purchasing.warehouseIds } }],
+      },
+      select: { id: true },
+    });
+    or.push({
+      kind: { in: ["PURCHASE_ORDER", "REORDER"] },
+      warehouseId: { in: whs.map((w) => w.id) },
+    });
+  }
+  if (hasPermission(ctx.grants, "invoices.manage")) or.push({ kind: "CREDIT_REQUEST" });
+  if (foodSafety.all) or.push({ kind: "RAISE_NC" });
+  else if (foodSafety.branchIds.length)
+    or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
+  if (hasPermission(ctx.grants, "recipes.manage"))
+    or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+  // Win-back campaigns, for those who manage customers (ADR-182).
+  if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
+  // Supplier switches, for those who manage suppliers (ADR-181).
+  if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
+  // Roster reviews, for those who manage the branch's rosters (ADR-178).
+  const rosters = accessibleScope(ctx.grants, "rosters.manage");
+  if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
+  else if (rosters.branchIds.length)
+    or.push({ kind: "ROSTER_REVIEW", branchId: { in: rosters.branchIds } });
+  // Transfers, for those who may move stock out of the source warehouse (ADR-177).
+  const transfer = accessibleScope(ctx.grants, "inventory.transfer");
+  if (transfer.all) or.push({ kind: "TRANSFER" });
+  else if (transfer.branchIds.length || transfer.warehouseIds.length) {
+    const whs = await tx.warehouse.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        OR: [{ branchId: { in: transfer.branchIds } }, { id: { in: transfer.warehouseIds } }],
+      },
+      select: { id: true },
+    });
+    or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
+  }
+  const followKinds = AGENT_KINDS.filter(
+    (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
+  );
+  if (followKinds.length) or.push({ kind: "FOLLOW_UP", agent: { kind: { in: [...followKinds] } } });
+  return or;
+}
+
 /** Proposals the person may decide: those for warehouses they order for. */
 export async function listProposals(ctx: TenantContext, raw: { status?: string } = {}) {
   if (!canSeeAgents(ctx)) throw forbidden();
@@ -967,58 +1025,8 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
     (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"] as const).find(
       (s) => s === raw.status,
     ) ?? "OPEN";
-  const purchasing = accessibleScope(ctx.grants, "purchasing.manage");
-  const foodSafety = accessibleScope(ctx.grants, "foodsafety.record");
   return withTenantTx(ctx.organizationId, async (tx) => {
-    // Each person sees the proposals they could decide (ADR-142).
-    const or: Prisma.AgentProposalWhereInput[] = [];
-    if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER"] } });
-    else if (purchasing.branchIds.length || purchasing.warehouseIds.length) {
-      const whs = await tx.warehouse.findMany({
-        where: {
-          organizationId: ctx.organizationId,
-          OR: [{ branchId: { in: purchasing.branchIds } }, { id: { in: purchasing.warehouseIds } }],
-        },
-        select: { id: true },
-      });
-      or.push({
-        kind: { in: ["PURCHASE_ORDER", "REORDER"] },
-        warehouseId: { in: whs.map((w) => w.id) },
-      });
-    }
-    if (hasPermission(ctx.grants, "invoices.manage")) or.push({ kind: "CREDIT_REQUEST" });
-    if (foodSafety.all) or.push({ kind: "RAISE_NC" });
-    else if (foodSafety.branchIds.length)
-      or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
-    if (hasPermission(ctx.grants, "recipes.manage"))
-      or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
-    // Win-back campaigns, for those who manage customers (ADR-182).
-    if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
-    // Supplier switches, for those who manage suppliers (ADR-181).
-    if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
-    // Roster reviews, for those who manage the branch's rosters (ADR-178).
-    const rosters = accessibleScope(ctx.grants, "rosters.manage");
-    if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
-    else if (rosters.branchIds.length)
-      or.push({ kind: "ROSTER_REVIEW", branchId: { in: rosters.branchIds } });
-    // Transfers, for those who may move stock out of the source warehouse (ADR-177).
-    const transfer = accessibleScope(ctx.grants, "inventory.transfer");
-    if (transfer.all) or.push({ kind: "TRANSFER" });
-    else if (transfer.branchIds.length || transfer.warehouseIds.length) {
-      const whs = await tx.warehouse.findMany({
-        where: {
-          organizationId: ctx.organizationId,
-          OR: [{ branchId: { in: transfer.branchIds } }, { id: { in: transfer.warehouseIds } }],
-        },
-        select: { id: true },
-      });
-      or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
-    }
-    const followKinds = AGENT_KINDS.filter(
-      (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
-    );
-    if (followKinds.length)
-      or.push({ kind: "FOLLOW_UP", agent: { kind: { in: [...followKinds] } } });
+    const or = await visibleProposalsInTx(tx, ctx);
     return {
       status,
       items: or.length

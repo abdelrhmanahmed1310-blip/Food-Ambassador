@@ -148,6 +148,7 @@ describe("MCP server (ADR-143)", () => {
         "stock_levels",
         "list_agent_runs",
         "list_agent_proposals",
+        "get_agent_activity",
       ]),
     );
     expect(read).not.toContain("decide_agent_proposal");
@@ -163,6 +164,10 @@ describe("MCP server (ADR-143)", () => {
       decision: "APPROVE",
     });
     expect(refused.error?.code).toBe(-32602);
+    // The activity timeline (ADR-188), as the key's person.
+    const activity = await call(readKey, "get_agent_activity", { event: "RUN" });
+    expect(activity.result?.isError).toBeFalsy();
+    expect(activity.result?.structuredContent).toMatchObject({ events: expect.any(Array) });
     const bad = await call(readKey, "get_agent_run", { runId: "nope" });
     expect([bad.result?.isError, bad.result?.content[0].text]).toEqual([true, "Invalid input."]);
   });

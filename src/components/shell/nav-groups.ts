@@ -59,6 +59,7 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "agents/inbox",
           "agents/runs",
           "agents/week",
+          "agents/activity",
           "agents/performance",
           "agents",
         ],

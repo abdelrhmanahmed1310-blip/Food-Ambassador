@@ -18,6 +18,8 @@ import {
   setAgentActionsPaused,
   stopScheduledAction,
 } from "@/modules/agents/service";
+import { agentActivity } from "@/modules/agents/activity";
+import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -146,6 +148,65 @@ const runView = (
 });
 
 const agentTools: McpTool[] = [
+  {
+    name: "get_agent_activity",
+    title: "Agent activity",
+    description:
+      "The agents' activity timeline as this person sees it on Agents → Activity (ADR-188), newest first: runs, proposals, actions agents took alone, stops, people's decisions and — for settings managers — settings, trust and kill-switch changes. Days default to the last 7 (at most 92). A branch keeps only that branch's proposals. At most 500 events.",
+    inputSchema: strict({
+      agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
+      branchId: { type: "string", description: "Only this branch's proposals and decisions." },
+      event: { type: "string", enum: [...ACTIVITY_TYPES], description: "Only this kind of event." },
+      from: { type: "string", description: "First day, YYYY-MM-DD." },
+      to: { type: "string", description: "Last day, YYYY-MM-DD." },
+      limit: { type: "integer", minimum: 1, maximum: 500, description: "At most this many (100)." },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z.object({
+          agent: kind.optional(),
+          branchId: uuid.optional(),
+          event: z.enum(ACTIVITY_TYPES).optional(),
+          from: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional(),
+          to: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        }),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        const a = await agentActivity(ctx, {
+          agent: i.agent,
+          branch: i.branchId,
+          type: i.event,
+          from: i.from,
+          to: i.to,
+        });
+        return {
+          from: a.from,
+          to: a.to,
+          truncated: a.truncated || a.events.length > (i.limit ?? 100),
+          events: a.events.slice(0, i.limit ?? 100).map((e) => ({
+            at: e.at,
+            agent: e.kind,
+            event: e.type,
+            title: e.title,
+            by: e.actorUserId ? (a.people[e.actorUserId] ?? null) : e.kind ? "agent" : null,
+            ...e.params,
+          })),
+        };
+      });
+    },
+  },
   {
     name: "list_agent_runs",
     title: "Agent runs",

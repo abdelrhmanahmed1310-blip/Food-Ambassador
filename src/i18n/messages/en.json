@@ -283,7 +283,8 @@
     "usage": "Usage & limits",
     "agentsWeek": "Weekly",
     "agentsPerformance": "Performance",
-    "agentsOverview": "Overview"
+    "agentsOverview": "Overview",
+    "agentsActivity": "Activity"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -8703,7 +8704,48 @@
     "previewLink": "Preview with the saved settings",
     "maxTransferValue": "Transfers worth up to (0: never alone)",
     "maxCreditAmount": "Credit requests up to (0: never alone)",
-    "actSavingPercent": "Switch alone from a saving of (%)"
+    "actSavingPercent": "Switch alone from a saving of (%)",
+    "activityTitle": "Agent activity",
+    "activityIntro": "Everything the agents did and what people did with it, newest first: runs, proposals, actions taken alone, stops and decisions.",
+    "activityAll": "All",
+    "activityAllAgents": "All agents",
+    "activityBranch": "Branch",
+    "activityEvent": "Event",
+    "activityFrom": "From",
+    "activityTo": "To",
+    "activityApply": "Apply",
+    "activityWhen": "When",
+    "activityWhat": "What",
+    "activityBy": "By",
+    "activityTheAgent": "The agent",
+    "activityNone": "No agent activity in these days.",
+    "activityTruncated": "Only the latest 500 events are shown. Narrow the days or filters to see the rest.",
+    "activityBranchNote": "For one branch: its proposals and decisions. Runs and settings belong to no branch and are left out.",
+    "activityRunDetail": "Findings: {findings} ({critical} critical) · proposals: {proposals}",
+    "activityDue": "Carried out at {due} unless stopped",
+    "activityReturned": "Returned to the inbox: {count}",
+    "activityOn": "Switched on",
+    "activityOff": "Switched off",
+    "autonomyName": {
+      "SUGGEST": "Proposes",
+      "DRAFT": "Prepares drafts",
+      "ACT": "Acts within limits"
+    },
+    "activityTypes": {
+      "RUN": "Ran",
+      "RUN_FAILED": "Run failed",
+      "PROPOSED": "Proposed",
+      "SCHEDULED": "Scheduled to act",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "ACTED": "Done by the agent",
+      "STOPPED": "Stopped",
+      "SETTINGS_CHANGED": "Settings changed",
+      "TRUST_RAISED": "Allowed to act",
+      "TRUST_LOWERED": "Back to proposing",
+      "ACTIONS_PAUSED": "All actions paused",
+      "ACTIONS_RESUMED": "Actions resumed"
+    }
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
