@@ -5724,6 +5724,26 @@ keep one run a day (refused with AGENT_ONCE_A_DAY).
 - Set under "Also run at" on the agent's settings and over MCP
   (`update_agent_settings` with `extraRunHours`).
 
+### ADR-192 AgaaS: agents briefing — Accepted (built)
+
+Decision (2026-11-30, with the product owner): customers' own agents (MCP)
+and "Ask your agents" (ADR-189) get one ready-made call, `agents_briefing`,
+instead of stitching several tools together.
+
+- **What it holds:** proposals waiting for the person (count and the 10
+  oldest, with hours waited); what the agents will carry out by themselves
+  and when (count and the next 10); switched-on agents with health problems
+  (ADR-183); which agents are on, how far they may go and their last run;
+  and over the last days (7 by default, 1–31) a count per agent of runs,
+  failed runs, proposals, approvals, rejections, actions done alone and
+  stops, with up to 15 notable events (done alone, stopped, rejected,
+  failed, trust and kill-switch changes).
+- **Same rules as the pages:** built from the overview, inbox and activity
+  timeline (ADR-180, ADR-188) as the person asking; people appear as "you",
+  "a person" or "the agent". When the timeline holds more than 500 events
+  the counts say so (`more`).
+- Read only, `mcp:read` scope; listed first among the agent tools.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

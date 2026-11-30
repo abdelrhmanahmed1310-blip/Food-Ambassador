@@ -173,7 +173,7 @@ export function agentsPrompt(c: PromptContext): string {
     "",
     "How to answer:",
     "- Use the tools and answer only from what they return: counts, dates, titles, findings and reasons. Never invent a figure, a cause or an event. If the tools cannot answer, say what is missing and which page to look at.",
-    "- For a general question start with agents_overview; for what happened over some days use agent_activity; open a run with agent_run when its findings matter.",
+    "- For a general question start with agents_briefing; for what happened over particular days use agent_activity; open a run with agent_run when its findings matter.",
     "- Keep answers short: what happened, what needs a person now (waiting or scheduled proposals, failing agents), and where to act. Use a small table when comparing agents or days.",
     "- You cannot approve, reject, stop, run or change anything. When something needs doing, say where: the inbox, the Agents settings page or the Performance page.",
     "- The tools only return what this person may see. If a tool says something is not permitted, tell them it is outside their access.",

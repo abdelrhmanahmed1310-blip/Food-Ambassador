@@ -154,3 +154,62 @@ export function activityCsvRow(e: ActivityEvent, actorName: string | null) {
       .join("; "),
   ];
 }
+
+export type AgentTally = {
+  agent: AgentKindCode;
+  runs: number;
+  failedRuns: number;
+  proposed: number;
+  approved: number;
+  rejected: number;
+  actedByAgent: number;
+  stopped: number;
+};
+
+/** Per agent, how many of each event the feed holds (ADR-192), agents in the given order. */
+export function tallyActivity(events: readonly ActivityEvent[], kinds: readonly AgentKindCode[]) {
+  const by = new Map<AgentKindCode, AgentTally>(
+    kinds.map((agent) => [
+      agent,
+      {
+        agent,
+        runs: 0,
+        failedRuns: 0,
+        proposed: 0,
+        approved: 0,
+        rejected: 0,
+        actedByAgent: 0,
+        stopped: 0,
+      },
+    ]),
+  );
+  const field: Partial<Record<ActivityType, keyof Omit<AgentTally, "agent">>> = {
+    RUN: "runs",
+    RUN_FAILED: "failedRuns",
+    PROPOSED: "proposed",
+    APPROVED: "approved",
+    REJECTED: "rejected",
+    ACTED: "actedByAgent",
+    STOPPED: "stopped",
+  };
+  for (const e of events) {
+    const f = field[e.type];
+    const t = e.kind ? by.get(e.kind) : undefined;
+    if (f && t) t[f] += 1;
+  }
+  // Agents with nothing to tell are left out.
+  return [...by.values()].filter((t) =>
+    Object.entries(t).some(([k, v]) => k !== "agent" && (v as number) > 0),
+  );
+}
+
+/** Events worth a person's eye in a briefing: done alone, stopped, rejected, failed. */
+export const NOTABLE: ReadonlySet<ActivityType> = new Set([
+  "ACTED",
+  "STOPPED",
+  "REJECTED",
+  "RUN_FAILED",
+  "TRUST_RAISED",
+  "TRUST_LOWERED",
+  "ACTIONS_PAUSED",
+]);

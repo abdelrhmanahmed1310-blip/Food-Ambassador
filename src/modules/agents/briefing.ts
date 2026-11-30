@@ -1,0 +1,93 @@
+import "server-only";
+import type { TenantContext } from "@/modules/tenancy/context";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { forbidden } from "@/server/errors";
+import { agentActivity } from "./activity";
+import { NOTABLE, tallyActivity } from "./activity-rules";
+import { agentsOverview } from "./overview";
+import { AGENT_KINDS } from "./rules";
+import { canSeeAgents, canSeeKind, listProposals } from "./service";
+
+/**
+ * The agents briefing (DECISIONS.md ADR-192): in one call, what a person
+ * needs to know about the agents — what waits for them now, what the agents
+ * will carry out by themselves and when, which agents have problems, and
+ * what happened over the last days — for customers' own agents over MCP and
+ * for "Ask your agents". Built from the overview, the inbox and the activity
+ * timeline, as the person asking; people are not named.
+ */
+export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } = {}) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const days = Math.min(Math.max(Math.trunc(raw.days ?? 7), 1), 31);
+  const to = businessDate(ctx.timeZone);
+  const from = addDays(to, -(days - 1));
+  const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
+  const [overview, open, scheduled, activity] = await Promise.all([
+    agentsOverview(ctx),
+    listProposals(ctx, { status: "OPEN" }),
+    listProposals(ctx, { status: "SCHEDULED" }),
+    agentActivity(ctx, { from, to }),
+  ]);
+  const now = Date.now();
+  const hoursSince = (d: Date) => Math.max(0, Math.round((now - d.getTime()) / 3_600_000));
+  const waiting = [...open.items].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const soon = [...scheduled.items].sort(
+    (a, b) => (a.scheduledFor?.getTime() ?? 0) - (b.scheduledFor?.getTime() ?? 0),
+  );
+  return {
+    asOf: new Date(now),
+    actionsPaused: Boolean(overview.actionsPausedAt),
+    needsYou: {
+      waiting: waiting.length,
+      // The oldest first: they have waited longest.
+      oldest: waiting.slice(0, 10).map((p) => ({
+        agent: p.agent.kind,
+        kind: p.kind,
+        title: p.title,
+        waitingHours: hoursSince(p.createdAt),
+      })),
+    },
+    agentWillDo: {
+      scheduled: soon.length,
+      next: soon.slice(0, 10).map((p) => ({
+        agent: p.agent.kind,
+        kind: p.kind,
+        title: p.title,
+        at: p.scheduledFor,
+      })),
+    },
+    problems: overview.agents
+      .filter((a) => a.enabled && a.health.length)
+      .map((a) => ({ agent: a.kind, issues: a.health })),
+    switchedOn: overview.agents
+      .filter((a) => a.enabled)
+      .map((a) => ({
+        agent: a.kind,
+        autonomy: a.autonomy,
+        lastRun: a.lastRun ? { status: a.lastRun.status, at: a.lastRun.startedAt } : null,
+      })),
+    lastDays: {
+      from,
+      to,
+      byAgent: tallyActivity(activity.events, kinds),
+      notable: activity.events
+        .filter((e) => NOTABLE.has(e.type))
+        .slice(0, 15)
+        .map((e) => ({
+          at: e.at,
+          agent: e.kind,
+          event: e.type,
+          title: e.title || null,
+          by: e.actorUserId
+            ? e.actorUserId === ctx.userId
+              ? "you"
+              : "a person"
+            : e.kind
+              ? "the agent"
+              : null,
+          ...e.params,
+        })),
+      more: activity.truncated,
+    },
+  };
+}

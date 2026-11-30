@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   activityCsvRow,
   activityWindow,
+  NOTABLE,
+  tallyActivity,
   proposalEvents,
   sortActivity,
   type ActivityEvent,
@@ -120,5 +122,52 @@ describe("sorting and CSV (ADR-188)", () => {
         null,
       )[4],
     ).toBe("");
+  });
+});
+
+describe("briefing tallies (ADR-192)", () => {
+  const ev = (type: ActivityEvent["type"], kind: ActivityEvent["kind"]): ActivityEvent => ({
+    key: `${type}:${kind}`,
+    at: new Date("2026-11-30T08:00:00Z"),
+    type,
+    kind,
+    title: "",
+    actorUserId: null,
+    params: {},
+    link: null,
+  });
+  it("counts per agent, leaves out quiet agents and organization-wide events", () => {
+    const events = [
+      ev("RUN", "FOOD_SAFETY"),
+      ev("RUN", "FOOD_SAFETY"),
+      ev("RUN_FAILED", "FOOD_SAFETY"),
+      ev("ACTED", "FOOD_SAFETY"),
+      ev("REJECTED", "REPLENISHMENT"),
+      ev("SCHEDULED", "REPLENISHMENT"),
+      ev("ACTIONS_PAUSED", null),
+    ];
+    expect(tallyActivity(events, ["REPLENISHMENT", "DAILY_CLOSE", "FOOD_SAFETY"])).toEqual([
+      {
+        agent: "REPLENISHMENT",
+        runs: 0,
+        failedRuns: 0,
+        proposed: 0,
+        approved: 0,
+        rejected: 1,
+        actedByAgent: 0,
+        stopped: 0,
+      },
+      {
+        agent: "FOOD_SAFETY",
+        runs: 2,
+        failedRuns: 1,
+        proposed: 0,
+        approved: 0,
+        rejected: 0,
+        actedByAgent: 1,
+        stopped: 0,
+      },
+    ]);
+    expect([...NOTABLE].includes("RUN")).toBe(false);
   });
 });

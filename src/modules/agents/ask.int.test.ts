@@ -137,6 +137,7 @@ describe("ask your agents (ADR-189)", () => {
     expect(systemText(0)).toContain("about the automated agents");
     expect(systemText(0)).toContain("Modern Standard Arabic");
     expect(toolNames(0)).toEqual([
+      "agents_briefing",
       "agents_overview",
       "agent_activity",
       "agent_run",

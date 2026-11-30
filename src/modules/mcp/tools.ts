@@ -19,6 +19,7 @@ import {
   stopScheduledAction,
 } from "@/modules/agents/service";
 import { agentActivity } from "@/modules/agents/activity";
+import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
@@ -148,6 +149,23 @@ const runView = (
 });
 
 const agentTools: McpTool[] = [
+  {
+    name: "agents_briefing",
+    title: "Agents briefing",
+    description:
+      "Start here. In one call, what this person needs to know about the agents (ADR-192): proposals waiting for them (oldest first, with hours waited), what agents will carry out by themselves and when, agents with problems (failing, no access, not running), which agents are on and their last run, and over the last days (7 by default, at most 31) a count per agent of runs, proposals, approvals, rejections, actions done alone and stops, with the notable events. People are not named. Read only.",
+    inputSchema: strict({
+      days: { type: "integer", minimum: 1, maximum: 31, description: "How many days back (7)." },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ days: z.number().int().min(1).max(31).optional() }), input);
+      if (!i) return invalid;
+      return attempt(() => agentsBriefing(ctx, { days: i.days }));
+    },
+  },
   {
     name: "get_agent_activity",
     title: "Agent activity",

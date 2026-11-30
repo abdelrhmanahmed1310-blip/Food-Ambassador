@@ -5,6 +5,7 @@ import { isCalendarDate } from "@/lib/dates";
 import { runToolFrom, schema, tool } from "@/modules/assistant/tools";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { agentActivity } from "./activity";
+import { agentsBriefing } from "./briefing";
 import { ACTIVITY_TYPES } from "./activity-rules";
 import { agentsOverview } from "./overview";
 import { agentPerformance } from "./performance";
@@ -28,6 +29,28 @@ const short = (v: unknown, max = 600) => {
 };
 
 export const AGENT_ASK_TOOLS = [
+  tool({
+    definition: {
+      name: "agents_briefing",
+      description:
+        "Everything at once (ADR-192): proposals waiting for this person (oldest first), what agents will do by themselves and when, agents with problems, which are on, and over the last days a count per agent of runs, proposals, approvals, rejections, actions done alone and stops, with the notable events. Use it first for 'what is going on' questions.",
+      input_schema: schema({
+        days: { type: "integer", description: "How many days back, 1 to 31 (7 by default)." },
+      }),
+      strict: true,
+    },
+    input: z.object({ days: z.number().int().min(1).max(31).optional() }).strict(),
+    async run(ctx, i) {
+      return {
+        data: await agentsBriefing(ctx, { days: i.days }),
+        sources: [
+          { label: "Agents overview", href: "/agents/overview" },
+          { label: "Agent inbox", href: "/agents/inbox" },
+          { label: "Agent activity", href: "/agents/activity" },
+        ],
+      };
+    },
+  }),
   tool({
     definition: {
       name: "agents_overview",
