@@ -5540,6 +5540,25 @@ agents and says when one needs a person.
   overview. Nothing is sent outside the app.
 - Read-only; no agent is switched off or changed by it.
 
+### ADR-184 AgaaS: outside agents suggest next steps on runs — Accepted (built)
+
+Decision (2026-11-30, with the product owner): customers' own agents can
+not only read and decide over MCP (ADR-143) but also put a next step they
+suggest in front of a person, the way Claude's investigations do (ADR-149).
+
+- **MCP tool `propose_follow_up`** (`mcp:decide`): on one agent run, a
+  next step of kind MESSAGE, CHECK or CHANGE with a title and a body
+  (optionally in Arabic; otherwise the same text is shown in both
+  languages) and the outside agent's name as source.
+- **The same follow-up** (`FOLLOW_UP`) on the run's agent: seen and taken
+  on by the same people (settings managers, or whoever could do that
+  agent's work), shown in the inbox with "Suggested by an outside agent".
+  Taking it on records who did; nothing else changes and nothing is sent.
+- **Rules:** only on a run the key's person may see (else "not found"),
+  by someone who could take it on; at most 5 open follow-ups from outside
+  agents per run, so a looping agent cannot flood the inbox; audited
+  (`agent.follow_up_created`, with the MCP request id).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

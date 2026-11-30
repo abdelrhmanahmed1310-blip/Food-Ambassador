@@ -673,7 +673,9 @@ function RecipeChange({ p, base, t }: { p: P; base: string; t: T }) {
 /** A next step from a Claude investigation, taken on by a person (ADR-149). */
 function FollowUp({ p, base, t, lang }: { p: P; base: string; t: T; lang: "en" | "ar" }) {
   const d = p.detail as {
-    findingCode: string;
+    findingCode?: string;
+    outside?: boolean;
+    source?: string | null;
     nextStep: {
       kind: "MESSAGE" | "CHECK" | "CHANGE";
       title: { en: string; ar: string };
@@ -686,6 +688,9 @@ function FollowUp({ p, base, t, lang }: { p: P; base: string; t: T; lang: "en" |
         {t(`nextStepKinds.${d.nextStep.kind}`)}: {d.nextStep.title[lang]}
       </p>
       <p className="whitespace-pre-line">{d.nextStep.body[lang]}</p>
+      {d.outside ? (
+        <p className="text-muted text-xs">{t("fromOutsideAgent", { source: d.source || "MCP" })}</p>
+      ) : null}
       <Link href={`${base}/agents/runs/${p.runId}`} className="text-primary hover:underline">
         {t("fromRun")}
       </Link>

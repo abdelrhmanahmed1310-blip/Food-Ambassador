@@ -815,6 +815,81 @@ export async function followUpFromInvestigation(ctx: TenantContext, investigatio
   });
 }
 
+/** At most this many open follow-ups from outside agents per run (ADR-184). */
+export const OUTSIDE_FOLLOW_UPS_PER_RUN = 5;
+
+const outsideFollowUpSchema = z.object({
+  kind: z.enum(["MESSAGE", "CHECK", "CHANGE"], { error: "invalidOption" }),
+  title: z.string().trim().min(1, { error: "required" }).max(200),
+  body: z.string().trim().min(1, { error: "required" }).max(2000),
+  titleAr: z.string().trim().max(200).optional(),
+  bodyAr: z.string().trim().max(2000).optional(),
+  source: z.string().trim().max(80).optional(),
+});
+
+/**
+ * A next step an outside agent suggests on a run (ADR-184), as a follow-up in
+ * the inbox for a person to take on, like an investigation's (ADR-149). Only
+ * on a run the person may see, by someone who could take it on; at most five
+ * open ones from outside per run. The app changes nothing else.
+ */
+export async function followUpFromOutside(ctx: TenantContext, runId: string, raw: unknown) {
+  const parsed = outsideFollowUpSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const v = parsed.data;
+  const run = await getRun(ctx, runId);
+  const kind = run.agent.kind as AgentKindCode;
+  if (!hasPermission(ctx.grants, "org.settings.manage") && !canRun(kind, ctx)) throw forbidden();
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const open = await tx.agentProposal.count({
+      where: {
+        organizationId: ctx.organizationId,
+        runId: run.id,
+        kind: "FOLLOW_UP",
+        status: "OPEN",
+        entityType: "outside_agent",
+      },
+    });
+    if (open >= OUTSIDE_FOLLOW_UPS_PER_RUN)
+      throw businessRuleViolation(
+        "TOO_MANY_FOLLOW_UPS",
+        `At most ${OUTSIDE_FOLLOW_UPS_PER_RUN} open follow-ups from outside agents per run`,
+      );
+    const agent = await tx.agent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, kind },
+      select: { id: true },
+    });
+    const p = await tx.agentProposal.create({
+      data: {
+        organizationId: ctx.organizationId,
+        agentId: agent.id,
+        runId: run.id,
+        kind: "FOLLOW_UP",
+        title: v.title.slice(0, 200),
+        detail: {
+          agentKind: kind,
+          outside: true,
+          source: v.source ?? null,
+          nextStep: {
+            kind: v.kind,
+            title: { en: v.title, ar: v.titleAr || v.title },
+            body: { en: v.body, ar: v.bodyAr || v.body },
+          },
+        } as Json,
+        entityType: "outside_agent",
+      },
+      select: { id: true },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.follow_up_created",
+      entityType: "agent_proposal",
+      entityId: p.id,
+      changes: { run: run.id, kind: v.kind, outside: true },
+    });
+    return p;
+  });
+}
+
 /** Claude investigates one finding of a run the person may see (ADR-148). */
 export async function investigateAgentFinding(
   ctx: TenantContext,

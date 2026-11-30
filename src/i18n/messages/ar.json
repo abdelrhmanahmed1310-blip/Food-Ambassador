@@ -8689,7 +8689,8 @@
       "FAILING": "فشلت آخر دورتين",
       "NO_ACCESS": "فقد شخصه الصلاحية التي يحتاجها",
       "NOT_RUNNING": "لم يعمل في موعده"
-    }
+    },
+    "fromOutsideAgent": "اقترحه وكيل خارجي: {source}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

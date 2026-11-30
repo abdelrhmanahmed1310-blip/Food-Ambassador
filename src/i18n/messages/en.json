@@ -8689,7 +8689,8 @@
       "FAILING": "Last two runs failed",
       "NO_ACCESS": "Its person lost the access it needs",
       "NOT_RUNNING": "Did not run when scheduled"
-    }
+    },
+    "fromOutsideAgent": "Suggested by an outside agent: {source}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

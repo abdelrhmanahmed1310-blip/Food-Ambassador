@@ -6,6 +6,7 @@ import {
   explainAgentRun,
   followUpFromInvestigation,
   getRun,
+  followUpFromOutside,
   investigateAgentFinding,
   liftProposalPause,
   listProposals,
@@ -655,6 +656,56 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => ({
         proposalId: (await followUpFromInvestigation(ctx, i.investigationId)).id,
+      }));
+    },
+  },
+  {
+    name: "propose_follow_up",
+    title: "Suggest a next step on an agent run",
+    description:
+      "As this person, put a next step you suggest on one agent run into the Agents inbox, as a follow-up (FOLLOW_UP) for a person to take on — the same as a Claude investigation's next step. Give its kind (MESSAGE: a message to send, CHECK: what to look at, CHANGE: a change to consider), a title and a body (optionally in Arabic too) and your name as source. Read get_agent_run first and base it on its findings. Nothing is changed or sent; at most 5 open follow-ups from outside agents per run. Confirm with the person first.",
+    inputSchema: strict(
+      {
+        runId: { type: "string", description: "The run's ID." },
+        kind: {
+          type: "string",
+          enum: ["MESSAGE", "CHECK", "CHANGE"],
+          description: "What kind of step.",
+        },
+        title: { type: "string", maxLength: 200, description: "Short title." },
+        body: {
+          type: "string",
+          maxLength: 2000,
+          description: "What to do, with the figures it relies on.",
+        },
+        titleAr: { type: "string", maxLength: 200, description: "The title in Arabic." },
+        bodyAr: { type: "string", maxLength: 2000, description: "The body in Arabic." },
+        source: { type: "string", maxLength: 80, description: "Who suggests it (your name)." },
+      },
+      ["runId", "kind", "title", "body"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            runId: uuid,
+            kind: z.enum(["MESSAGE", "CHECK", "CHANGE"]),
+            title: z.string().max(200),
+            body: z.string().max(2000),
+            titleAr: z.string().max(200).optional(),
+            bodyAr: z.string().max(2000).optional(),
+            source: z.string().max(80).optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      const { runId, ...rest } = i;
+      return attempt(async () => ({
+        proposalId: (await followUpFromOutside(ctx, runId, rest)).id,
       }));
     },
   },
