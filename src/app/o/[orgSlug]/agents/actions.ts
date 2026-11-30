@@ -15,6 +15,7 @@ import {
   setAgentActionsPaused,
   setAgentWeekStart,
   stopScheduledAction,
+  addProposalComment,
   updateAgent,
 } from "@/modules/agents/service";
 import { changeAgentTrust } from "@/modules/agents/trust";
@@ -217,6 +218,20 @@ export async function stopActionAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await stopScheduledAction(ctx, proposalId);
     return { message: t("stopped") };
+  });
+}
+
+/** A note on a proposal (ADR-194). */
+export async function commentAction(
+  orgSlug: string,
+  proposalId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await addProposalComment(ctx, proposalId, { text: String(formData.get("text") ?? "") });
+    return { message: t("commentAdded") };
   });
 }
 

@@ -17,6 +17,7 @@ import {
   runInvestigations,
   setAgentActionsPaused,
   stopScheduledAction,
+  addProposalComment,
 } from "@/modules/agents/service";
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
@@ -322,6 +323,12 @@ const agentTools: McpTool[] = [
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
+            // Notes people left (ADR-194).
+            comments: p.comments.map((c) => ({
+              at: c.createdAt,
+              by: c.userId === ctx.userId ? "you" : c.user.name,
+              text: c.text,
+            })),
           })),
         };
       });
@@ -694,6 +701,30 @@ const agentTools: McpTool[] = [
         await stopScheduledAction(ctx, i.proposalId);
         return { proposalId: i.proposalId, status: "OPEN" };
       });
+    },
+  },
+  {
+    name: "comment_on_agent_proposal",
+    title: "Leave a note on an agent proposal",
+    description:
+      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. E-mail addresses and phone numbers are removed. Audited without the text.",
+    inputSchema: strict(
+      {
+        proposalId: { type: "string", description: "The proposal's ID." },
+        text: { type: "string", description: "The note, at most 500 characters." },
+      },
+      ["proposalId", "text"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z.object({ proposalId: uuid, text: z.string().min(1).max(500) }).strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => addProposalComment(ctx, i.proposalId, { text: i.text }));
     },
   },
   {

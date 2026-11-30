@@ -45,6 +45,9 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         kind: p.kind,
         title: p.title,
         waitingHours: hoursSince(p.createdAt),
+        // The latest note people left on it (ADR-194), without names.
+        notes: p.comments.length,
+        lastNote: p.comments.at(-1)?.text ?? null,
       })),
     },
     agentWillDo: {

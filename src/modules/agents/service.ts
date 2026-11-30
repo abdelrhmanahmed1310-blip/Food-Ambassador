@@ -43,6 +43,7 @@ import { PAUSE_LOOKBACK_MS, PAUSING_REASONS, pausedUntil } from "./pause-rules";
 import { investigateFinding, investigationsOf, type InvestigationResult } from "./investigate";
 import { canUseAssistant } from "@/modules/assistant/service";
 import { readExplanation } from "./explain-rules";
+import { scrubPersonalData } from "@/modules/assistant/rules";
 import { canRunReplenishment, runReplenishment, type NewProposal } from "./replenishment";
 import {
   AGENT_AUTONOMY,
@@ -1081,7 +1082,21 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
             where: { organizationId: ctx.organizationId, status, OR: or },
             orderBy: { createdAt: "desc" },
             take: 100,
-            include: { agent: { select: { kind: true } } },
+            include: {
+              agent: { select: { kind: true } },
+              // Notes people left on it (ADR-194), oldest first.
+              comments: {
+                orderBy: { createdAt: "asc" },
+                take: MAX_COMMENTS,
+                select: {
+                  id: true,
+                  text: true,
+                  createdAt: true,
+                  userId: true,
+                  user: { select: { name: true } },
+                },
+              },
+            },
           })
         : [],
     };
@@ -1640,6 +1655,70 @@ export async function stopScheduledAction(ctx: TenantContext, proposalId: string
       entityId: p.id,
       changes: { kind: p.kind },
     });
+  });
+}
+
+// ─── Comments (ADR-194) ───
+
+/** At most this many notes on one proposal. */
+export const MAX_COMMENTS = 30;
+const commentSchema = z.object({
+  text: z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 1, { error: "required" })
+    .refine((v) => v.length <= 500, { error: "tooLong" }),
+});
+
+/**
+ * Leave a short note on an open or scheduled proposal (ADR-194), for whoever
+ * could decide it: "checking with the supplier", "done by hand". It changes
+ * nothing about the proposal. E-mail addresses and phone numbers are removed;
+ * notes are never edited.
+ */
+export async function addProposalComment(ctx: TenantContext, proposalId: string, raw: unknown) {
+  const parsed = commentSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { text } = scrubPersonalData(parsed.data.text);
+  if (!text.trim())
+    throw businessRuleViolation(
+      "COMMENT_EMPTY",
+      "Nothing is left once contact details are removed",
+    );
+  const p = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findFirst({ where: { organizationId: ctx.organizationId, id: proposalId } }),
+  );
+  if (!p) throw notFound("Proposal");
+  const whBranch = await withTenantTx(ctx.organizationId, (tx) =>
+    warehouseBranchesInTx(tx, ctx.organizationId, p.warehouseId ? [p.warehouseId] : []),
+  );
+  if (!mayDecide(ctx.grants, p, whBranch)) throw notFound("Proposal");
+  if (p.status !== "OPEN" && p.status !== "SCHEDULED")
+    throw businessRuleViolation("PROPOSAL_DECIDED", "This proposal was already decided");
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const count = await tx.agentProposalComment.count({
+      where: { organizationId: ctx.organizationId, proposalId: p.id },
+    });
+    if (count >= MAX_COMMENTS)
+      throw businessRuleViolation(
+        "COMMENTS_FULL",
+        "This proposal has as many notes as it can take",
+        {
+          max: MAX_COMMENTS,
+        },
+      );
+    const c = await tx.agentProposalComment.create({
+      data: { organizationId: ctx.organizationId, proposalId: p.id, userId: ctx.userId, text },
+      select: { id: true, text: true, createdAt: true },
+    });
+    // The audit records that a note was left, never its text.
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.proposal_commented",
+      entityType: "agent_proposal",
+      entityId: p.id,
+      changes: { kind: p.kind, length: text.length },
+    });
+    return c;
   });
 }
 

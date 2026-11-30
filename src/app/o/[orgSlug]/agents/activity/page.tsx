@@ -20,6 +20,7 @@ const TONE: Record<ActivityEvent["type"], "success" | "danger" | "warning" | "ne
     REJECTED: "danger",
     ACTED: "success",
     STOPPED: "warning",
+    COMMENTED: "neutral",
     SETTINGS_CHANGED: "neutral",
     TRUST_RAISED: "warning",
     TRUST_LOWERED: "neutral",
@@ -94,6 +95,8 @@ export default async function AgentActivityPage({
         return p.from && p.to
           ? `${t(`autonomyName.${p.from as "SUGGEST"}`)} → ${t(`autonomyName.${p.to as "SUGGEST"}`)}`
           : "";
+      case "COMMENTED":
+        return String(p.note ?? "");
       case "ACTIONS_PAUSED":
         return p.returned ? t("activityReturned", { count: Number(p.returned) }) : "";
       default:

@@ -50,7 +50,9 @@ model User {
   riddenDeliveries        HomeDelivery[]           @relation("HomeDeliveryRider")
 
   assistantConversations AssistantConversation[]
-  interviewsToGive       Interview[]
+
+  agentProposalComments AgentProposalComment[]
+  interviewsToGive      Interview[]
 
   @@map("users")
 }
@@ -339,6 +341,7 @@ model Organization {
   billingPayments              BillingPayment[]
   billingCreditNotes           BillingCreditNote[]
   agentInvestigations          AgentInvestigation[]
+  agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
   haccpSteps                   HaccpStep[]
@@ -9358,6 +9361,25 @@ model AgentRun {
   @@map("agent_runs")
 }
 
+/// A short note a person leaves on an agent proposal (ADR-194). Never edited.
+model AgentProposalComment {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  proposalId     String   @map("proposal_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  /// 1–500 characters, e-mail addresses and phone numbers removed.
+  text           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  proposal     AgentProposal @relation(fields: [organizationId, proposalId], references: [organizationId, id], onDelete: Restrict)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, proposalId, createdAt], map: "agent_proposal_comments_organization_id_proposal_id_created_idx")
+  @@index([organizationId, createdAt])
+  @@map("agent_proposal_comments")
+}
+
 /// Something an agent proposes for a person to approve or reject.
 model AgentProposal {
   id              String              @id @default(uuid(7)) @db.Uuid
@@ -9388,10 +9410,11 @@ model AgentProposal {
   pauseLiftedAt   DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
   createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  agent        Agent           @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
-  run          AgentRun        @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  agent        Agent                  @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  run          AgentRun               @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Restrict)
   lineDrops    AgentLineDrop[]
+  comments     AgentProposalComment[]
 
   @@unique([organizationId, id])
   @@index([organizationId, status, createdAt])
@@ -9549,7 +9572,7 @@ model BillingStatement {
   seller         Json?
   buyer          Json?
 
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   payments     BillingPayment[]
   creditNotes  BillingCreditNote[]
 

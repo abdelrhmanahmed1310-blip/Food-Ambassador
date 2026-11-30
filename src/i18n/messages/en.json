@@ -1047,7 +1047,9 @@
     "PROPOSAL_NO_LINES": "Only order suggestions have lines to drop.",
     "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead.",
     "AGENT_ONCE_A_DAY": "This agent runs once a day; more hours are for replenishment, food safety and waste & expiry.",
-    "AGENT_TOO_MANY_RUNS": "At most three more hours a day."
+    "AGENT_TOO_MANY_RUNS": "At most three more hours a day.",
+    "COMMENT_EMPTY": "Nothing is left once e-mail addresses and phone numbers are removed.",
+    "COMMENTS_FULL": "This proposal has as many notes as it can take."
   },
   "notFound": {
     "title": "Page not found",
@@ -8749,7 +8751,8 @@
       "TRUST_RAISED": "Allowed to act",
       "TRUST_LOWERED": "Back to proposing",
       "ACTIONS_PAUSED": "All actions paused",
-      "ACTIONS_RESUMED": "Actions resumed"
+      "ACTIONS_RESUMED": "Actions resumed",
+      "COMMENTED": "Note left"
     },
     "askTitle": "Ask your agents",
     "askHint": "Ask in English or Arabic what the agents found, proposed and did, and what needs you now. Claude answers from the agents' records.",
@@ -8762,7 +8765,10 @@
     "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above.",
     "branchOff": "Off for this branch",
     "extraRunHours": "Also run at (at most three more hours)",
-    "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged."
+    "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged.",
+    "commentLabel": "Note for the team",
+    "commentAdd": "Add note",
+    "commentAdded": "Note added."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

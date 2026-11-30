@@ -213,6 +213,11 @@ export const AGENT_ASK_TOOLS = [
               actedByAgent: p.actedByAgent,
               rejectionReason: p.rejectionReason,
               detail: short(p.detail),
+              // Notes people left (ADR-194), without names.
+              comments: p.comments.map((c) => ({
+                by: c.userId === ctx.userId ? "you" : "a person",
+                text: c.text,
+              })),
             })),
         },
         sources: [{ label: "Agent inbox", href: `/agents/inbox?status=${r.status}` }],

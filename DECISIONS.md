@@ -5754,6 +5754,26 @@ or after that hour on that day. A run at 06:00 no longer hides a missing
 11:00 run. Agents that run once a day are checked exactly as before (any run
 on the slot's day counts). Alerts stay once a day per agent and issue.
 
+### ADR-194 AgaaS: notes on agent proposals — Accepted (built)
+
+Decision (2026-11-30, with the product owner): people can leave a short
+note on an open or scheduled agent proposal ("checking with the supplier",
+"done by hand") so a team can coordinate before someone decides.
+
+- **Who:** anyone who could decide the proposal (the inbox's rules); others
+  get "not found". Only while it is OPEN or SCHEDULED; a note changes nothing
+  about the proposal or its hold.
+- **What:** 1–500 characters, e-mail addresses and phone numbers removed,
+  at most 30 per proposal; kept as written (the app may only add and read
+  them; no edits or deletes). The audit records that a note was left and its
+  length, never the text.
+- **Where it shows:** under the proposal in the inbox with the author's name
+  and time; as "Note left" in the activity timeline (ADR-188); in the
+  briefing (ADR-192) as the number of notes and the latest; over MCP in
+  `list_agent_proposals` and with the new `comment_on_agent_proposal`
+  (`mcp:decide`). For Claude ("Ask your agents") the text is passed without
+  names.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

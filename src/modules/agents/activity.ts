@@ -129,7 +129,15 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
       select: { id: true, entityId: true, actorUserId: true, occurredAt: true },
     });
 
-    // Proposals this person could decide, made, decided or stopped in the window.
+    // Notes left on proposals (ADR-194).
+    const notes = await tx.agentProposalComment.findMany({
+      where: { organizationId: org, createdAt: window },
+      orderBy: { createdAt: "desc" },
+      take: MAX_EVENTS,
+      select: { id: true, proposalId: true, userId: true, createdAt: true, text: true },
+    });
+
+    // Proposals this person could decide, made, decided, stopped or noted in the window.
     const visible = await visibleProposalsInTx(tx, ctx);
     if (visible.length) {
       const and: Prisma.AgentProposalWhereInput[] = [{ OR: visible }];
@@ -143,7 +151,10 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           OR: [{ branchId: branch.id }, { warehouseId: { in: whs.map((w) => w.id) } }],
         });
       }
-      const stoppedIds = stops.flatMap((s) => (s.entityId ? [s.entityId] : []));
+      const stoppedIds = [
+        ...stops.flatMap((s) => (s.entityId ? [s.entityId] : [])),
+        ...notes.map((n) => n.proposalId),
+      ];
       const proposals = await tx.agentProposal.findMany({
         where: {
           organizationId: org,
@@ -175,6 +186,20 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
         events.push(
           ...proposalEvents({ ...p, agentKind: p.agent.kind as AgentKindCode }, start, end),
         );
+      for (const n of notes) {
+        const p = byId.get(n.proposalId);
+        if (!p) continue;
+        events.push({
+          key: `${n.id}:COMMENTED`,
+          at: n.createdAt,
+          type: "COMMENTED",
+          kind: p.agent.kind as AgentKindCode,
+          title: p.title,
+          actorUserId: n.userId,
+          params: { proposal: p.kind, note: n.text },
+          link: `agents/inbox?status=${p.status}`,
+        });
+      }
       for (const s of stops) {
         const p = s.entityId ? byId.get(s.entityId) : undefined;
         if (!p) continue;

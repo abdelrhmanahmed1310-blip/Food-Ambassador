@@ -8,6 +8,7 @@ import { canSeeAgents, listProposals } from "@/modules/agents/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { pausedLines } from "@/modules/agents/line-drops";
 import {
+  commentAction,
   decideProposalAction,
   dropLineAction,
   liftLinePauseAction,
@@ -320,6 +321,35 @@ export default async function AgentInboxPage({
                       {p.rejectionReason && p.decisionNote ? " — " : null}
                       {p.decisionNote}
                     </p>
+                  ) : null}
+                  {p.comments.length || p.status === "OPEN" || p.status === "SCHEDULED" ? (
+                    <div className="border-border space-y-2 border-t pt-3" data-testid="comments">
+                      {p.comments.map((c) => (
+                        <p key={c.id} data-testid="comment">
+                          <span className="font-medium">{c.user.name}</span>{" "}
+                          <span className="text-muted text-xs">
+                            {format.dateTime(c.createdAt, {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                              timeZone: ctx.timeZone,
+                            })}
+                          </span>
+                          <br />
+                          {c.text}
+                        </p>
+                      ))}
+                      {p.status === "OPEN" || p.status === "SCHEDULED" ? (
+                        <ActionForm
+                          action={commentAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("commentAdd")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <TextField name="text" label={t("commentLabel")} />
+                        </ActionForm>
+                      ) : null}
+                    </div>
                   ) : null}
                   {p.status === "REJECTED" &&
                   p.entityId &&
