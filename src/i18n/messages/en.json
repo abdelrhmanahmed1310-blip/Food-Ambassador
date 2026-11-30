@@ -4754,7 +4754,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
-      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents; {waiting} waiting for you",
+      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}",
       "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
       "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
@@ -8768,7 +8768,14 @@
     "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged.",
     "commentLabel": "Note for the team",
     "commentAdd": "Add note",
-    "commentAdded": "Note added."
+    "commentAdded": "Note added.",
+    "weekNow": "Right now",
+    "weekNowWaiting": "Waiting for you: {count}",
+    "weekNowScheduled": "To be done by agents: {count}",
+    "weekNowProblems": "Agents with problems: {count}",
+    "weekNowWaitedHours": "waiting {hours} h",
+    "weekNowLastNote": "Latest note: {note}",
+    "weekNowAt": "at {when}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

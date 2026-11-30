@@ -90,6 +90,8 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await page.getByTestId("process-tabs").getByRole("link", { name: "Weekly" }).click();
   await expect(page.getByRole("heading", { name: "Agent week" })).toBeVisible();
   await expect(page.getByTestId("week-DAILY_CLOSE")).toBeVisible();
+  // ADR-195: what needs the person now, as in the weekly summary.
+  await expect(page.getByTestId("week-now")).toContainText("Waiting for you: 0");
   // ADR-188: the activity timeline shows the two runs and the settings changes.
   await page.getByTestId("process-tabs").getByRole("link", { name: "Activity" }).click();
   await expect(page.getByRole("heading", { name: "Agent activity" })).toBeVisible();

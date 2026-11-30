@@ -93,7 +93,11 @@ describe("weekly agent digest (ADR-153)", () => {
       rejected: 1,
       acted: 0,
       waiting: 1,
+      // What needs them now, from the briefing (ADR-195).
+      scheduled: 0,
+      problems: 0,
     });
+    expect((n.params as { oldest: number }).oldest).toBeGreaterThanOrEqual(0);
     expect(n.link).toBe(`/agents/week?week=${previousWeek(monday)!.from}`);
     // Once per week.
     expect((await weeklyAgentDigest(ctx.organizationId, monday)).notified).toBe(0);

@@ -4754,7 +4754,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} other {نفّذ الوكلاء # إجراءات}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} other {سينفّذ الوكلاء # إجراءات}} خلال {hours} ساعة ما لم يُوقَف}}",
       "USAGE_LIMIT_NEAR": "تجاوز الاستخدام 80% من أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
       "USAGE_LIMIT_REACHED": "بلغ الاستخدام أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
-      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء؛ {waiting} بانتظارك",
+      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}",
       "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
@@ -8768,7 +8768,14 @@
     "extraRunHoursHint": "للمخزون وسلامة الغذاء اللذين يتغيران خلال اليوم. كل دورة تُحسب كغيرها؛ والحدود اليومية والفوترة لكل يوم لا تتغير.",
     "commentLabel": "ملاحظة للفريق",
     "commentAdd": "أضف ملاحظة",
-    "commentAdded": "أُضيفت الملاحظة."
+    "commentAdded": "أُضيفت الملاحظة.",
+    "weekNow": "الآن",
+    "weekNowWaiting": "بانتظارك: {count}",
+    "weekNowScheduled": "سينفذها الوكلاء: {count}",
+    "weekNowProblems": "وكلاء بمشكلات: {count}",
+    "weekNowWaitedHours": "منذ {hours} ساعة",
+    "weekNowLastNote": "آخر ملاحظة: {note}",
+    "weekNowAt": "في {when}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

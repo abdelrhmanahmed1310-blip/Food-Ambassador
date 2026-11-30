@@ -5774,6 +5774,21 @@ note on an open or scheduled agent proposal ("checking with the supplier",
   (`mcp:decide`). For Claude ("Ask your agents") the text is passed without
   names.
 
+### ADR-195 AgaaS: weekly summary with the briefing — Accepted (built)
+
+Decision (2026-11-30, with the product owner): the weekly agent summary
+(ADR-153) also says what needs the person now, from the briefing (ADR-192):
+proposals waiting and how long the oldest has waited, actions the agents
+will take by themselves, and agents with problems. It is still sent as the
+in-app notification on the first day of the organization's week; no e-mail
+is sent until an e-mail provider is chosen (Q-10). A week with no agent work
+is still sent when something is scheduled or an agent has a problem.
+
+The Agents → Weekly page gets a "Right now" card with the same: the oldest
+waiting proposals with their latest note (ADR-194), the next actions the
+agents will take and when, and agents with problems, each linking to the
+inbox or the overview.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

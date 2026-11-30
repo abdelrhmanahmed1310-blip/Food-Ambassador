@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { agentsBriefing } from "@/modules/agents/briefing";
 import { weekOverview } from "@/modules/agents/digest";
 import { weekStartOf } from "@/modules/agents/digest-rules";
 import { agentControls, canSeeAgents } from "@/modules/agents/service";
@@ -23,10 +24,12 @@ export default async function AgentWeekPage({
   const asked = typeof sp.week === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.week) ? sp.week : null;
   // Last full week by default, as in the weekly summary; never a future week.
   const monday = asked && asked <= thisWeek ? asked : addDays(thisWeek, -7);
-  const [t, format, week] = await Promise.all([
+  const [t, format, week, now] = await Promise.all([
     getTranslations("agents"),
     getFormatter(),
     weekOverview(ctx, monday),
+    // What needs this person now, as in the weekly summary (ADR-195).
+    agentsBriefing(ctx, { days: 7 }),
   ]);
   const base = `/o/${orgSlug}`;
   const n = (v: number) => format.number(v);
@@ -51,6 +54,69 @@ export default async function AgentWeekPage({
         ) : null}
       </div>
       <div className="space-y-6">
+        <Card title={t("weekNow")}>
+          <div className="grid gap-4 text-sm sm:grid-cols-3" data-testid="week-now">
+            <div>
+              <p className="font-medium">
+                <Link className="text-primary underline" href={`${base}/agents/inbox`}>
+                  {t("weekNowWaiting", { count: now.needsYou.waiting })}
+                </Link>
+              </p>
+              <ul className="mt-1 space-y-1">
+                {now.needsYou.oldest.slice(0, 5).map((p, i) => (
+                  <li key={i}>
+                    {p.title}{" "}
+                    <span className="text-muted text-xs">
+                      {t("weekNowWaitedHours", { hours: p.waitingHours })}
+                    </span>
+                    {p.lastNote ? (
+                      <span className="text-muted block text-xs">
+                        {t("weekNowLastNote", { note: p.lastNote })}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-medium">
+                <Link
+                  className="text-primary underline"
+                  href={`${base}/agents/inbox?status=SCHEDULED`}
+                >
+                  {t("weekNowScheduled", { count: now.agentWillDo.scheduled })}
+                </Link>
+              </p>
+              <ul className="mt-1 space-y-1">
+                {now.agentWillDo.next.slice(0, 5).map((p, i) => (
+                  <li key={i}>
+                    {p.title}{" "}
+                    {p.at ? (
+                      <span className="text-muted text-xs">
+                        {t("weekNowAt", { when: when(p.at) })}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-medium">
+                <Link className="text-primary underline" href={`${base}/agents/overview`}>
+                  {t("weekNowProblems", { count: now.problems.length })}
+                </Link>
+              </p>
+              <ul className="mt-1 space-y-1">
+                {now.problems.map((p) => (
+                  <li key={p.agent}>
+                    {t(`kinds.${p.agent}.name`)}:{" "}
+                    {p.issues.map((x) => t(`health.${x}`)).join(" · ")}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
         <Card title={t("weekByAgent")}>
           <Table label={t("weekByAgent")}>
             <thead>
