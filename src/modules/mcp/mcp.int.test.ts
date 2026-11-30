@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/mcp/route";
-import { runAgentNow, updateAgent } from "@/modules/agents/service";
+import { setAgentNoteTemplates, runAgentNow, updateAgent } from "@/modules/agents/service";
 import { createApiClient, revokeApiClient } from "@/modules/api/clients";
 import { createProduct, listUnits } from "@/modules/catalog/service";
 import { postOpeningBalance } from "@/modules/inventory/operations";
@@ -201,6 +201,20 @@ describe("MCP server (ADR-143)", () => {
       }
     ).proposals[0];
     expect(listed.mentionable.map((m) => m.userId)).toContain(ops.user.id);
+    // The organization's quick notes, built-in until it sets its own (ADR-198, ADR-199).
+    const quick = async () =>
+      (
+        (await call(readKey, "list_agent_proposals")).result?.structuredContent as {
+          quickNotes: string[];
+        }
+      ).quickNotes;
+    expect(await quick()).toEqual([
+      "Checking with the supplier",
+      "Done by hand",
+      "Waiting for the delivery",
+    ]);
+    await setAgentNoteTemplates(ctx, "Price checked with the chef");
+    expect(await quick()).toEqual(["Price checked with the chef"]);
     const noted = await call(decideKey, "comment_on_agent_proposal", {
       proposalId: proposals[0].id,
       text: "Please check the new price",

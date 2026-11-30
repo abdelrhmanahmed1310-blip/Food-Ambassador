@@ -5828,6 +5828,14 @@ get quick-pick texts, so people note faster and in the same words.
 - In the inbox a "Quick note" picker sits next to the text box; a typed note
   wins over the pick. The note is stored and shown like any other.
 
+### ADR-199 AgaaS: quick notes over MCP — Accepted (built)
+
+Decision (2026-11-30, with the product owner): `list_agent_proposals` also
+returns `quickNotes`, the organization's quick notes (ADR-198), or the
+built-in three in English when it has set none, and
+`comment_on_agent_proposal` asks outside agents to prefer one of them when
+it fits, so notes from customers' own agents read the same as people's.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
