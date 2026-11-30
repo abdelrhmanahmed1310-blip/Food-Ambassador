@@ -1050,7 +1050,9 @@
     "AGENT_TOO_MANY_RUNS": "ثلاث ساعات إضافية يوميًا على الأكثر.",
     "COMMENT_EMPTY": "لم يبقَ شيء بعد إزالة عناوين البريد وأرقام الهواتف.",
     "COMMENTS_FULL": "بلغ هذا الاقتراح الحد الأقصى من الملاحظات.",
-    "MENTION_CANNOT_DECIDE": "لا يمكن الطلب إلا من شخص آخر يستطيع البت في هذا الاقتراح."
+    "MENTION_CANNOT_DECIDE": "لا يمكن الطلب إلا من شخص آخر يستطيع البت في هذا الاقتراح.",
+    "NOTE_TEMPLATES_TOO_MANY": "عشر ملاحظات سريعة على الأكثر.",
+    "NOTE_TEMPLATE_TOO_LONG": "الملاحظة السريعة 80 حرفًا على الأكثر."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -8781,7 +8783,14 @@
     "weekNowAt": "في {when}",
     "commentMention": "اطلب الاطلاع من",
     "commentMentionNobody": "لا أحد",
-    "commentAsked": "طُلب من {name}"
+    "commentAsked": "طُلب من {name}",
+    "noteTemplates": "ملاحظات سريعة على الاقتراحات",
+    "noteTemplatesHint": "واحدة في كل سطر، 10 على الأكثر وكل منها حتى 80 حرفًا. اتركها فارغة لاستخدام الملاحظات المدمجة المعروضة.",
+    "noteDefault1": "أتحقق مع المورّد",
+    "noteDefault2": "نُفّذ يدويًا",
+    "noteDefault3": "بانتظار التوريد",
+    "quickNote": "ملاحظة سريعة",
+    "quickNoteNone": "أكتب ملاحظتي"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

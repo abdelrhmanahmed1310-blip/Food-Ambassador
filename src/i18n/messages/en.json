@@ -1050,7 +1050,9 @@
     "AGENT_TOO_MANY_RUNS": "At most three more hours a day.",
     "COMMENT_EMPTY": "Nothing is left once e-mail addresses and phone numbers are removed.",
     "COMMENTS_FULL": "This proposal has as many notes as it can take.",
-    "MENTION_CANNOT_DECIDE": "Only someone else who could decide this proposal can be asked."
+    "MENTION_CANNOT_DECIDE": "Only someone else who could decide this proposal can be asked.",
+    "NOTE_TEMPLATES_TOO_MANY": "At most ten quick notes.",
+    "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters."
   },
   "notFound": {
     "title": "Page not found",
@@ -8781,7 +8783,14 @@
     "weekNowAt": "at {when}",
     "commentMention": "Ask to look",
     "commentMentionNobody": "Nobody",
-    "commentAsked": "asked {name}"
+    "commentAsked": "asked {name}",
+    "noteTemplates": "Quick notes on proposals",
+    "noteTemplatesHint": "One per line, at most 10 of up to 80 characters. Leave empty to use the built-in ones shown.",
+    "noteDefault1": "Checking with the supplier",
+    "noteDefault2": "Done by hand",
+    "noteDefault3": "Waiting for the delivery",
+    "quickNote": "Quick note",
+    "quickNoteNone": "Write my own"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

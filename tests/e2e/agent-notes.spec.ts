@@ -70,6 +70,19 @@ test("agent proposals: a follow-up from an outside agent gets a note in the inbo
   await expect(again.getByTestId("comment")).toContainText("Checking with the morning shift.");
   await expect(again.getByTestId("comment")).toContainText("Owner");
 
+  // A quick note, without typing (ADR-198).
+  await again.getByLabel("Quick note").selectOption("Done by hand");
+  await again.getByRole("button", { name: "Add note" }).click();
+  await expect(again.getByText("Note added.")).toBeVisible();
+  await page.reload();
+  await expect(
+    page
+      .getByTestId("proposal")
+      .filter({ hasText: "Count the cash drawer at the main till" })
+      .getByTestId("comment"),
+  ).toHaveCount(2);
+  await expect(page.getByTestId("comment").last()).toContainText("Done by hand");
+
   // The note shows in the activity timeline too (ADR-188).
   await page.goto(`/o/${slug}/agents/activity?type=COMMENTED`);
   await expect(page.locator('[data-testid="activity-event"][data-type="COMMENTED"]')).toContainText(

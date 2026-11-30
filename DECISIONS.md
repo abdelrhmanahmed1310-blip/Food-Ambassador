@@ -5815,6 +5815,19 @@ anyone else is refused, the person asked gets the in-app notification, and
 the tool asks the calling agent to confirm with its person before naming
 someone. Needs the `mcp:decide` scope like every write.
 
+### ADR-198 AgaaS: quick notes on agent proposals — Accepted (built)
+
+Decision (2026-11-30, with the product owner): notes on proposals (ADR-194)
+get quick-pick texts, so people note faster and in the same words.
+
+- Settings managers set the organization's list on the Agents page: one
+  per line, at most 10 of up to 80 characters (checked in the database
+  too), blanks and duplicates dropped, contact details removed; audited
+  with the count. Empty uses three built-in ones in the person's language:
+  "Checking with the supplier", "Done by hand", "Waiting for the delivery".
+- In the inbox a "Quick note" picker sits next to the text box; a typed note
+  wins over the pick. The note is stored and shown like any other.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

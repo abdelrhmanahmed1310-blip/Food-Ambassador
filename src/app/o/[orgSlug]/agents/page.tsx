@@ -14,6 +14,7 @@ import {
   saveAgentAction,
   setActionsPausedAction,
   setWeekStartAction,
+  setNoteTemplatesAction,
 } from "./actions";
 import { WEEK_STARTS } from "@/modules/agents/digest-rules";
 
@@ -78,6 +79,26 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
               defaultValue={String(controls.weekStart)}
             />
             <p className="text-muted text-xs">{t("weekStartHint")}</p>
+          </ActionForm>
+          <ActionForm
+            action={setNoteTemplatesAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 space-y-2"
+          >
+            <label className="block text-sm" htmlFor="noteTemplates">
+              <span className="mb-1 block font-medium">{t("noteTemplates")}</span>
+              <textarea
+                id="noteTemplates"
+                name="noteTemplates"
+                rows={4}
+                defaultValue={controls.noteTemplates.join("\n")}
+                placeholder={[t("noteDefault1"), t("noteDefault2"), t("noteDefault3")].join("\n")}
+                className="border-border bg-surface w-full max-w-xl rounded-md border px-3 py-2"
+              />
+            </label>
+            <p className="text-muted text-xs">{t("noteTemplatesHint")}</p>
           </ActionForm>
         </Card>
         {agents.map((a) => (

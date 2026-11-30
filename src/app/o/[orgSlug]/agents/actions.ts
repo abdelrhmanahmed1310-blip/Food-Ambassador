@@ -14,6 +14,7 @@ import {
   runAgentNow,
   setAgentActionsPaused,
   setAgentWeekStart,
+  setAgentNoteTemplates,
   stopScheduledAction,
   addProposalComment,
   updateAgent,
@@ -230,8 +231,10 @@ export async function commentAction(
 ) {
   const t = await getTranslations("agents");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    // A typed note, or else the quick note picked (ADR-198).
+    const typed = String(formData.get("text") ?? "").trim();
     await addProposalComment(ctx, proposalId, {
-      text: String(formData.get("text") ?? ""),
+      text: typed || String(formData.get("quick") ?? ""),
       mentionUserId: String(formData.get("mentionUserId") ?? ""),
     });
     return { message: t("commentAdded") };
@@ -354,6 +357,15 @@ export async function setWeekStartAction(orgSlug: string, previous: S, formData:
   const t = await getTranslations("common");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
+    return { message: t("savedSuccessfully") };
+  });
+}
+
+/** The organization's quick notes for agent proposals (ADR-198). */
+export async function setNoteTemplatesAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentNoteTemplates(ctx, String(formData.get("noteTemplates") ?? ""));
     return { message: t("savedSuccessfully") };
   });
 }

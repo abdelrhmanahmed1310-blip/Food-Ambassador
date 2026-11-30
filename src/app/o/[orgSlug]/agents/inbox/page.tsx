@@ -4,7 +4,12 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { REJECTION_REASONS } from "@/modules/agents/rules";
-import { canSeeAgents, listProposals, mentionableFor } from "@/modules/agents/service";
+import {
+  agentControls,
+  canSeeAgents,
+  listProposals,
+  mentionableFor,
+} from "@/modules/agents/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { pausedLines } from "@/modules/agents/line-drops";
 import {
@@ -100,6 +105,11 @@ export default async function AgentInboxPage({
     listProposals(ctx, { status: typeof sp.status === "string" ? sp.status : undefined }),
     pausedLines(ctx),
   ]);
+  // Quick notes (ADR-198): the organization's own, else the built-in ones.
+  const { noteTemplates } = await agentControls(ctx);
+  const quickNotes = (
+    noteTemplates.length ? noteTemplates : [t("noteDefault1"), t("noteDefault2"), t("noteDefault3")]
+  ).map((n) => ({ value: n, label: n }));
   // Who a note may ask to look (ADR-196), for the proposals still to decide.
   const mentionable = await mentionableFor(
     ctx,
@@ -357,6 +367,12 @@ export default async function AgentInboxPage({
                           submitVariant="secondary"
                           className="flex flex-wrap items-end gap-2"
                         >
+                          <SelectField
+                            name="quick"
+                            label={t("quickNote")}
+                            placeholder={t("quickNoteNone")}
+                            options={quickNotes}
+                          />
                           <TextField name="text" label={t("commentLabel")} />
                           {mentionable.get(p.id)?.length ? (
                             <SelectField

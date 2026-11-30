@@ -1667,6 +1667,7 @@ export const MAX_COMMENTS = 30;
 const commentSchema = z.object({
   text: z
     .string()
+    .default("")
     .transform((v) => v.trim())
     .refine((v) => v.length >= 1, { error: "required" })
     .refine((v) => v.length <= 500, { error: "tooLong" }),
@@ -1825,9 +1826,14 @@ export async function agentControls(ctx: TenantContext) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { agentActionsPausedAt: true, agentWeekStart: true },
+      select: { agentActionsPausedAt: true, agentWeekStart: true, agentNoteTemplates: true },
     });
-    return { pausedAt: org.agentActionsPausedAt, weekStart: org.agentWeekStart };
+    return {
+      pausedAt: org.agentActionsPausedAt,
+      weekStart: org.agentWeekStart,
+      // The organization's own quick notes (ADR-198); empty means the built-in ones.
+      noteTemplates: org.agentNoteTemplates,
+    };
   });
 }
 
@@ -1858,6 +1864,47 @@ export async function setAgentWeekStart(ctx: TenantContext, raw: unknown) {
       changes: { weekStart },
     });
   });
+}
+
+/** At most this many quick notes, each at most this long (ADR-198). */
+export const MAX_NOTE_TEMPLATES = 10;
+export const NOTE_TEMPLATE_LENGTH = 80;
+
+/**
+ * The organization's quick-pick notes for agent proposals (ADR-198): one per
+ * line, blank lines dropped, duplicates removed; none restores the built-in
+ * ones. Settings managers only; audited.
+ */
+export async function setAgentNoteTemplates(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const lines = String(raw ?? "")
+    .split(/\r?\n/)
+    .map((l) => scrubPersonalData(l.trim()).text.trim())
+    .filter(Boolean);
+  const templates = [...new Set(lines)];
+  if (templates.length > MAX_NOTE_TEMPLATES)
+    throw businessRuleViolation("NOTE_TEMPLATES_TOO_MANY", "At most ten quick notes", {
+      field: "noteTemplates",
+      max: MAX_NOTE_TEMPLATES,
+    });
+  if (templates.some((t) => t.length > NOTE_TEMPLATE_LENGTH))
+    throw businessRuleViolation("NOTE_TEMPLATE_TOO_LONG", "A quick note is at most 80 characters", {
+      field: "noteTemplates",
+      max: NOTE_TEMPLATE_LENGTH,
+    });
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentNoteTemplates: templates },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.note_templates_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { count: templates.length },
+    });
+  });
+  return templates;
 }
 
 /** Choices for the agent settings: warehouses with reorder rules, and branches. */
