@@ -21,12 +21,21 @@ test("draft a campaign to a segment: audience, preview and SMS parts; launch wai
   await page.getByLabel("Cash received").fill("25");
   await page.getByRole("button", { name: "Take payment" }).click();
   await expect(page.getByText(/Order POS-\d{4}-\d+ paid\./)).toBeVisible();
+  // The till sends orders in the background: wait until this one has reached the server.
+  await expect(page.getByTestId("sync-status")).toContainText("All orders sent");
 
   await page.goto(`/o/${slug}/pos/customers/segments`);
   await page.getByLabel("Name", { exact: true }).fill("Regulars");
   await page.getByLabel(/^At least orders/).fill("1");
   await page.getByRole("button", { name: "Save segment" }).click();
-  await expect(page.getByTestId("segment-count")).toHaveText("1 customers, 1 agreed to offers");
+  await expect(page.getByTestId("segment-count")).toBeVisible();
+  // The count is worked out when the page loads; reload until the order is counted.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByTestId("segment-count")).toHaveText("1 customers, 1 agreed to offers", {
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 30_000 });
 
   await page.goto(`/o/${slug}/pos/customers/campaigns`);
   await page.getByLabel("Name", { exact: true }).fill("Weekend wraps");
