@@ -63,6 +63,7 @@ export function AgentForm({
     switchSavingPercent?: number;
     priceAgeDays?: number;
     maxTransferValue?: string;
+    maxCreditAmount?: string;
     actSavingPercent?: number;
     lapsedDays?: number;
     lostDays?: number;
@@ -135,6 +136,7 @@ export function AgentForm({
     | "switchSavingPercent"
     | "priceAgeDays"
     | "maxTransferValue"
+    | "maxCreditAmount"
     | "actSavingPercent"
     | "lapsedDays"
     | "lostDays"
@@ -451,6 +453,15 @@ export function AgentForm({
                 dir="ltr"
               />
             ) : null}
+            {kind === "INVOICE_MATCHING" ? (
+              <TextField
+                name="maxCreditAmount"
+                label={labels.maxCreditAmount}
+                defaultValue={defaults.maxCreditAmount ?? "0"}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
             {kind === "SUPPLIER_PRICES" ? (
               <TextField
                 name="actSavingPercent"
@@ -462,6 +473,7 @@ export function AgentForm({
             ) : null}
             {kind === "FOOD_SAFETY" ||
             kind === "MENU_MARGIN" ||
+            kind === "INVOICE_MATCHING" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

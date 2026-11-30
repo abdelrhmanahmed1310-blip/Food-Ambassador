@@ -223,7 +223,7 @@ describe("acting within limits (ADR-145)", () => {
     expect(await statusOf(later)).toEqual(["OPEN"]);
     // Only the agents that can act offer it.
     await expectAppError(
-      updateAgent(ctx, "INVOICE_MATCHING", {
+      updateAgent(ctx, "LABOUR_SALES", {
         enabled: false,
         autonomy: "ACT",
         runHour: "6",

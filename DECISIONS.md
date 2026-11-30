@@ -5605,6 +5605,28 @@ limits the customer sets.
   decide can stop it; the kill switch; the monthly limit on agent actions
   (ADR-146); audited and shown as done by the agent.
 
+### ADR-187 AgaaS: invoice matching may accept small differences within limits — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-142, which kept
+accepting supplier differences to people. Like the other acting agents
+(ADR-145, ADR-186), invoice matching may now earn acting by itself.
+
+- **What it does alone:** accepts a mismatched draft invoice with its credit
+  note request (the same exception approval and note a person would give)
+  when the credit is in the organization's currency and no more than the set
+  amount (`maxCreditAmount`, default 0: never alone), at most N a run
+  (default 3), after the hold (default 24 hours). Nothing is sent to the
+  supplier; the invoice is still posted by a person.
+- **Separation of duties holds:** the agent acts as its person, so an
+  invoice that person entered cannot be accepted by the agent either; the
+  action goes back to the inbox with the reason, as for any failed action.
+  Printed totals that do not add up are still never accepted.
+- **The same rules as the other acting agents:** raised from the
+  Performance page with its readiness hint and record confirmation
+  (ADR-151), the hold, the kill switch, the monthly action limit (ADR-146),
+  audited and shown as done by the agent. Labour vs sales, daily close and
+  win-back still only propose.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

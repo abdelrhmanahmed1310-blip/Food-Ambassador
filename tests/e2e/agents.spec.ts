@@ -25,9 +25,10 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(
     page.getByText(/nothing takes effect until a person approves it, unless you let an agent act/),
   ).toBeVisible();
-  // ADR-142, ADR-145: invoice matching only proposes; food safety and menu & margin may act within limits.
+  // ADR-142, ADR-145, ADR-187: labour vs sales only proposes; invoice matching, food safety and menu & margin may act within limits.
   for (const [kind, options] of [
-    ["INVOICE_MATCHING", 1],
+    ["LABOUR_SALES", 1],
+    ["INVOICE_MATCHING", 2],
     ["FOOD_SAFETY", 2],
     ["MENU_MARGIN", 2],
   ] as const) {

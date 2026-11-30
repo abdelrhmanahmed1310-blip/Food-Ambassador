@@ -60,6 +60,9 @@ export async function saveAgentAction(
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",
       uninvoicedAfterDays: v("uninvoicedAfterDays") || "14",
+      maxCreditAmount: v("maxCreditAmount") || "0",
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "24",
     }),
     FOOD_SAFETY: () => ({
       branchIds: formData.getAll("branchIds").map(String),

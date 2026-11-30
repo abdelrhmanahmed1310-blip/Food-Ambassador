@@ -32,7 +32,8 @@ export type AutonomyCode = (typeof AGENT_AUTONOMY)[number];
 export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = {
   REPLENISHMENT: ["SUGGEST", "DRAFT", "ACT"],
   DAILY_CLOSE: ["SUGGEST"],
-  INVOICE_MATCHING: ["SUGGEST"],
+  // Small credit requests within an amount may be earned (ADR-142, ADR-187).
+  INVOICE_MATCHING: ["SUGGEST", "ACT"],
   FOOD_SAFETY: ["SUGGEST", "ACT"],
   MENU_MARGIN: ["SUGGEST", "ACT"],
   // Small transfers within an amount may be earned (ADR-177, ADR-186).
@@ -158,6 +159,11 @@ export const invoiceMatchingSettings = z.object({
   minCreditAmount: money,
   /** Received goods not invoiced after this many days are reported. */
   uninvoicedAfterDays: z.coerce.number().int().min(1).max(365).default(14),
+  /** Act within limits (ADR-187): accept with a credit request up to this (organization currency; 0: never alone)… */
+  maxCreditAmount: limitAmount,
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(24),
 });
 export type InvoiceMatchingSettings = z.infer<typeof invoiceMatchingSettings>;
 
@@ -533,6 +539,22 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "INVOICE_MATCHING") {
+    const s = settings as InvoiceMatchingSettings;
+    const cap = new Decimal(s.maxCreditAmount);
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "CREDIT_REQUEST" &&
+          cap.gt(0) &&
+          c.detail.currency === context.baseCurrency &&
+          typeof c.detail.total === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.total) &&
+          !new Decimal(c.detail.total).gt(cap),
+      )
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

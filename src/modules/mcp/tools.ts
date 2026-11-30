@@ -342,7 +342,7 @@ const agentTools: McpTool[] = [
     name: "change_agent_trust",
     title: "Let an agent act, or take it back",
     description:
-      "As this person (a settings manager), let a switched-on agent act within the limits in its settings (RAISE), or take it back to proposing (LOWER), exactly as from the Performance page. Replenishment, food safety, menu & margin, waste & expiry and supplier prices can act; the others only propose. Read get_agent_performance first: when nextStep says the record must be confirmed, show the person the agent's record and set recordRead only after they confirm they have read it. Whoever raises it lends the agent their access. Confirm with the person before changing.",
+      "As this person (a settings manager), let a switched-on agent act within the limits in its settings (RAISE), or take it back to proposing (LOWER), exactly as from the Performance page. Replenishment, invoice matching, food safety, menu & margin, waste & expiry and supplier prices can act; the others only propose. Read get_agent_performance first: when nextStep says the record must be confirmed, show the person the agent's record and set recordRead only after they confirm they have read it. Whoever raises it lends the agent their access. Confirm with the person before changing.",
     inputSchema: strict(
       {
         agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." },

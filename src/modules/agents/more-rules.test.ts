@@ -77,11 +77,14 @@ describe("targetPrice", () => {
 });
 
 describe("settings and autonomy", () => {
-  it("falls back to defaults; drafts are replenishment's, and acting is not for invoices", () => {
+  it("falls back to defaults; drafts are replenishment's, and invoices act only from an amount", () => {
     expect(readSettings("INVOICE_MATCHING", { minCreditAmount: "abc" })).toEqual({
       investigateCritical: false,
       minCreditAmount: "0",
       uninvoicedAfterDays: 14,
+      maxCreditAmount: "0",
+      maxActionsPerRun: 3,
+      holdHours: 24,
     });
     expect(readSettings("FOOD_SAFETY", {})).toEqual({
       investigateCritical: false,
@@ -103,8 +106,9 @@ describe("settings and autonomy", () => {
     });
     expect(AUTONOMY_FOR.REPLENISHMENT).toEqual(["SUGGEST", "DRAFT", "ACT"]);
     expect(AUTONOMY_FOR.MENU_MARGIN).toEqual(["SUGGEST", "ACT"]);
-    // Accepting supplier differences stays a person's decision.
-    expect(AUTONOMY_FOR.INVOICE_MATCHING).toEqual(["SUGGEST"]);
+    // Small supplier differences may be accepted by the agent once trusted (ADR-187).
+    expect(AUTONOMY_FOR.INVOICE_MATCHING).toEqual(["SUGGEST", "ACT"]);
+    expect(AUTONOMY_FOR.LABOUR_SALES).toEqual(["SUGGEST"]);
   });
 });
 
@@ -226,7 +230,7 @@ describe("actionsWithinLimits (ADR-145)", () => {
       ),
     ).toEqual([1, 3]);
     expect(
-      actionsWithinLimits("INVOICE_MATCHING", {}, [nc(0)], {
+      actionsWithinLimits("LABOUR_SALES", {}, [nc(0)], {
         baseCurrency: "SAR",
         actedToday: d("0"),
       }),
@@ -253,6 +257,25 @@ describe("acting within limits: waste & expiry and supplier prices (ADR-186)", (
     ).toEqual([0, 2]);
     expect(
       actionsWithinLimits("WASTE_EXPIRY", readSettings("WASTE_EXPIRY", {}), cands, ctx),
+    ).toEqual([]);
+  });
+  it("accepts invoices only up to the credit amount, in the organization's currency (ADR-187)", () => {
+    const c = (index: number, total: string, currency = "SAR") => ({
+      index,
+      kind: "CREDIT_REQUEST",
+      detail: { total, currency },
+    });
+    const cands = [c(0, "40"), c(1, "250"), c(2, "200"), c(3, "5", "USD"), c(4, "12.50")];
+    expect(
+      actionsWithinLimits(
+        "INVOICE_MATCHING",
+        readSettings("INVOICE_MATCHING", { maxCreditAmount: "200", maxActionsPerRun: "2" }),
+        cands,
+        ctx,
+      ),
+    ).toEqual([0, 2]);
+    expect(
+      actionsWithinLimits("INVOICE_MATCHING", readSettings("INVOICE_MATCHING", {}), cands, ctx),
     ).toEqual([]);
   });
   it("switches suppliers only from the acting saving, one a run by default", () => {

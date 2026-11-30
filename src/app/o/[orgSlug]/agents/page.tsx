@@ -210,6 +210,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   switchSavingPercent: t("switchSavingPercent"),
                   priceAgeDays: t("priceAgeDays"),
                   maxTransferValue: t("maxTransferValue"),
+                  maxCreditAmount: t("maxCreditAmount"),
                   actSavingPercent: t("actSavingPercent"),
                   lapsedDays: t("lapsedDays"),
                   lostDays: t("lostDays"),

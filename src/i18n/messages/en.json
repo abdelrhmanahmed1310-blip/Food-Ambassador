@@ -8314,7 +8314,7 @@
       },
       "INVOICE_MATCHING": {
         "SUGGEST": "Propose credit requests (you approve)",
-        "ACT": "Propose credit requests (you approve)"
+        "ACT": "Act within limits: accept invoices with a credit request up to the amount below"
       },
       "FOOD_SAFETY": {
         "SUGGEST": "Propose non-conformances (you approve)",
@@ -8702,6 +8702,7 @@
     "previewNote": "A real run also leaves out what people paused or approved recently, and keeps one open proposal per record.",
     "previewLink": "Preview with the saved settings",
     "maxTransferValue": "Transfers worth up to (0: never alone)",
+    "maxCreditAmount": "Credit requests up to (0: never alone)",
     "actSavingPercent": "Switch alone from a saving of (%)"
   },
   "oauth": {
