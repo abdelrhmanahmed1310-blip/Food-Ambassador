@@ -8325,13 +8325,15 @@
         "ACT": "Act within limits: set new prices up to the rise below"
       },
       "WASTE_EXPIRY": {
-        "SUGGEST": "Propose transfers (you approve; a draft shipment is made)"
+        "SUGGEST": "Propose transfers (you approve; a draft shipment is made)",
+        "ACT": "Act within limits: make draft shipments for transfers up to the value below"
       },
       "LABOUR_SALES": {
         "SUGGEST": "Propose roster reviews (a manager takes them on)"
       },
       "SUPPLIER_PRICES": {
-        "SUGGEST": "Propose cheaper suppliers (a buyer approves)"
+        "SUGGEST": "Propose cheaper suppliers (a buyer approves)",
+        "ACT": "Act within limits: switch the preferred supplier when the saving reaches the percent below"
       },
       "WIN_BACK": {
         "SUGGEST": "Propose win-back campaigns (you approve; a draft is made)"
@@ -8698,7 +8700,9 @@
     "previewProposals": "It would propose",
     "previewNoProposals": "Nothing to propose.",
     "previewNote": "A real run also leaves out what people paused or approved recently, and keeps one open proposal per record.",
-    "previewLink": "Preview with the saved settings"
+    "previewLink": "Preview with the saved settings",
+    "maxTransferValue": "Transfers worth up to (0: never alone)",
+    "actSavingPercent": "Switch alone from a saving of (%)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

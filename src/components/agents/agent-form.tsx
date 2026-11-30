@@ -62,6 +62,8 @@ export function AgentForm({
     priceRisePercent?: number;
     switchSavingPercent?: number;
     priceAgeDays?: number;
+    maxTransferValue?: string;
+    actSavingPercent?: number;
     lapsedDays?: number;
     lostDays?: number;
     minOrders?: number;
@@ -132,6 +134,8 @@ export function AgentForm({
     | "priceRisePercent"
     | "switchSavingPercent"
     | "priceAgeDays"
+    | "maxTransferValue"
+    | "actSavingPercent"
     | "lapsedDays"
     | "lostDays"
     | "minOrders"
@@ -438,7 +442,28 @@ export function AgentForm({
                 dir="ltr"
               />
             ) : null}
-            {kind === "FOOD_SAFETY" || kind === "MENU_MARGIN" ? (
+            {kind === "WASTE_EXPIRY" ? (
+              <TextField
+                name="maxTransferValue"
+                label={labels.maxTransferValue}
+                defaultValue={defaults.maxTransferValue ?? "0"}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "SUPPLIER_PRICES" ? (
+              <TextField
+                name="actSavingPercent"
+                label={labels.actSavingPercent}
+                defaultValue={String(defaults.actSavingPercent ?? 10)}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "FOOD_SAFETY" ||
+            kind === "MENU_MARGIN" ||
+            kind === "WASTE_EXPIRY" ||
+            kind === "SUPPLIER_PRICES" ? (
               <TextField
                 name="maxActionsPerRun"
                 label={labels.maxActionsPerRun}

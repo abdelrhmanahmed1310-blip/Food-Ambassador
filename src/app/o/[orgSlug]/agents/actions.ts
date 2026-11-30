@@ -80,6 +80,9 @@ export async function saveAgentAction(
       priceRisePercent: v("priceRisePercent") || "10",
       switchSavingPercent: v("switchSavingPercent") || "5",
       priceAgeDays: v("priceAgeDays") || "90",
+      actSavingPercent: v("actSavingPercent") || "10",
+      maxActionsPerRun: v("maxActionsPerRun") || "1",
+      holdHours: v("holdHours") || "24",
     }),
     LABOUR_SALES: () => ({
       branchIds: formData.getAll("branchIds").map(String),
@@ -94,6 +97,9 @@ export async function saveAgentAction(
       usageDays: v("usageDays") || "28",
       wasteIncreasePercent: v("wasteIncreasePercent") || "100",
       minWasteValue: v("minWasteValue") || "0",
+      maxTransferValue: v("maxTransferValue") || "0",
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "4",
     }),
     MENU_MARGIN: () => ({
       effectiveInDays: v("effectiveInDays") || "1",

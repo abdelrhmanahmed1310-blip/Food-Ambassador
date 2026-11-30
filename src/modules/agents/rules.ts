@@ -35,12 +35,12 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   INVOICE_MATCHING: ["SUGGEST"],
   FOOD_SAFETY: ["SUGGEST", "ACT"],
   MENU_MARGIN: ["SUGGEST", "ACT"],
-  // Moving stock between branches stays a person's decision (ADR-177).
-  WASTE_EXPIRY: ["SUGGEST"],
+  // Small transfers within an amount may be earned (ADR-177, ADR-186).
+  WASTE_EXPIRY: ["SUGGEST", "ACT"],
   // Who works when is a manager's decision (ADR-178).
   LABOUR_SALES: ["SUGGEST"],
-  // Choosing a supplier stays a buyer's decision (ADR-181).
-  SUPPLIER_PRICES: ["SUGGEST"],
+  // A clearly cheaper preferred supplier may be earned (ADR-181, ADR-186).
+  SUPPLIER_PRICES: ["SUGGEST", "ACT"],
   // Messaging guests stays a person's decision (ADR-182).
   WIN_BACK: ["SUGGEST"],
 };
@@ -213,6 +213,11 @@ export const wasteExpirySettings = z.object({
     .string()
     .regex(/^\d{1,9}(\.\d{1,2})?$/)
     .default("0"),
+  /** Act within limits (ADR-186): a transfer worth up to this (organization currency; 0: never alone)… */
+  maxTransferValue: limitAmount,
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(4),
 });
 export type WasteExpirySettings = z.infer<typeof wasteExpirySettings>;
 
@@ -246,6 +251,11 @@ export const supplierPricesSettings = z.object({
   switchSavingPercent: z.coerce.number().min(0).max(100).default(5),
   /** Prices older than this are not compared. */
   priceAgeDays: z.coerce.number().int().min(7).max(365).default(90),
+  /** Act within limits (ADR-186): switch only when the saving is at least this percent… */
+  actSavingPercent: z.coerce.number().min(0).max(100).default(10),
+  /** …at most this many a run (0: never alone)… */
+  maxActionsPerRun: perRun.default(1),
+  holdHours: holdHours.default(24),
 });
 export type SupplierPricesSettings = z.infer<typeof supplierPricesSettings>;
 
@@ -523,6 +533,35 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "WASTE_EXPIRY") {
+    const s = settings as WasteExpirySettings;
+    const cap = new Decimal(s.maxTransferValue);
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "TRANSFER" &&
+          c.detail.currency === context.baseCurrency &&
+          typeof c.detail.value === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.value) &&
+          !new Decimal(c.detail.value).gt(cap) &&
+          cap.gt(0),
+      )
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "SUPPLIER_PRICES") {
+    const s = settings as SupplierPricesSettings;
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "SUPPLIER_SWITCH" &&
+          typeof c.detail.saving === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.saving) &&
+          !new Decimal(c.detail.saving).lt(s.actSavingPercent),
+      )
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

@@ -16,12 +16,12 @@ manager switches it on.
   or reject in Agents → Inbox, with a reason when rejecting (ADR-152).
   Rejecting the same thing twice as "not needed" or "already done" pauses
   it for 30 days (ADR-155).
-- **Acting within limits is earned.** Only replenishment, food safety and
-  menu & margin can be allowed to act by themselves, within amounts the
-  customer sets, after a hold during which anyone who could decide can
-  stop the action (ADR-145). Raise them from the Performance page when the
-  record says READY (ADR-151); a kill switch on the Agents page pauses all
-  actions.
+- **Acting within limits is earned.** Replenishment, food safety, menu &
+  margin, waste & expiry and supplier prices can be allowed to act by
+  themselves, within amounts the customer sets, after a hold during which
+  anyone who could decide can stop the action (ADR-145, ADR-186). Raise
+  them from the Performance page when the record says READY (ADR-151); a
+  kill switch on the Agents page pauses all actions.
 - **Nothing is invented.** Targets, prices, tax rates and messages are the
   customer's to enter; an agent without them reports that it cannot judge.
 
@@ -99,7 +99,8 @@ Notes per agent:
       decisions, 90 % or more approved, none rejected this month (ADR-150).
 - [ ] Limits are set first: per-order and daily amounts (replenishment),
       actions per run (food safety), price rise percent (menu & margin),
-      and the hold hours. The limit suggestions on the Performance page
+      transfer value (waste & expiry), acting saving percent (supplier
+      prices), and the hold hours. The limit suggestions on the Performance page
       (ADR-176) show what people approved; use them only if the customer
       agrees.
 - [ ] Raise the agent to "act within limits" from the Performance page.

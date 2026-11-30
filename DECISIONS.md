@@ -5582,6 +5582,29 @@ real, to tune thresholds and targets without filling the inbox.
 - The per-agent work is one function shared by real runs and previews, so
   a preview cannot drift from what a run does.
 
+### ADR-186 AgaaS: waste & expiry and supplier prices may act within limits — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-177 and ADR-181,
+which kept these agents to proposals. Like replenishment, food safety and
+menu & margin (ADR-145), they may now earn acting by themselves, within
+limits the customer sets.
+
+- **Waste & expiry** carries out a transfer (makes the draft shipment) when
+  its value is in the organization's currency and no more than the set
+  amount (`maxTransferValue`, default 0: never alone), at most N a run
+  (default 3), after the hold (default 4 hours). Its person must also be
+  allowed to move stock out of the warehouse, or the action goes back to
+  the inbox with the reason.
+- **Supplier prices** makes the cheaper supplier preferred when the saving
+  is at least the acting percent (`actSavingPercent`, default 10 %, set
+  apart from the proposing percent), at most N a run (default 1; 0: never
+  alone), after the hold (default 24 hours).
+- **The same rules as the other acting agents:** raised from the
+  Performance page with its readiness hint and the "I have read this
+  record" confirmation (ADR-151); the hold during which anyone who could
+  decide can stop it; the kill switch; the monthly limit on agent actions
+  (ADR-146); audited and shown as done by the agent.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

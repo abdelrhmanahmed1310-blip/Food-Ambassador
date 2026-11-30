@@ -233,3 +233,49 @@ describe("actionsWithinLimits (ADR-145)", () => {
     ).toEqual([]);
   });
 });
+
+describe("acting within limits: waste & expiry and supplier prices (ADR-186)", () => {
+  const ctx = { baseCurrency: "SAR", actedToday: d("0") };
+  it("carries out transfers worth up to the value, in the organization's currency, never at 0", () => {
+    const t = (index: number, value: string, currency = "SAR") => ({
+      index,
+      kind: "TRANSFER",
+      detail: { value, currency },
+    });
+    const cands = [t(0, "50"), t(1, "150"), t(2, "100"), t(3, "10", "USD"), t(4, "20")];
+    expect(
+      actionsWithinLimits(
+        "WASTE_EXPIRY",
+        readSettings("WASTE_EXPIRY", { maxTransferValue: "100", maxActionsPerRun: "2" }),
+        cands,
+        ctx,
+      ),
+    ).toEqual([0, 2]);
+    expect(
+      actionsWithinLimits("WASTE_EXPIRY", readSettings("WASTE_EXPIRY", {}), cands, ctx),
+    ).toEqual([]);
+  });
+  it("switches suppliers only from the acting saving, one a run by default", () => {
+    const sw = (index: number, saving: string) => ({
+      index,
+      kind: "SUPPLIER_SWITCH",
+      detail: { saving },
+    });
+    expect(
+      actionsWithinLimits(
+        "SUPPLIER_PRICES",
+        readSettings("SUPPLIER_PRICES", {}),
+        [sw(0, "6.0"), sw(1, "12.5"), sw(2, "20.0")],
+        ctx,
+      ),
+    ).toEqual([1]);
+    expect(
+      actionsWithinLimits(
+        "SUPPLIER_PRICES",
+        readSettings("SUPPLIER_PRICES", { maxActionsPerRun: "0" }),
+        [sw(0, "50.0")],
+        ctx,
+      ),
+    ).toEqual([]);
+  });
+});
