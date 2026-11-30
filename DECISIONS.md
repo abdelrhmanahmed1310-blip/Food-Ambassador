@@ -5789,6 +5789,22 @@ waiting proposals with their latest note (ADR-194), the next actions the
 agents will take and when, and agents with problems, each linking to the
 inbox or the overview.
 
+### ADR-196 AgaaS: ask a teammate in a note — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a note on an agent proposal
+(ADR-194) may name one teammate to look at it, picked from a list in the
+inbox.
+
+- **Who can be asked:** active members, other than the writer, who could
+  decide that proposal themselves (the inbox's rules); anyone else is
+  refused (MENTION_CANNOT_DECIDE), and the database refuses naming oneself.
+- **What they get:** an in-app notification, "A teammate asked you to look
+  at an agent proposal", with the proposal's title and a link to the inbox;
+  they can turn the kind off like any other. No e-mail (Q-10).
+- **Where it shows:** "asked …" next to the note in the inbox; `asked` in the
+  notes of `list_agent_proposals` over MCP. Naming someone over MCP is not
+  offered yet. The audit records that someone was asked, not who or the text.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

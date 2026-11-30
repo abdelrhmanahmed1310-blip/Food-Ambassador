@@ -230,7 +230,10 @@ export async function commentAction(
 ) {
   const t = await getTranslations("agents");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
-    await addProposalComment(ctx, proposalId, { text: String(formData.get("text") ?? "") });
+    await addProposalComment(ctx, proposalId, {
+      text: String(formData.get("text") ?? ""),
+      mentionUserId: String(formData.get("mentionUserId") ?? ""),
+    });
     return { message: t("commentAdded") };
   });
 }

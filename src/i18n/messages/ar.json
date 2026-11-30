@@ -1049,7 +1049,8 @@
     "AGENT_ONCE_A_DAY": "يعمل هذا الوكيل مرة واحدة يوميًا؛ الساعات الإضافية لوكلاء إعادة التموين وسلامة الغذاء والهدر وانتهاء الصلاحية.",
     "AGENT_TOO_MANY_RUNS": "ثلاث ساعات إضافية يوميًا على الأكثر.",
     "COMMENT_EMPTY": "لم يبقَ شيء بعد إزالة عناوين البريد وأرقام الهواتف.",
-    "COMMENTS_FULL": "بلغ هذا الاقتراح الحد الأقصى من الملاحظات."
+    "COMMENTS_FULL": "بلغ هذا الاقتراح الحد الأقصى من الملاحظات.",
+    "MENTION_CANNOT_DECIDE": "لا يمكن الطلب إلا من شخص آخر يستطيع البت في هذا الاقتراح."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -4759,7 +4760,8 @@
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
       "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}",
-      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} other {استعادة العملاء}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}"
+      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} other {استعادة العملاء}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}",
+      "AGENT_NOTE_MENTION": "طلب منك زميل الاطلاع على اقتراح وكيل: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4784,7 +4786,8 @@
       "STATEMENT_PAYMENT": "الدفعات على الكشوف",
       "STATEMENT_OVERDUE": "الكشوف المتأخرة",
       "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف",
-      "AGENT_HEALTH": "الوكلاء المتعثرون أو المتوقفون"
+      "AGENT_HEALTH": "الوكلاء المتعثرون أو المتوقفون",
+      "AGENT_NOTE_MENTION": "طلب الاطلاع على اقتراح وكيل"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -8775,7 +8778,10 @@
     "weekNowProblems": "وكلاء بمشكلات: {count}",
     "weekNowWaitedHours": "منذ {hours} ساعة",
     "weekNowLastNote": "آخر ملاحظة: {note}",
-    "weekNowAt": "في {when}"
+    "weekNowAt": "في {when}",
+    "commentMention": "اطلب الاطلاع من",
+    "commentMentionNobody": "لا أحد",
+    "commentAsked": "طُلب من {name}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

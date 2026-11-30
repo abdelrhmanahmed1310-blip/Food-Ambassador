@@ -328,6 +328,12 @@ const agentTools: McpTool[] = [
               at: c.createdAt,
               by: c.userId === ctx.userId ? "you" : c.user.name,
               text: c.text,
+              // A teammate asked to look (ADR-196).
+              asked: c.mentionedUserId
+                ? c.mentionedUserId === ctx.userId
+                  ? "you"
+                  : (c.mentioned?.name ?? null)
+                : null,
             })),
           })),
         };

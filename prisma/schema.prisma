@@ -51,7 +51,8 @@ model User {
 
   assistantConversations AssistantConversation[]
 
-  agentProposalComments AgentProposalComment[]
+  agentProposalComments AgentProposalComment[] @relation("AgentProposalCommentAuthor")
+  agentProposalMentions AgentProposalComment[] @relation("AgentProposalCommentMention")
   interviewsToGive      Interview[]
 
   @@map("users")
@@ -9363,17 +9364,20 @@ model AgentRun {
 
 /// A short note a person leaves on an agent proposal (ADR-194). Never edited.
 model AgentProposalComment {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  proposalId     String   @map("proposal_id") @db.Uuid
-  userId         String   @map("user_id") @db.Uuid
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  proposalId      String   @map("proposal_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
   /// 1–500 characters, e-mail addresses and phone numbers removed.
-  text           String
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  text            String
+  /// A teammate asked to look (ADR-196): someone who could decide it, never the author.
+  mentionedUserId String?  @map("mentioned_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   proposal     AgentProposal @relation(fields: [organizationId, proposalId], references: [organizationId, id], onDelete: Restrict)
-  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user         User          @relation("AgentProposalCommentAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  mentioned    User?         @relation("AgentProposalCommentMention", fields: [mentionedUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, proposalId, createdAt], map: "agent_proposal_comments_organization_id_proposal_id_created_idx")
   @@index([organizationId, createdAt])

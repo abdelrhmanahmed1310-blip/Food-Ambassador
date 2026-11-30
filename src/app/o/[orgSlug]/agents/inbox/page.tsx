@@ -4,7 +4,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { REJECTION_REASONS } from "@/modules/agents/rules";
-import { canSeeAgents, listProposals } from "@/modules/agents/service";
+import { canSeeAgents, listProposals, mentionableFor } from "@/modules/agents/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { pausedLines } from "@/modules/agents/line-drops";
 import {
@@ -100,6 +100,11 @@ export default async function AgentInboxPage({
     listProposals(ctx, { status: typeof sp.status === "string" ? sp.status : undefined }),
     pausedLines(ctx),
   ]);
+  // Who a note may ask to look (ADR-196), for the proposals still to decide.
+  const mentionable = await mentionableFor(
+    ctx,
+    data.items.filter((p) => p.status === "OPEN" || p.status === "SCHEDULED").map((p) => p.id),
+  );
   const reasonOptions = REJECTION_REASONS.map((r) => ({
     value: r,
     label: t(`rejectionReasons.${r}`),
@@ -334,6 +339,12 @@ export default async function AgentInboxPage({
                               timeZone: ctx.timeZone,
                             })}
                           </span>
+                          {c.mentioned ? (
+                            <span className="text-muted text-xs">
+                              {" "}
+                              · {t("commentAsked", { name: c.mentioned.name })}
+                            </span>
+                          ) : null}
                           <br />
                           {c.text}
                         </p>
@@ -347,6 +358,17 @@ export default async function AgentInboxPage({
                           className="flex flex-wrap items-end gap-2"
                         >
                           <TextField name="text" label={t("commentLabel")} />
+                          {mentionable.get(p.id)?.length ? (
+                            <SelectField
+                              name="mentionUserId"
+                              label={t("commentMention")}
+                              placeholder={t("commentMentionNobody")}
+                              options={mentionable.get(p.id)!.map((m) => ({
+                                value: m.userId,
+                                label: m.name,
+                              }))}
+                            />
+                          ) : null}
                         </ActionForm>
                       ) : null}
                     </div>

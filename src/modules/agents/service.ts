@@ -1094,6 +1094,8 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
                   createdAt: true,
                   userId: true,
                   user: { select: { name: true } },
+                  mentionedUserId: true,
+                  mentioned: { select: { name: true } },
                 },
               },
             },
@@ -1668,7 +1670,49 @@ const commentSchema = z.object({
     .transform((v) => v.trim())
     .refine((v) => v.length >= 1, { error: "required" })
     .refine((v) => v.length <= 500, { error: "tooLong" }),
+  // A teammate to ask (ADR-196); empty for none.
+  mentionUserId: z
+    .union([z.literal(""), z.uuid()])
+    .optional()
+    .transform((v) => v || null),
 });
+
+/**
+ * Who a note on each of these proposals may name (ADR-196): active members,
+ * other than the person writing, who could decide it themselves.
+ */
+export async function mentionableFor(ctx: TenantContext, proposalIds: readonly string[]) {
+  if (!canSeeAgents(ctx) || proposalIds.length === 0) return new Map<string, Mentionable[]>();
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const proposals = await tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: [...proposalIds] } },
+    });
+    const whBranch = await warehouseBranchesInTx(
+      tx,
+      ctx.organizationId,
+      proposals.flatMap((p) => (p.warehouseId ? [p.warehouseId] : [])),
+    );
+    const members = (await membersWithGrantsInTx(tx, ctx.organizationId)).filter(
+      (m) => m.userId !== ctx.userId,
+    );
+    const users = await tx.user.findMany({
+      where: { id: { in: members.map((m) => m.userId) } },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    const name = new Map(users.map((u) => [u.id, u.name]));
+    return new Map(
+      proposals.map((p) => [
+        p.id,
+        members
+          .filter((m) => mayDecide(m.grants, p, whBranch))
+          .map((m) => ({ userId: m.userId, name: name.get(m.userId) ?? "" }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      ]),
+    );
+  });
+}
+export type Mentionable = { userId: string; name: string };
 
 /**
  * Leave a short note on an open or scheduled proposal (ADR-194), for whoever
@@ -1707,16 +1751,43 @@ export async function addProposalComment(ctx: TenantContext, proposalId: string,
           max: MAX_COMMENTS,
         },
       );
+    // A teammate asked to look must be able to decide it too (ADR-196).
+    const mention = parsed.data.mentionUserId;
+    if (mention) {
+      const them = (await membersWithGrantsInTx(tx, ctx.organizationId)).find(
+        (m) => m.userId === mention,
+      );
+      if (!them || mention === ctx.userId || !mayDecide(them.grants, p, whBranch))
+        throw businessRuleViolation(
+          "MENTION_CANNOT_DECIDE",
+          "Only someone else who could decide this proposal can be asked",
+          { field: "mentionUserId" },
+        );
+    }
     const c = await tx.agentProposalComment.create({
-      data: { organizationId: ctx.organizationId, proposalId: p.id, userId: ctx.userId, text },
-      select: { id: true, text: true, createdAt: true },
+      data: {
+        organizationId: ctx.organizationId,
+        proposalId: p.id,
+        userId: ctx.userId,
+        text,
+        mentionedUserId: mention,
+      },
+      select: { id: true, text: true, createdAt: true, mentionedUserId: true },
     });
+    if (mention)
+      await notifyInTx(tx, ctx.organizationId, [mention], {
+        kind: "AGENT_NOTE_MENTION",
+        params: { title: p.title.slice(0, 120) },
+        entityType: "agent_proposal",
+        entityId: p.id,
+        link: `/agents/inbox?status=${p.status}`,
+      });
     // The audit records that a note was left, never its text.
     await recordAudit(tx, actorOf(ctx), {
       action: "agent.proposal_commented",
       entityType: "agent_proposal",
       entityId: p.id,
-      changes: { kind: p.kind, length: text.length },
+      changes: { kind: p.kind, length: text.length, mentioned: Boolean(mention) },
     });
     return c;
   });
