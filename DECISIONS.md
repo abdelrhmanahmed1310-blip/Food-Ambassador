@@ -5720,7 +5720,7 @@ keep one run a day (refused with AGENT_ONCE_A_DAY).
 - Each run is a normal run: inbox, one open proposal per record, limits,
   hold and kill switch, explanations and investigations, usage. Billing
   per agent switched on counts days, not runs (ADR-179), so it is
-  unchanged. The health check still looks at the main hour each day.
+  unchanged. The health check covers every hour (ADR-193).
 - Set under "Also run at" on the agent's settings and over MCP
   (`update_agent_settings` with `extraRunHours`).
 
@@ -5743,6 +5743,16 @@ instead of stitching several tools together.
   "a person" or "the agent". When the timeline holds more than 500 events
   the counts say so (`more`).
 - Read only, `mcp:read` scope; listed first among the agent tools.
+
+### ADR-193 AgaaS: health checks every run hour — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-191, whose health
+check looked only at the main hour. For an agent with extra run hours, the
+"not running" alert (ADR-183) now looks at the latest of all its hours whose
+two hours of grace have passed: the agent's latest run must have started at
+or after that hour on that day. A run at 06:00 no longer hides a missing
+11:00 run. Agents that run once a day are checked exactly as before (any run
+on the slot's day counts). Alerts stay once a day per agent and issue.
 
 ## Business assumptions (recorded, not invented rules)
 

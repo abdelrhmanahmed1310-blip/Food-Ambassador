@@ -8,12 +8,14 @@ import { resolveTenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
 import { healthIssues, type HealthIssue } from "./health-rules";
 import type { AgentKindCode } from "./rules";
+import { mayRunSeveralTimes } from "./schedule-rules";
 import { canRunAgent } from "./service";
 
 /**
  * Agent health (DECISIONS.md ADR-183): for each switched-on agent of an
  * organization, whether its last two runs failed, whether the person it runs
- * as can still do its work, and whether it ran at its last scheduled slot.
+ * as can still do its work, and whether it ran at its last scheduled slot —
+ * every hour of it for agents that run several times a day (ADR-191).
  */
 export async function agentHealth(
   organizationId: string,
@@ -37,6 +39,7 @@ export async function agentHealth(
         runAsUserId: true,
         runDays: true,
         runHour: true,
+        extraRunHours: true,
         updatedAt: true,
         runs: {
           orderBy: { startedAt: "desc" },
@@ -60,6 +63,9 @@ export async function agentHealth(
         lastRunDay: a.runs[0] ? localDay(a.runs[0].startedAt, org.timeZone) : null,
         runDays: a.runDays,
         runHour: a.runHour,
+        // Every hour it runs at (ADR-191), for the agents that may run several times.
+        extraRunHours: mayRunSeveralTimes(kind) ? a.extraRunHours : [],
+        lastRunHour: a.runs[0] ? localDateHour(a.runs[0].startedAt, org.timeZone).hour : null,
         local,
         enabledSince: localDay(a.updatedAt, org.timeZone),
       }),

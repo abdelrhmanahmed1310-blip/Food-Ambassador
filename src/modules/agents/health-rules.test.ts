@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { healthIssues, lastSlot } from "./health-rules";
+import { healthIssues, lastSlot, lastSlotAt } from "./health-rules";
 
 /** Agent health (ADR-183). */
 
@@ -65,5 +65,45 @@ describe("healthIssues", () => {
     expect(healthIssues({ ...base, lastRunDay: null, enabledSince: "2026-11-29" })).toEqual([
       "NOT_RUNNING",
     ]);
+  });
+});
+
+describe("several runs a day (ADR-191)", () => {
+  const every = [1, 2, 3, 4, 5, 6, 7];
+  it("finds the latest hour past its grace, over all hours", () => {
+    expect(lastSlotAt(every, [6, 11, 15], { date: "2026-11-30", hour: 14 }, 2)).toEqual({
+      date: "2026-11-30",
+      hour: 11,
+    });
+    expect(lastSlotAt(every, [6, 11, 15], { date: "2026-11-30", hour: 7 }, 2)).toEqual({
+      date: "2026-11-29",
+      hour: 15,
+    });
+  });
+  it("reports a missed extra hour even when the day's first run happened", () => {
+    const base = {
+      enabled: true,
+      noAccess: false,
+      recent: ["SUCCEEDED"],
+      runDays: every,
+      runHour: 6,
+      extraRunHours: [11, 15],
+      local: { date: "2026-11-30", hour: 14 },
+      enabledSince: "2026-11-01",
+    };
+    // Ran at 06:00 only: the 11:00 run is missing.
+    expect(healthIssues({ ...base, lastRunDay: "2026-11-30", lastRunHour: 6 })).toEqual([
+      "NOT_RUNNING",
+    ]);
+    expect(healthIssues({ ...base, lastRunDay: "2026-11-30", lastRunHour: 11 })).toEqual([]);
+    // 15:00 is still within its grace at 16:00.
+    expect(
+      healthIssues({
+        ...base,
+        local: { date: "2026-11-30", hour: 16 },
+        lastRunDay: "2026-11-30",
+        lastRunHour: 11,
+      }),
+    ).toEqual([]);
   });
 });
