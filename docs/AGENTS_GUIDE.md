@@ -87,6 +87,9 @@ Notes per agent:
 - [ ] Week 2: invoice matching and replenishment (SUGGEST) on. Buyers
       decide in the inbox, always with a reason when rejecting.
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.
+- [ ] Branches that differ (a central kitchen, a small kiosk) get branch
+      exceptions on the agent rather than looser settings for everyone
+      (ADR-190).
 - [ ] Each Monday (or the chosen week start): the weekly summary and the
       Weekly page with the customer; look at rejection reasons by month
       (Performance) to see what to tune, and at Activity (ADR-188) for what

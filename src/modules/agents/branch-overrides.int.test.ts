@@ -1,0 +1,114 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { createRegister } from "@/modules/pos/service";
+import { createBranch } from "@/modules/sites/branches";
+import { createWarehouse } from "@/modules/sites/warehouses";
+import type { TenantContext } from "@/modules/tenancy/context";
+import { getDb } from "@/server/db/client";
+import { addMember, createTenant } from "../../../test/support/factories";
+import { runDailyClose } from "./daily-close";
+import { readSettings } from "./rules";
+import { getRun, previewAgent, runAgentNow, updateAgent } from "./service";
+import { agentSettingsView, updateAgentSettings } from "./settings-io";
+
+/** Per-branch agent settings (ADR-190). */
+
+let ctx: TenantContext;
+const ids: Record<string, string> = {};
+
+beforeAll(async () => {
+  ({ ctx } = await createTenant("branch-overrides", { timeZone: "Asia/Riyadh" }));
+  const yesterday = addDays(businessDate(ctx.timeZone), -1);
+  const db = getDb();
+  for (const code of ["AAA", "BBB", "CCC"]) {
+    const branchId = (await createBranch(ctx, { code, name: code, type: "RESTAURANT" })).id;
+    ids[code] = branchId;
+    const warehouseId = (
+      await createWarehouse(ctx, { branchId, code: `W${code}`, name: code, type: "MAIN" })
+    ).id;
+    const register = await createRegister(ctx, {
+      branchId,
+      warehouseId,
+      code: `T${code}`,
+      name: code,
+    });
+    // Every till closed yesterday 5.00 short.
+    await db.posShift.create({
+      data: {
+        organizationId: ctx.organizationId,
+        number: `S-${code}`,
+        registerId: register.id,
+        status: "CLOSED",
+        openingFloat: "0",
+        openedByUserId: ctx.userId,
+        openedAt: new Date(`${yesterday}T06:00:00Z`),
+        expectedCash: "100",
+        countedCash: "95",
+        cashDifference: "-5",
+        closedByUserId: ctx.userId,
+        closedAt: new Date(`${yesterday}T09:00:00Z`),
+      },
+    });
+  }
+});
+
+afterAll(async () => {
+  await getDb().$disconnect();
+});
+
+const cashFindings = (findings: Array<{ code: string; params: Record<string, unknown> }>) =>
+  findings.filter((f) => f.code.includes("CASH")).map((f) => f.params.branch);
+
+describe("per-branch agent settings (ADR-190)", () => {
+  it("runs each branch with its own thresholds and leaves out branches switched off", async () => {
+    // 10.00 of tolerance for the organization; BBB reports any difference above 1.00; CCC is off.
+    await updateAgent(ctx, "DAILY_CLOSE", {
+      enabled: true,
+      autonomy: "SUGGEST",
+      runHour: "6",
+      settings: {
+        cashTolerance: "10",
+        branchOverrides: [
+          { branchId: ids.BBB, cashTolerance: "1" },
+          { branchId: ids.CCC, off: true },
+        ],
+      },
+    });
+    const run = await getRun(ctx, (await runAgentNow(ctx, "DAILY_CLOSE")).runId);
+    expect(run.status).toBe("SUCCEEDED");
+    const summary = run.summary as { branches: number; figures: Array<{ code: string }> };
+    expect(summary.branches).toBe(2);
+    expect(summary.figures.map((f) => f.code).sort()).toEqual(["AAA", "BBB"]);
+    expect(cashFindings(run.findings)).toEqual(["BBB"]);
+    // The preview splits the same way.
+    const preview = await previewAgent(ctx, "DAILY_CLOSE");
+    expect(cashFindings(preview.findings)).toEqual(["BBB"]);
+  });
+
+  it("reads and writes branch exceptions by branch code over MCP", async () => {
+    const view = (await agentSettingsView(ctx)).find((a) => a.agent === "DAILY_CLOSE")!;
+    expect(view.settings.branchOverrides).toEqual([
+      { branch: "BBB", off: false, cashTolerance: "1" },
+      { branch: "CCC", off: true },
+    ]);
+    const after = await updateAgentSettings(ctx, "DAILY_CLOSE", {
+      settings: { branchOverrides: [{ branch: "AAA", cashTolerance: "2" }] },
+    });
+    expect(after.settings.branchOverrides).toEqual([
+      { branch: "AAA", off: false, cashTolerance: "2" },
+    ]);
+    const run = await getRun(ctx, (await runAgentNow(ctx, "DAILY_CLOSE")).runId);
+    expect(cashFindings(run.findings)).toEqual(["AAA"]);
+  });
+
+  it("keeps the chosen branches within the agent's person's access", async () => {
+    // A branch manager at AAA switches the agent on for BBB only: AAA is theirs, BBB is not.
+    const manager = (
+      await addMember(ctx, "branch_manager", { scopeType: "BRANCH", branchId: ids.AAA }, "bo-mgr")
+    ).ctx;
+    const run = (branchIds: string[]) =>
+      runDailyClose(manager, readSettings("DAILY_CLOSE", { branchIds }), null, () => {});
+    expect((await run([ids.BBB])).summary.branches).toBe(0);
+    expect(cashFindings((await run([ids.AAA, ids.BBB])).findings)).toEqual(["AAA"]);
+  });
+});

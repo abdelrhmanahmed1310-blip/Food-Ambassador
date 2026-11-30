@@ -28,6 +28,7 @@ import { saveSegment } from "@/modules/crm/segments";
 import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
+import { branchPlans, mergeResults } from "./branch-plans";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
 import { WEEK_STARTS, isoWeekday } from "./digest-rules";
 import { explainRun, explainRunNow } from "./explain";
@@ -579,19 +580,30 @@ async function runKind(
         autonomy === "SUGGEST" ? "SUGGEST" : "DRAFT",
         count,
       );
-    case "DAILY_CLOSE":
-      return {
-        ...(await runDailyClose(ctx, readSettings("DAILY_CLOSE", settings), date ?? null, count)),
-        proposals: [],
-      };
+    // Branch by branch, with each branch's own settings (ADR-190).
+    case "DAILY_CLOSE": {
+      const plans = branchPlans(readSettings("DAILY_CLOSE", settings));
+      const results: KindResult[] = [];
+      for (const plan of plans)
+        results.push({ ...(await runDailyClose(ctx, plan, date ?? null, count)), proposals: [] });
+      return mergeResults(results);
+    }
     case "INVOICE_MATCHING":
       return runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", settings), count);
-    case "FOOD_SAFETY":
-      return runFoodSafety(ctx, readSettings("FOOD_SAFETY", settings), count);
+    case "FOOD_SAFETY": {
+      const results: KindResult[] = [];
+      for (const plan of branchPlans(readSettings("FOOD_SAFETY", settings)))
+        results.push(await runFoodSafety(ctx, plan, count));
+      return mergeResults(results);
+    }
     case "WASTE_EXPIRY":
       return runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", settings), count);
-    case "LABOUR_SALES":
-      return runLabourSales(ctx, readSettings("LABOUR_SALES", settings), count);
+    case "LABOUR_SALES": {
+      const results: KindResult[] = [];
+      for (const plan of branchPlans(readSettings("LABOUR_SALES", settings)))
+        results.push(await runLabourSales(ctx, plan, count));
+      return mergeResults(results);
+    }
     case "WIN_BACK":
       return runWinBack(ctx, readSettings("WIN_BACK", settings), count);
     case "SUPPLIER_PRICES":

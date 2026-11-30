@@ -8755,7 +8755,10 @@
     "askExample1": "What did the agents do this week?",
     "askExample2": "Which proposals are waiting for me, and which will the agents carry out by themselves?",
     "askExample3": "Why were the replenishment agent's proposals rejected last month?",
-    "askExample4": "Is any agent failing or not running?"
+    "askExample4": "Is any agent failing or not running?",
+    "branchOverridesTitle": "Branch exceptions",
+    "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above.",
+    "branchOff": "Off for this branch"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

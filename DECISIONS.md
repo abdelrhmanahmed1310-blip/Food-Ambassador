@@ -5675,6 +5675,33 @@ them now, on Agents → Ask. Claude answers from the agents' own records.
 - Tested with a scripted stand-in for Claude; live once an organization's
   key passes the connection test, as for the other assistant modes.
 
+### ADR-190 AgaaS: per-branch agent settings — Accepted (built)
+
+Decision (2026-11-30, with the product owner): the agents that work branch
+by branch — daily close, food safety and labour vs sales — can be switched
+off for a branch or use that branch's own thresholds, instead of one setting
+for the whole organization.
+
+- **Branch exceptions** (`branchOverrides`) per agent: a branch, "off", and
+  any of that agent's thresholds — daily close: cash tolerance, void and
+  sales-drop percents; food safety: compliance score and expiry days;
+  labour vs sales: labour target and sales per labour hour. A blank keeps
+  the organization's value. One entry per branch.
+- **One run, several plans:** the organization's settings for every other
+  branch, then one plan per branch with its own; results are put back
+  together as one run (counts added, lists joined, findings by severity), so
+  the inbox, limits, explanations, preview and billing see one run as
+  before. An exception for a branch outside the agent's chosen branches is
+  ignored.
+- **Access fix found on the way:** the chosen branches and the agent's
+  person's access were combined so that one replaced the other — daily
+  close and food safety ignored the chosen branches when the person had
+  branch-limited access, and labour vs sales could look beyond that access.
+  They are now both applied (and the skipped branches on top).
+- Set on the Agents page ("Branch exceptions") and over MCP
+  (`update_agent_settings`, branches by code). Replenishment and waste &
+  expiry already work per warehouse (ADR-174, ADR-177).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

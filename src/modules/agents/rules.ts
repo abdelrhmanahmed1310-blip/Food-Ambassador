@@ -85,6 +85,27 @@ const investigateCritical = z
   .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
   .default(false);
 
+/** A branch's own settings for an agent that works branch by branch (ADR-190). */
+const branchOverride = <T extends z.ZodRawShape>(fields: T) =>
+  z
+    .array(
+      z.object({
+        branchId: uuid,
+        /** Off for this branch: the agent does not look at it. */
+        off: z
+          .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
+          .default(false),
+        ...fields,
+      }),
+    )
+    .max(200)
+    .refine(
+      (l) =>
+        new Set(l.map((x) => (x as unknown as { branchId: string }).branchId)).size === l.length,
+      { error: "duplicate" },
+    )
+    .default([]);
+
 export const replenishmentSettings = z.object({
   investigateCritical,
   /** Empty: every warehouse with reorder rules the agent may order for. */
@@ -145,6 +166,15 @@ export const dailyCloseSettings = z.object({
   voidAlertPercent: percent.default(5),
   /** A drop against the same weekday last week above this share is a warning. */
   salesDropPercent: percent.default(30),
+  /** Branches that are off or use their own thresholds (ADR-190). */
+  branchOverrides: branchOverride({
+    cashTolerance: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+    voidAlertPercent: percent.optional(),
+    salesDropPercent: percent.optional(),
+  }),
 });
 export type DailyCloseSettings = z.infer<typeof dailyCloseSettings>;
 
@@ -175,6 +205,11 @@ export const foodSafetySettings = z.object({
   complianceBelowPercent: percent.default(80),
   /** Stock expiring within this many days is reported. */
   expiringWithinDays: z.coerce.number().int().min(0).max(30).default(2),
+  /** Branches that are off or use their own thresholds (ADR-190). */
+  branchOverrides: branchOverride({
+    complianceBelowPercent: percent.optional(),
+    expiringWithinDays: z.coerce.number().int().min(0).max(30).optional(),
+  }),
   /** Act within limits (ADR-145): raise at most this many non-conformances a run. */
   maxActionsPerRun: perRun.default(3),
   holdHours: holdHours.default(4),
@@ -246,6 +281,18 @@ export const labourSalesSettings = z.object({
   maxSalesPerLabourHour: optionalAmount,
   /** Weeks of clock-ins and sales the hourly pattern is averaged over. */
   weeks: z.coerce.number().int().min(1).max(8).default(4),
+  /** Branches that are off or use their own targets (ADR-190). */
+  branchOverrides: branchOverride({
+    labourTargetPercent: z.coerce.number().min(0).max(100).optional(),
+    minSalesPerLabourHour: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+    maxSalesPerLabourHour: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+  }),
 });
 export type LabourSalesSettings = z.infer<typeof labourSalesSettings>;
 

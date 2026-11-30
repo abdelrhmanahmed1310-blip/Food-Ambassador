@@ -7,6 +7,7 @@ import {
   SelectField,
   TextField,
 } from "@/components/forms/fields";
+import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import type { ActionState } from "@/components/forms/action-state";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -64,6 +65,7 @@ export function AgentForm({
     priceAgeDays?: number;
     maxTransferValue?: string;
     maxCreditAmount?: string;
+    branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
     lapsedDays?: number;
     lostDays?: number;
@@ -137,6 +139,9 @@ export function AgentForm({
     | "priceAgeDays"
     | "maxTransferValue"
     | "maxCreditAmount"
+    | "branchOverridesTitle"
+    | "branchOverridesHint"
+    | "branchOff"
     | "actSavingPercent"
     | "lapsedDays"
     | "lostDays"
@@ -573,6 +578,42 @@ export function AgentForm({
           />
           <p className="text-muted mt-1 text-xs">{labels.branchesHint}</p>
         </div>
+      ) : null}
+      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY" || kind === "LABOUR_SALES") &&
+      options.branches.length ? (
+        <details data-testid="branch-overrides">
+          <summary className="cursor-pointer text-sm font-medium">
+            {labels.branchOverridesTitle}
+          </summary>
+          <p className="text-muted mt-1 text-xs">{labels.branchOverridesHint}</p>
+          <div className="mt-2 space-y-3">
+            {options.branches.map((b) => {
+              const own = defaults.branchOverrides?.find((o) => o.branchId === b.value);
+              return (
+                <fieldset key={b.value} className="border-border rounded-md border p-3">
+                  <legend className="px-1 text-sm font-medium">{b.label}</legend>
+                  <CheckboxField
+                    name={`bo_${b.value}_off`}
+                    label={labels.branchOff}
+                    defaultChecked={own?.off ?? false}
+                  />
+                  <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                    {OVERRIDE_FIELDS[kind].map((f) => (
+                      <TextField
+                        key={f}
+                        name={`bo_${b.value}_${f}`}
+                        label={labels[f]}
+                        defaultValue={own?.[f] === undefined ? "" : String(own[f])}
+                        inputMode="decimal"
+                        dir="ltr"
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            })}
+          </div>
+        </details>
       ) : null}
     </ActionForm>
   );

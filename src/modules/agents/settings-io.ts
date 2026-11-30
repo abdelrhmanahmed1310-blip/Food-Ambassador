@@ -9,8 +9,8 @@ import { agentFormOptions, listAgents, updateAgent } from "./service";
  * Agent settings for outside agents (DECISIONS.md ADR-160): the same settings
  * as the Agents page, through the same service (settings managers only, the
  * same validation, audit and "whoever switches it on lends it their access").
- * Warehouses, branches and suppliers (in supplier limits, ADR-171) are named
- * by their codes, never by record ids.
+ * Warehouses, branches and suppliers (in supplier limits, ADR-171, and
+ * branch exceptions, ADR-190) are named by their codes, never by record ids.
  */
 
 type Settings = Record<string, unknown>;
@@ -25,10 +25,11 @@ export async function agentSettingsView(ctx: TenantContext) {
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
   const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
   return agents.map((a) => {
-    const { warehouseIds, branchIds, supplierLimits, warehouseLimits, ...rest } =
+    const { warehouseIds, branchIds, supplierLimits, warehouseLimits, branchOverrides, ...rest } =
       a.settings as Settings & {
         warehouseIds?: string[];
         branchIds?: string[];
+        branchOverrides?: Array<{ branchId: string } & Settings>;
         supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
         warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
       };
@@ -43,6 +44,15 @@ export async function agentSettingsView(ctx: TenantContext) {
         ...rest,
         ...(warehouseIds ? { warehouses: warehouseIds.flatMap((id) => whCode.get(id) ?? []) } : {}),
         ...(branchIds ? { branches: branchIds.flatMap((id) => brCode.get(id) ?? []) } : {}),
+        // A branch's own settings (ADR-190), by branch code.
+        ...(branchOverrides
+          ? {
+              branchOverrides: branchOverrides.flatMap(({ branchId, ...own }) => {
+                const branch = brCode.get(branchId);
+                return branch ? [{ branch, ...own }] : [];
+              }),
+            }
+          : {}),
         ...(supplierLimits
           ? {
               supplierLimits: supplierLimits.flatMap((l) => {
@@ -106,7 +116,17 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       return hit.id;
     });
   };
-  const { warehouses, branches, supplierLimits, warehouseLimits, ...plain } = given;
+  const { warehouses, branches, supplierLimits, warehouseLimits, branchOverrides, ...plain } =
+    given;
+  const overridesByCode = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "branchOverrides must be a list");
+    return raw.map((l) => {
+      const { branch, ...own } = (l ?? {}) as Record<string, unknown>;
+      const [branchId] = byCode(options.branches, [branch], "branch");
+      return { branchId, ...own };
+    });
+  };
   const warehouseLimitsByCode = (raw: unknown) => {
     if (!Array.isArray(raw))
       throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "warehouseLimits must be a list");
@@ -139,6 +159,7 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       : {}),
     ...(branches !== undefined ? { branchIds: byCode(options.branches, branches, "branch") } : {}),
     ...(supplierLimits !== undefined ? { supplierLimits: limitsByCode(supplierLimits) } : {}),
+    ...(branchOverrides !== undefined ? { branchOverrides: overridesByCode(branchOverrides) } : {}),
     ...(warehouseLimits !== undefined
       ? { warehouseLimits: warehouseLimitsByCode(warehouseLimits) }
       : {}),

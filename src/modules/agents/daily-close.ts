@@ -1,4 +1,5 @@
 import "server-only";
+import { planBranchWhere } from "./branch-plans";
 import { Decimal } from "@/lib/decimal";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
 import { addDays, businessDate } from "@/modules/inventory/rules";
@@ -33,7 +34,7 @@ export function canRunDailyClose(ctx: TenantContext) {
 
 export async function runDailyClose(
   ctx: TenantContext,
-  settings: DailyCloseSettings,
+  settings: DailyCloseSettings & { skipBranchIds?: string[] },
   date: string | null,
   count: () => void,
 ) {
@@ -46,8 +47,8 @@ export async function runDailyClose(
       where: {
         organizationId: org,
         archivedAt: null,
-        ...(settings.branchIds.length ? { id: { in: settings.branchIds } } : {}),
-        ...(scope === "all" ? {} : { id: { in: [...scope] } }),
+        // Chosen branches, within the person's access, less those with their own plan (ADR-190).
+        ...planBranchWhere(settings, scope === "all" ? "all" : [...scope]),
       },
       select: { id: true, code: true, name: true, timeZone: true },
       orderBy: { code: "asc" },

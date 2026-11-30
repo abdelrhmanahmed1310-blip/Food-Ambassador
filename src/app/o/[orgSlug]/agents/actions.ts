@@ -1,5 +1,6 @@
 "use server";
 
+import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
@@ -31,6 +32,25 @@ export async function saveAgentAction(
 ) {
   const t = await getTranslations("common");
   const v = (k: string) => String(formData.get(k) ?? "");
+  // A branch's own settings (ADR-190): off, or thresholds typed for it; blank keeps the organization's.
+  const branchOverrides = (fields: readonly string[]) => {
+    const ids = new Set(
+      [...formData.keys()].flatMap((k) => {
+        const m = /^bo_([0-9a-f-]{36})_/i.exec(k);
+        return m ? [m[1]] : [];
+      }),
+    );
+    return [...ids].flatMap((id) => {
+      const off = formData.get(`bo_${id}_off`) === "on";
+      const own = Object.fromEntries(
+        fields.flatMap((f) => {
+          const val = String(formData.get(`bo_${id}_${f}`) ?? "").trim();
+          return val ? [[f, val]] : [];
+        }),
+      );
+      return off || Object.keys(own).length ? [{ branchId: id, off, ...own }] : [];
+    });
+  };
   const SETTINGS: Record<AgentKindCode, () => Record<string, unknown>> = {
     REPLENISHMENT: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),
@@ -56,6 +76,7 @@ export async function saveAgentAction(
       cashTolerance: v("cashTolerance") || "0",
       voidAlertPercent: v("voidAlertPercent") || "5",
       salesDropPercent: v("salesDropPercent") || "30",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.DAILY_CLOSE),
     }),
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",
@@ -68,6 +89,7 @@ export async function saveAgentAction(
       branchIds: formData.getAll("branchIds").map(String),
       complianceBelowPercent: v("complianceBelowPercent") || "80",
       expiringWithinDays: v("expiringWithinDays") || "2",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.FOOD_SAFETY),
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
@@ -93,6 +115,7 @@ export async function saveAgentAction(
       minSalesPerLabourHour: v("minSalesPerLabourHour"),
       maxSalesPerLabourHour: v("maxSalesPerLabourHour"),
       weeks: v("weeks") || "4",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.LABOUR_SALES),
     }),
     WASTE_EXPIRY: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),

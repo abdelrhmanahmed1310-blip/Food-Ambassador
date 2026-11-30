@@ -1,4 +1,5 @@
 import "server-only";
+import { planBranchWhere } from "./branch-plans";
 import { Decimal } from "@/lib/decimal";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
 import { localDay, timesheet } from "@/modules/hr/attendance-rules";
@@ -36,7 +37,7 @@ export function canRunLabourSales(ctx: TenantContext) {
 
 export async function runLabourSales(
   ctx: TenantContext,
-  settings: LabourSalesSettings,
+  settings: LabourSalesSettings & { skipBranchIds?: string[] },
   count: () => void,
   now = new Date(),
 ) {
@@ -47,8 +48,8 @@ export async function runLabourSales(
       where: {
         organizationId: org,
         archivedAt: null,
-        ...(scope.all ? {} : { id: { in: scope.branchIds } }),
-        ...(settings.branchIds.length ? { id: { in: settings.branchIds } } : {}),
+        // Chosen branches, within the person's access, less those with their own plan (ADR-190).
+        ...planBranchWhere(settings, scope.all ? "all" : scope.branchIds),
       },
       select: { id: true, code: true, timeZone: true, company: { select: { currency: true } } },
       orderBy: { code: "asc" },

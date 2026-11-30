@@ -93,6 +93,7 @@ describe("settings and autonomy", () => {
       expiringWithinDays: 2,
       maxActionsPerRun: 3,
       holdHours: 4,
+      branchOverrides: [],
     });
     expect(
       readSettings("MENU_MARGIN", { effectiveInDays: "3", investigateCritical: "on" }),
