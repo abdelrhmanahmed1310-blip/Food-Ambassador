@@ -37,6 +37,7 @@ export function AgentForm({
     autonomy: string;
     runHour: number;
     runDays: number[];
+    extraRunHours?: number[];
     warehouseIds?: string[];
     basis?: string;
     branchIds?: string[];
@@ -96,6 +97,8 @@ export function AgentForm({
     | "autonomy"
     | "runHour"
     | "runDays"
+    | "extraRunHours"
+    | "extraRunHoursHint"
     | "warehouses"
     | "warehousesHint"
     | "basis"
@@ -197,6 +200,20 @@ export function AgentForm({
             defaultValues={defaults.runDays.map(String)}
           />
         </div>
+        {kind === "REPLENISHMENT" || kind === "FOOD_SAFETY" || kind === "WASTE_EXPIRY" ? (
+          <details className="sm:col-span-2" data-testid="extra-run-hours">
+            <summary className="cursor-pointer text-sm font-medium">{labels.extraRunHours}</summary>
+            <p className="text-muted mt-1 text-xs">{labels.extraRunHoursHint}</p>
+            <div className="mt-2">
+              <CheckboxGroup
+                name="extraRunHours"
+                legend={labels.extraRunHours}
+                options={options.hours}
+                defaultValues={(defaults.extraRunHours ?? []).map(String)}
+              />
+            </div>
+          </details>
+        ) : null}
         {kind === "REPLENISHMENT" ? (
           <SelectField
             name="basis"

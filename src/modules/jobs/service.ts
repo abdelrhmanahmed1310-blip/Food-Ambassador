@@ -247,7 +247,8 @@ export async function scheduleRecurringJobs(now = new Date()) {
       kind: "deliveries.purge-contacts",
       dedupeKey: `deliveries.purge-contacts:${now.toISOString().slice(0, 10)}`,
     });
-    // Switched-on agents, once a day from their hour in the organization's time zone (ADR-140).
+    // Switched-on agents from their hour in the organization's time zone (ADR-140), and at
+    // their extra hours for those that run several times a day (ADR-191).
     for (const a of await dueAgents(now, localDateHour))
       added += await enqueueJobInTx(tx, {
         organizationId: a.organizationId,
@@ -257,7 +258,7 @@ export async function scheduleRecurringJobs(now = new Date()) {
           agentId: a.agentId,
           runAsUserId: a.runAsUserId,
         },
-        dedupeKey: `agents.run:${a.agentId}:${a.date}`,
+        dedupeKey: a.dedupeKey,
         maxAttempts: 1,
       });
     const orgs = await tx.organization.findMany({

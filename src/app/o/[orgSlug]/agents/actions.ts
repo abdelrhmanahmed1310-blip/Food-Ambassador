@@ -145,6 +145,7 @@ export async function saveAgentAction(
       autonomy: v("autonomy"),
       runHour: v("runHour"),
       runDays: formData.getAll("runDays").map(String),
+      extraRunHours: formData.getAll("extraRunHours").map(String),
       settings,
     });
     return { message: t("savedSuccessfully") };

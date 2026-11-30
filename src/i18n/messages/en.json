@@ -1045,7 +1045,9 @@
     "AGENT_RECORD_NOT_READY": "Confirm you have read the agent's record before letting it act.",
     "PROPOSAL_NOT_PAUSING": "This rejection does not stop the agent proposing it.",
     "PROPOSAL_NO_LINES": "Only order suggestions have lines to drop.",
-    "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead."
+    "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead.",
+    "AGENT_ONCE_A_DAY": "This agent runs once a day; more hours are for replenishment, food safety and waste & expiry.",
+    "AGENT_TOO_MANY_RUNS": "At most three more hours a day."
   },
   "notFound": {
     "title": "Page not found",
@@ -8758,7 +8760,9 @@
     "askExample4": "Is any agent failing or not running?",
     "branchOverridesTitle": "Branch exceptions",
     "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above.",
-    "branchOff": "Off for this branch"
+    "branchOff": "Off for this branch",
+    "extraRunHours": "Also run at (at most three more hours)",
+    "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

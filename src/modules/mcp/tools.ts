@@ -513,6 +513,13 @@ const agentTools: McpTool[] = [
           maxItems: 7,
           description: "ISO weekdays it runs on.",
         },
+        extraRunHours: {
+          type: "array",
+          items: { type: "integer", minimum: 0, maximum: 23 },
+          maxItems: 3,
+          description:
+            "More local hours it runs at on those days (replenishment, food safety and waste & expiry only; [] for once a day).",
+        },
         settings: {
           type: "object",
           description:

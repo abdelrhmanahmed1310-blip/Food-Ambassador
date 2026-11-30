@@ -29,6 +29,13 @@ import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
 import { branchPlans, mergeResults } from "./branch-plans";
+import {
+  MAX_EXTRA_RUN_HOURS,
+  dueSlot,
+  mayRunSeveralTimes,
+  runKey,
+  runSlots,
+} from "./schedule-rules";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
 import { WEEK_STARTS, isoWeekday } from "./digest-rules";
 import { explainRun, explainRunNow } from "./explain";
@@ -136,6 +143,10 @@ const updateSchema = z.object({
     .max(7)
     .default([...ALL_DAYS])
     .transform((d) => [...new Set(d)].sort()),
+  // More hours a day for the agents that may run several times (ADR-191).
+  extraRunHours: z
+    .array(z.coerce.number().int().min(0).max(23, { error: "invalidHour" }))
+    .default([]),
   settings: z.record(z.string(), z.unknown()).default({}),
 });
 
@@ -156,6 +167,18 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
     throw businessRuleViolation("AGENT_AUTONOMY_NOT_OFFERED", "This agent only proposes", {
       field: "autonomy",
     });
+  const extraRunHours = [...new Set(input.extraRunHours)]
+    .filter((h) => h !== input.runHour)
+    .sort((a, b) => a - b);
+  if (extraRunHours.length && !mayRunSeveralTimes(kind))
+    throw businessRuleViolation("AGENT_ONCE_A_DAY", "This agent runs once a day", {
+      field: "extraRunHours",
+    });
+  if (extraRunHours.length > MAX_EXTRA_RUN_HOURS)
+    throw businessRuleViolation("AGENT_TOO_MANY_RUNS", "At most three more hours a day", {
+      field: "extraRunHours",
+      max: MAX_EXTRA_RUN_HOURS,
+    });
   if (input.enabled && !canRun(kind, ctx))
     throw businessRuleViolation(
       "AGENT_RUN_AS_NO_ACCESS",
@@ -175,6 +198,7 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         autonomy: input.autonomy,
         runHour: input.runHour,
         runDays: input.runDays,
+        extraRunHours,
         settings: settings.data as Json,
         // Whoever saves it switched on lends it their access from then on.
         ...(input.enabled ? { runAsUserId: ctx.userId } : {}),
@@ -190,6 +214,7 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         autonomy: input.autonomy,
         runHour: input.runHour,
         runDays: input.runDays,
+        extraRunHours,
         ...(turningOn ? { runAs: ctx.userId } : {}),
       },
     });
@@ -717,7 +742,7 @@ export async function runAgentNow(ctx: TenantContext, kind: AgentKindCode) {
   );
 }
 
-/** For the job runner: each organization's switched-on agents that are due today. */
+/** For the job runner: each organization's switched-on agents due now, with the hour they are due for (ADR-191). */
 export async function dueAgents(
   now: Date,
   localDateHour: (at: Date, tz: string) => { date: string; hour: number },
@@ -730,13 +755,21 @@ export async function dueAgents(
         organizationId: true,
         runHour: true,
         runDays: true,
+        extraRunHours: true,
+        kind: true,
         runAsUserId: true,
         organization: { select: { timeZone: true, disabledFeatures: true } },
       },
     });
     return agents.flatMap((a) => {
       const local = localDateHour(now, a.organization.timeZone);
-      if (local.hour < a.runHour) return [];
+      // Its main hour and, for some agents, more hours (ADR-191): the latest that has come.
+      const slots = runSlots(
+        a.runHour,
+        mayRunSeveralTimes(a.kind as AgentKindCode) ? a.extraRunHours : [],
+      );
+      const slot = dueSlot(slots, local.hour);
+      if (slot === null) return [];
       // Only on its weekdays (ADR-157).
       if (!a.runDays.includes(isoWeekday(local.date))) return [];
       if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) return [];
@@ -746,6 +779,8 @@ export async function dueAgents(
           organizationId: a.organizationId,
           runAsUserId: a.runAsUserId!,
           date: local.date,
+          slot,
+          dedupeKey: runKey(a.id, local.date, slots, slot),
         },
       ];
     });

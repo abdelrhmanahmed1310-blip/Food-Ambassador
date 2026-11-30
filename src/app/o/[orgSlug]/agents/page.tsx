@@ -125,6 +125,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   autonomy: a.autonomy,
                   runHour: a.runHour,
                   runDays: a.runDays,
+                  extraRunHours: a.extraRunHours,
                   ...a.settings,
                 }}
                 options={{
@@ -168,6 +169,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   autonomy: t("autonomyLabel"),
                   runHour: t("runHour"),
                   runDays: t("runDays"),
+                  extraRunHours: t("extraRunHours"),
+                  extraRunHoursHint: t("extraRunHoursHint"),
                   warehouses: t("warehouses"),
                   warehousesHint: t("warehousesHint"),
                   basis: t("basis"),

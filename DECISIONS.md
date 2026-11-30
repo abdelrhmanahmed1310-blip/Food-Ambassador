@@ -5702,6 +5702,28 @@ for the whole organization.
   (`update_agent_settings`, branches by code). Replenishment and waste &
   expiry already work per warehouse (ADR-174, ADR-177).
 
+### ADR-191 AgaaS: several runs a day — Accepted (built)
+
+Decision (2026-11-30, with the product owner): replenishment, food safety
+and waste & expiry may run at up to three more local hours besides their
+main hour (for example 06:00, 11:00 and 15:00), on the same weekdays. Stock,
+expiry and food-safety records change during the day; the daily close
+checks a finished day and the other agents look at weeks or months, so they
+keep one run a day (refused with AGENT_ONCE_A_DAY).
+
+- `agents.extra_run_hours` (at most 3, each 0–23, checked in the database
+  too); the main hour is never repeated.
+- The job runner enqueues the latest hour that has come. The first hour of
+  the day keeps the once-a-day job key, so adding hours never runs an agent
+  twice that morning; later hours add the hour to the key. A runner that
+  was down catches up only the latest hour, never a burst.
+- Each run is a normal run: inbox, one open proposal per record, limits,
+  hold and kill switch, explanations and investigations, usage. Billing
+  per agent switched on counts days, not runs (ADR-179), so it is
+  unchanged. The health check still looks at the main hour each day.
+- Set under "Also run at" on the agent's settings and over MCP
+  (`update_agent_settings` with `extraRunHours`).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -40,6 +40,7 @@ export async function agentSettingsView(ctx: TenantContext) {
       offeredAutonomy: AUTONOMY_FOR[a.kind],
       runHour: a.runHour,
       runDays: a.runDays,
+      extraRunHours: a.extraRunHours,
       settings: {
         ...rest,
         ...(warehouseIds ? { warehouses: warehouseIds.flatMap((id) => whCode.get(id) ?? []) } : {}),
@@ -80,6 +81,7 @@ const patchSchema = z
     autonomy: z.string().optional(),
     runHour: z.number().int().min(0).max(23).optional(),
     runDays: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
+    extraRunHours: z.array(z.number().int().min(0).max(23)).max(23).optional(),
     settings: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
@@ -169,6 +171,7 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
     autonomy: patch.autonomy ?? current.autonomy,
     runHour: patch.runHour ?? current.runHour,
     runDays: patch.runDays ?? current.runDays,
+    extraRunHours: patch.extraRunHours ?? current.extraRunHours,
     settings,
   });
   return (await agentSettingsView(ctx)).find((a) => a.agent === kind)!;

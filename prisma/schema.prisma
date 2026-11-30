@@ -9298,6 +9298,8 @@ model Agent {
   runHour        Int           @default(6) @map("run_hour")
   /// ISO weekdays it runs on (1 = Monday … 7 = Sunday), in the organization's time zone (ADR-157).
   runDays        Int[]         @default([1, 2, 3, 4, 5, 6, 7]) @map("run_days")
+  /// More local hours it runs at on those days, at most 3 (replenishment, food safety, waste & expiry; ADR-191).
+  extraRunHours  Int[]         @default([]) @map("extra_run_hours")
   /// Whose permissions the agent uses; set by the person who switches it on.
   runAsUserId    String?       @map("run_as_user_id") @db.Uuid
   /// Kind-specific options (warehouses, order basis…), validated by the service.
