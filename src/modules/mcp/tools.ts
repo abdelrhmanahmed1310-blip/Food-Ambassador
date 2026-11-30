@@ -18,6 +18,7 @@ import {
   setAgentActionsPaused,
   stopScheduledAction,
   addProposalComment,
+  mentionableFor,
 } from "@/modules/agents/service";
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
@@ -306,6 +307,11 @@ const agentTools: McpTool[] = [
       return attempt(async () => {
         const r = await listProposals(ctx, { status: i.status });
         const { pausedAt } = await agentControls(ctx);
+        // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
+        const mentionable = await mentionableFor(
+          ctx,
+          r.items.filter((p) => p.status === "OPEN" || p.status === "SCHEDULED").map((p) => p.id),
+        );
         return {
           status: r.status,
           // The kill switch (ADR-145): while set, agents carry out nothing.
@@ -335,6 +341,7 @@ const agentTools: McpTool[] = [
                   : (c.mentioned?.name ?? null)
                 : null,
             })),
+            mentionable: mentionable.get(p.id) ?? [],
           })),
         };
       });
@@ -713,11 +720,16 @@ const agentTools: McpTool[] = [
     name: "comment_on_agent_proposal",
     title: "Leave a note on an agent proposal",
     description:
-      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. E-mail addresses and phone numbers are removed. Audited without the text.",
+      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. Optionally ask one teammate to look (ADR-196): mentionUserId from the proposal's `mentionable` in list_agent_proposals; they get an in-app notification. Confirm with the person before asking someone. E-mail addresses and phone numbers are removed. Audited without the text.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },
         text: { type: "string", description: "The note, at most 500 characters." },
+        mentionUserId: {
+          type: "string",
+          description:
+            "Optional: a userId from the proposal's mentionable list, to ask them to look.",
+        },
       },
       ["proposalId", "text"],
     ),
@@ -726,11 +738,19 @@ const agentTools: McpTool[] = [
     feature: AGENTS,
     async run(ctx, input) {
       const i = parse(
-        z.object({ proposalId: uuid, text: z.string().min(1).max(500) }).strict(),
+        z
+          .object({
+            proposalId: uuid,
+            text: z.string().min(1).max(500),
+            mentionUserId: uuid.optional(),
+          })
+          .strict(),
         input,
       );
       if (!i) return invalid;
-      return attempt(async () => addProposalComment(ctx, i.proposalId, { text: i.text }));
+      return attempt(async () =>
+        addProposalComment(ctx, i.proposalId, { text: i.text, mentionUserId: i.mentionUserId }),
+      );
     },
   },
   {

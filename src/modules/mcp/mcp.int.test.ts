@@ -193,6 +193,32 @@ describe("MCP server (ADR-143)", () => {
     ).proposals;
     expect(proposals.map((p) => p.kind)).toEqual(["PRICE_CHANGE"]);
 
+    // A note asking a teammate who could decide it (ADR-194, ADR-196, ADR-197).
+    const ops = await addMember(ctx, "operations_manager", {}, "mcp-ops");
+    const listed = (
+      (await call(readKey, "list_agent_proposals")).result?.structuredContent as {
+        proposals: Array<{ mentionable: Array<{ userId: string }> }>;
+      }
+    ).proposals[0];
+    expect(listed.mentionable.map((m) => m.userId)).toContain(ops.user.id);
+    const noted = await call(decideKey, "comment_on_agent_proposal", {
+      proposalId: proposals[0].id,
+      text: "Please check the new price",
+      mentionUserId: ops.user.id,
+    });
+    expect(noted.result?.isError).toBeFalsy();
+    expect(
+      await getDb().notification.count({
+        where: { userId: ops.user.id, kind: "AGENT_NOTE_MENTION" },
+      }),
+    ).toBe(1);
+    // A read-only key cannot leave notes.
+    const readOnly = await call(readKey, "comment_on_agent_proposal", {
+      proposalId: proposals[0].id,
+      text: "x",
+    });
+    expect(readOnly.error?.code).toBe(-32602);
+
     // Another organization's key cannot reach it.
     const otherKey = (
       await createApiClient(other, { name: "x", scopes: ["mcp:read", "mcp:decide"] })

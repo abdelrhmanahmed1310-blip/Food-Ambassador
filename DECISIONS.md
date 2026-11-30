@@ -5802,8 +5802,18 @@ inbox.
   at an agent proposal", with the proposal's title and a link to the inbox;
   they can turn the kind off like any other. No e-mail (Q-10).
 - **Where it shows:** "asked …" next to the note in the inbox; `asked` in the
-  notes of `list_agent_proposals` over MCP. Naming someone over MCP is not
-  offered yet. The audit records that someone was asked, not who or the text.
+  notes of `list_agent_proposals` over MCP (naming someone over MCP: ADR-197). The audit records that someone was asked, not who or the text.
+
+### ADR-197 AgaaS: ask a teammate over MCP — Accepted (built)
+
+Decision (2026-11-30, with the product owner): closes the gap left by
+ADR-196. Over MCP, `list_agent_proposals` gives each open or scheduled
+proposal its `mentionable` list (userId and name of the other people who
+could decide it, as the inbox's picker), and `comment_on_agent_proposal`
+takes an optional `mentionUserId` from that list. The same rules apply:
+anyone else is refused, the person asked gets the in-app notification, and
+the tool asks the calling agent to confirm with its person before naming
+someone. Needs the `mcp:decide` scope like every write.
 
 ## Business assumptions (recorded, not invented rules)
 
