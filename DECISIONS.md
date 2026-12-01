@@ -5883,6 +5883,11 @@ organization's limits, and per agent with any use its AI tokens, actions
 done alone and their share of each limit, as on the overview (ADR-200).
 Others get `limits: null`, as the overview hides usage from them.
 
+- **By hand:** a branch POS manager can also hold an open shift from its
+  page, with a reason, the same hold as the agent's. Covered end to end by
+  tests/e2e/till-hold.spec.ts (hold, the till's banner, release, selling
+  again).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

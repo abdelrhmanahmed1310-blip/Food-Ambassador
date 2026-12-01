@@ -3865,7 +3865,12 @@
     "releaseHold": "Release the hold",
     "releasingHold": "Releasing…",
     "tillHeld": "This till is held: it takes no new orders until the shift is counted and closed.",
-    "tillHeldAction": "Count the cash and close the shift"
+    "tillHeldAction": "Count the cash and close the shift",
+    "holdTitle": "Hold this till",
+    "holdTill": "Hold the till",
+    "holdingTill": "Holding…",
+    "holdReason": "Why",
+    "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released."
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",

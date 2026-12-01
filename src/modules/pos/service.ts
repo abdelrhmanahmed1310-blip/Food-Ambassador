@@ -519,7 +519,11 @@ export async function getShift(ctx: TenantContext, shiftId: string) {
       movements,
       can: {
         sell: s.status === "OPEN" && hasPermission(ctx.grants, "pos.sell", site(s.register)),
-        // Release a hold (ADR-201).
+        // Hold an open shift, or release a hold (ADR-201).
+        hold:
+          s.status === "OPEN" &&
+          s.heldAt === null &&
+          hasPermission(ctx.grants, "pos.manage", site(s.register)),
         release: s.heldAt !== null && hasPermission(ctx.grants, "pos.manage", site(s.register)),
       },
     };

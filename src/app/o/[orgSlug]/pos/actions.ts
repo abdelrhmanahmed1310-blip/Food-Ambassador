@@ -6,6 +6,7 @@ import {
   addCashMovement,
   closeShift,
   releaseShiftHold,
+  holdShift,
   createRegister,
   openShift,
   postShortfalls,
@@ -57,6 +58,20 @@ export async function closeShiftAction(
   const state = await tenantMutation(orgSlug, previous, formData, (ctx) =>
     closeShift(ctx, shiftId, formValues(formData)),
   );
+  if (state.ok) redirect(`/o/${orgSlug}/pos/shifts/${shiftId}`);
+  return state;
+}
+
+/** Hold an open shift by hand (ADR-201). */
+export async function holdShiftAction(
+  orgSlug: string,
+  shiftId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await holdShift(ctx, shiftId, formValues(formData));
+  });
   if (state.ok) redirect(`/o/${orgSlug}/pos/shifts/${shiftId}`);
   return state;
 }
