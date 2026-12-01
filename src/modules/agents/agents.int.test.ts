@@ -12,6 +12,7 @@ import {
   openShift,
   releaseShiftHold,
   submitOrder,
+  tillData,
   voidOrder,
 } from "@/modules/pos/service";
 import { saveReorderRule } from "@/modules/procurement/reorder";
@@ -312,6 +313,11 @@ describe("daily close agent (ADR-140)", () => {
     expect(hold.detail).toMatchObject({ branch: "RUH", register: "TILL1" });
     await decideProposal(ctx, hold.id, { decision: "APPROVE" });
     await expectAppError(sell(), "BUSINESS_RULE_VIOLATION");
+    // The till shows the hold and why (ADR-201).
+    expect((await tillData(ctx, register)).shift).toMatchObject({
+      heldAt: expect.any(Date),
+      heldReason: expect.stringMatching(/agent proposal/),
+    });
     // An order made before the hold (an offline till catching up) is still taken.
     await submitOrder(ctx, {
       orderId: randomUUID(),

@@ -1771,7 +1771,8 @@ export async function tillData(ctx: TenantContext, registerId: string) {
     assertPermission(ctx.grants, "pos.sell", site(r));
     const shift = await tx.posShift.findFirst({
       where: { organizationId: ctx.organizationId, registerId: r.id, status: "OPEN" },
-      select: { id: true, number: true },
+      // A held shift is shown on the till (ADR-201).
+      select: { id: true, number: true, heldAt: true, heldReason: true },
     });
     const promotions = await loadPromotionsInTx(tx, ctx, new Date());
     const loyalty = await loyaltySettingsInTx(tx, ctx);

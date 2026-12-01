@@ -5870,6 +5870,9 @@ once trusted may do so itself within limits.
   switch and monthly action limit as the other acting agents; if the
   agent's person cannot manage that branch's POS, the action returns to the
   inbox.
+- **At the till:** a held shift shows a banner on the cashier screen saying
+  the till takes no new orders, why, and a link to count and close the
+  shift, so the cashier is not left with only a refused order.
 
 ## Business assumptions (recorded, not invented rules)
 
