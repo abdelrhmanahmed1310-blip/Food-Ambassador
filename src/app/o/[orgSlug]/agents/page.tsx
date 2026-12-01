@@ -235,6 +235,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   priceAgeDays: t("priceAgeDays"),
                   maxTransferValue: t("maxTransferValue"),
                   maxCreditAmount: t("maxCreditAmount"),
+                  holdAfterHours: t("holdAfterHours"),
                   branchOverridesTitle: t("branchOverridesTitle"),
                   branchOverridesHint: t("branchOverridesHint"),
                   branchOff: t("branchOff"),

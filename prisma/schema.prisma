@@ -53,6 +53,7 @@ model User {
 
   agentProposalComments AgentProposalComment[] @relation("AgentProposalCommentAuthor")
   agentProposalMentions AgentProposalComment[] @relation("AgentProposalCommentMention")
+  posShiftsHeld         PosShift[]             @relation("PosShiftHeldBy")
   interviewsToGive      Interview[]
 
   @@map("users")
@@ -5457,9 +5458,14 @@ model PosShift {
   closeNote      String?        @map("close_note")
   closedByUserId String?        @map("closed_by_user_id") @db.Uuid
   closedAt       DateTime?      @map("closed_at") @db.Timestamptz(3)
+  /// Held (ADR-201): no orders taken after this until counted and closed, or released.
+  heldAt         DateTime?      @map("held_at") @db.Timestamptz(3)
+  heldByUserId   String?        @map("held_by_user_id") @db.Uuid
+  heldReason     String?        @map("held_reason")
 
   organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   register      PosRegister       @relation(fields: [organizationId, registerId], references: [organizationId, id], onDelete: Restrict)
+  heldBy        User?             @relation("PosShiftHeldBy", fields: [heldByUserId], references: [id], onDelete: Restrict)
   cashMovements PosCashMovement[]
   orders        PosOrder[]
   refunds       PosRefund[]
@@ -9392,7 +9398,7 @@ model AgentProposal {
   organizationId  String              @map("organization_id") @db.Uuid
   agentId         String              @map("agent_id") @db.Uuid
   runId           String              @map("run_id") @db.Uuid
-  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182) or FOLLOW_UP (ADR-149).
+  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), HOLD_TILL (ADR-201) or FOLLOW_UP (ADR-149).
   kind            String
   status          AgentProposalStatus @default(OPEN)
   title           String

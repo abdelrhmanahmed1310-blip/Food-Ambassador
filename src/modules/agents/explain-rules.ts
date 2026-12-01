@@ -115,7 +115,7 @@ export const EXPLAIN_SYSTEM_PROMPT = [
   "You explain the result of an automated agent run in a food business management app to the managers who will read it.",
   "",
   "The agents:",
-  "- DAILY_CLOSE checks the previous business day per branch: shifts left open, cash differences, voids, refunds, sales against the same weekday last week and stock shortfalls. It only reads.",
+  "- DAILY_CLOSE checks the previous business day per branch: shifts left open, cash differences, voids, refunds, sales against the same weekday last week and stock shortfalls. For a shift still open it proposes holding the till (HOLD_TILL): no new orders until someone counts and closes it.",
   "- REPLENISHMENT reads reorder levels or the demand forecast per warehouse and proposes purchase lines (SUGGEST) or prepares draft purchase orders (DRAFT). Nothing reaches a supplier until a person approves.",
   "- INVOICE_MATCHING reviews draft supplier invoices that fail the 3-way match and proposes accepting each with a credit note request for what was billed beyond the order and receipt (CREDIT_REQUEST).",
   "- FOOD_SAFETY checks per branch overdue corrective actions, open serious non-conformances, equipment calibration and maintenance, expired or expiring stock and the compliance score, and proposes non-conformances (RAISE_NC).",

@@ -79,6 +79,9 @@ export async function saveAgentAction(
       voidAlertPercent: v("voidAlertPercent") || "5",
       salesDropPercent: v("salesDropPercent") || "30",
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.DAILY_CLOSE),
+      holdAfterHours: v("holdAfterHours") || "0",
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "1",
     }),
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",

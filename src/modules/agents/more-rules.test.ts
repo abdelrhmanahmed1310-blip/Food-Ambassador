@@ -260,6 +260,25 @@ describe("acting within limits: waste & expiry and supplier prices (ADR-186)", (
       actionsWithinLimits("WASTE_EXPIRY", readSettings("WASTE_EXPIRY", {}), cands, ctx),
     ).toEqual([]);
   });
+  it("holds tills only past the set hours, never by default (ADR-201)", () => {
+    const h = (index: number, hoursOpen: number | null) => ({
+      index,
+      kind: "HOLD_TILL",
+      detail: { hoursOpen },
+    });
+    const cands = [h(0, 50), h(1, 10), h(2, 24), h(3, null), h(4, 72)];
+    expect(
+      actionsWithinLimits(
+        "DAILY_CLOSE",
+        readSettings("DAILY_CLOSE", { holdAfterHours: "24", maxActionsPerRun: "2" }),
+        cands,
+        ctx,
+      ),
+    ).toEqual([0, 2]);
+    expect(actionsWithinLimits("DAILY_CLOSE", readSettings("DAILY_CLOSE", {}), cands, ctx)).toEqual(
+      [],
+    );
+  });
   it("accepts invoices only up to the credit amount, in the organization's currency (ADR-187)", () => {
     const c = (index: number, total: string, currency = "SAR") => ({
       index,

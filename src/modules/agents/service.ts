@@ -7,6 +7,7 @@ import { actorOf, recordAudit } from "@/modules/audit/service";
 import { featureOn } from "@/modules/features/access";
 import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import { cancelOrder, submitOrder } from "@/modules/procurement/orders";
+import { holdShift } from "@/modules/pos/service";
 import { createOrdersFromPlan } from "@/modules/procurement/reorder";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
@@ -268,6 +269,9 @@ function mayDecide(
     // Whoever manages suppliers (ADR-181).
     case "SUPPLIER_SWITCH":
       return hasPermission(grants, "suppliers.manage");
+    // Whoever manages the branch's POS (ADR-201).
+    case "HOLD_TILL":
+      return p.branchId !== null && hasPermission(grants, "pos.manage", { branchId: p.branchId });
     // Whoever manages the branch's rosters (ADR-178).
     case "ROSTER_REVIEW":
       return (
@@ -610,8 +614,7 @@ async function runKind(
     case "DAILY_CLOSE": {
       const plans = branchPlans(readSettings("DAILY_CLOSE", settings));
       const results: KindResult[] = [];
-      for (const plan of plans)
-        results.push({ ...(await runDailyClose(ctx, plan, date ?? null, count)), proposals: [] });
+      for (const plan of plans) results.push(await runDailyClose(ctx, plan, date ?? null, count));
       return mergeResults(results);
     }
     case "INVOICE_MATCHING":
@@ -1041,6 +1044,10 @@ export async function visibleProposalsInTx(
   if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
   // Supplier switches, for those who manage suppliers (ADR-181).
   if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
+  // Till holds, for those who manage the branch's POS (ADR-201).
+  const pos = accessibleScope(ctx.grants, "pos.manage");
+  if (pos.all) or.push({ kind: "HOLD_TILL" });
+  else if (pos.branchIds.length) or.push({ kind: "HOLD_TILL", branchId: { in: pos.branchIds } });
   // Roster reviews, for those who manage the branch's rosters (ADR-178).
   const rosters = accessibleScope(ctx.grants, "rosters.manage");
   if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
@@ -1292,6 +1299,13 @@ async function applyDecision(
         1000,
       ),
     });
+  } else if (decision === "APPROVE" && p.kind === "HOLD_TILL" && p.entityId) {
+    // Hold the till (ADR-201): no new orders until someone counts and closes the shift.
+    const d = detail as { openedOn?: string };
+    const held = await holdShift(ctx, p.entityId, {
+      reason: `Left open since ${String(d.openedOn ?? "")} (agent proposal)`.slice(0, 300),
+    });
+    outcome = { shiftId: held.shiftId, shift: held.number };
   } else if (decision === "APPROVE" && p.kind === "RAISE_NC" && p.branchId) {
     const d = detail as Record<string, string>;
     const text = NC_TEXT[d.reason as keyof typeof NC_TEXT];

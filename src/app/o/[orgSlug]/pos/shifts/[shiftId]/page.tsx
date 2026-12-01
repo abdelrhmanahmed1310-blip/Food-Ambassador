@@ -10,6 +10,8 @@ import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import { moneyFormatter } from "@/server/inventory-view";
 import { ShiftTotals } from "../../shift-totals";
+import { ActionForm } from "@/components/forms/fields";
+import { releaseShiftHoldAction } from "../../actions";
 
 /** X report while the shift is open, Z report once it is closed. */
 export default async function ShiftPage({
@@ -43,6 +45,25 @@ export default async function ShiftPage({
         }
       />
       <div className="space-y-6">
+        {s.heldAt ? (
+          <Card>
+            <div className="space-y-3 text-sm" data-testid="shift-held">
+              <p className="font-medium">{t("pos.shiftHeld", { when: when(s.heldAt) })}</p>
+              {s.heldReason ? <p className="text-muted">{s.heldReason}</p> : null}
+              <p>{t("pos.shiftHeldHint")}</p>
+              {s.can.release ? (
+                <ActionForm
+                  action={releaseShiftHoldAction.bind(null, orgSlug, s.id)}
+                  submitLabel={t("pos.releaseHold")}
+                  pendingLabel={t("pos.releasingHold")}
+                  submitVariant="secondary"
+                >
+                  <span />
+                </ActionForm>
+              ) : null}
+            </div>
+          </Card>
+        ) : null}
         <Card title={t(`pos.shiftStatuses.${s.status}`)}>
           <ShiftTotals
             totals={s.totals}

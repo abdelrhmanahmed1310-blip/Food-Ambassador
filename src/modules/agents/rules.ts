@@ -31,7 +31,8 @@ export type AutonomyCode = (typeof AGENT_AUTONOMY)[number];
  */
 export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = {
   REPLENISHMENT: ["SUGGEST", "DRAFT", "ACT"],
-  DAILY_CLOSE: ["SUGGEST"],
+  // Holding a till left open may be earned (ADR-201); closing it needs a person's count.
+  DAILY_CLOSE: ["SUGGEST", "ACT"],
   // Small credit requests within an amount may be earned (ADR-142, ADR-187).
   INVOICE_MATCHING: ["SUGGEST", "ACT"],
   FOOD_SAFETY: ["SUGGEST", "ACT"],
@@ -166,6 +167,11 @@ export const dailyCloseSettings = z.object({
   voidAlertPercent: percent.default(5),
   /** A drop against the same weekday last week above this share is a warning. */
   salesDropPercent: percent.default(30),
+  /** Act within limits (ADR-201): hold a till whose shift is open at least this many hours (0: never alone)… */
+  holdAfterHours: z.coerce.number().int().min(0).max(720).default(0),
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(1),
   /** Branches that are off or use their own thresholds (ADR-190). */
   branchOverrides: branchOverride({
     cashTolerance: z
@@ -376,7 +382,15 @@ export interface BranchDay {
   /** The same weekday a week earlier; null when the branch had no sales then. */
   salesWeekAgo: Decimal | null;
   /** Shifts opened on or before the day checked and still open. */
-  shiftsLeftOpen: Array<{ register: string; openedOn: string }>;
+  shiftsLeftOpen: Array<{
+    register: string;
+    openedOn: string;
+    /** For a hold proposal (ADR-201). */
+    shiftId?: string;
+    shift?: string;
+    openedAt?: Date;
+    held?: boolean;
+  }>;
   /** Closed that day with a counted-minus-expected cash difference. */
   cashDifferences: Array<{ register: string; shift: string; difference: Decimal }>;
   /** POS stock shortfalls not posted yet. */
@@ -586,6 +600,19 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "DAILY_CLOSE") {
+    const s = settings as DailyCloseSettings;
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "HOLD_TILL" &&
+          s.holdAfterHours > 0 &&
+          typeof c.detail.hoursOpen === "number" &&
+          c.detail.hoursOpen >= s.holdAfterHours,
+      )
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

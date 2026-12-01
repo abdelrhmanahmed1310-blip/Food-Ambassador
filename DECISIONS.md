@@ -5847,6 +5847,30 @@ the agent action limit (ADR-146), to one decimal ("<0.1" for a trace, more
 than 100 when over). With no limit it says "no limit". Settings managers
 only, like the usage tiles; computed from the same month figures.
 
+### ADR-201 AgaaS: the daily close agent may hold a till left open — Accepted (built)
+
+Decision (2026-12-01, with the product owner): closing a shift needs a real
+cash count, so no agent closes one. Instead the daily close agent proposes,
+for each shift still open after the day it checked, to **hold the till**, and
+once trusted may do so itself within limits.
+
+- **A hold** (`pos_shifts.held_at`, who and why): the till takes no orders
+  made after the hold (SHIFT_HELD); orders made before it, such as an
+  offline till catching up, are still accepted. Nothing about the cash is
+  assumed. Counting and closing the shift as usual ends the hold; a branch
+  POS manager can also release it from the shift page. Holding and
+  releasing need `pos.manage` at the branch; both are audited. The shift
+  stays fixed in the database apart from closing and the hold.
+- **Proposals** (HOLD_TILL): one per open shift not already held, with the
+  register, branch, the day it opened and hours open; decided by whoever
+  manages that branch's POS.
+- **Acting within limits:** hold by itself a shift open at least
+  `holdAfterHours` (default 0: never alone), at most N a run (default 3),
+  after the hold time (default 1 hour). Same earned trust (ADR-151), kill
+  switch and monthly action limit as the other acting agents; if the
+  agent's person cannot manage that branch's POS, the action returns to the
+  inbox.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

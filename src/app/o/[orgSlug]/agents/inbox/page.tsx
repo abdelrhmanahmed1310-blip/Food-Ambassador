@@ -87,6 +87,7 @@ const APPROVE_LABEL = {
   SUPPLIER_SWITCH: "approveSupplierSwitch",
   WIN_BACK_CAMPAIGN: "approveWinBack",
   FOLLOW_UP: "approveFollowUp",
+  HOLD_TILL: "approveHoldTill",
 } as const;
 
 /** What the agents propose, for a person to approve or reject (ADR-140). */
@@ -214,6 +215,21 @@ export default async function AgentInboxPage({
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
+                  {p.kind === "HOLD_TILL" && p.entityId ? (
+                    <p>
+                      <Link
+                        href={`${base}/pos/shifts/${p.entityId}`}
+                        className="text-primary hover:underline"
+                      >
+                        {t("holdTillLine", {
+                          register: String((p.detail as { register?: string }).register ?? ""),
+                          branch: String((p.detail as { branch?: string }).branch ?? ""),
+                          since: String((p.detail as { openedOn?: string }).openedOn ?? ""),
+                          hours: Number((p.detail as { hoursOpen?: number }).hoursOpen ?? 0),
+                        })}
+                      </Link>
+                    </p>
+                  ) : null}
                   {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
                   {p.kind === "WIN_BACK_CAMPAIGN" ? <WinBack p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (

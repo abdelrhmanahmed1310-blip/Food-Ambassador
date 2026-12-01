@@ -1052,7 +1052,9 @@
     "COMMENTS_FULL": "This proposal has as many notes as it can take.",
     "MENTION_CANNOT_DECIDE": "Only someone else who could decide this proposal can be asked.",
     "NOTE_TEMPLATES_TOO_MANY": "At most ten quick notes.",
-    "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters."
+    "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
+    "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
+    "SHIFT_NOT_HELD": "This shift is not held."
   },
   "notFound": {
     "title": "Page not found",
@@ -3857,7 +3859,11 @@
     "scan": "Scan a barcode",
     "scanPlaceholder": "Scan or type a barcode",
     "scanAdd": "Add",
-    "scanNotFound": "No item on sale here has the barcode {code}."
+    "scanNotFound": "No item on sale here has the barcode {code}.",
+    "shiftHeld": "Held since {when}: this till takes no new orders until the shift is counted and closed.",
+    "shiftHeldHint": "Count the cash and close the shift as usual; that ends the hold.",
+    "releaseHold": "Release the hold",
+    "releasingHold": "Releasing…"
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",
@@ -8321,9 +8327,9 @@
         "ACT": "Act within limits: submit draft orders up to the amounts below"
       },
       "DAILY_CLOSE": {
-        "SUGGEST": "Report findings",
+        "SUGGEST": "Report findings and propose holding tills left open (you approve)",
         "DRAFT": "Report findings",
-        "ACT": "Report findings"
+        "ACT": "Act within limits: hold tills left open longer than the hours below"
       },
       "INVOICE_MATCHING": {
         "SUGGEST": "Propose credit requests (you approve)",
@@ -8394,7 +8400,8 @@
       "TRANSFER": "Transfer",
       "ROSTER_REVIEW": "Roster review",
       "SUPPLIER_SWITCH": "Supplier switch",
-      "WIN_BACK_CAMPAIGN": "Win-back campaign"
+      "WIN_BACK_CAMPAIGN": "Win-back campaign",
+      "HOLD_TILL": "Hold the till left open"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8795,7 +8802,10 @@
     "shareTokens": "AI tokens: {percent} %",
     "shareTokensNoLimit": "AI tokens: no limit",
     "shareActions": "Actions done alone: {percent} %",
-    "shareActionsNoLimit": "Actions done alone: no limit"
+    "shareActionsNoLimit": "Actions done alone: no limit",
+    "approveHoldTill": "Hold the till",
+    "holdTillLine": "{register} at {branch}: shift open since {since} ({hours} h)",
+    "holdAfterHours": "Hold tills open at least (hours; 0: never alone)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

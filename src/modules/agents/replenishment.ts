@@ -32,7 +32,8 @@ export interface NewProposal {
     | "TRANSFER"
     | "ROSTER_REVIEW"
     | "SUPPLIER_SWITCH"
-    | "WIN_BACK_CAMPAIGN";
+    | "WIN_BACK_CAMPAIGN"
+    | "HOLD_TILL";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

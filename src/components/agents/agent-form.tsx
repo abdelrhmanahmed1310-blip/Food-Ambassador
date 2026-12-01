@@ -66,6 +66,7 @@ export function AgentForm({
     priceAgeDays?: number;
     maxTransferValue?: string;
     maxCreditAmount?: string;
+    holdAfterHours?: number;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
     lapsedDays?: number;
@@ -142,6 +143,7 @@ export function AgentForm({
     | "priceAgeDays"
     | "maxTransferValue"
     | "maxCreditAmount"
+    | "holdAfterHours"
     | "branchOverridesTitle"
     | "branchOverridesHint"
     | "branchOff"
@@ -475,6 +477,15 @@ export function AgentForm({
                 dir="ltr"
               />
             ) : null}
+            {kind === "DAILY_CLOSE" ? (
+              <TextField
+                name="holdAfterHours"
+                label={labels.holdAfterHours}
+                defaultValue={String(defaults.holdAfterHours ?? 0)}
+                inputMode="numeric"
+                dir="ltr"
+              />
+            ) : null}
             {kind === "INVOICE_MATCHING" ? (
               <TextField
                 name="maxCreditAmount"
@@ -496,6 +507,7 @@ export function AgentForm({
             {kind === "FOOD_SAFETY" ||
             kind === "MENU_MARGIN" ||
             kind === "INVOICE_MATCHING" ||
+            kind === "DAILY_CLOSE" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

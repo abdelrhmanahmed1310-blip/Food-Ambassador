@@ -5,6 +5,7 @@ import type { ActionState } from "@/components/forms/action-state";
 import {
   addCashMovement,
   closeShift,
+  releaseShiftHold,
   createRegister,
   openShift,
   postShortfalls,
@@ -55,6 +56,20 @@ export async function closeShiftAction(
 ) {
   const state = await tenantMutation(orgSlug, previous, formData, (ctx) =>
     closeShift(ctx, shiftId, formValues(formData)),
+  );
+  if (state.ok) redirect(`/o/${orgSlug}/pos/shifts/${shiftId}`);
+  return state;
+}
+
+/** Let a held shift take orders again (ADR-201). */
+export async function releaseShiftHoldAction(
+  orgSlug: string,
+  shiftId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const state = await tenantMutation(orgSlug, previous, formData, (ctx) =>
+    releaseShiftHold(ctx, shiftId),
   );
   if (state.ok) redirect(`/o/${orgSlug}/pos/shifts/${shiftId}`);
   return state;
