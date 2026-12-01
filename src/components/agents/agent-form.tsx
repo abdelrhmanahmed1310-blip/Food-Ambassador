@@ -31,7 +31,8 @@ export function AgentForm({
     | "WASTE_EXPIRY"
     | "LABOUR_SALES"
     | "SUPPLIER_PRICES"
-    | "WIN_BACK";
+    | "WIN_BACK"
+    | "DELIVERY_PAYOUTS";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -67,6 +68,9 @@ export function AgentForm({
     maxTransferValue?: string;
     maxCreditAmount?: string;
     holdAfterHours?: number;
+    lookbackDays?: number;
+    minClaimAmount?: string;
+    agreedCommissionPercent?: number | null;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
     lapsedDays?: number;
@@ -144,6 +148,9 @@ export function AgentForm({
     | "maxTransferValue"
     | "maxCreditAmount"
     | "holdAfterHours"
+    | "lookbackDays"
+    | "minClaimAmount"
+    | "agreedCommissionPercent"
     | "branchOverridesTitle"
     | "branchOverridesHint"
     | "branchOff"
@@ -256,6 +263,36 @@ export function AgentForm({
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
               inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
+        {kind === "DELIVERY_PAYOUTS" ? (
+          <>
+            <TextField
+              name="lookbackDays"
+              label={labels.lookbackDays}
+              defaultValue={String(defaults.lookbackDays ?? 60)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="minClaimAmount"
+              label={labels.minClaimAmount}
+              defaultValue={defaults.minClaimAmount ?? "1"}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="agreedCommissionPercent"
+              label={labels.agreedCommissionPercent}
+              defaultValue={
+                defaults.agreedCommissionPercent === null ||
+                defaults.agreedCommissionPercent === undefined
+                  ? ""
+                  : String(defaults.agreedCommissionPercent)
+              }
+              inputMode="decimal"
               dir="ltr"
             />
           </>

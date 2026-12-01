@@ -98,6 +98,11 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    DELIVERY_PAYOUTS: () => ({
+      lookbackDays: v("lookbackDays") || "60",
+      minClaimAmount: v("minClaimAmount") || "1",
+      agreedCommissionPercent: v("agreedCommissionPercent"),
+    }),
     WIN_BACK: () => ({
       lapsedDays: v("lapsedDays") || "45",
       lostDays: v("lostDays") || "180",

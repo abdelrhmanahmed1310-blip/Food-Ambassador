@@ -16,6 +16,7 @@ export const AGENT_KINDS = [
   "LABOUR_SALES",
   "SUPPLIER_PRICES",
   "WIN_BACK",
+  "DELIVERY_PAYOUTS",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -45,6 +46,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   SUPPLIER_PRICES: ["SUGGEST", "ACT"],
   // Messaging guests stays a person's decision (ADR-182).
   WIN_BACK: ["SUGGEST"],
+  // Claims go to the platform through a person (ADR-205).
+  DELIVERY_PAYOUTS: ["SUGGEST"],
 };
 
 /**
@@ -335,6 +338,23 @@ export const winBackSettings = z
   .refine((s) => s.lostDays > s.lapsedDays, { error: "rangeReversed", path: ["lostDays"] });
 export type WinBackSettings = z.infer<typeof winBackSettings>;
 
+export const deliveryPayoutsSettings = z.object({
+  investigateCritical,
+  /** Payout statements imported in this many days are checked (ADR-205). */
+  lookbackDays: z.coerce.number().int().min(7).max(365).default(60),
+  /** A claim is proposed from this amount (organization currency). */
+  minClaimAmount: z
+    .string()
+    .regex(/^\d{1,9}(\.\d{1,2})?$/)
+    .default("1"),
+  /** Commission and fees above this share of gross are claimed; none: not checked. */
+  agreedCommissionPercent: z
+    .union([z.literal(""), z.null(), z.coerce.number().min(0).max(100)])
+    .transform((v) => (v === "" || v === null ? null : v))
+    .default(null),
+});
+export type DeliveryPayoutsSettings = z.infer<typeof deliveryPayoutsSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
@@ -345,6 +365,7 @@ const SETTINGS = {
   LABOUR_SALES: labourSalesSettings,
   SUPPLIER_PRICES: supplierPricesSettings,
   WIN_BACK: winBackSettings,
+  DELIVERY_PAYOUTS: deliveryPayoutsSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -356,6 +377,7 @@ type SettingsOf = {
   LABOUR_SALES: LabourSalesSettings;
   SUPPLIER_PRICES: SupplierPricesSettings;
   WIN_BACK: WinBackSettings;
+  DELIVERY_PAYOUTS: DeliveryPayoutsSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

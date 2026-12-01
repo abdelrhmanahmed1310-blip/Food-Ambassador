@@ -25,6 +25,7 @@ import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
 import { canRunLabourSales, runLabourSales } from "./labour";
 import { canRunSupplierPrices, runSupplierPrices } from "./supplier-prices";
 import { canRunWinBack, runWinBack } from "./win-back";
+import { canRunDeliveryPayouts, runDeliveryPayouts } from "./delivery-payouts";
 import { saveSegment } from "@/modules/crm/segments";
 import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
@@ -85,6 +86,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   LABOUR_SALES: canRunLabourSales,
   SUPPLIER_PRICES: canRunSupplierPrices,
   WIN_BACK: canRunWinBack,
+  DELIVERY_PAYOUTS: canRunDeliveryPayouts,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -263,6 +265,9 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever manages payments (ADR-205).
+    case "PAYOUT_CLAIM":
+      return hasPermission(grants, "payments.manage");
     // Whoever manages customers (ADR-182).
     case "WIN_BACK_CAMPAIGN":
       return hasPermission(grants, "customers.manage");
@@ -635,6 +640,8 @@ async function runKind(
     }
     case "WIN_BACK":
       return runWinBack(ctx, readSettings("WIN_BACK", settings), count);
+    case "DELIVERY_PAYOUTS":
+      return runDeliveryPayouts(ctx, readSettings("DELIVERY_PAYOUTS", settings), count);
     case "SUPPLIER_PRICES":
       return runSupplierPrices(ctx, readSettings("SUPPLIER_PRICES", settings), count);
     case "MENU_MARGIN":
@@ -1040,6 +1047,8 @@ export async function visibleProposalsInTx(
     or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
   if (hasPermission(ctx.grants, "recipes.manage"))
     or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+  // Payout claims, for those who manage payments (ADR-205).
+  if (hasPermission(ctx.grants, "payments.manage")) or.push({ kind: "PAYOUT_CLAIM" });
   // Win-back campaigns, for those who manage customers (ADR-182).
   if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
   // Supplier switches, for those who manage suppliers (ADR-181).

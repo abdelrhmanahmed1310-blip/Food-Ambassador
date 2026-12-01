@@ -232,7 +232,7 @@ const agentTools: McpTool[] = [
     name: "list_agent_runs",
     title: "Agent runs",
     description:
-      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices, customer win-back) this person may see, newest first: status, day checked, counts and how many findings.",
+      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices, customer win-back, delivery payouts) this person may see, newest first: status, day checked, counts and how many findings.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       limit: { type: "integer", minimum: 1, maximum: 100, description: "At most this many (20)." },

@@ -9270,6 +9270,8 @@ enum AgentKind {
   SUPPLIER_PRICES
   /// Finds regulars who stopped coming; proposes a win-back campaign draft (ADR-182).
   WIN_BACK
+  /// Checks delivery-platform payouts against our orders; proposes a claim (ADR-205).
+  DELIVERY_PAYOUTS
 }
 
 enum AgentAutonomy {
@@ -9400,7 +9402,7 @@ model AgentProposal {
   organizationId  String              @map("organization_id") @db.Uuid
   agentId         String              @map("agent_id") @db.Uuid
   runId           String              @map("run_id") @db.Uuid
-  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), HOLD_TILL (ADR-201) or FOLLOW_UP (ADR-149).
+  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), HOLD_TILL (ADR-201), PAYOUT_CLAIM (ADR-205) or FOLLOW_UP (ADR-149).
   kind            String
   status          AgentProposalStatus @default(OPEN)
   title           String
