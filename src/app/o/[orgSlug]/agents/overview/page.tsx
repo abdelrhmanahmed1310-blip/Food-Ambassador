@@ -179,7 +179,7 @@ export default async function AgentsOverviewPage({
                   <Td className="tabular-nums">{a.month ? n(a.month.aiTokens) : "—"}</Td>
                   {manager ? <Td className="tabular-nums">{n(a.agentDays ?? 0)}</Td> : null}
                   {manager && o.usage ? (
-                    <Td className="text-xs tabular-nums" data-testid={`share-${a.kind}`}>
+                    <Td className="text-xs tabular-nums">
                       {(() => {
                         // This agent's part of the month's limits (ADR-200).
                         const tokens = a.month?.aiTokens ?? 0;
@@ -190,7 +190,7 @@ export default async function AgentsOverviewPage({
                           acted,
                         );
                         return (
-                          <>
+                          <div data-testid={`share-${a.kind}`}>
                             <div>
                               {tk === null
                                 ? t("shareTokensNoLimit")
@@ -201,7 +201,7 @@ export default async function AgentsOverviewPage({
                                 ? t("shareActionsNoLimit")
                                 : t("shareActions", { percent: ac })}
                             </div>
-                          </>
+                          </div>
                         );
                       })()}
                     </Td>
