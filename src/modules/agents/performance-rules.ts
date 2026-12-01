@@ -100,15 +100,21 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
     } as unknown as AgentSummary["totals"],
   );
   const decided = totals.approved + totals.rejected;
-  const approvalPercent = decided === 0 ? null : Math.round((totals.approved / decided) * 100);
+  const approval = approvalPercent(totals.approved, totals.rejected);
   const last = months.at(-1);
   const readiness =
-    decided < READINESS_MIN_DECISIONS || approvalPercent === null
+    decided < READINESS_MIN_DECISIONS || approval === null
       ? "TOO_FEW"
-      : approvalPercent >= READINESS_APPROVAL_PERCENT && (last?.rejected ?? 0) === 0
+      : approval >= READINESS_APPROVAL_PERCENT && (last?.rejected ?? 0) === 0
         ? "READY"
         : "MIXED";
-  return { kind, months, totals, approvalPercent, readiness };
+  return { kind, months, totals, approvalPercent: approval, readiness };
+}
+
+/** Approved ÷ (approved + rejected) by people, whole percent; null when nothing was decided. */
+export function approvalPercent(approved: number, rejected: number): number | null {
+  const decided = approved + rejected;
+  return decided === 0 ? null : Math.round((approved / decided) * 100);
 }
 
 /**

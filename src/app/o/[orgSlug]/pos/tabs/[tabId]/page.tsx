@@ -50,7 +50,7 @@ export default async function CheckPage({ params }: PageProps<"/o/[orgSlug]/pos/
             await sellableMenu(ctx, tab.branchId, businessDate(tab.branch.timeZone ?? ctx.timeZone))
           ).find((c) => c.channel === tab.channel)?.items ?? []
         )
-          // On sale now (ADR-164); the page refreshes itself, so hours open and close here.
+          // On sale now (ADR-204); the page refreshes itself, so hours open and close here.
           .filter((i) =>
             onSaleAt(i.category.sellingHours, clockIn(tab.branch.timeZone ?? ctx.timeZone)),
           )

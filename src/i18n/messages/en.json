@@ -282,7 +282,10 @@
     "agentsSettings": "Agents",
     "usage": "Usage & limits",
     "agentsWeek": "Weekly",
-    "agentsPerformance": "Performance"
+    "agentsPerformance": "Performance",
+    "agentsOverview": "Overview",
+    "agentsActivity": "Activity",
+    "agentsAsk": "Ask"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -1043,6 +1046,15 @@
     "PROPOSAL_NOT_PAUSING": "This rejection does not stop the agent proposing it.",
     "PROPOSAL_NO_LINES": "Only order suggestions have lines to drop.",
     "PROPOSAL_LAST_LINE": "This is the only line; reject the suggestion instead.",
+    "AGENT_ONCE_A_DAY": "This agent runs once a day; more hours are for replenishment, food safety and waste & expiry.",
+    "AGENT_TOO_MANY_RUNS": "At most three more hours a day.",
+    "COMMENT_EMPTY": "Nothing is left once e-mail addresses and phone numbers are removed.",
+    "COMMENTS_FULL": "This proposal has as many notes as it can take.",
+    "MENTION_CANNOT_DECIDE": "Only someone else who could decide this proposal can be asked.",
+    "NOTE_TEMPLATES_TOO_MANY": "At most ten quick notes.",
+    "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
+    "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
+    "SHIFT_NOT_HELD": "This shift is not held.",
     "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
   },
   "notFound": {
@@ -3852,6 +3864,17 @@
     "scanPlaceholder": "Scan or type a barcode",
     "scanAdd": "Add",
     "scanNotFound": "No item on sale here has the barcode {code}.",
+    "shiftHeld": "Held since {when}: this till takes no new orders until the shift is counted and closed.",
+    "shiftHeldHint": "Count the cash and close the shift as usual; that ends the hold.",
+    "releaseHold": "Release the hold",
+    "releasingHold": "Releasing…",
+    "tillHeld": "This till is held: it takes no new orders until the shift is counted and closed.",
+    "tillHeldAction": "Count the cash and close the shift",
+    "holdTitle": "Hold this till",
+    "holdTill": "Hold the till",
+    "holdingTill": "Holding…",
+    "holdReason": "Why",
+    "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released.",
     "itemOutsideHours": "{item} is sold only between {from} and {to}."
   },
   "zatca": {
@@ -4752,7 +4775,13 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
-      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents; {waiting} waiting for you"
+      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}",
+      "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
+      "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
+      "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
+      "STATEMENT_CREDIT": "Credit note {number} of {amount} {currency} on the {month} statement; still due {balance} {currency}",
+      "AGENT_HEALTH": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} other {The win-back agent}}: {issue, select, FAILING {its last two runs failed} NO_ACCESS {the person it runs as can no longer do its work — switch it on again as someone who can} other {it did not run when scheduled}}",
+      "AGENT_NOTE_MENTION": "A teammate asked you to look at an agent proposal: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4772,7 +4801,13 @@
       "AGENT_ACTIONS": "Actions agents carry out within their limits",
       "USAGE_LIMIT_NEAR": "Usage near a limit",
       "USAGE_LIMIT_REACHED": "Usage limit reached",
-      "AGENT_WEEKLY_DIGEST": "Weekly agent summary"
+      "AGENT_WEEKLY_DIGEST": "Weekly agent summary",
+      "STATEMENT_ISSUED": "Statements issued",
+      "STATEMENT_PAYMENT": "Payments on statements",
+      "STATEMENT_OVERDUE": "Overdue statements",
+      "STATEMENT_CREDIT": "Credit notes on statements",
+      "AGENT_HEALTH": "Agents failing or not running",
+      "AGENT_NOTE_MENTION": "Asked to look at an agent proposal"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -4884,7 +4919,15 @@
     "returnFrom": "Returned from",
     "returnReason": "Reason",
     "expectedCredit": "Credit expected (excl. VAT)",
-    "returnNoteText": "Please issue a credit note for the goods above, quoting this return number."
+    "returnNoteText": "Please issue a credit note for the goods above, quoting this return number.",
+    "period": "Period",
+    "plan": "Plan",
+    "againstInvoice": "Against invoice",
+    "reason": "Reason",
+    "creditNote": "Credit note",
+    "billingInvoiceNote": "Usage of Food Ambassador for the period, as metered; prices as in the plan.",
+    "creditNotesOnInvoice": "Credit notes on this invoice: {numbers}",
+    "creditNoteNote": "Reduces what is due on invoice {number}."
   },
   "api": {
     "title": "API keys",
@@ -6673,7 +6716,9 @@
     "consultantLabel": "Food consultant",
     "tryAsking": "Try asking",
     "consultantGovernance": "The food consultant runs on Claude (Anthropic) with the key in the assistant settings. It reads only the recipes, costs, allergens and nutrition you may see, sends no guest or staff details, and is a guide, not a replacement for your food-safety plan, local regulations or a qualified professional. Your conversations are kept 90 days and only you can read them.",
-    "consultantQuestionHint": "Ask in Arabic or English. Do not include guests' or staff members' personal details: e-mail addresses and phone numbers are removed."
+    "consultantQuestionHint": "Ask in Arabic or English. Do not include guests' or staff members' personal details: e-mail addresses and phone numbers are removed.",
+    "agentsLabel": "Agents",
+    "agentsGovernance": "Answers are worked out by Claude (Anthropic) from the agents' records only — runs, findings, proposals and decisions you may see, with people shown as 'you' or 'a person'. It cannot approve, stop or change anything. Conversations are private to you and deleted after 90 days without use."
   },
   "payroll": {
     "title": "Payroll",
@@ -8268,6 +8313,22 @@
       "MENU_MARGIN": {
         "name": "Menu & margin agent",
         "does": "Each day it reads the food cost report and, for every dish above its food cost target, proposes the price that brings it back to the target. Dishes with incomplete costs are reported, never priced. Till prices on menu items are not changed."
+      },
+      "WASTE_EXPIRY": {
+        "name": "Waste & expiry agent",
+        "does": "Each day it checks lots that expire soon against what each warehouse uses, reports what will likely be left unused and its value, and proposes sending it to a warehouse that uses the product. It also reports products written off well above their weekly average."
+      },
+      "LABOUR_SALES": {
+        "name": "Labour vs sales agent",
+        "does": "Each day it compares last week's labour cost with net sales against your target, and staffing hour by hour with sales per labour hour against your range, and proposes reviewing next week's roster where hours look over- or under-staffed. It changes no shift; targets are yours to enter."
+      },
+      "SUPPLIER_PRICES": {
+        "name": "Supplier prices agent",
+        "does": "Each day it checks prices on goods received against each supplier's 90-day average and reports rises, and proposes making a cheaper approved supplier of the same product preferred. Prices are compared per base unit and in one currency only; a buyer decides."
+      },
+      "WIN_BACK": {
+        "name": "Customer win-back agent",
+        "does": "Each day it finds regular guests who have stopped coming, how many agreed to receive offers and what they spent, and proposes a win-back campaign with the message you set. Approving makes a segment and a draft campaign; launching stays yours and waits for a messaging provider."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8278,13 +8339,13 @@
         "ACT": "Act within limits: submit draft orders up to the amounts below"
       },
       "DAILY_CLOSE": {
-        "SUGGEST": "Report findings",
+        "SUGGEST": "Report findings and propose holding tills left open (you approve)",
         "DRAFT": "Report findings",
-        "ACT": "Report findings"
+        "ACT": "Act within limits: hold tills left open longer than the hours below"
       },
       "INVOICE_MATCHING": {
         "SUGGEST": "Propose credit requests (you approve)",
-        "ACT": "Propose credit requests (you approve)"
+        "ACT": "Act within limits: accept invoices with a credit request up to the amount below"
       },
       "FOOD_SAFETY": {
         "SUGGEST": "Propose non-conformances (you approve)",
@@ -8293,6 +8354,20 @@
       "MENU_MARGIN": {
         "SUGGEST": "Propose new prices (you approve)",
         "ACT": "Act within limits: set new prices up to the rise below"
+      },
+      "WASTE_EXPIRY": {
+        "SUGGEST": "Propose transfers (you approve; a draft shipment is made)",
+        "ACT": "Act within limits: make draft shipments for transfers up to the value below"
+      },
+      "LABOUR_SALES": {
+        "SUGGEST": "Propose roster reviews (a manager takes them on)"
+      },
+      "SUPPLIER_PRICES": {
+        "SUGGEST": "Propose cheaper suppliers (a buyer approves)",
+        "ACT": "Act within limits: switch the preferred supplier when the saving reaches the percent below"
+      },
+      "WIN_BACK": {
+        "SUGGEST": "Propose win-back campaigns (you approve; a draft is made)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8332,7 +8407,13 @@
       "CREDIT_REQUEST": "Credit request",
       "RAISE_NC": "Non-conformance",
       "PRICE_CHANGE": "New price",
-      "FOLLOW_UP": "Follow-up"
+      "RECIPE_CHANGE": "Ingredient swap",
+      "FOLLOW_UP": "Follow-up",
+      "TRANSFER": "Transfer",
+      "ROSTER_REVIEW": "Roster review",
+      "SUPPLIER_SWITCH": "Supplier switch",
+      "WIN_BACK_CAMPAIGN": "Win-back campaign",
+      "HOLD_TILL": "Hold the till left open"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8405,8 +8486,19 @@
       "COST_INCOMPLETE": "{count, plural, one {# dish has} other {# dishes have}} an incomplete cost and cannot be checked: {dishes}.",
       "NO_DISH_PRICE": "{count, plural, one {# dish has} other {# dishes have}} no selling price: {dishes}.",
       "NO_TARGET": "{count, plural, one {# dish has} other {# dishes have}} no food cost target; set one for the organization or the dish.",
+      "SUBSTITUTE_ALLERGENS_DIFFER": "{count, plural, one {# cheaper product of the same food was} other {# cheaper products of the same food were}} not proposed because the allergen statements differ.",
       "PAUSED_BY_REJECTIONS": "{count, plural, one {# proposal was held back} other {# proposals were held back}}: people rejected the same item twice in 30 days as not needed or already done.",
-      "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done."
+      "PAUSED_LINES": "{count, plural, one {# product was left out} other {# products were left out}}: people dropped the same product twice in 30 days as not needed or already done.",
+      "AT_RISK_EXPIRY": "{warehouse}: {sku} lot {lot} expires on {date} ({days} days); about {quantity} will likely be left unused ({value} {currency}).",
+      "WASTE_ABOVE_NORMAL": "{warehouse}: {sku} written off for {value} {currency} in the last 7 days, against a weekly average of {average}.",
+      "LABOUR_SHARE_HIGH": "{branch}: labour was {share}% of sales in the week from {week} ({cost} of {sales} {currency}), above the {target}% target.",
+      "STAFFING_OVER": "{branch}: {day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} would do.",
+      "STAFFING_UNDER": "{branch}: {day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00 had {staff} people on average for {sales} {currency} an hour — about {suggested} are needed.",
+      "LABOUR_TARGETS_MISSING": "No labour cost target or sales-per-labour-hour range is set; enter them in the agent's settings.",
+      "SUPPLIER_PRICE_RISE": "{supplier} charged {latest} {currency} per {unit} of {sku} (receipt {receipt}), {percent}% above its 90-day average of {average}.",
+      "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}.",
+      "LAPSED_REGULARS": "{count, plural, one {# regular has} other {# regulars have}} not been back for {lapsedDays}–{lostDays} days ({minOrders}+ orders in the year); {reachable} agreed to offers; they spent {spend} {currency}.",
+      "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8426,6 +8518,12 @@
     "approveCredit": "Accept the invoice and request the credit",
     "approveNc": "Raise the non-conformance",
     "approvePrice": "{days, plural, =0 {Set the new price from today} one {Set the new price from tomorrow} other {Set the new price in # days}}",
+    "approveRecipe": "Make a draft recipe with this swap",
+    "swapFromTo": "{from} → {to}",
+    "swapSameFood": "Same library food and the same allergen statements. The draft is checked and activated on the recipe page.",
+    "swapDraftMade": "Draft recipe made — check and activate it",
+    "proposeRecipeChanges": "Propose cheaper ingredients",
+    "proposeRecipeChangesHint": "For dishes above their target, also propose swapping an ingredient for a cheaper product of the same library food with the same allergen statements. Approving makes a draft recipe; the agent never changes a recipe itself.",
     "creditInvoice": "Invoice {number} (supplier ref. {reference})",
     "creditTotal": "credit to request: {total} {currency} before VAT",
     "creditReasons": {
@@ -8545,7 +8643,181 @@
     "weekNoRuns": "No runs this week.",
     "weekProposals": "Proposals made",
     "weekNoProposals": "No proposals this week.",
-    "weekRunCounts": "{findings, plural, one {# finding} other {# findings}}, {proposals, plural, one {# proposal} other {# proposals}}"
+    "weekRunCounts": "{findings, plural, one {# finding} other {# findings}}, {proposals, plural, one {# proposal} other {# proposals}}",
+    "performanceCsv": "Download (CSV)",
+    "performanceXlsx": "Download (Excel)",
+    "supplierLimitsTitle": "Limits per supplier",
+    "supplierLimitsHint": "A per-order amount for a supplier, in place of the one above. Empty uses the one above; 0 means that supplier's orders always wait for a person. The daily amount still applies.",
+    "reasonTrend": "Reasons month by month",
+    "weekStart": "Agents' week starts on",
+    "weekStartHint": "The weekly agent summary goes out on this day for the week just ended, and the Weekly page uses the same weeks.",
+    "warehouseLimitsTitle": "Limits per warehouse",
+    "warehouseLimitsHint": "A per-order cap for a warehouse's orders, on top of the amount above or the supplier's: an order must be within both. Empty for none; 0 means that warehouse's orders always wait for a person.",
+    "decisionsChart": "Decisions by month",
+    "limitSuggestionTitle": "Suggested limit",
+    "limitSuggestion": {
+      "maxOrderAmount": "Per-order amount: {suggested} (now {current})",
+      "maxIncreasePercent": "Price rise up to {suggested} % (now {current} %)"
+    },
+    "limitSuggestionBasis": "From {approved} approvals in the last {days} days: the highest approved was {highest}; the lowest rejected as the wrong amount was {rejected}. The suggestion is the highest approved below that rejection. Nothing changes unless you use it.",
+    "limitSuggestionApply": "Use this limit",
+    "limitSuggestionApplied": "Limit set to {value}.",
+    "approveTransfer": "Make a draft shipment",
+    "transferLine": "{quantity} {unit} of lot {lot}, expiring {date}; {surplus} likely unused here ({value} {currency})",
+    "transferDraftMade": "Draft shipment {number} made — dispatch it",
+    "horizonDays": "Check lots expiring within (days)",
+    "usageDays": "Average usage over (days)",
+    "wasteIncreasePercent": "Waste above weekly average by (%)",
+    "minWasteValue": "Report waste from (value)",
+    "stockWarehousesHint": "None ticked: every warehouse the agent's person may see stock values for.",
+    "approveRosterReview": "I'll review next week's roster",
+    "rosterReviewTitle": "{branch}: roster for the week from {week}",
+    "rosterBand": "{day, select, 1 {Mon.} 2 {Tue.} 3 {Wed.} 4 {Thu.} 5 {Fri.} 6 {Sat.} other {Sun.}} {from}:00–{to}:00: {direction, select, OVER {over-staffed} other {under-staffed}} — {staff} on average, about {suggested} for {sales} {currency} an hour",
+    "rosterReviewNote": "From clock-ins and sales over {weeks, plural, one {the last week} other {the last # weeks}}. Taking it on changes no shift; adjust the roster yourself.",
+    "labourTargetPercent": "Labour cost target (% of net sales)",
+    "minSalesPerLabourHour": "Sales per labour hour, at least",
+    "maxSalesPerLabourHour": "Sales per labour hour, at most",
+    "labourWeeks": "Weeks of clock-ins and sales to look at",
+    "labourTargetsHint": "Nothing is preset: empty targets are not checked. Hours are judged on clock-ins; labour cost is straight time at monthly pay, as on the roster.",
+    "overviewTitle": "Agents overview",
+    "overviewIntro": "Every agent you may see: whether it is on, its last run, what waits for you and this month's record.",
+    "tileWaiting": "Waiting for you",
+    "tileScheduled": "Scheduled by agents",
+    "tileActions": "Agent actions",
+    "tileActionsPaused": "Paused",
+    "tileActionsOn": "On",
+    "tileAiTokens": "AI tokens this month",
+    "tileAgentActions": "Agent actions this month",
+    "tileAgentDays": "Agent-days this month",
+    "ofLimit": "{used} of {limit}",
+    "overviewAgents": "Agents",
+    "overviewStatus": "Status",
+    "overviewLastRun": "Last run",
+    "overviewWaiting": "Waiting for you",
+    "overviewMonth": "This month",
+    "overviewAgentDays": "Agent-days",
+    "overviewMonthLine": "{runs, plural, one {# run} other {# runs}} ({failed} failed) · {approved} approved · {rejected} rejected · {acted} done by the agent",
+    "overviewNoRun": "Not run yet",
+    "overviewRuns": "Runs",
+    "overviewInbox": "Inbox",
+    "overviewSettings": "Settings",
+    "approveSupplierSwitch": "Make it the preferred supplier",
+    "supplierSwitchLine": "{from} at {fromPrice} → {to} at {toPrice} {currency} per {unit} ({saving}% less)",
+    "supplierSwitchNote": "From each supplier's last price, per base unit. Approving makes it preferred, so reorder plans order from it; open orders are not changed.",
+    "priceRisePercent": "Report a price rise above (%)",
+    "switchSavingPercent": "Propose a supplier cheaper by at least (%)",
+    "priceAgeDays": "Compare prices no older than (days)",
+    "approveWinBack": "Make the segment and a draft campaign",
+    "winBackLine": "{count, plural, one {# regular} other {# regulars}} ({minOrders}+ orders a year) not back for {lapsedDays}–{lostDays} days; {reachable} agreed to offers",
+    "winBackSpend": "They spent {spend} {currency} in the last year · {channel}",
+    "winBackNote": "Approving makes a segment with these conditions and a draft campaign with this message. You review and launch it; sending waits for a messaging provider.",
+    "winBackDraftMade": "Draft campaign made — review it",
+    "lapsedDays": "Lapsed after (days without a visit)",
+    "lostDays": "Lost after (days)",
+    "minOrders": "A regular has at least (orders a year)",
+    "channel": "Channel",
+    "winBackMessage": "Win-back message ('{name}' for the guest's first name)",
+    "winBackSubject": "E-mail subject",
+    "winBackHint": "The agent never writes the message: without one it only reports. Messages go only to guests who agreed to receive offers.",
+    "health": {
+      "FAILING": "Last two runs failed",
+      "NO_ACCESS": "Its person lost the access it needs",
+      "NOT_RUNNING": "Did not run when scheduled"
+    },
+    "fromOutsideAgent": "Suggested by an outside agent: {source}",
+    "previewTitle": "Preview: {agent}",
+    "previewIntro": "What the agent would find and propose now with its saved settings, as you. Nothing is saved, proposed or sent.",
+    "previewBack": "Back to the agents",
+    "previewRefused": "You cannot preview this agent: you would need the access its work needs yourself.",
+    "previewProposals": "It would propose",
+    "previewNoProposals": "Nothing to propose.",
+    "previewNote": "A real run also leaves out what people paused or approved recently, and keeps one open proposal per record.",
+    "previewLink": "Preview with the saved settings",
+    "maxTransferValue": "Transfers worth up to (0: never alone)",
+    "maxCreditAmount": "Credit requests up to (0: never alone)",
+    "actSavingPercent": "Switch alone from a saving of (%)",
+    "activityTitle": "Agent activity",
+    "activityIntro": "Everything the agents did and what people did with it, newest first: runs, proposals, actions taken alone, stops and decisions.",
+    "activityAll": "All",
+    "activityAllAgents": "All agents",
+    "activityBranch": "Branch",
+    "activityEvent": "Event",
+    "activityFrom": "From",
+    "activityTo": "To",
+    "activityApply": "Apply",
+    "activityWhen": "When",
+    "activityWhat": "What",
+    "activityBy": "By",
+    "activityTheAgent": "The agent",
+    "activityNone": "No agent activity in these days.",
+    "activityTruncated": "Only the latest 500 events are shown. Narrow the days or filters to see the rest.",
+    "activityBranchNote": "For one branch: its proposals and decisions. Runs and settings belong to no branch and are left out.",
+    "activityRunDetail": "Findings: {findings} ({critical} critical) · proposals: {proposals}",
+    "activityDue": "Carried out at {due} unless stopped",
+    "activityReturned": "Returned to the inbox: {count}",
+    "activityOn": "Switched on",
+    "activityOff": "Switched off",
+    "autonomyName": {
+      "SUGGEST": "Proposes",
+      "DRAFT": "Prepares drafts",
+      "ACT": "Acts within limits"
+    },
+    "activityTypes": {
+      "RUN": "Ran",
+      "RUN_FAILED": "Run failed",
+      "PROPOSED": "Proposed",
+      "SCHEDULED": "Scheduled to act",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "ACTED": "Done by the agent",
+      "STOPPED": "Stopped",
+      "SETTINGS_CHANGED": "Settings changed",
+      "TRUST_RAISED": "Allowed to act",
+      "TRUST_LOWERED": "Back to proposing",
+      "ACTIONS_PAUSED": "All actions paused",
+      "ACTIONS_RESUMED": "Actions resumed",
+      "COMMENTED": "Note left"
+    },
+    "askTitle": "Ask your agents",
+    "askHint": "Ask in English or Arabic what the agents found, proposed and did, and what needs you now. Claude answers from the agents' records.",
+    "askIntro": "Answers come only from the agents' runs, proposals, activity and performance that you may see. Nothing is approved, run or changed from here.",
+    "askExample1": "What did the agents do this week?",
+    "askExample2": "Which proposals are waiting for me, and which will the agents carry out by themselves?",
+    "askExample3": "Why were the replenishment agent's proposals rejected last month?",
+    "askExample4": "Is any agent failing or not running?",
+    "branchOverridesTitle": "Branch exceptions",
+    "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above.",
+    "branchOff": "Off for this branch",
+    "extraRunHours": "Also run at (at most three more hours)",
+    "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged.",
+    "commentLabel": "Note for the team",
+    "commentAdd": "Add note",
+    "commentAdded": "Note added.",
+    "weekNow": "Right now",
+    "weekNowWaiting": "Waiting for you: {count}",
+    "weekNowScheduled": "To be done by agents: {count}",
+    "weekNowProblems": "Agents with problems: {count}",
+    "weekNowWaitedHours": "waiting {hours} h",
+    "weekNowLastNote": "Latest note: {note}",
+    "weekNowAt": "at {when}",
+    "commentMention": "Ask to look",
+    "commentMentionNobody": "Nobody",
+    "commentAsked": "asked {name}",
+    "noteTemplates": "Quick notes on proposals",
+    "noteTemplatesHint": "One per line, at most 10 of up to 80 characters. Leave empty to use the built-in ones shown.",
+    "noteDefault1": "Checking with the supplier",
+    "noteDefault2": "Done by hand",
+    "noteDefault3": "Waiting for the delivery",
+    "quickNote": "Quick note",
+    "quickNoteNone": "Write my own",
+    "overviewShare": "Share of this month's limits",
+    "shareTokens": "AI tokens: {percent} %",
+    "shareTokensNoLimit": "AI tokens: no limit",
+    "shareActions": "Actions done alone: {percent} %",
+    "shareActionsNoLimit": "Actions done alone: no limit",
+    "approveHoldTill": "Hold the till",
+    "holdTillLine": "{register} at {branch}: shift open since {since} ({hours} h)",
+    "holdAfterHours": "Hold tills open at least (hours; 0: never alone)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
@@ -8596,7 +8868,8 @@
       "agent_approvals": "Agent proposals approved by people",
       "ai_input_tokens": "AI input tokens",
       "ai_output_tokens": "AI output tokens",
-      "mcp_calls": "MCP tool calls"
+      "mcp_calls": "MCP tool calls",
+      "agent_days_on": "Agent-days switched on"
     },
     "noPrices": "Quantities only: prices and plans are agreed outside the app. Days follow the organization's time zone.",
     "planTitle": "Plan and statements",
@@ -8609,7 +8882,35 @@
     "statementStatuses": {
       "DRAFT": "Draft",
       "ISSUED": "Issued"
-    }
+    },
+    "subtotal": "Before tax",
+    "tax": "Tax",
+    "paid": "Paid",
+    "balance": "Still due",
+    "dueOn": "Due on",
+    "payment": "Payment",
+    "overdue": "Overdue",
+    "payStatus": {
+      "PAID": "Paid",
+      "PART_PAID": "Part paid",
+      "UNPAID": "Unpaid",
+      "CREDITED": "Credited"
+    },
+    "paymentsTitle": "Payments received",
+    "paymentLine": "{date} · {amount} {currency} · {method}",
+    "methods": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CARD": "Card",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "voided": "voided: {reason}",
+    "credited": "Credited",
+    "creditNotesTitle": "Credit notes",
+    "creditTax": "of which tax {tax}",
+    "invoice": "Invoice",
+    "invoicePdf": "PDF",
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -8652,7 +8953,6 @@
       "ISSUED": "Issued"
     },
     "issue": "Issue",
-    "issueConfirm": "Issue this statement? It cannot be changed afterwards.",
     "issuedBy": "Issued by {who} on {when}",
     "lines": "Statement lines",
     "item": "Item",
@@ -8667,7 +8967,58 @@
       "agent_approvals": "Agent proposals approved by people",
       "ai_input_tokens": "AI input tokens",
       "ai_output_tokens": "AI output tokens",
-      "mcp_calls": "MCP tool calls"
-    }
+      "mcp_calls": "MCP tool calls",
+      "agent_days_on": "Agent-days switched on"
+    },
+    "issueHint": "Once issued, a statement cannot be changed. The due date is optional.",
+    "issued": "Statement issued.",
+    "tax": "Tax on statements",
+    "taxLabel": "Tax label (as on the statement)",
+    "taxPercent": "Tax %",
+    "saveTax": "Save tax",
+    "taxSaved": "Tax saved. Drafts follow it when refreshed.",
+    "dueOn": "Due on",
+    "subtotalLine": "Subtotal {amount} {currency}",
+    "noTax": "no tax",
+    "totalLine": "Total {amount} {currency}",
+    "paidLine": "Paid {paid}, credited {credited}, still due {balance} {currency}",
+    "dueLine": "due {date}",
+    "overdue": "Overdue",
+    "payStatus": {
+      "PAID": "Paid",
+      "PART_PAID": "Part paid",
+      "UNPAID": "Unpaid",
+      "CREDITED": "Credited"
+    },
+    "methods": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CARD": "Card",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "recordPayment": "Record payment",
+    "paymentRecorded": "Payment recorded.",
+    "paidOn": "Paid on",
+    "method": "Method",
+    "reference": "Reference",
+    "voidPayment": "Void",
+    "voidReason": "Why void it",
+    "paymentVoided": "Payment voided.",
+    "voidedBecause": "Voided: {reason}",
+    "giveCredit": "Give credit note",
+    "creditAmount": "Credit (tax included)",
+    "creditReason": "Reason",
+    "creditGiven": "Credit note {number} given.",
+    "sellerTitle": "Seller details on invoices",
+    "sellerHint": "The platform's own details, printed on every invoice and credit note. Needed before issuing; issued invoices keep the details they were issued with.",
+    "legalName": "Legal name",
+    "address": "Address (one line each)",
+    "vatNumber": "VAT number",
+    "crNumber": "CR number",
+    "saveSeller": "Save seller details",
+    "sellerSaved": "Seller details saved.",
+    "sellerMissing": "Enter the seller details before issuing statements.",
+    "invoicePdf": "Invoice (PDF)",
+    "creditNotePdf": "PDF"
   }
 }

@@ -12,6 +12,10 @@ export const AGENT_KINDS = [
   "INVOICE_MATCHING",
   "FOOD_SAFETY",
   "MENU_MARGIN",
+  "WASTE_EXPIRY",
+  "LABOUR_SALES",
+  "SUPPLIER_PRICES",
+  "WIN_BACK",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -27,10 +31,20 @@ export type AutonomyCode = (typeof AGENT_AUTONOMY)[number];
  */
 export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = {
   REPLENISHMENT: ["SUGGEST", "DRAFT", "ACT"],
-  DAILY_CLOSE: ["SUGGEST"],
-  INVOICE_MATCHING: ["SUGGEST"],
+  // Holding a till left open may be earned (ADR-201); closing it needs a person's count.
+  DAILY_CLOSE: ["SUGGEST", "ACT"],
+  // Small credit requests within an amount may be earned (ADR-142, ADR-187).
+  INVOICE_MATCHING: ["SUGGEST", "ACT"],
   FOOD_SAFETY: ["SUGGEST", "ACT"],
   MENU_MARGIN: ["SUGGEST", "ACT"],
+  // Small transfers within an amount may be earned (ADR-177, ADR-186).
+  WASTE_EXPIRY: ["SUGGEST", "ACT"],
+  // Who works when is a manager's decision (ADR-178).
+  LABOUR_SALES: ["SUGGEST"],
+  // A clearly cheaper preferred supplier may be earned (ADR-181, ADR-186).
+  SUPPLIER_PRICES: ["SUGGEST", "ACT"],
+  // Messaging guests stays a person's decision (ADR-182).
+  WIN_BACK: ["SUGGEST"],
 };
 
 /**
@@ -72,6 +86,27 @@ const investigateCritical = z
   .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
   .default(false);
 
+/** A branch's own settings for an agent that works branch by branch (ADR-190). */
+const branchOverride = <T extends z.ZodRawShape>(fields: T) =>
+  z
+    .array(
+      z.object({
+        branchId: uuid,
+        /** Off for this branch: the agent does not look at it. */
+        off: z
+          .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
+          .default(false),
+        ...fields,
+      }),
+    )
+    .max(200)
+    .refine(
+      (l) =>
+        new Set(l.map((x) => (x as unknown as { branchId: string }).branchId)).size === l.length,
+      { error: "duplicate" },
+    )
+    .default([]);
+
 export const replenishmentSettings = z.object({
   investigateCritical,
   /** Empty: every warehouse with reorder rules the agent may order for. */
@@ -81,6 +116,39 @@ export const replenishmentSettings = z.object({
   maxOrderAmount: limitAmount,
   /** …and at most this much a day in all. */
   maxDailyAmount: limitAmount,
+  /**
+   * Per supplier, a per-order amount in place of maxOrderAmount (ADR-171);
+   * 0 means that supplier's orders always wait for a person.
+   */
+  supplierLimits: z
+    .array(
+      z.object({
+        supplierId: uuid,
+        maxOrderAmount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
+      }),
+    )
+    .max(100)
+    .refine((l) => new Set(l.map((x) => x.supplierId)).size === l.length, {
+      error: "duplicate",
+    })
+    .default([]),
+  /**
+   * Per warehouse, a per-order cap on top of the supplier's or general amount
+   * (ADR-174): an order must be within both; 0 means that warehouse's orders
+   * always wait for a person.
+   */
+  warehouseLimits: z
+    .array(
+      z.object({
+        warehouseId: uuid,
+        maxOrderAmount: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/),
+      }),
+    )
+    .max(200)
+    .refine((l) => new Set(l.map((x) => x.warehouseId)).size === l.length, {
+      error: "duplicate",
+    })
+    .default([]),
   holdHours: holdHours.default(4),
 });
 export type ReplenishmentSettings = z.infer<typeof replenishmentSettings>;
@@ -99,6 +167,20 @@ export const dailyCloseSettings = z.object({
   voidAlertPercent: percent.default(5),
   /** A drop against the same weekday last week above this share is a warning. */
   salesDropPercent: percent.default(30),
+  /** Act within limits (ADR-201): hold a till whose shift is open at least this many hours (0: never alone)… */
+  holdAfterHours: z.coerce.number().int().min(0).max(720).default(0),
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(1),
+  /** Branches that are off or use their own thresholds (ADR-190). */
+  branchOverrides: branchOverride({
+    cashTolerance: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+    voidAlertPercent: percent.optional(),
+    salesDropPercent: percent.optional(),
+  }),
 });
 export type DailyCloseSettings = z.infer<typeof dailyCloseSettings>;
 
@@ -113,6 +195,11 @@ export const invoiceMatchingSettings = z.object({
   minCreditAmount: money,
   /** Received goods not invoiced after this many days are reported. */
   uninvoicedAfterDays: z.coerce.number().int().min(1).max(365).default(14),
+  /** Act within limits (ADR-187): accept with a credit request up to this (organization currency; 0: never alone)… */
+  maxCreditAmount: limitAmount,
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(24),
 });
 export type InvoiceMatchingSettings = z.infer<typeof invoiceMatchingSettings>;
 
@@ -124,6 +211,11 @@ export const foodSafetySettings = z.object({
   complianceBelowPercent: percent.default(80),
   /** Stock expiring within this many days is reported. */
   expiringWithinDays: z.coerce.number().int().min(0).max(30).default(2),
+  /** Branches that are off or use their own thresholds (ADR-190). */
+  branchOverrides: branchOverride({
+    complianceBelowPercent: percent.optional(),
+    expiringWithinDays: z.coerce.number().int().min(0).max(30).optional(),
+  }),
   /** Act within limits (ADR-145): raise at most this many non-conformances a run. */
   maxActionsPerRun: perRun.default(3),
   holdHours: holdHours.default(4),
@@ -132,6 +224,17 @@ export type FoodSafetySettings = z.infer<typeof foodSafetySettings>;
 
 export const menuMarginSettings = z.object({
   investigateCritical,
+  /**
+   * Also propose swapping an ingredient for a cheaper product of the same
+   * library food with the same allergen statements (ADR-165). On unless
+   * switched off.
+   */
+  proposeRecipeChanges: z
+    .preprocess(
+      (v) => (v === undefined ? true : v === true || v === "on" || v === "true"),
+      z.boolean(),
+    )
+    .default(true),
   /** An approved price starts this many days after approval. */
   effectiveInDays: z.coerce.number().int().min(0).max(30).default(1),
   /** Act within limits (ADR-145): a price rise up to this percent… */
@@ -142,12 +245,106 @@ export const menuMarginSettings = z.object({
 });
 export type MenuMarginSettings = z.infer<typeof menuMarginSettings>;
 
+export const wasteExpirySettings = z.object({
+  investigateCritical,
+  /** Empty: every warehouse the agent's person may see stock values for (ADR-177). */
+  warehouseIds: z.array(uuid).max(200).default([]),
+  /** Lots expiring within this many days are checked against usage. */
+  horizonDays: z.coerce.number().int().min(1).max(30).default(7),
+  /** Average daily usage is taken over this many days. */
+  usageDays: z.coerce.number().int().min(7).max(90).default(28),
+  /** A week's waste of a product above its weekly average by more than this percent… */
+  wasteIncreasePercent: z.coerce.number().min(0).max(1000).default(100),
+  /** …and at least this value (in the warehouse's currency), is reported. */
+  minWasteValue: z
+    .string()
+    .regex(/^\d{1,9}(\.\d{1,2})?$/)
+    .default("0"),
+  /** Act within limits (ADR-186): a transfer worth up to this (organization currency; 0: never alone)… */
+  maxTransferValue: limitAmount,
+  /** …at most this many a run… */
+  maxActionsPerRun: perRun.default(3),
+  holdHours: holdHours.default(4),
+});
+export type WasteExpirySettings = z.infer<typeof wasteExpirySettings>;
+
+const optionalAmount = z
+  .union([z.literal(""), z.null(), z.string().regex(/^\d{1,9}(\.\d{1,2})?$/)])
+  .transform((v) => (v ? v : null))
+  .default(null);
+export const labourSalesSettings = z.object({
+  investigateCritical,
+  /** Empty: every branch the agent's person manages rosters for (ADR-178). */
+  branchIds: z.array(uuid).max(200).default([]),
+  /** Labour cost above this share of net sales is reported; none: not checked. */
+  labourTargetPercent: z
+    .union([z.literal(""), z.null(), z.coerce.number().min(0).max(100)])
+    .transform((v) => (v === "" || v === null ? null : v))
+    .default(null),
+  /** Sales per worked staff-hour below this: over-staffed; none: not checked. */
+  minSalesPerLabourHour: optionalAmount,
+  /** …above this: under-staffed. */
+  maxSalesPerLabourHour: optionalAmount,
+  /** Weeks of clock-ins and sales the hourly pattern is averaged over. */
+  weeks: z.coerce.number().int().min(1).max(8).default(4),
+  /** Branches that are off or use their own targets (ADR-190). */
+  branchOverrides: branchOverride({
+    labourTargetPercent: z.coerce.number().min(0).max(100).optional(),
+    minSalesPerLabourHour: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+    maxSalesPerLabourHour: z
+      .string()
+      .regex(/^\d{1,9}(\.\d{1,2})?$/)
+      .optional(),
+  }),
+});
+export type LabourSalesSettings = z.infer<typeof labourSalesSettings>;
+
+export const supplierPricesSettings = z.object({
+  investigateCritical,
+  /** A receipt price above the 90-day average by more than this percent is reported (ADR-181). */
+  priceRisePercent: z.coerce.number().min(0).max(1000).default(10),
+  /** Another approved supplier cheaper by at least this percent is proposed as preferred. */
+  switchSavingPercent: z.coerce.number().min(0).max(100).default(5),
+  /** Prices older than this are not compared. */
+  priceAgeDays: z.coerce.number().int().min(7).max(365).default(90),
+  /** Act within limits (ADR-186): switch only when the saving is at least this percent… */
+  actSavingPercent: z.coerce.number().min(0).max(100).default(10),
+  /** …at most this many a run (0: never alone)… */
+  maxActionsPerRun: perRun.default(1),
+  holdHours: holdHours.default(24),
+});
+export type SupplierPricesSettings = z.infer<typeof supplierPricesSettings>;
+
+export const winBackSettings = z
+  .object({
+    investigateCritical,
+    /** A regular is lapsed after this many days without a visit (ADR-182)… */
+    lapsedDays: z.coerce.number().int().min(7).max(365).default(45),
+    /** …and lost (no longer counted) after this many. */
+    lostDays: z.coerce.number().int().min(14).max(1095).default(180),
+    /** A regular has at least this many paid orders in the last 365 days. */
+    minOrders: z.coerce.number().int().min(1).max(1000).default(3),
+    channel: z.enum(["SMS", "WHATSAPP", "EMAIL"]).default("SMS"),
+    /** The message the campaign draft carries, entered by a person; empty: nothing is proposed. */
+    message: z.string().trim().max(2000).default(""),
+    subject: z.string().trim().max(150).default(""),
+  })
+  .refine((s) => s.lostDays > s.lapsedDays, { error: "rangeReversed", path: ["lostDays"] });
+export type WinBackSettings = z.infer<typeof winBackSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
   INVOICE_MATCHING: invoiceMatchingSettings,
   FOOD_SAFETY: foodSafetySettings,
   MENU_MARGIN: menuMarginSettings,
+  WASTE_EXPIRY: wasteExpirySettings,
+  LABOUR_SALES: labourSalesSettings,
+  SUPPLIER_PRICES: supplierPricesSettings,
+  WIN_BACK: winBackSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -155,6 +352,10 @@ type SettingsOf = {
   INVOICE_MATCHING: InvoiceMatchingSettings;
   FOOD_SAFETY: FoodSafetySettings;
   MENU_MARGIN: MenuMarginSettings;
+  WASTE_EXPIRY: WasteExpirySettings;
+  LABOUR_SALES: LabourSalesSettings;
+  SUPPLIER_PRICES: SupplierPricesSettings;
+  WIN_BACK: WinBackSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];
@@ -181,7 +382,15 @@ export interface BranchDay {
   /** The same weekday a week earlier; null when the branch had no sales then. */
   salesWeekAgo: Decimal | null;
   /** Shifts opened on or before the day checked and still open. */
-  shiftsLeftOpen: Array<{ register: string; openedOn: string }>;
+  shiftsLeftOpen: Array<{
+    register: string;
+    openedOn: string;
+    /** For a hold proposal (ADR-201). */
+    shiftId?: string;
+    shift?: string;
+    openedAt?: Date;
+    held?: boolean;
+  }>;
   /** Closed that day with a counted-minus-expected cash difference. */
   cashDifferences: Array<{ register: string; shift: string; difference: Decimal }>;
   /** POS stock shortfalls not posted yet. */
@@ -345,6 +554,8 @@ export interface ActionCandidate {
   index: number;
   kind: string;
   detail: Record<string, unknown>;
+  /** The warehouse a purchase order is for (ADR-174). */
+  warehouseId?: string | null;
 }
 
 /**
@@ -361,13 +572,25 @@ export function actionsWithinLimits(
   const picked: number[] = [];
   if (kind === "REPLENISHMENT") {
     const s = settings as ReplenishmentSettings;
-    const perOrder = new Decimal(s.maxOrderAmount);
+    const general = new Decimal(s.maxOrderAmount);
+    // A supplier's own per-order amount wins over the general one (ADR-171).
+    const bySupplier = new Map(
+      (s.supplierLimits ?? []).map((l) => [l.supplierId, new Decimal(l.maxOrderAmount)]),
+    );
+    const byWarehouse = new Map(
+      (s.warehouseLimits ?? []).map((l) => [l.warehouseId, new Decimal(l.maxOrderAmount)]),
+    );
     let left = new Decimal(s.maxDailyAmount).minus(context.actedToday);
     for (const c of candidates) {
       if (c.kind !== "PURCHASE_ORDER" || c.detail.currency !== context.baseCurrency) continue;
       if (typeof c.detail.total !== "string" || !/^\d+(\.\d+)?$/.test(c.detail.total)) continue;
       const total = new Decimal(c.detail.total);
+      const supplierId = typeof c.detail.supplierId === "string" ? c.detail.supplierId : "";
+      const perOrder = bySupplier.get(supplierId) ?? general;
+      // The warehouse's own cap applies as well (ADR-174).
+      const cap = c.warehouseId ? byWarehouse.get(c.warehouseId) : undefined;
       if (total.isZero() || total.gt(perOrder) || total.gt(left)) continue;
+      if (cap && total.gt(cap)) continue;
       left = left.minus(total);
       picked.push(c.index);
     }
@@ -377,6 +600,64 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "DAILY_CLOSE") {
+    const s = settings as DailyCloseSettings;
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "HOLD_TILL" &&
+          s.holdAfterHours > 0 &&
+          typeof c.detail.hoursOpen === "number" &&
+          c.detail.hoursOpen >= s.holdAfterHours,
+      )
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "INVOICE_MATCHING") {
+    const s = settings as InvoiceMatchingSettings;
+    const cap = new Decimal(s.maxCreditAmount);
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "CREDIT_REQUEST" &&
+          cap.gt(0) &&
+          c.detail.currency === context.baseCurrency &&
+          typeof c.detail.total === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.total) &&
+          !new Decimal(c.detail.total).gt(cap),
+      )
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "WASTE_EXPIRY") {
+    const s = settings as WasteExpirySettings;
+    const cap = new Decimal(s.maxTransferValue);
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "TRANSFER" &&
+          c.detail.currency === context.baseCurrency &&
+          typeof c.detail.value === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.value) &&
+          !new Decimal(c.detail.value).gt(cap) &&
+          cap.gt(0),
+      )
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "SUPPLIER_PRICES") {
+    const s = settings as SupplierPricesSettings;
+    return candidates
+      .filter(
+        (c) =>
+          c.kind === "SUPPLIER_SWITCH" &&
+          typeof c.detail.saving === "string" &&
+          /^\d+(\.\d+)?$/.test(c.detail.saving) &&
+          !new Decimal(c.detail.saving).lt(s.actSavingPercent),
+      )
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

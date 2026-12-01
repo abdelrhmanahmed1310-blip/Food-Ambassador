@@ -73,14 +73,22 @@ export default async function UsagePage({
                 <thead>
                   <tr>
                     <Th>{t("month")}</Th>
+                    <Th>{t("subtotal")}</Th>
+                    <Th>{t("tax")}</Th>
                     <Th>{t("total")}</Th>
                     <Th>{t("statementStatus")}</Th>
+                    <Th>{t("payment")}</Th>
+                    <Th>{t("invoice")}</Th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-testid="statements">
                   {billing.statements.map((st) => (
                     <tr key={st.id}>
                       <Td className="ltr-value">{st.month}</Td>
+                      <Td className="ltr-value tabular-nums">{st.subtotal.toString()}</Td>
+                      <Td className="ltr-value tabular-nums">
+                        {st.taxLabel ? `${st.taxLabel}: ${st.taxAmount.toString()}` : "—"}
+                      </Td>
                       <Td className="ltr-value tabular-nums">
                         {st.total.toString()} {st.currency}
                       </Td>
@@ -89,10 +97,108 @@ export default async function UsagePage({
                           {t(`statementStatuses.${st.status as "DRAFT"}`)}
                         </Badge>
                       </Td>
+                      <Td>
+                        {st.position ? (
+                          <div className="space-y-1">
+                            <Badge
+                              tone={
+                                st.position.status === "PAID"
+                                  ? "success"
+                                  : st.position.overdue
+                                    ? "danger"
+                                    : "warning"
+                              }
+                            >
+                              {st.position.overdue
+                                ? t("overdue")
+                                : t(`payStatus.${st.position.status}`)}
+                            </Badge>
+                            <div className="ltr-value text-xs tabular-nums">
+                              {t("paid")} {st.position.paid}
+                              {st.position.credited !== "0.00"
+                                ? ` · ${t("credited")} ${st.position.credited}`
+                                : ""}{" "}
+                              · {t("balance")} {st.position.balance}
+                              {st.dueOn
+                                ? ` · ${t("dueOn")} ${st.dueOn.toISOString().slice(0, 10)}`
+                                : ""}
+                            </div>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
+                      </Td>
+                      <Td>
+                        {st.invoiceNumber ? (
+                          <a
+                            href={`${base}/statements/${st.id}/pdf`}
+                            className="text-primary hover:underline"
+                          >
+                            <span className="ltr-value">{st.invoiceNumber}</span> ·{" "}
+                            {t("invoicePdf")}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </Td>
                     </tr>
                   ))}
                 </tbody>
               </Table>
+            ) : null}
+            {billing.statements.some((st) => st.creditNotes.length) ? (
+              <div>
+                <h3 className="mb-1 font-medium">{t("creditNotesTitle")}</h3>
+                <ul className="space-y-1" data-testid="credit-notes">
+                  {billing.statements.flatMap((st) =>
+                    st.creditNotes.map((c) => (
+                      <li key={c.id}>
+                        <span className="ltr-value tabular-nums">
+                          {c.number} · {st.month} · {c.amount.toString()} {st.currency}
+                        </span>
+                        {c.taxAmount.toString() !== "0"
+                          ? ` (${t("creditTax", { tax: c.taxAmount.toString() })})`
+                          : ""}{" "}
+                        · {c.reason}
+                        {st.invoiceNumber ? (
+                          <>
+                            {" "}
+                            ·{" "}
+                            <a
+                              href={`${base}/credit-notes/${c.id}/pdf`}
+                              className="text-primary hover:underline"
+                            >
+                              {t("creditNotePdf")}
+                            </a>
+                          </>
+                        ) : null}
+                      </li>
+                    )),
+                  )}
+                </ul>
+              </div>
+            ) : null}
+            {billing.statements.some((st) => st.payments.length) ? (
+              <div>
+                <h3 className="mb-1 font-medium">{t("paymentsTitle")}</h3>
+                <ul className="space-y-1" data-testid="payments">
+                  {billing.statements.flatMap((st) =>
+                    st.payments.map((p) => (
+                      <li key={p.id} className={p.voidedAt ? "text-muted line-through" : ""}>
+                        <span className="ltr-value tabular-nums">{st.month}</span> ·{" "}
+                        {t("paymentLine", {
+                          date: p.paidOn.toISOString().slice(0, 10),
+                          amount: p.amount.toString(),
+                          currency: st.currency,
+                          method: t(`methods.${p.method as "OTHER"}`),
+                        })}
+                        {p.reference ? ` · ${p.reference}` : ""}
+                        {p.voidedAt ? ` (${t("voided", { reason: p.voidReason ?? "" })})` : ""}
+                      </li>
+                    )),
+                  )}
+                </ul>
+              </div>
             ) : null}
           </div>
         </Card>

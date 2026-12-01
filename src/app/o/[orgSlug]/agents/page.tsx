@@ -2,14 +2,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AgentForm } from "@/components/agents/agent-form";
-import { ActionForm } from "@/components/forms/fields";
+import { ActionForm, SelectField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { AUTONOMY_FOR } from "@/modules/agents/rules";
 import { agentControls, agentFormOptions, listAgents } from "@/modules/agents/service";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { runAgentNowAction, saveAgentAction, setActionsPausedAction } from "./actions";
+import {
+  runAgentNowAction,
+  saveAgentAction,
+  setActionsPausedAction,
+  setWeekStartAction,
+  setNoteTemplatesAction,
+} from "./actions";
+import { WEEK_STARTS } from "@/modules/agents/digest-rules";
 
 /** Agents and what they may do (ADR-140, AgaaS Phase 0). */
 export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/agents">) {
@@ -55,6 +62,44 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
               />
             )}
           </div>
+          <ActionForm
+            action={setWeekStartAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 flex flex-wrap items-end gap-2"
+          >
+            <SelectField
+              name="weekStart"
+              label={t("weekStart")}
+              options={WEEK_STARTS.map((d) => ({
+                value: String(d),
+                label: tDays(String(d) as "1"),
+              }))}
+              defaultValue={String(controls.weekStart)}
+            />
+            <p className="text-muted text-xs">{t("weekStartHint")}</p>
+          </ActionForm>
+          <ActionForm
+            action={setNoteTemplatesAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 space-y-2"
+          >
+            <label className="block text-sm" htmlFor="noteTemplates">
+              <span className="mb-1 block font-medium">{t("noteTemplates")}</span>
+              <textarea
+                id="noteTemplates"
+                name="noteTemplates"
+                rows={4}
+                defaultValue={controls.noteTemplates.join("\n")}
+                placeholder={[t("noteDefault1"), t("noteDefault2"), t("noteDefault3")].join("\n")}
+                className="border-border bg-surface w-full max-w-xl rounded-md border px-3 py-2"
+              />
+            </label>
+            <p className="text-muted text-xs">{t("noteTemplatesHint")}</p>
+          </ActionForm>
         </Card>
         {agents.map((a) => (
           <Card key={a.id} title={t(`kinds.${a.kind}.name`)}>
@@ -101,6 +146,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   autonomy: a.autonomy,
                   runHour: a.runHour,
                   runDays: a.runDays,
+                  extraRunHours: a.extraRunHours,
                   ...a.settings,
                 }}
                 options={{
@@ -124,6 +170,14 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                     value: b.id,
                     label: `${b.code} — ${b.name}`,
                   })),
+                  stockWarehouses: o.stockWarehouses.map((w) => ({
+                    value: w.id,
+                    label: `${w.code} — ${w.name}`,
+                  })),
+                  suppliers: o.suppliers.map((s) => ({
+                    value: s.id,
+                    label: `${s.code} — ${s.name}`,
+                  })),
                   bases: (["MIN_MAX", "FORECAST"] as const).map((k) => ({
                     value: k,
                     label: t(`bases.${k}`),
@@ -136,6 +190,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   autonomy: t("autonomyLabel"),
                   runHour: t("runHour"),
                   runDays: t("runDays"),
+                  extraRunHours: t("extraRunHours"),
+                  extraRunHoursHint: t("extraRunHoursHint"),
                   warehouses: t("warehouses"),
                   warehousesHint: t("warehousesHint"),
                   basis: t("basis"),
@@ -158,6 +214,39 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   holdHours: t("holdHours"),
                   investigateCritical: t("investigateCritical"),
                   investigateCriticalHint: t("investigateCriticalHint"),
+                  proposeRecipeChanges: t("proposeRecipeChanges"),
+                  proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
+                  supplierLimitsTitle: t("supplierLimitsTitle"),
+                  supplierLimitsHint: t("supplierLimitsHint"),
+                  warehouseLimitsTitle: t("warehouseLimitsTitle"),
+                  warehouseLimitsHint: t("warehouseLimitsHint"),
+                  horizonDays: t("horizonDays"),
+                  usageDays: t("usageDays"),
+                  wasteIncreasePercent: t("wasteIncreasePercent"),
+                  minWasteValue: t("minWasteValue"),
+                  stockWarehousesHint: t("stockWarehousesHint"),
+                  labourTargetPercent: t("labourTargetPercent"),
+                  minSalesPerLabourHour: t("minSalesPerLabourHour"),
+                  maxSalesPerLabourHour: t("maxSalesPerLabourHour"),
+                  labourWeeks: t("labourWeeks"),
+                  labourTargetsHint: t("labourTargetsHint"),
+                  priceRisePercent: t("priceRisePercent"),
+                  switchSavingPercent: t("switchSavingPercent"),
+                  priceAgeDays: t("priceAgeDays"),
+                  maxTransferValue: t("maxTransferValue"),
+                  maxCreditAmount: t("maxCreditAmount"),
+                  holdAfterHours: t("holdAfterHours"),
+                  branchOverridesTitle: t("branchOverridesTitle"),
+                  branchOverridesHint: t("branchOverridesHint"),
+                  branchOff: t("branchOff"),
+                  actSavingPercent: t("actSavingPercent"),
+                  lapsedDays: t("lapsedDays"),
+                  lostDays: t("lostDays"),
+                  minOrders: t("minOrders"),
+                  channel: t("channel"),
+                  winBackMessage: t("winBackMessage"),
+                  winBackSubject: t("winBackSubject"),
+                  winBackHint: t("winBackHint"),
                 }}
               />
               <div className="border-border border-t pt-4">
@@ -169,6 +258,12 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                 >
                   <p className="text-muted text-xs">{t("runNowHint")}</p>
                 </ActionForm>
+                <Link
+                  href={`/o/${orgSlug}/agents/preview/${a.kind}`}
+                  className="text-primary mt-2 inline-block text-sm hover:underline"
+                >
+                  {t("previewLink")}
+                </Link>
               </div>
             </div>
           </Card>

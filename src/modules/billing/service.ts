@@ -8,7 +8,9 @@ import type { LimitKey } from "@/modules/usage/rules";
 import { limitWindow } from "@/modules/usage/rules";
 import { businessDate } from "@/modules/inventory/rules";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
-import { crossedThreshold, type StatementLine } from "./rules";
+import { notFound } from "@/server/errors";
+import type { NewNotification } from "@/modules/notifications/service";
+import { crossedThreshold, overdueWeek, statementPosition, type StatementLine } from "./rules";
 
 /**
  * The organization's side of billing (DECISIONS.md ADR-147): its plan and
@@ -30,11 +32,42 @@ export async function myBilling(ctx: TenantContext) {
       where: { organizationId: ctx.organizationId },
       orderBy: { month: "desc" },
       take: 24,
+      include: {
+        payments: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            amount: true,
+            paidOn: true,
+            method: true,
+            reference: true,
+            voidedAt: true,
+            voidReason: true,
+          },
+        },
+        creditNotes: {
+          orderBy: { issuedAt: "asc" },
+          select: {
+            id: true,
+            number: true,
+            amount: true,
+            taxAmount: true,
+            reason: true,
+            issuedAt: true,
+          },
+        },
+      },
     });
+    const today = businessDate(ctx.timeZone);
     return {
       plan: org.billingPlan,
       since: org.billingPlanSince,
-      statements: statements.map((s) => ({ ...s, lines: s.lines as unknown as StatementLine[] })),
+      statements: statements.map((s) => ({
+        ...s,
+        lines: s.lines as unknown as StatementLine[],
+        // Paid, credited, balance and status of an issued statement (ADR-166, ADR-168).
+        position: s.status === "ISSUED" ? statementPosition(s, today) : null,
+      })),
     };
   });
 }
@@ -74,4 +107,143 @@ export async function warnUsageLimits() {
     }
   }
   return { sent };
+}
+
+// ─── Statement notifications (ADR-167) ───
+
+/** Tell the organization's settings managers about its statement. */
+async function notifySettingsManagers(organizationId: string, n: NewNotification) {
+  return withTenantTx(organizationId, async (tx) => {
+    const users = (await membersWithGrantsInTx(tx, organizationId))
+      .filter((m) => hasPermission(m.grants, "org.settings.manage"))
+      .map((m) => m.userId);
+    return notifyInTx(tx, organizationId, users, { link: "/settings/usage", ...n });
+  });
+}
+
+/** A statement was issued: what it comes to and when it is due. */
+export async function notifyStatementIssued(statementId: string) {
+  const s = await withSystemTx((tx) =>
+    tx.billingStatement.findUniqueOrThrow({ where: { id: statementId } }),
+  );
+  return notifySettingsManagers(s.organizationId, {
+    kind: "STATEMENT_ISSUED",
+    params: {
+      month: s.month,
+      total: s.total.toFixed(2),
+      currency: s.currency,
+      due: s.dueOn ? s.dueOn.toISOString().slice(0, 10) : "none",
+    },
+    entityType: "billing_statement",
+    entityId: s.id,
+    dedupeKey: `statement-issued:${s.id}`,
+  });
+}
+
+/** A payment was recorded or voided: what was received and what is still due. */
+export async function notifyStatementPayment(paymentId: string) {
+  const p = await withSystemTx((tx) =>
+    tx.billingPayment.findUniqueOrThrow({
+      where: { id: paymentId },
+      include: { statement: { include: { payments: true, creditNotes: true } } },
+    }),
+  );
+  const position = statementPosition({ ...p.statement, dueOn: null }, "");
+  return notifySettingsManagers(p.organizationId, {
+    kind: "STATEMENT_PAYMENT",
+    params: {
+      month: p.statement.month,
+      amount: p.amount.toFixed(2),
+      currency: p.statement.currency,
+      balance: position.balance,
+      voided: p.voidedAt ? 1 : 0,
+    },
+    entityType: "billing_statement",
+    entityId: p.statementId,
+    dedupeKey: `statement-payment:${p.id}:${p.voidedAt ? "void" : "paid"}`,
+  });
+}
+
+/**
+ * For the job runner: remind settings managers of issued statements still
+ * unpaid after their due date — when it passes, then once a week.
+ */
+export async function remindOverdueStatements(now = new Date()) {
+  const rows = await withSystemTx((tx) =>
+    tx.billingStatement.findMany({
+      where: { status: "ISSUED", dueOn: { not: null }, organization: { status: "ACTIVE" } },
+      include: {
+        payments: true,
+        creditNotes: true,
+        organization: { select: { timeZone: true } },
+      },
+    }),
+  );
+  let sent = 0;
+  for (const s of rows) {
+    const today = businessDate(s.organization.timeZone, now);
+    const due = s.dueOn!.toISOString().slice(0, 10);
+    const position = statementPosition(s, today);
+    if (!position.overdue) continue;
+    sent += await notifySettingsManagers(s.organizationId, {
+      kind: "STATEMENT_OVERDUE",
+      params: { month: s.month, balance: position.balance, currency: s.currency, due },
+      entityType: "billing_statement",
+      entityId: s.id,
+      dedupeKey: `statement-overdue:${s.id}:${overdueWeek(due, today)}`,
+    });
+  }
+  return { sent };
+}
+
+/** A credit note was given: its number, amount and what is still due (ADR-168). */
+export async function notifyCreditNote(creditNoteId: string) {
+  const c = await withSystemTx((tx) =>
+    tx.billingCreditNote.findUniqueOrThrow({
+      where: { id: creditNoteId },
+      include: { statement: { include: { payments: true, creditNotes: true } } },
+    }),
+  );
+  const position = statementPosition({ ...c.statement, dueOn: null }, "");
+  return notifySettingsManagers(c.organizationId, {
+    kind: "STATEMENT_CREDIT",
+    params: {
+      number: c.number,
+      month: c.statement.month,
+      amount: c.amount.toFixed(2),
+      currency: c.statement.currency,
+      balance: position.balance,
+    },
+    entityType: "billing_statement",
+    entityId: c.statementId,
+    dedupeKey: `statement-credit:${c.id}`,
+  });
+}
+
+// ─── Invoices for the organization (ADR-169) ───
+
+/** One of the organization's issued statements with its invoice details, for its PDF. */
+export async function myStatementForPrint(ctx: TenantContext, statementId: string) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const s = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.billingStatement.findFirst({
+      where: { organizationId: ctx.organizationId, id: statementId },
+      include: { creditNotes: { orderBy: { issuedAt: "asc" } } },
+    }),
+  );
+  if (!s || !s.invoiceNumber) throw notFound("Invoice");
+  return s;
+}
+
+/** One of the organization's credit notes with its statement, for its PDF. */
+export async function myCreditNoteForPrint(ctx: TenantContext, creditNoteId: string) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const c = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.billingCreditNote.findFirst({
+      where: { organizationId: ctx.organizationId, id: creditNoteId },
+      include: { statement: true },
+    }),
+  );
+  if (!c || !c.statement.invoiceNumber) throw notFound("Credit note");
+  return c;
 }

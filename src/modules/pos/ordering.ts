@@ -476,7 +476,7 @@ export async function placeGuestOrder(
       branchId: c.branchId,
       date: businessDate(c.branch.timeZone ?? ctx.timeZone),
       asOf: now,
-      // Selling hours when the guest orders, also for a later pick-up (ADR-164).
+      // Selling hours when the guest orders, also for a later pick-up (ADR-204).
       saleTimes: { timeZone: c.branch.timeZone ?? ctx.timeZone, at: lines.map(() => now) },
     });
     const promotions = await loadPromotionsInTx(tx, ctx, now);

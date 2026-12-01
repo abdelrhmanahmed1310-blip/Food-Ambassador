@@ -4,7 +4,8 @@ import { assertPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
-import { withTenantTx } from "@/server/db/transactions";
+import { withSystemTx, withTenantTx } from "@/server/db/transactions";
+import { featureOn } from "@/modules/features/access";
 import { validationFailed } from "@/server/errors";
 import { logger } from "@/server/logger";
 import {
@@ -199,4 +200,26 @@ export async function usageStatementCsv(ctx: TenantContext, rawMonth: string) {
       r.quantity.toString(),
     ]),
   );
+}
+
+/**
+ * For the job runner, once a day per organization (ADR-179): one agent-day
+ * for each agent switched on, by agent, while the agents module is on. A
+ * plan prices agent-days like any metered item, which charges a monthly fee
+ * per agent prorated by the days it was on.
+ */
+export async function recordAgentDays(organizationId: string) {
+  const org = await withSystemTx((tx) =>
+    tx.organization.findUnique({
+      where: { id: organizationId },
+      select: { status: true, timeZone: true, disabledFeatures: true },
+    }),
+  );
+  if (!org || org.status !== "ACTIVE" || !featureOn(org, "agents.center")) return { agents: 0 };
+  const agents = await withTenantTx(organizationId, (tx) =>
+    tx.agent.findMany({ where: { organizationId, enabled: true }, select: { kind: true } }),
+  );
+  for (const a of agents)
+    await recordUsage(organizationId, "agent.days_on", 1, a.kind, org.timeZone);
+  return { agents: agents.length };
 }

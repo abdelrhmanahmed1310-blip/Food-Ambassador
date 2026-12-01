@@ -5,7 +5,16 @@ import { saveFeatureSettings, getFeatureSettings } from "@/modules/features/serv
 import { postOpeningBalance } from "@/modules/inventory/operations";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { addMenuItemPrice, createMenuCategory, createMenuItem } from "@/modules/menu/service";
-import { createRegister, openShift, submitOrder, voidOrder } from "@/modules/pos/service";
+import {
+  closeShift,
+  createRegister,
+  holdShift,
+  openShift,
+  releaseShiftHold,
+  submitOrder,
+  tillData,
+  voidOrder,
+} from "@/modules/pos/service";
 import { saveReorderRule } from "@/modules/procurement/reorder";
 import { createSupplier, saveSupplierProduct } from "@/modules/procurement/suppliers";
 import { createBranch } from "@/modules/sites/branches";
@@ -98,6 +107,10 @@ describe("agent settings (ADR-140)", () => {
       ["INVOICE_MATCHING", false],
       ["FOOD_SAFETY", false],
       ["MENU_MARGIN", false],
+      ["WASTE_EXPIRY", false],
+      ["LABOUR_SALES", false],
+      ["SUPPLIER_PRICES", false],
+      ["WIN_BACK", false],
     ]);
     await replenishment("SUGGEST");
     const on = (await listAgents(ctx)).find((a) => a.kind === "REPLENISHMENT")!;
@@ -294,6 +307,38 @@ describe("daily close agent (ADR-140)", () => {
         where: { organizationId: ctx.organizationId, kind: "AGENT_DAILY_CLOSE" },
       }),
     ).toBeGreaterThan(0);
+
+    // ADR-201: the open shift is proposed for a hold; approving holds the till.
+    const hold = (await listProposals(ctx)).items.find((p) => p.kind === "HOLD_TILL")!;
+    expect(hold.detail).toMatchObject({ branch: "RUH", register: "TILL1" });
+    await decideProposal(ctx, hold.id, { decision: "APPROVE" });
+    await expectAppError(sell(), "BUSINESS_RULE_VIOLATION");
+    // The till shows the hold and why (ADR-201).
+    expect((await tillData(ctx, register)).shift).toMatchObject({
+      heldAt: expect.any(Date),
+      heldReason: expect.stringMatching(/agent proposal/),
+    });
+    // An order made before the hold (an offline till catching up) is still taken.
+    await submitOrder(ctx, {
+      orderId: randomUUID(),
+      registerId: register,
+      channel: "TAKEAWAY",
+      orderedAt: new Date(Date.now() - 60_000).toISOString(),
+      lines: [{ itemId: item, quantity: "1", optionIds: [] }],
+      payments: [{ method: "CASH", amount: "10" }],
+    });
+    // A manager releases it; counting and closing would end it too.
+    const shift = await getDb().posShift.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, registerId: register, status: "OPEN" },
+    });
+    expect(shift.heldReason).toMatch(/agent proposal/);
+    await releaseShiftHold(ctx, shift.id);
+    await sell();
+    // A held shift is not proposed again while held; a released one may be.
+    await holdShift(ctx, shift.id, { reason: "Checking the drawer" });
+    await closeShift(ctx, shift.id, { countedCash: "30" });
+    const closed = await getDb().posShift.findUniqueOrThrow({ where: { id: shift.id } });
+    expect([closed.status, closed.heldAt]).toEqual(["CLOSED", null]);
   });
 
   it("is due once its hour has come in the organization's time zone", async () => {

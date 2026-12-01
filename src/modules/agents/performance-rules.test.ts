@@ -55,7 +55,7 @@ describe("trust step (ADR-151)", () => {
       reason: "OFF",
     });
     expect(trustStep("MENU_MARGIN", null, "READY")).toEqual({ step: "NONE", reason: "OFF" });
-    expect(trustStep("DAILY_CLOSE", { enabled: true, autonomy: "SUGGEST" }, "READY")).toEqual({
+    expect(trustStep("LABOUR_SALES", { enabled: true, autonomy: "SUGGEST" }, "READY")).toEqual({
       step: "NONE",
       reason: "NOT_OFFERED",
     });

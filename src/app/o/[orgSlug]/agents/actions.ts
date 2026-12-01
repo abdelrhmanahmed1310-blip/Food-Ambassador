@@ -1,5 +1,7 @@
 "use server";
 
+import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
+import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
 import type { AgentKindCode } from "@/modules/agents/rules";
@@ -11,7 +13,10 @@ import {
   liftProposalPause,
   runAgentNow,
   setAgentActionsPaused,
+  setAgentWeekStart,
+  setAgentNoteTemplates,
   stopScheduledAction,
+  addProposalComment,
   updateAgent,
 } from "@/modules/agents/service";
 import { changeAgentTrust } from "@/modules/agents/trust";
@@ -29,12 +34,43 @@ export async function saveAgentAction(
 ) {
   const t = await getTranslations("common");
   const v = (k: string) => String(formData.get(k) ?? "");
+  // A branch's own settings (ADR-190): off, or thresholds typed for it; blank keeps the organization's.
+  const branchOverrides = (fields: readonly string[]) => {
+    const ids = new Set(
+      [...formData.keys()].flatMap((k) => {
+        const m = /^bo_([0-9a-f-]{36})_/i.exec(k);
+        return m ? [m[1]] : [];
+      }),
+    );
+    return [...ids].flatMap((id) => {
+      const off = formData.get(`bo_${id}_off`) === "on";
+      const own = Object.fromEntries(
+        fields.flatMap((f) => {
+          const val = String(formData.get(`bo_${id}_${f}`) ?? "").trim();
+          return val ? [[f, val]] : [];
+        }),
+      );
+      return off || Object.keys(own).length ? [{ branchId: id, off, ...own }] : [];
+    });
+  };
   const SETTINGS: Record<AgentKindCode, () => Record<string, unknown>> = {
     REPLENISHMENT: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),
       basis: v("basis") || "MIN_MAX",
       maxOrderAmount: v("maxOrderAmount") || "0",
       maxDailyAmount: v("maxDailyAmount") || "0",
+      // A per-order amount per supplier; empty uses the general one (ADR-171).
+      supplierLimits: [...formData.entries()].flatMap(([k, val]) =>
+        k.startsWith("supplierLimit_") && String(val).trim() !== ""
+          ? [{ supplierId: k.slice("supplierLimit_".length), maxOrderAmount: String(val).trim() }]
+          : [],
+      ),
+      // A per-order cap per warehouse; empty for none (ADR-174).
+      warehouseLimits: [...formData.entries()].flatMap(([k, val]) =>
+        k.startsWith("warehouseLimit_") && String(val).trim() !== ""
+          ? [{ warehouseId: k.slice("warehouseLimit_".length), maxOrderAmount: String(val).trim() }]
+          : [],
+      ),
       holdHours: v("holdHours") || "4",
     }),
     DAILY_CLOSE: () => ({
@@ -42,15 +78,57 @@ export async function saveAgentAction(
       cashTolerance: v("cashTolerance") || "0",
       voidAlertPercent: v("voidAlertPercent") || "5",
       salesDropPercent: v("salesDropPercent") || "30",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.DAILY_CLOSE),
+      holdAfterHours: v("holdAfterHours") || "0",
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "1",
     }),
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",
       uninvoicedAfterDays: v("uninvoicedAfterDays") || "14",
+      maxCreditAmount: v("maxCreditAmount") || "0",
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "24",
     }),
     FOOD_SAFETY: () => ({
       branchIds: formData.getAll("branchIds").map(String),
       complianceBelowPercent: v("complianceBelowPercent") || "80",
       expiringWithinDays: v("expiringWithinDays") || "2",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.FOOD_SAFETY),
+      maxActionsPerRun: v("maxActionsPerRun") || "3",
+      holdHours: v("holdHours") || "4",
+    }),
+    WIN_BACK: () => ({
+      lapsedDays: v("lapsedDays") || "45",
+      lostDays: v("lostDays") || "180",
+      minOrders: v("minOrders") || "3",
+      channel: v("channel") || "SMS",
+      message: v("message"),
+      subject: v("subject"),
+    }),
+    SUPPLIER_PRICES: () => ({
+      priceRisePercent: v("priceRisePercent") || "10",
+      switchSavingPercent: v("switchSavingPercent") || "5",
+      priceAgeDays: v("priceAgeDays") || "90",
+      actSavingPercent: v("actSavingPercent") || "10",
+      maxActionsPerRun: v("maxActionsPerRun") || "1",
+      holdHours: v("holdHours") || "24",
+    }),
+    LABOUR_SALES: () => ({
+      branchIds: formData.getAll("branchIds").map(String),
+      labourTargetPercent: v("labourTargetPercent"),
+      minSalesPerLabourHour: v("minSalesPerLabourHour"),
+      maxSalesPerLabourHour: v("maxSalesPerLabourHour"),
+      weeks: v("weeks") || "4",
+      branchOverrides: branchOverrides(OVERRIDE_FIELDS.LABOUR_SALES),
+    }),
+    WASTE_EXPIRY: () => ({
+      warehouseIds: formData.getAll("warehouseIds").map(String),
+      horizonDays: v("horizonDays") || "7",
+      usageDays: v("usageDays") || "28",
+      wasteIncreasePercent: v("wasteIncreasePercent") || "100",
+      minWasteValue: v("minWasteValue") || "0",
+      maxTransferValue: v("maxTransferValue") || "0",
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
@@ -59,6 +137,7 @@ export async function saveAgentAction(
       maxIncreasePercent: v("maxIncreasePercent") || "5",
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "24",
+      proposeRecipeChanges: formData.get("proposeRecipeChanges") === "on",
     }),
   };
   const settings = {
@@ -71,6 +150,7 @@ export async function saveAgentAction(
       autonomy: v("autonomy"),
       runHour: v("runHour"),
       runDays: formData.getAll("runDays").map(String),
+      extraRunHours: formData.getAll("extraRunHours").map(String),
       settings,
     });
     return { message: t("savedSuccessfully") };
@@ -142,6 +222,25 @@ export async function stopActionAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await stopScheduledAction(ctx, proposalId);
     return { message: t("stopped") };
+  });
+}
+
+/** A note on a proposal (ADR-194). */
+export async function commentAction(
+  orgSlug: string,
+  proposalId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    // A typed note, or else the quick note picked (ADR-198).
+    const typed = String(formData.get("text") ?? "").trim();
+    await addProposalComment(ctx, proposalId, {
+      text: typed || String(formData.get("quick") ?? ""),
+      mentionUserId: String(formData.get("mentionUserId") ?? ""),
+    });
+    return { message: t("commentAdded") };
   });
 }
 
@@ -253,5 +352,37 @@ export async function liftLinePauseAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await liftLinePause(ctx, warehouseId, productId);
     return { message: t("pauseLifted") };
+  });
+}
+
+/** The first day of the agents' week (ADR-173). */
+export async function setWeekStartAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
+    return { message: t("savedSuccessfully") };
+  });
+}
+
+/** The organization's quick notes for agent proposals (ADR-198). */
+export async function setNoteTemplatesAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentNoteTemplates(ctx, String(formData.get("noteTemplates") ?? ""));
+    return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Accept the limit suggested from approval history (ADR-176). */
+export async function applyLimitAction(
+  orgSlug: string,
+  kind: AgentKindCode,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const s = await applyLimitSuggestion(ctx, kind);
+    return { message: t("limitSuggestionApplied", { value: s.suggested }) };
   });
 }

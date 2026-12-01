@@ -184,7 +184,7 @@ docker run -p 3000:3000 \
   food-ambassador
 ```
 
-**Hosted demo (Render, ADR-076, ADR-163).** `render.yaml` describes a demo
+**Hosted demo (Render, ADR-076, ADR-203).** `render.yaml` describes a demo
 instance: in Render choose New → Blueprint, connect this repository and apply.
 Render creates the database and the web service, generates `AUTH_SECRET`,
 runs the migrations before each deploy, and serves the app at its

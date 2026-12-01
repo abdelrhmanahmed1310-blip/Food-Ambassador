@@ -4,10 +4,16 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { REJECTION_REASONS } from "@/modules/agents/rules";
-import { canSeeAgents, listProposals } from "@/modules/agents/service";
+import {
+  agentControls,
+  canSeeAgents,
+  listProposals,
+  mentionableFor,
+} from "@/modules/agents/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { pausedLines } from "@/modules/agents/line-drops";
 import {
+  commentAction,
   decideProposalAction,
   dropLineAction,
   liftLinePauseAction,
@@ -75,7 +81,13 @@ const APPROVE_LABEL = {
   CREDIT_REQUEST: "approveCredit",
   RAISE_NC: "approveNc",
   PRICE_CHANGE: "approvePrice",
+  RECIPE_CHANGE: "approveRecipe",
+  TRANSFER: "approveTransfer",
+  ROSTER_REVIEW: "approveRosterReview",
+  SUPPLIER_SWITCH: "approveSupplierSwitch",
+  WIN_BACK_CAMPAIGN: "approveWinBack",
   FOLLOW_UP: "approveFollowUp",
+  HOLD_TILL: "approveHoldTill",
 } as const;
 
 /** What the agents propose, for a person to approve or reject (ADR-140). */
@@ -94,6 +106,16 @@ export default async function AgentInboxPage({
     listProposals(ctx, { status: typeof sp.status === "string" ? sp.status : undefined }),
     pausedLines(ctx),
   ]);
+  // Quick notes (ADR-198): the organization's own, else the built-in ones.
+  const { noteTemplates } = await agentControls(ctx);
+  const quickNotes = (
+    noteTemplates.length ? noteTemplates : [t("noteDefault1"), t("noteDefault2"), t("noteDefault3")]
+  ).map((n) => ({ value: n, label: n }));
+  // Who a note may ask to look (ADR-196), for the proposals still to decide.
+  const mentionable = await mentionableFor(
+    ctx,
+    data.items.filter((p) => p.status === "OPEN" || p.status === "SCHEDULED").map((p) => p.id),
+  );
   const reasonOptions = REJECTION_REASONS.map((r) => ({
     value: r,
     label: t(`rejectionReasons.${r}`),
@@ -190,6 +212,26 @@ export default async function AgentInboxPage({
                   {p.kind === "CREDIT_REQUEST" ? <CreditRequest p={p} base={base} t={t} /> : null}
                   {p.kind === "RAISE_NC" ? <RaiseNc p={p} base={base} t={t} /> : null}
                   {p.kind === "PRICE_CHANGE" ? <PriceChange p={p} base={base} t={t} /> : null}
+                  {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
+                  {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
+                  {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
+                  {p.kind === "HOLD_TILL" && p.entityId ? (
+                    <p>
+                      <Link
+                        href={`${base}/pos/shifts/${p.entityId}`}
+                        className="text-primary hover:underline"
+                      >
+                        {t("holdTillLine", {
+                          register: String((p.detail as { register?: string }).register ?? ""),
+                          branch: String((p.detail as { branch?: string }).branch ?? ""),
+                          since: String((p.detail as { openedOn?: string }).openedOn ?? ""),
+                          hours: Number((p.detail as { hoursOpen?: number }).hoursOpen ?? 0),
+                        })}
+                      </Link>
+                    </p>
+                  ) : null}
+                  {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
+                  {p.kind === "WIN_BACK_CAMPAIGN" ? <WinBack p={p} base={base} t={t} /> : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}
@@ -311,6 +353,58 @@ export default async function AgentInboxPage({
                       {p.decisionNote}
                     </p>
                   ) : null}
+                  {p.comments.length || p.status === "OPEN" || p.status === "SCHEDULED" ? (
+                    <div className="border-border space-y-2 border-t pt-3" data-testid="comments">
+                      {p.comments.map((c) => (
+                        <p key={c.id} data-testid="comment">
+                          <span className="font-medium">{c.user.name}</span>{" "}
+                          <span className="text-muted text-xs">
+                            {format.dateTime(c.createdAt, {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                              timeZone: ctx.timeZone,
+                            })}
+                          </span>
+                          {c.mentioned ? (
+                            <span className="text-muted text-xs">
+                              {" "}
+                              · {t("commentAsked", { name: c.mentioned.name })}
+                            </span>
+                          ) : null}
+                          <br />
+                          {c.text}
+                        </p>
+                      ))}
+                      {p.status === "OPEN" || p.status === "SCHEDULED" ? (
+                        <ActionForm
+                          action={commentAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("commentAdd")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <SelectField
+                            name="quick"
+                            label={t("quickNote")}
+                            placeholder={t("quickNoteNone")}
+                            options={quickNotes}
+                          />
+                          <TextField name="text" label={t("commentLabel")} />
+                          {mentionable.get(p.id)?.length ? (
+                            <SelectField
+                              name="mentionUserId"
+                              label={t("commentMention")}
+                              placeholder={t("commentMentionNobody")}
+                              options={mentionable.get(p.id)!.map((m) => ({
+                                value: m.userId,
+                                label: m.name,
+                              }))}
+                            />
+                          ) : null}
+                        </ActionForm>
+                      ) : null}
+                    </div>
+                  ) : null}
                   {p.status === "REJECTED" &&
                   p.entityId &&
                   !p.pauseLiftedAt &&
@@ -431,10 +525,241 @@ function PriceChange({ p, base, t }: { p: P; base: string; t: T }) {
   );
 }
 
+/** Regulars who stopped coming; a segment and a draft campaign on approval (ADR-182). */
+function WinBack({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    count: number;
+    reachable: number;
+    spend: string;
+    currency: string;
+    lapsedDays: number;
+    lostDays: number;
+    minOrders: number;
+    channel: string;
+    message: string;
+    campaignId?: string;
+  };
+  return (
+    <>
+      <p>
+        {t("winBackLine", {
+          count: d.count,
+          reachable: d.reachable,
+          minOrders: d.minOrders,
+          lapsedDays: d.lapsedDays,
+          lostDays: d.lostDays,
+        })}
+      </p>
+      <p className="text-muted ltr-value tabular-nums">
+        {t("winBackSpend", { spend: d.spend, currency: d.currency, channel: d.channel })}
+      </p>
+      <blockquote className="border-border border-s-2 ps-3 text-sm whitespace-pre-line">
+        {d.message}
+      </blockquote>
+      {d.campaignId ? (
+        <Link
+          href={`${base}/pos/customers/campaigns/${d.campaignId}`}
+          className="text-primary hover:underline"
+        >
+          {t("winBackDraftMade")}
+        </Link>
+      ) : (
+        <p className="text-muted text-xs">{t("winBackNote")}</p>
+      )}
+    </>
+  );
+}
+
+/** A cheaper approved supplier for a product, made preferred on approval (ADR-181). */
+function SupplierSwitch({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    sku: string;
+    name: string;
+    from: string;
+    fromName: string;
+    to: string;
+    toName: string;
+    fromPrice: string;
+    toPrice: string;
+    unit: string;
+    saving: string;
+    currency: string;
+    productId: string;
+  };
+  return (
+    <>
+      <p>
+        <Link
+          href={`${base}/catalog/products/${d.productId}`}
+          className="text-primary hover:underline"
+        >
+          {d.sku} {d.name}
+        </Link>
+      </p>
+      <p className="ltr-value tabular-nums">
+        {t("supplierSwitchLine", {
+          from: `${d.from} ${d.fromName}`,
+          to: `${d.to} ${d.toName}`,
+          fromPrice: d.fromPrice,
+          toPrice: d.toPrice,
+          unit: d.unit,
+          currency: d.currency,
+          saving: d.saving,
+        })}
+      </p>
+      <p className="text-muted text-xs">{t("supplierSwitchNote")}</p>
+    </>
+  );
+}
+
+/** Hours to staff differently next week, for the manager to take on (ADR-178). */
+function RosterReview({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    branch: string;
+    week: string;
+    weeksLookedAt: number;
+    currency: string;
+    bands: Array<{
+      weekday: number;
+      from: number;
+      to: number;
+      direction: "OVER" | "UNDER";
+      avgStaff: string;
+      suggestedStaff: string;
+      avgSales: string;
+    }>;
+  };
+  return (
+    <>
+      <p>
+        <Link
+          href={`${base}/hr/rosters?branch=${p.branchId}&week=${d.week}`}
+          className="text-primary hover:underline"
+        >
+          {t("rosterReviewTitle", { branch: d.branch, week: d.week })}
+        </Link>
+      </p>
+      <ul className="divide-border divide-y">
+        {d.bands.map((b, i) => (
+          <li key={i} className="py-1">
+            {t("rosterBand", {
+              day: b.weekday,
+              from: String(b.from).padStart(2, "0"),
+              to: String(b.to).padStart(2, "0"),
+              direction: b.direction,
+              staff: b.avgStaff,
+              suggested: b.suggestedStaff,
+              sales: b.avgSales,
+              currency: d.currency,
+            })}
+          </li>
+        ))}
+      </ul>
+      <p className="text-muted text-xs">{t("rosterReviewNote", { weeks: d.weeksLookedAt })}</p>
+    </>
+  );
+}
+
+/** Stock likely to expire unused, sent where it will be used; a draft shipment on approval (ADR-177). */
+function Transfer({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    from: string;
+    to: string;
+    sku: string;
+    name: string;
+    lot: string;
+    expiresOn: string;
+    quantity: string;
+    unit: string;
+    surplus: string;
+    value: string;
+    currency: string;
+    shipmentId?: string;
+    shipment?: string;
+  };
+  return (
+    <>
+      <p>
+        <span className="ltr-value">
+          {d.from} → {d.to}
+        </span>{" "}
+        · {d.sku} {d.name}
+      </p>
+      <p className="text-muted ltr-value tabular-nums">
+        {t("transferLine", {
+          quantity: d.quantity,
+          unit: d.unit,
+          lot: d.lot,
+          date: d.expiresOn,
+          surplus: d.surplus,
+          value: d.value,
+          currency: d.currency,
+        })}
+      </p>
+      {d.shipmentId ? (
+        <Link
+          href={`${base}/inventory/shipments/${d.shipmentId}`}
+          className="text-primary hover:underline"
+        >
+          {t("transferDraftMade", { number: d.shipment ?? "" })}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
+/** A same-food ingredient swap, made as a draft recipe on approval (ADR-165). */
+function RecipeChange({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    dish: string;
+    from: { sku: string; name: string };
+    to: { sku: string; name: string };
+    costPerPortion: string;
+    newCostPerPortion: string;
+    foodCostPercent: string;
+    newFoodCostPercent: string;
+    targetPercent: string;
+    currency: string;
+    draftVersionId?: string;
+  };
+  return (
+    <>
+      <p>
+        <Link href={`${base}/recipes/${p.entityId}`} className="text-primary hover:underline">
+          {d.dish}
+        </Link>{" "}
+        ·{" "}
+        <span className="ltr-value">
+          {t("swapFromTo", {
+            from: `${d.from.sku} ${d.from.name}`,
+            to: `${d.to.sku} ${d.to.name}`,
+          })}
+        </span>
+      </p>
+      <p className="text-muted">
+        {t("foodCostFromTo", {
+          from: d.foodCostPercent,
+          to: d.newFoodCostPercent,
+          target: d.targetPercent,
+          cost: `${d.costPerPortion} → ${d.newCostPerPortion} ${d.currency}`,
+        })}
+      </p>
+      <p className="text-muted">{t("swapSameFood")}</p>
+      {d.draftVersionId ? (
+        <Link href={`${base}/recipes/${p.entityId}`} className="text-primary hover:underline">
+          {t("swapDraftMade")}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
 /** A next step from a Claude investigation, taken on by a person (ADR-149). */
 function FollowUp({ p, base, t, lang }: { p: P; base: string; t: T; lang: "en" | "ar" }) {
   const d = p.detail as {
-    findingCode: string;
+    findingCode?: string;
+    outside?: boolean;
+    source?: string | null;
     nextStep: {
       kind: "MESSAGE" | "CHECK" | "CHANGE";
       title: { en: string; ar: string };
@@ -447,6 +772,9 @@ function FollowUp({ p, base, t, lang }: { p: P; base: string; t: T; lang: "en" |
         {t(`nextStepKinds.${d.nextStep.kind}`)}: {d.nextStep.title[lang]}
       </p>
       <p className="whitespace-pre-line">{d.nextStep.body[lang]}</p>
+      {d.outside ? (
+        <p className="text-muted text-xs">{t("fromOutsideAgent", { source: d.source || "MCP" })}</p>
+      ) : null}
       <Link href={`${base}/agents/runs/${p.runId}`} className="text-primary hover:underline">
         {t("fromRun")}
       </Link>

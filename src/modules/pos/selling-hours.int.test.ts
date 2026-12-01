@@ -21,7 +21,7 @@ import { createOrderingChannel, placeGuestOrder, publicMenu } from "./ordering";
 import { createRegister, openShift, submitOrder, tillData } from "./service";
 import { addTabLines, createFloor, openTab } from "./tables";
 
-/** Menu categories sold only during their hours (ADR-164). Prices include 15 % VAT. */
+/** Menu categories sold only during their hours (ADR-204). Prices include 15 % VAT. */
 
 const TZ = "Asia/Riyadh";
 const MINUTE = 60_000;
@@ -125,7 +125,7 @@ afterAll(async () => {
   await getDb().$disconnect();
 });
 
-describe("selling hours (ADR-164)", () => {
+describe("selling hours (ADR-204)", () => {
   it("needs the category's hours", async () => {
     await expectAppError(
       updateMenuCategory(ctx, breakfast, { name: "Breakfast", sellInHoursOnly: "on" }),

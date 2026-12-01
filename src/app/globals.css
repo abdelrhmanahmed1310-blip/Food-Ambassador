@@ -20,6 +20,10 @@
   --success-surface: #ecfdf3;
   --warning-surface: #fffaeb;
   --focus: #2563eb;
+  /* Chart series, categorical order (validated light set): blue, orange, aqua. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
   /* The sidebar is black in both themes. */
   --sidebar: #0d0d0d;
   --sidebar-hover: #1f1f1f;
@@ -45,6 +49,10 @@
     --success-surface: #10241a;
     --warning-surface: #2a2410;
     --focus: #60a5fa;
+    /* The same hues stepped for the dark surface (validated dark set). */
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
     --sidebar: #070707;
     --sidebar-hover: #1a1a1a;
   }
@@ -79,6 +87,9 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-surface: var(--primary-surface);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
   --color-sidebar: var(--sidebar);
   --color-sidebar-hover: var(--sidebar-hover);
   --color-sidebar-foreground: var(--sidebar-foreground);

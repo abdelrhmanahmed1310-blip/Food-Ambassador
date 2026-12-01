@@ -9,7 +9,8 @@ import { agentFormOptions, listAgents, updateAgent } from "./service";
  * Agent settings for outside agents (DECISIONS.md ADR-160): the same settings
  * as the Agents page, through the same service (settings managers only, the
  * same validation, audit and "whoever switches it on lends it their access").
- * Warehouses and branches are named by their codes, never by record ids.
+ * Warehouses, branches and suppliers (in supplier limits, ADR-171, and
+ * branch exceptions, ADR-190) are named by their codes, never by record ids.
  */
 
 type Settings = Record<string, unknown>;
@@ -17,13 +18,21 @@ type Settings = Record<string, unknown>;
 /** Every agent's settings as an outside agent reads them. */
 export async function agentSettingsView(ctx: TenantContext) {
   const [agents, options] = await Promise.all([listAgents(ctx), agentFormOptions(ctx)]);
-  const whCode = new Map(options.warehouses.map((w) => [w.id, w.code]));
+  // The waste & expiry agent covers every warehouse; the others those with reorder rules.
+  const whCode = new Map(
+    [...options.stockWarehouses, ...options.warehouses].map((w) => [w.id, w.code]),
+  );
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
+  const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
   return agents.map((a) => {
-    const { warehouseIds, branchIds, ...rest } = a.settings as Settings & {
-      warehouseIds?: string[];
-      branchIds?: string[];
-    };
+    const { warehouseIds, branchIds, supplierLimits, warehouseLimits, branchOverrides, ...rest } =
+      a.settings as Settings & {
+        warehouseIds?: string[];
+        branchIds?: string[];
+        branchOverrides?: Array<{ branchId: string } & Settings>;
+        supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
+        warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
+      };
     return {
       agent: a.kind,
       enabled: a.enabled,
@@ -31,10 +40,36 @@ export async function agentSettingsView(ctx: TenantContext) {
       offeredAutonomy: AUTONOMY_FOR[a.kind],
       runHour: a.runHour,
       runDays: a.runDays,
+      extraRunHours: a.extraRunHours,
       settings: {
         ...rest,
         ...(warehouseIds ? { warehouses: warehouseIds.flatMap((id) => whCode.get(id) ?? []) } : {}),
         ...(branchIds ? { branches: branchIds.flatMap((id) => brCode.get(id) ?? []) } : {}),
+        // A branch's own settings (ADR-190), by branch code.
+        ...(branchOverrides
+          ? {
+              branchOverrides: branchOverrides.flatMap(({ branchId, ...own }) => {
+                const branch = brCode.get(branchId);
+                return branch ? [{ branch, ...own }] : [];
+              }),
+            }
+          : {}),
+        ...(supplierLimits
+          ? {
+              supplierLimits: supplierLimits.flatMap((l) => {
+                const supplier = spCode.get(l.supplierId);
+                return supplier ? [{ supplier, maxOrderAmount: l.maxOrderAmount }] : [];
+              }),
+            }
+          : {}),
+        ...(warehouseLimits
+          ? {
+              warehouseLimits: warehouseLimits.flatMap((l) => {
+                const warehouse = whCode.get(l.warehouseId);
+                return warehouse ? [{ warehouse, maxOrderAmount: l.maxOrderAmount }] : [];
+              }),
+            }
+          : {}),
       },
     };
   });
@@ -46,6 +81,7 @@ const patchSchema = z
     autonomy: z.string().optional(),
     runHour: z.number().int().min(0).max(23).optional(),
     runDays: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
+    extraRunHours: z.array(z.number().int().min(0).max(23)).max(23).optional(),
     settings: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
@@ -82,20 +118,60 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       return hit.id;
     });
   };
-  const { warehouses, branches, ...plain } = given;
+  const { warehouses, branches, supplierLimits, warehouseLimits, branchOverrides, ...plain } =
+    given;
+  const overridesByCode = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "branchOverrides must be a list");
+    return raw.map((l) => {
+      const { branch, ...own } = (l ?? {}) as Record<string, unknown>;
+      const [branchId] = byCode(options.branches, [branch], "branch");
+      return { branchId, ...own };
+    });
+  };
+  const warehouseLimitsByCode = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "warehouseLimits must be a list");
+    return raw.map((l) => {
+      const { warehouse, maxOrderAmount } = (l ?? {}) as Record<string, unknown>;
+      const [warehouseId] = byCode(options.warehouses, [warehouse], "warehouse");
+      return { warehouseId, maxOrderAmount };
+    });
+  };
+  const limitsByCode = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "supplierLimits must be a list");
+    return raw.map((l) => {
+      const { supplier, maxOrderAmount } = (l ?? {}) as Record<string, unknown>;
+      const [supplierId] = byCode(options.suppliers, [supplier], "supplier");
+      return { supplierId, maxOrderAmount };
+    });
+  };
   const settings: Settings = {
     ...(current.settings as Settings),
     ...plain,
     ...(warehouses !== undefined
-      ? { warehouseIds: byCode(options.warehouses, warehouses, "warehouse") }
+      ? {
+          warehouseIds: byCode(
+            kind === "WASTE_EXPIRY" ? options.stockWarehouses : options.warehouses,
+            warehouses,
+            "warehouse",
+          ),
+        }
       : {}),
     ...(branches !== undefined ? { branchIds: byCode(options.branches, branches, "branch") } : {}),
+    ...(supplierLimits !== undefined ? { supplierLimits: limitsByCode(supplierLimits) } : {}),
+    ...(branchOverrides !== undefined ? { branchOverrides: overridesByCode(branchOverrides) } : {}),
+    ...(warehouseLimits !== undefined
+      ? { warehouseLimits: warehouseLimitsByCode(warehouseLimits) }
+      : {}),
   };
   await updateAgent(ctx, kind, {
     enabled: patch.enabled ?? current.enabled,
     autonomy: patch.autonomy ?? current.autonomy,
     runHour: patch.runHour ?? current.runHour,
     runDays: patch.runDays ?? current.runDays,
+    extraRunHours: patch.extraRunHours ?? current.extraRunHours,
     settings,
   });
   return (await agentSettingsView(ctx)).find((a) => a.agent === kind)!;

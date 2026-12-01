@@ -1,14 +1,31 @@
 import "server-only";
 import { z } from "zod";
 import {
+  agentControls,
   decideProposal,
+  explainAgentRun,
+  followUpFromInvestigation,
   getRun,
+  followUpFromOutside,
+  investigateAgentFinding,
   liftProposalPause,
   listProposals,
   listRuns,
   pausedProposals,
+  previewAgent,
+  runAgentNow,
+  runInvestigations,
+  setAgentActionsPaused,
+  stopScheduledAction,
+  addProposalComment,
+  BUILT_IN_NOTES_EN,
+  mentionableFor,
 } from "@/modules/agents/service";
+import { agentActivity } from "@/modules/agents/activity";
+import { agentsBriefing } from "@/modules/agents/briefing";
+import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { agentPerformance } from "@/modules/agents/performance";
+import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { agentTrustSteps, changeAgentTrust } from "@/modules/agents/trust";
 import { agentSettingsView, updateAgentSettings } from "@/modules/agents/settings-io";
@@ -82,8 +99,28 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> | nul
 
 const invalid: McpToolResult = { ok: false, error: "Invalid input." };
 
+type Investigation = NonNullable<
+  Awaited<ReturnType<typeof runInvestigations>> extends Map<number, infer V> ? V : never
+>;
+
+/** An investigation as an outside agent reads it (ADR-148): no user ids. */
+const investigationView = (inv: Investigation) => ({
+  id: inv.id,
+  findingIndex: inv.findingIndex,
+  status: inv.status,
+  automatic: inv.automatic,
+  result: inv.result,
+  error: inv.error,
+  model: inv.model,
+  toolCalls: inv.toolCalls,
+  createdAt: inv.createdAt,
+});
+
 /** A run as an outside agent reads it: no user ids. */
-const runView = (r: Awaited<ReturnType<typeof getRun>>) => ({
+const runView = (
+  r: Awaited<ReturnType<typeof getRun>>,
+  investigations: Map<number, Investigation> = new Map(),
+) => ({
   id: r.id,
   agent: r.agent.kind,
   autonomy: r.agent.autonomy,
@@ -93,12 +130,17 @@ const runView = (r: Awaited<ReturnType<typeof getRun>>) => ({
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
   summary: r.summary,
-  findings: r.findings.map((f) => ({
-    severity: f.severity,
-    code: f.code,
-    params: f.params,
-    link: f.link ?? null,
-  })),
+  findings: r.findings.map((f, index) => {
+    const inv = investigations.get(index);
+    return {
+      index,
+      severity: f.severity,
+      code: f.code,
+      params: f.params,
+      link: f.link ?? null,
+      investigation: inv ? investigationView(inv) : null,
+    };
+  }),
   error: r.error,
   explanation: r.explanation,
   proposals: r.proposals.map((p) => ({
@@ -111,10 +153,86 @@ const runView = (r: Awaited<ReturnType<typeof getRun>>) => ({
 
 const agentTools: McpTool[] = [
   {
+    name: "agents_briefing",
+    title: "Agents briefing",
+    description:
+      "Start here. In one call, what this person needs to know about the agents (ADR-192): proposals waiting for them (oldest first, with hours waited), what agents will carry out by themselves and when, agents with problems (failing, no access, not running), which agents are on and their last run, for settings managers this month's AI tokens and agent actions against the limits with each agent's share (ADR-202), and over the last days (7 by default, at most 31) a count per agent of runs, proposals, approvals, rejections, actions done alone and stops, with the notable events. People are not named. Read only.",
+    inputSchema: strict({
+      days: { type: "integer", minimum: 1, maximum: 31, description: "How many days back (7)." },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ days: z.number().int().min(1).max(31).optional() }), input);
+      if (!i) return invalid;
+      return attempt(() => agentsBriefing(ctx, { days: i.days }));
+    },
+  },
+  {
+    name: "get_agent_activity",
+    title: "Agent activity",
+    description:
+      "The agents' activity timeline as this person sees it on Agents → Activity (ADR-188), newest first: runs, proposals, actions agents took alone, stops, people's decisions and — for settings managers — settings, trust and kill-switch changes. Days default to the last 7 (at most 92). A branch keeps only that branch's proposals. At most 500 events.",
+    inputSchema: strict({
+      agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
+      branchId: { type: "string", description: "Only this branch's proposals and decisions." },
+      event: { type: "string", enum: [...ACTIVITY_TYPES], description: "Only this kind of event." },
+      from: { type: "string", description: "First day, YYYY-MM-DD." },
+      to: { type: "string", description: "Last day, YYYY-MM-DD." },
+      limit: { type: "integer", minimum: 1, maximum: 500, description: "At most this many (100)." },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z.object({
+          agent: kind.optional(),
+          branchId: uuid.optional(),
+          event: z.enum(ACTIVITY_TYPES).optional(),
+          from: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional(),
+          to: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        }),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        const a = await agentActivity(ctx, {
+          agent: i.agent,
+          branch: i.branchId,
+          type: i.event,
+          from: i.from,
+          to: i.to,
+        });
+        return {
+          from: a.from,
+          to: a.to,
+          truncated: a.truncated || a.events.length > (i.limit ?? 100),
+          events: a.events.slice(0, i.limit ?? 100).map((e) => ({
+            at: e.at,
+            agent: e.kind,
+            event: e.type,
+            title: e.title,
+            by: e.actorUserId ? (a.people[e.actorUserId] ?? null) : e.kind ? "agent" : null,
+            ...e.params,
+          })),
+        };
+      });
+    },
+  },
+  {
     name: "list_agent_runs",
     title: "Agent runs",
     description:
-      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin) this person may see, newest first: status, day checked, counts and how many findings.",
+      "Recent runs of the organization's agents (replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices, customer win-back) this person may see, newest first: status, day checked, counts and how many findings.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       limit: { type: "integer", minimum: 1, maximum: 100, description: "At most this many (20)." },
@@ -151,7 +269,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_run",
     title: "Agent run",
     description:
-      "One agent run in full: its findings (severity, code, parameters), counts, the proposals it made, and Claude's English and Arabic explanation when written.",
+      "One agent run in full: its findings (index, severity, code, parameters, and Claude's latest investigation of each when there is one), counts, the proposals it made, and Claude's English and Arabic explanation when written.",
     inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
     scope: "mcp:read",
     readOnly: true,
@@ -159,14 +277,16 @@ const agentTools: McpTool[] = [
     async run(ctx, input) {
       const i = parse(z.object({ runId: uuid }), input);
       if (!i) return invalid;
-      return attempt(async () => runView(await getRun(ctx, i.runId)));
+      return attempt(async () =>
+        runView(await getRun(ctx, i.runId), await runInvestigations(ctx, i.runId)),
+      );
     },
   },
   {
     name: "list_agent_proposals",
     title: "Agent proposals",
     description:
-      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices), with their details. Open ones by default.",
+      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Also says whether agent actions are paused (actionsPausedAt).",
     inputSchema: strict({
       status: {
         type: "string",
@@ -187,8 +307,18 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => {
         const r = await listProposals(ctx, { status: i.status });
+        const { pausedAt, noteTemplates } = await agentControls(ctx);
+        // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
+        const mentionable = await mentionableFor(
+          ctx,
+          r.items.filter((p) => p.status === "OPEN" || p.status === "SCHEDULED").map((p) => p.id),
+        );
         return {
           status: r.status,
+          // The kill switch (ADR-145): while set, agents carry out nothing.
+          actionsPausedAt: pausedAt,
+          // The wording people use for notes (ADR-198, ADR-199): the organization's, else built-in.
+          quickNotes: noteTemplates.length ? noteTemplates : [...BUILT_IN_NOTES_EN],
           proposals: r.items.map((p) => ({
             id: p.id,
             agent: p.agent.kind,
@@ -198,9 +328,23 @@ const agentTools: McpTool[] = [
             detail: p.detail,
             runId: p.runId,
             createdAt: p.createdAt,
+            scheduledFor: p.scheduledFor,
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
+            // Notes people left (ADR-194).
+            comments: p.comments.map((c) => ({
+              at: c.createdAt,
+              by: c.userId === ctx.userId ? "you" : c.user.name,
+              text: c.text,
+              // A teammate asked to look (ADR-196).
+              asked: c.mentionedUserId
+                ? c.mentionedUserId === ctx.userId
+                  ? "you"
+                  : (c.mentioned?.name ?? null)
+                : null,
+            })),
+            mentionable: mentionable.get(p.id) ?? [],
           })),
         };
       });
@@ -210,7 +354,7 @@ const agentTools: McpTool[] = [
     name: "decide_agent_proposal",
     title: "Decide an agent proposal",
     description:
-      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, or sets a dish's new price. Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
+      "Approve or reject one open (or agent-scheduled) agent proposal as this person, with their own permissions, exactly as from the Agents inbox. Approving carries it out: submits a draft purchase order for approval, creates suggested draft orders, accepts an invoice exception with the credit request noted, raises a non-conformance, sets a dish's new price, makes a draft recipe with an ingredient swap (RECIPE_CHANGE) for a person to check and activate on the recipe page, makes a draft stock shipment (TRANSFER) for a person to dispatch, records that a manager takes on a roster review (ROSTER_REVIEW; no shift is changed), makes a cheaper approved supplier the product's preferred one (SUPPLIER_SWITCH), or makes a segment and a draft win-back campaign (WIN_BACK_CAMPAIGN; launching stays a person's). Rejecting a draft purchase order cancels it. Confirm with the person before approving.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },
@@ -253,7 +397,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_performance",
     title: "Agent performance",
     description:
-      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE.",
+      "How each agent this person may see did, month by month (up to 12 months), counted from the records: runs and failed runs, findings by severity, proposals made, approved and rejected by people, superseded, open, carried out by the agent, stopped during a hold, follow-ups taken, median hours to a decision and AI tokens; the approval rate, the readiness hint (READY: at least 20 decisions, 90 % or more approved and none rejected this month; MIXED; TOO_FEW) and why people rejected its proposals, overall and month by month. For settings managers, also what may be done next: RAISE to act within limits (with whether the person must confirm reading the record), LOWER back to proposing, or NONE; and limitSuggestion: a per-order amount (replenishment) or price-rise percent (menu & margin) worked out from the last 90 days of decisions — the highest value people approved below the lowest they rejected as the wrong amount, with at least 10 approvals — only a suggestion; to use it, confirm with the person and save it with update_agent_settings.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
       months: { type: "integer", minimum: 1, maximum: 12, description: "How many months (6)." },
@@ -271,9 +415,11 @@ const agentTools: McpTool[] = [
         const perf = (await agentPerformance(ctx, i.months ?? 6)).filter(
           (a) => !i.agent || a.kind === i.agent,
         );
-        const steps = hasPermission(ctx.grants, "org.settings.manage")
+        const manager = hasPermission(ctx.grants, "org.settings.manage");
+        const steps = manager
           ? await agentTrustSteps(ctx, new Map(perf.map((a) => [a.kind, a.readiness])))
           : [];
+        const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
         const agents = perf.map((a) => {
           const t = steps.find((s) => s.kind === a.kind);
           return {
@@ -283,7 +429,11 @@ const agentTools: McpTool[] = [
             totals: a.totals,
             months: a.months,
             rejectionReasons: a.rejectionReasons,
+            reasonsByMonth: a.reasonsByMonth,
             ...(t ? { autonomy: t.autonomy, nextStep: t.step } : {}),
+            ...(manager
+              ? { limitSuggestion: suggestions.find((s) => s.agent === a.kind) ?? null }
+              : {}),
           };
         });
         return { agents };
@@ -294,7 +444,7 @@ const agentTools: McpTool[] = [
     name: "change_agent_trust",
     title: "Let an agent act, or take it back",
     description:
-      "As this person (a settings manager), let a switched-on agent act within the limits in its settings (RAISE), or take it back to proposing (LOWER), exactly as from the Performance page. Only replenishment, food safety and menu & margin can act. Read get_agent_performance first: when nextStep says the record must be confirmed, show the person the agent's record and set recordRead only after they confirm they have read it. Whoever raises it lends the agent their access. Confirm with the person before changing.",
+      "As this person (a settings manager), let a switched-on agent act within the limits in its settings (RAISE), or take it back to proposing (LOWER), exactly as from the Performance page. Replenishment, daily close (holding tills left open), invoice matching, food safety, menu & margin, waste & expiry and supplier prices can act; the others only propose. Read get_agent_performance first: when nextStep says the record must be confirmed, show the person the agent's record and set recordRead only after they confirm they have read it. Whoever raises it lends the agent their access. Confirm with the person before changing.",
     inputSchema: strict(
       {
         agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." },
@@ -348,10 +498,40 @@ const agentTools: McpTool[] = [
     },
   },
   {
+    name: "preview_agent",
+    title: "Preview an agent",
+    description:
+      "For a settings manager: what one agent would find and propose now with its saved settings, run as this person (who must be able to do its work) — nothing is saved, proposed, drafted or sent, Claude is not called and no usage is counted. Use it to tune settings before switching an agent on: save them with update_agent_settings (the agent can stay off), then preview. A real run also leaves out what people paused or approved recently.",
+    inputSchema: strict(
+      { agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." } },
+      ["agent"],
+    ),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ agent: kind }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await previewAgent(ctx, i.agent);
+        return {
+          agent: i.agent,
+          summary: r.summary,
+          findings: r.findings.map((f) => ({
+            severity: f.severity,
+            code: f.code,
+            params: f.params,
+          })),
+          proposals: r.proposals.map((p) => ({ kind: p.kind, title: p.title })),
+        };
+      });
+    },
+  },
+  {
     name: "update_agent_settings",
     title: "Change an agent's settings",
     description:
-      "As this person (a settings manager), change some of one agent's settings, exactly as saving the Agents page; what is not given stays as it is. Read get_agent_settings first. Settings are validated as on the page; warehouses and branches are given by code. Switching an agent on, or saving it while on, lends it this person's access. To let an agent act within limits, prefer change_agent_trust, which reads its record first. Confirm the change with the person before calling.",
+      "As this person (a settings manager), change some of one agent's settings, exactly as saving the Agents page; what is not given stays as it is. Read get_agent_settings first. Settings are validated as on the page; warehouses and branches are given by code, and supplier and warehouse limits as [{ supplier: code, maxOrderAmount }] and [{ warehouse: code, maxOrderAmount }], and branch exceptions for daily close, food safety and labour vs sales as [{ branch: code, off, ...its own thresholds }]. Switching an agent on, or saving it while on, lends it this person's access. To let an agent act within limits, prefer change_agent_trust, which reads its record first. Confirm the change with the person before calling.",
     inputSchema: strict(
       {
         agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." },
@@ -374,10 +554,17 @@ const agentTools: McpTool[] = [
           maxItems: 7,
           description: "ISO weekdays it runs on.",
         },
+        extraRunHours: {
+          type: "array",
+          items: { type: "integer", minimum: 0, maximum: 23 },
+          maxItems: 3,
+          description:
+            "More local hours it runs at on those days (replenishment, food safety and waste & expiry only; [] for once a day).",
+        },
         settings: {
           type: "object",
           description:
-            "Some of the agent's own settings, by the names get_agent_settings returns (warehouses and branches as lists of codes).",
+            "Some of the agent's own settings, by the names get_agent_settings returns (warehouses and branches as lists of codes; supplierLimits with supplier codes).",
         },
       },
       ["agent"],
@@ -489,6 +676,237 @@ const agentTools: McpTool[] = [
       return attempt(async () =>
         dropProposalLine(ctx, i.proposalId, { sku: i.sku, reason: i.reason, note: i.note }),
       );
+    },
+  },
+  {
+    name: "run_agent_now",
+    title: "Run an agent now",
+    description:
+      "As this person (a settings manager), run one agent now, exactly as Run now on the Agents page: as the agent's person when it is switched on, otherwise as this person. It checks what it would on its schedule (the daily close: yesterday), records the run, and makes its proposals; one that may act within limits schedules its actions after the hold. Returns the run in full, as get_agent_run. Counts as an agent run in usage.",
+    inputSchema: strict(
+      { agent: { type: "string", enum: [...AGENT_KINDS], description: "The agent." } },
+      ["agent"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ agent: kind }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await runAgentNow(ctx, i.agent);
+        return runView(await getRun(ctx, r.runId), await runInvestigations(ctx, r.runId));
+      });
+    },
+  },
+  {
+    name: "stop_agent_action",
+    title: "Stop an agent's scheduled action",
+    description:
+      "As this person, stop one action an agent scheduled to carry out itself (a SCHEDULED proposal from list_agent_proposals) before its hold ends, exactly as Stop in the Agents inbox: it goes back to the inbox as an open proposal for a person to decide. Anyone who could decide the proposal may stop it; audited.",
+    inputSchema: strict({ proposalId: { type: "string", description: "The proposal's ID." } }, [
+      "proposalId",
+    ]),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ proposalId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        await stopScheduledAction(ctx, i.proposalId);
+        return { proposalId: i.proposalId, status: "OPEN" };
+      });
+    },
+  },
+  {
+    name: "comment_on_agent_proposal",
+    title: "Leave a note on an agent proposal",
+    description:
+      "As this person, leave a short note (at most 500 characters) on an OPEN or SCHEDULED proposal they could decide, exactly as in the Agents inbox (ADR-194): for example 'checking with the supplier' or 'done by hand'. It changes nothing about the proposal; others who could decide it see the note. Prefer one of the organization's quickNotes from list_agent_proposals when it fits, so notes read the same as people's (ADR-199). Optionally ask one teammate to look (ADR-196): mentionUserId from the proposal's `mentionable` in list_agent_proposals; they get an in-app notification. Confirm with the person before asking someone. E-mail addresses and phone numbers are removed. Audited without the text.",
+    inputSchema: strict(
+      {
+        proposalId: { type: "string", description: "The proposal's ID." },
+        text: { type: "string", description: "The note, at most 500 characters." },
+        mentionUserId: {
+          type: "string",
+          description:
+            "Optional: a userId from the proposal's mentionable list, to ask them to look.",
+        },
+      },
+      ["proposalId", "text"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            proposalId: uuid,
+            text: z.string().min(1).max(500),
+            mentionUserId: uuid.optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () =>
+        addProposalComment(ctx, i.proposalId, { text: i.text, mentionUserId: i.mentionUserId }),
+      );
+    },
+  },
+  {
+    name: "pause_agent_actions",
+    title: "Pause or resume all agent actions",
+    description:
+      "As this person (a settings manager), the kill switch of the Agents page: paused true stops every agent from carrying anything out and returns every scheduled action to the inbox as an open proposal; paused false lets agents that may act within limits act again (nothing returned to the inbox is rescheduled). Agents keep running and proposing either way. Audited. Pause at once when the person asks; confirm with them before resuming.",
+    inputSchema: strict(
+      { paused: { type: "boolean", description: "True to pause, false to resume." } },
+      ["paused"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ paused: z.boolean() }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => setAgentActionsPaused(ctx, i.paused));
+    },
+  },
+  {
+    name: "investigate_agent_finding",
+    title: "Have Claude investigate a finding",
+    description:
+      "As this person (who may use the assistant), have Claude investigate one finding of a successful agent run, exactly as Investigate on the run page: Claude reads more with read-only tools, with this person's access, and writes a summary, likely causes and one draft next step (MESSAGE, CHECK or CHANGE) in English and Arabic. Nothing is changed or sent. Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. When the finding already has a successful investigation it is returned as it is (reused: true) unless again is true. Give the finding's index from get_agent_run.",
+    inputSchema: strict(
+      {
+        runId: { type: "string", description: "The run's ID." },
+        findingIndex: { type: "integer", minimum: 0, description: "The finding's index." },
+        again: {
+          type: "boolean",
+          description: "Investigate again even when it was already investigated.",
+        },
+      },
+      ["runId", "findingIndex"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            runId: uuid,
+            findingIndex: z.number().int().min(0).max(999),
+            again: z.boolean().optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        if (!i.again) {
+          const latest = (await runInvestigations(ctx, i.runId)).get(i.findingIndex);
+          if (latest?.status === "OK") return { reused: true, ...investigationView(latest) };
+        }
+        await investigateAgentFinding(ctx, i.runId, i.findingIndex);
+        const made = (await runInvestigations(ctx, i.runId)).get(i.findingIndex)!;
+        return { reused: false, ...investigationView(made) };
+      });
+    },
+  },
+  {
+    name: "follow_up_from_investigation",
+    title: "Add an investigation's next step to the inbox",
+    description:
+      "As this person (who may use the assistant), add the next step of a successful investigation to the Agents inbox as a follow-up proposal (FOLLOW_UP), exactly as on the run page; a person accepts it with decide_agent_proposal. Adding the same investigation again returns the follow-up already made. Nothing is changed or sent.",
+    inputSchema: strict(
+      { investigationId: { type: "string", description: "The investigation's ID." } },
+      ["investigationId"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ investigationId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => ({
+        proposalId: (await followUpFromInvestigation(ctx, i.investigationId)).id,
+      }));
+    },
+  },
+  {
+    name: "propose_follow_up",
+    title: "Suggest a next step on an agent run",
+    description:
+      "As this person, put a next step you suggest on one agent run into the Agents inbox, as a follow-up (FOLLOW_UP) for a person to take on — the same as a Claude investigation's next step. Give its kind (MESSAGE: a message to send, CHECK: what to look at, CHANGE: a change to consider), a title and a body (optionally in Arabic too) and your name as source. Read get_agent_run first and base it on its findings. Nothing is changed or sent; at most 5 open follow-ups from outside agents per run. Confirm with the person first.",
+    inputSchema: strict(
+      {
+        runId: { type: "string", description: "The run's ID." },
+        kind: {
+          type: "string",
+          enum: ["MESSAGE", "CHECK", "CHANGE"],
+          description: "What kind of step.",
+        },
+        title: { type: "string", maxLength: 200, description: "Short title." },
+        body: {
+          type: "string",
+          maxLength: 2000,
+          description: "What to do, with the figures it relies on.",
+        },
+        titleAr: { type: "string", maxLength: 200, description: "The title in Arabic." },
+        bodyAr: { type: "string", maxLength: 2000, description: "The body in Arabic." },
+        source: { type: "string", maxLength: 80, description: "Who suggests it (your name)." },
+      },
+      ["runId", "kind", "title", "body"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            runId: uuid,
+            kind: z.enum(["MESSAGE", "CHECK", "CHANGE"]),
+            title: z.string().max(200),
+            body: z.string().max(2000),
+            titleAr: z.string().max(200).optional(),
+            bodyAr: z.string().max(2000).optional(),
+            source: z.string().max(80).optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      const { runId, ...rest } = i;
+      return attempt(async () => ({
+        proposalId: (await followUpFromOutside(ctx, runId, rest)).id,
+      }));
+    },
+  },
+  {
+    name: "explain_agent_run",
+    title: "Have Claude explain a run again",
+    description:
+      "As this person (who may use the assistant), have Claude write the explanation of a successful agent run again, in English and Arabic, from business data only, exactly as Explain again on the run page. Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. Read get_agent_run first: most runs are already explained.",
+    inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ runId: uuid }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await explainAgentRun(ctx, i.runId);
+        const run = await getRun(ctx, i.runId);
+        return {
+          explained: r.explained,
+          explanation: r.explained ? run.explanation : null,
+          error: r.explained ? null : (run.explanationError ?? "The run could not be explained."),
+        };
+      });
     },
   },
 ];

@@ -50,7 +50,11 @@ model User {
   riddenDeliveries        HomeDelivery[]           @relation("HomeDeliveryRider")
 
   assistantConversations AssistantConversation[]
-  interviewsToGive       Interview[]
+
+  agentProposalComments AgentProposalComment[] @relation("AgentProposalCommentAuthor")
+  agentProposalMentions AgentProposalComment[] @relation("AgentProposalCommentMention")
+  posShiftsHeld         PosShift[]             @relation("PosShiftHeldBy")
+  interviewsToGive      Interview[]
 
   @@map("users")
 }
@@ -151,11 +155,18 @@ model Organization {
   /// Kill switch: agents carry nothing out while set (ADR-145).
   agentActionsPausedAt       DateTime?          @map("agent_actions_paused_at") @db.Timestamptz(3)
   agentActionsPausedByUserId String?            @map("agent_actions_paused_by_user_id") @db.Uuid
+  /// First day of the agents' week, ISO weekday: 1 Monday, 6 Saturday or 7 Sunday (ADR-173).
+  agentWeekStart             Int                @default(1) @map("agent_week_start") @db.SmallInt
+  /// Quick-pick texts for notes on agent proposals, at most 10 (ADR-198); empty: the built-in ones.
+  agentNoteTemplates         String[]           @default([]) @map("agent_note_templates")
   /// Monthly and daily usage caps set by the organization (ADR-146); {} = none.
   usageLimits                Json               @default("{}") @map("usage_limits")
   /// The plan the organization is billed on (ADR-147), set by the platform operator.
   billingPlanId              String?            @map("billing_plan_id") @db.Uuid
   billingPlanSince           DateTime?          @map("billing_plan_since") @db.Date
+  /// Tax on the platform's statements, entered by the platform operator (ADR-166); both or neither.
+  billingTaxLabel            String?            @map("billing_tax_label")
+  billingTaxPercent          Decimal?           @map("billing_tax_percent") @db.Decimal(7, 4)
   billingPlan                BillingPlan?       @relation(fields: [billingPlanId], references: [id], onDelete: Restrict)
   createdByUserId            String?            @map("created_by_user_id") @db.Uuid
   createdAt                  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -331,7 +342,10 @@ model Organization {
   oauthTokens                  OAuthToken[]
   usageDaily                   UsageDaily[]
   billingStatements            BillingStatement[]
+  billingPayments              BillingPayment[]
+  billingCreditNotes           BillingCreditNote[]
   agentInvestigations          AgentInvestigation[]
+  agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
   haccpSteps                   HaccpStep[]
@@ -5223,7 +5237,7 @@ model MenuCategory {
   /// Shown on menu boards only between these times (HH:MM, branch time; ADR-133), e.g. breakfast.
   boardFrom       String?   @map("board_from")
   boardTo         String?   @map("board_to")
-  /// Sold at the till, kiosk and ordering page only during the hours above (ADR-164).
+  /// Sold at the till, kiosk and ordering page only during the hours above (ADR-204).
   sellInHoursOnly Boolean   @default(false) @map("sell_in_hours_only")
   archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -5446,9 +5460,14 @@ model PosShift {
   closeNote      String?        @map("close_note")
   closedByUserId String?        @map("closed_by_user_id") @db.Uuid
   closedAt       DateTime?      @map("closed_at") @db.Timestamptz(3)
+  /// Held (ADR-201): no orders taken after this until counted and closed, or released.
+  heldAt         DateTime?      @map("held_at") @db.Timestamptz(3)
+  heldByUserId   String?        @map("held_by_user_id") @db.Uuid
+  heldReason     String?        @map("held_reason")
 
   organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   register      PosRegister       @relation(fields: [organizationId, registerId], references: [organizationId, id], onDelete: Restrict)
+  heldBy        User?             @relation("PosShiftHeldBy", fields: [heldByUserId], references: [id], onDelete: Restrict)
   cashMovements PosCashMovement[]
   orders        PosOrder[]
   refunds       PosRefund[]
@@ -7698,10 +7717,11 @@ model AssistantSettings {
   @@map("assistant_settings")
 }
 
-/// Which helper a conversation is with (ADR-131): the business assistant or the food consultant.
+/// Which helper a conversation is with (ADR-131): the business assistant, the food consultant or the agents (ADR-189).
 enum AssistantMode {
   BUSINESS
   CONSULTANT
+  AGENTS
 }
 
 /// One person's conversation with the assistant; only its author reads it.
@@ -9242,6 +9262,14 @@ enum AgentKind {
   FOOD_SAFETY
   /// Turns dishes above their food cost target into price proposals (ADR-142).
   MENU_MARGIN
+  /// Finds stock likely to expire unused and waste above normal; proposes transfers (ADR-177).
+  WASTE_EXPIRY
+  /// Compares labour cost and staffing with sales; proposes roster reviews (ADR-178).
+  LABOUR_SALES
+  /// Watches supplier prices; proposes a cheaper approved supplier as preferred (ADR-181).
+  SUPPLIER_PRICES
+  /// Finds regulars who stopped coming; proposes a win-back campaign draft (ADR-182).
+  WIN_BACK
 }
 
 enum AgentAutonomy {
@@ -9284,6 +9312,8 @@ model Agent {
   runHour        Int           @default(6) @map("run_hour")
   /// ISO weekdays it runs on (1 = Monday … 7 = Sunday), in the organization's time zone (ADR-157).
   runDays        Int[]         @default([1, 2, 3, 4, 5, 6, 7]) @map("run_days")
+  /// More local hours it runs at on those days, at most 3 (replenishment, food safety, waste & expiry; ADR-191).
+  extraRunHours  Int[]         @default([]) @map("extra_run_hours")
   /// Whose permissions the agent uses; set by the person who switches it on.
   runAsUserId    String?       @map("run_as_user_id") @db.Uuid
   /// Kind-specific options (warehouses, order basis…), validated by the service.
@@ -9342,13 +9372,35 @@ model AgentRun {
   @@map("agent_runs")
 }
 
+/// A short note a person leaves on an agent proposal (ADR-194). Never edited.
+model AgentProposalComment {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  proposalId      String   @map("proposal_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  /// 1–500 characters, e-mail addresses and phone numbers removed.
+  text            String
+  /// A teammate asked to look (ADR-196): someone who could decide it, never the author.
+  mentionedUserId String?  @map("mentioned_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  proposal     AgentProposal @relation(fields: [organizationId, proposalId], references: [organizationId, id], onDelete: Restrict)
+  user         User          @relation("AgentProposalCommentAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  mentioned    User?         @relation("AgentProposalCommentMention", fields: [mentionedUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, proposalId, createdAt], map: "agent_proposal_comments_organization_id_proposal_id_created_idx")
+  @@index([organizationId, createdAt])
+  @@map("agent_proposal_comments")
+}
+
 /// Something an agent proposes for a person to approve or reject.
 model AgentProposal {
   id              String              @id @default(uuid(7)) @db.Uuid
   organizationId  String              @map("organization_id") @db.Uuid
   agentId         String              @map("agent_id") @db.Uuid
   runId           String              @map("run_id") @db.Uuid
-  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE or FOLLOW_UP (ADR-149).
+  /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), HOLD_TILL (ADR-201) or FOLLOW_UP (ADR-149).
   kind            String
   status          AgentProposalStatus @default(OPEN)
   title           String
@@ -9372,10 +9424,11 @@ model AgentProposal {
   pauseLiftedAt   DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
   createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  agent        Agent           @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
-  run          AgentRun        @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  agent        Agent                  @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  run          AgentRun               @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Restrict)
   lineDrops    AgentLineDrop[]
+  comments     AgentProposalComment[]
 
   @@unique([organizationId, id])
   @@index([organizationId, status, createdAt])
@@ -9514,15 +9567,91 @@ model BillingStatement {
   plan           Json
   /// [{ kind, metric, used, included, billable, unitPrice, per, amount }]
   lines          Json
+  /// The lines' sum, before tax (ADR-166).
+  subtotal       Decimal   @db.Decimal(19, 4)
+  /// The organization's tax when the statement was made; both or neither.
+  taxLabel       String?   @map("tax_label")
+  taxPercent     Decimal?  @map("tax_percent") @db.Decimal(7, 4)
+  taxAmount      Decimal   @default(0) @map("tax_amount") @db.Decimal(19, 4)
+  /// Subtotal plus tax.
   total          Decimal   @db.Decimal(19, 4)
   generatedAt    DateTime  @default(now()) @map("generated_at") @db.Timestamptz(3)
   issuedAt       DateTime? @map("issued_at") @db.Timestamptz(3)
   issuedBy       String?   @map("issued_by")
+  /// When payment is due, set when issued (ADR-166).
+  dueOn          DateTime? @map("due_on") @db.Date
+  /// INV-YYYY-NNNNN, given when issued (ADR-169); statements issued before have none.
+  invoiceNumber  String?   @unique @map("invoice_number")
+  /// The platform's seller details and the organization's buyer details when issued (ADR-169).
+  seller         Json?
+  buyer          Json?
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  payments     BillingPayment[]
+  creditNotes  BillingCreditNote[]
 
   @@unique([organizationId, month])
+  @@unique([organizationId, id])
   @@map("billing_statements")
+}
+
+/// A payment the platform operator recorded against an issued statement (ADR-166). Voided, never removed.
+model BillingPayment {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  statementId    String    @map("statement_id") @db.Uuid
+  amount         Decimal   @db.Decimal(19, 4)
+  paidOn         DateTime  @map("paid_on") @db.Date
+  /// BANK_TRANSFER, CARD, CASH or OTHER.
+  method         String
+  /// The bank or card reference, as the operator has it.
+  reference      String?
+  recordedBy     String    @map("recorded_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz(3)
+  voidedBy       String?   @map("voided_by")
+  voidReason     String?   @map("void_reason")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  statement    BillingStatement @relation(fields: [organizationId, statementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, statementId])
+  @@map("billing_payments")
+}
+
+/// The platform's own details as seller on its invoices, entered by the operator (ADR-169). One row.
+model PlatformBillingProfile {
+  id        Int      @id @default(1)
+  legalName String   @map("legal_name")
+  /// Address lines as printed, one per line.
+  address   String   @default("")
+  vatNumber String?  @map("vat_number")
+  crNumber  String?  @map("cr_number")
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("platform_billing_profile")
+}
+
+/// A credit the platform operator gave on an issued statement, tax included (ADR-168). Fixed once made.
+model BillingCreditNote {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  statementId    String   @map("statement_id") @db.Uuid
+  /// CN-YYYY-NNNN, numbered across the platform per year.
+  number         String   @unique
+  /// Including tax at the statement's percent.
+  amount         Decimal  @db.Decimal(19, 4)
+  taxAmount      Decimal  @default(0) @map("tax_amount") @db.Decimal(19, 4)
+  reason         String
+  issuedBy       String   @map("issued_by")
+  issuedAt       DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  statement    BillingStatement @relation(fields: [organizationId, statementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, statementId])
+  @@map("billing_credit_notes")
 }
 
 // ─── Claude investigates agent findings (ADR-148) ───

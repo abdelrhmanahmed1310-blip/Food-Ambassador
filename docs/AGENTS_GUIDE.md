@@ -1,0 +1,133 @@
+# Agents guide for a pilot
+
+How to bring the agents (AgaaS, DECISIONS.md ADR-140 to ADR-185) into use
+at one pilot customer. Do it after the master data in
+docs/PILOT_ONBOARDING.md is in place: agents read the organization's own
+records and judge nothing without them. Every agent is off until a settings
+manager switches it on.
+
+## Principles to explain to the customer
+
+- **An agent runs as a person.** It uses the access of whoever switched it
+  on (or last saved it while on). If that person leaves or changes role,
+  the agent stops being able to work and health alerts say so (ADR-183).
+  Switch it on as someone who will stay and who can do its work.
+- **Proposals first.** Agents report findings and propose; people approve
+  or reject in Agents → Inbox, with a reason when rejecting (ADR-152).
+  Rejecting the same thing twice as "not needed" or "already done" pauses
+  it for 30 days (ADR-155).
+- **Acting within limits is earned.** Replenishment, daily close (holding
+  tills left open, ADR-201), invoice matching, food safety, menu & margin, waste & expiry and supplier prices can be allowed to act by
+  themselves, within amounts the customer sets, after a hold during which
+  anyone who could decide can stop the action (ADR-145, ADR-186, ADR-187). Raise
+  them from the Performance page when the record says READY (ADR-151); a
+  kill switch on the Agents page pauses all actions.
+- **Nothing is invented.** Targets, prices, tax rates and messages are the
+  customer's to enter; an agent without them reports that it cannot judge.
+
+## Before switching any agent on
+
+- [ ] The modules the pilot uses are on (Settings → Modules), including
+      Agents.
+- [ ] The person who will run each agent holds the access in the table
+      below; check it on their own login.
+- [ ] Usage limits set if the customer wants caps (Settings → Usage &
+      limits): agent actions a month, AI tokens a month, MCP calls a day
+      (ADR-146).
+- [ ] For explanations and investigations: the assistant switched on with
+      the customer's own key (Settings → Assistant, ADR-122). Agents work
+      without it; they then do not explain their runs.
+- [ ] The agents' week start chosen on the Agents page (Sunday for most of
+      the GCC, ADR-173); the weekly summary follows it.
+
+## The agents, what they need and the order to start them
+
+Start with the agents that only read, then those that propose, one or two
+at a time. For each: save its settings with it off, open **Preview with
+the saved settings** (ADR-185) and adjust until the findings look right to
+the customer, then switch it on.
+
+| #   | Agent             | Runs as someone with                                   | Needs in the data                                               | Customer enters                                                                         |
+| --- | ----------------- | ------------------------------------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Daily close       | POS view, sell or manage                               | Registers, shifts and paid orders                               | Cash tolerance, void and sales-drop percents                                            |
+| 2   | Food safety       | Food safety view                                       | HACCP records, equipment, lots with expiry dates                | Compliance threshold, days before expiry                                                |
+| 3   | Invoice matching  | Invoices manage                                        | Purchase orders, receipts and draft supplier invoices           | Minimum credit amount, days before uninvoiced receipts are reported                     |
+| 4   | Replenishment     | Purchasing manage (at the warehouses it covers)        | Reorder levels (or forecasts), supplier items with prices       | Warehouses, basis; later the limits to act within                                       |
+| 5   | Menu & margin     | Recipe costs view                                      | Recipes with costs, selling prices, food cost targets           | Target %; days before new prices start; whether to propose cheaper same-food swaps      |
+| 6   | Waste & expiry    | Stock valuation view                                   | Lots with expiry dates, consumption, write-offs                 | Horizon and usage days, waste percent and minimum value                                 |
+| 7   | Supplier prices   | Suppliers manage (whole organization) and catalog view | Posted receipts; two or more approved suppliers per key product | Price rise %, switch saving %, price age                                                |
+| 8   | Labour vs sales   | Rosters manage, payroll view and POS view              | Published rosters, clock-ins, salaries, POS sales               | Labour cost target %, sales per labour hour range (nothing is checked until entered)    |
+| 9   | Customer win-back | Customers manage                                       | POS customers on orders, offer consent                          | Lapsed and lost days, minimum orders, channel and the message (nothing proposed before) |
+
+Notes per agent:
+
+- **Daily close** checks the previous business day and catches up up to 7
+  missed days (ADR-159). It never proposes; its value is the morning list.
+- **Replenishment** in SUGGEST proposes order lines; in DRAFT it prepares
+  draft purchase orders. Per-supplier amounts and per-warehouse caps
+  (ADR-171, ADR-174) apply once it may act.
+- **Menu & margin** proposes prices that meet the food cost target, and
+  ingredient swaps to a cheaper product of the same library food with the
+  same allergen statements (ADR-165). A swap becomes a draft recipe the
+  chef checks and activates.
+- **Waste & expiry** proposes transfers to a warehouse that uses the
+  product; approving makes a draft shipment someone dispatches (ADR-177).
+- **Supplier prices** proposes making a cheaper approved supplier
+  preferred; open orders are not changed (ADR-181).
+- **Labour vs sales** proposes a roster review per branch and week; it
+  changes no shift (ADR-178).
+- **Customer win-back** proposes a segment and a draft campaign with the
+  customer's message; launching waits for a messaging provider (ADR-182,
+  ADR-119).
+
+## The first weeks
+
+- [ ] Week 1: daily close and food safety on. The owner reads the runs each
+      morning (Agents → Runs) and the overview (Agents → Overview).
+- [ ] Week 2: invoice matching and replenishment (SUGGEST) on. Buyers
+      decide in the inbox, always with a reason when rejecting.
+- [ ] Week 3 onwards: the others, one at a time, each after a preview.
+- [ ] Branches that differ (a central kitchen, a small kiosk) get branch
+      exceptions on the agent rather than looser settings for everyone
+      (ADR-190).
+- [ ] Each Monday (or the chosen week start): the weekly summary and the
+      Weekly page with the customer; look at rejection reasons by month
+      (Performance) to see what to tune, and at Activity (ADR-188) for what
+      the agents did alone and who stopped what. With the assistant on,
+      managers can also ask on Agents → Ask (ADR-189).
+- [ ] Health alerts are addressed the same day: a failing agent, an agent
+      whose person lost access, or one that did not run.
+
+## Letting agents act
+
+- [ ] On Agents → Performance, an agent's record reaches READY: at least 20
+      decisions, 90 % or more approved, none rejected this month (ADR-150).
+- [ ] Limits are set first: per-order and daily amounts (replenishment),
+      credit amount (invoice matching), actions per run (food safety), price
+      rise percent (menu & margin),
+      transfer value (waste & expiry), acting saving percent (supplier
+      prices), and the hold hours. The limit suggestions on the Performance page
+      (ADR-176) show what people approved; use them only if the customer
+      agrees.
+- [ ] Raise the agent to "act within limits" from the Performance page.
+      Review the actions it carried out in the inbox for the first weeks;
+      lower it again at once if something is off.
+
+## Billing (platform operator)
+
+- [ ] The customer's plan is set on /platform; usage items include agent
+      runs, actions, approvals, AI tokens, MCP calls and agent-days (a
+      monthly fee per agent switched on, ADR-179).
+- [ ] Seller details entered before the first statement is issued; tax as
+      the operator decides; payments are recorded by hand (ADR-166 to
+      ADR-169).
+
+## Customers' own agents (MCP)
+
+- [ ] An API key with `mcp:read` (and `mcp:decide` only if their agent may
+      approve, change settings or suggest next steps), created by the
+      person whose access it should use; or sign-in with OAuth (ADR-143,
+      ADR-144).
+- [ ] Their agent can read runs and proposals, decide, preview, change
+      settings and limits, and suggest follow-ups — always as that person,
+      audited with the MCP request id.

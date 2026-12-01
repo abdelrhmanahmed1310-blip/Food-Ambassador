@@ -38,6 +38,28 @@ const FINDING_MEANINGS: Record<string, string> = {
     "{count} dishes have ingredients without a cost, so their food cost cannot be checked",
   NO_DISH_PRICE: "{count} dishes have no selling price",
   NO_TARGET: "{count} dishes have no food cost target",
+  AT_RISK_EXPIRY:
+    "about {quantity} of lot {lot} of {sku} in {warehouse} will likely be left unused when it expires on {date} ({days} days), worth {value} {currency}, judging by the warehouse's usage",
+  WASTE_ABOVE_NORMAL:
+    "{sku} in {warehouse}: {value} {currency} written off in the last 7 days against a weekly average of {average}",
+  LAPSED_REGULARS:
+    "{count} regular guests (at least {minOrders} paid orders in the last year) have not been back for {lapsedDays} to {lostDays} days; {reachable} agreed to receive offers; they spent {spend} {currency} in the year",
+  WIN_BACK_MESSAGE_MISSING:
+    "no win-back message is set in the agent's settings, so no campaign was proposed",
+  SUPPLIER_PRICE_RISE:
+    "supplier {supplier} charged {latest} {currency} per {unit} of {sku} on receipt {receipt}, {percent}% above its 90-day average of {average}",
+  CHEAPER_SUPPLIER:
+    "{sku}: approved supplier {to} last charged {toPrice} {currency} per {unit}, {saving}% less than the preferred supplier {from} at {fromPrice}",
+  LABOUR_SHARE_HIGH:
+    "branch {branch}: labour cost {cost} {currency} was {share}% of net sales {sales} in the week from {week}, above the {target}% target ({uncosted} shifts without a salary record were not costed)",
+  STAFFING_OVER:
+    "branch {branch}, ISO weekday {day}, {from}:00–{to}:00: on average {staff} people at work for {sales} {currency} of sales an hour, more staff than the sales-per-labour-hour range needs (about {suggested})",
+  STAFFING_UNDER:
+    "branch {branch}, ISO weekday {day}, {from}:00–{to}:00: on average {staff} people at work for {sales} {currency} of sales an hour, fewer staff than the range suggests (about {suggested})",
+  LABOUR_TARGETS_MISSING:
+    "no labour cost target or sales-per-labour-hour range is set, so nothing was judged",
+  SUBSTITUTE_ALLERGENS_DIFFER:
+    "{count} cheaper products of the same food were not proposed as swaps because their allergen statements differ",
   PAUSED_LINES:
     "{count} products were left out of order suggestions because people dropped them twice in 30 days as not needed or already done",
   PAUSED_BY_REJECTIONS:
@@ -93,11 +115,15 @@ export const EXPLAIN_SYSTEM_PROMPT = [
   "You explain the result of an automated agent run in a food business management app to the managers who will read it.",
   "",
   "The agents:",
-  "- DAILY_CLOSE checks the previous business day per branch: shifts left open, cash differences, voids, refunds, sales against the same weekday last week and stock shortfalls. It only reads.",
+  "- DAILY_CLOSE checks the previous business day per branch: shifts left open, cash differences, voids, refunds, sales against the same weekday last week and stock shortfalls. For a shift still open it proposes holding the till (HOLD_TILL): no new orders until someone counts and closes it.",
   "- REPLENISHMENT reads reorder levels or the demand forecast per warehouse and proposes purchase lines (SUGGEST) or prepares draft purchase orders (DRAFT). Nothing reaches a supplier until a person approves.",
   "- INVOICE_MATCHING reviews draft supplier invoices that fail the 3-way match and proposes accepting each with a credit note request for what was billed beyond the order and receipt (CREDIT_REQUEST).",
   "- FOOD_SAFETY checks per branch overdue corrective actions, open serious non-conformances, equipment calibration and maintenance, expired or expiring stock and the compliance score, and proposes non-conformances (RAISE_NC).",
-  "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE).",
+  "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE), and an ingredient swap to a cheaper product of the same food with the same allergen statements (RECIPE_CHANGE), which becomes a draft recipe a person checks and activates.",
+  "- WIN_BACK finds regular guests who stopped coming and, with a message set by a person, proposes a win-back campaign (WIN_BACK_CAMPAIGN) whose approval makes a segment and a draft campaign; launching stays a person's.",
+  "- SUPPLIER_PRICES reports supplier price rises on receipts against their 90-day average, and proposes making a cheaper approved supplier of the same product preferred (SUPPLIER_SWITCH), which a buyer approves.",
+  "- LABOUR_SALES compares last week's labour cost with net sales against the organization's target, and hourly staffing with sales per labour hour against its range; it proposes reviewing next week's roster (ROSTER_REVIEW), which a manager takes on; it changes no shift.",
+  "- WASTE_EXPIRY finds lots that will likely expire before the warehouse uses them, and products written off well above their weekly average; where another warehouse uses the product, it proposes a transfer (TRANSFER), which becomes a draft shipment a person dispatches.",
   "- Proposals take effect only when a person approves them, except that an agent allowed to act within limits carries out small ones itself after a hold during which a person can stop them (status SCHEDULED or acted by the agent).",
   "",
   "How to write:",

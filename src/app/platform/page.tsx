@@ -5,19 +5,25 @@ import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import {
+  getBillingProfile,
   listBillingOrganizations,
   listPlans,
   listStatements,
   platformOperator,
 } from "@/modules/billing/platform";
-import type { MetricPricing, StatementLine } from "@/modules/billing/rules";
+import { PAYMENT_METHODS, type MetricPricing, type StatementLine } from "@/modules/billing/rules";
 import { USAGE_METRICS } from "@/modules/usage/rules";
 import {
   archivePlanAction,
   assignPlanAction,
   generateStatementsAction,
   issueStatementAction,
+  giveCreditAction,
+  recordPaymentAction,
   savePlanAction,
+  saveSellerAction,
+  setTaxAction,
+  voidPaymentAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +36,8 @@ const lastMonth = () => {
 /**
  * The platform operator's console (ADR-147): plans and prices entered here
  * (none is preset), the plan of each organization, and monthly statements
- * from metered usage, issued once checked.
+ * from metered usage, issued once checked. Tax per organization and the
+ * payments received are entered here too (ADR-166).
  */
 export default async function PlatformPage({ searchParams }: PageProps<"/platform">) {
   const sp = await searchParams;
@@ -55,11 +62,12 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
     typeof sp.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month)
       ? sp.month
       : lastMonth();
-  const [format, plans, orgs, statements] = await Promise.all([
+  const [format, plans, orgs, statements, seller] = await Promise.all([
     getFormatter(),
     listPlans(who.operator),
     listBillingOrganizations(who.operator),
     listStatements(who.operator, month),
+    getBillingProfile(who.operator),
   ]);
   const active = plans.filter((p) => !p.archivedAt);
   const metric = (m: string) => t(`metrics.${m.replace(".", "_") as "agent_runs"}`);
@@ -69,6 +77,51 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted text-sm">{t("intro", { email: who.operator.email })}</p>
       </header>
+
+      <Card title={t("sellerTitle")}>
+        <ActionForm
+          action={saveSellerAction}
+          submitLabel={t("saveSeller")}
+          pendingLabel={t("saving")}
+        >
+          <p className="text-muted text-xs">{t("sellerHint")}</p>
+          {seller ? null : (
+            <p role="alert" className="text-danger text-sm">
+              {t("sellerMissing")}
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <TextField
+              name="legalName"
+              label={t("legalName")}
+              defaultValue={seller?.legalName ?? ""}
+              required
+            />
+            <TextField
+              name="vatNumber"
+              label={t("vatNumber")}
+              defaultValue={seller?.vatNumber ?? ""}
+              dir="ltr"
+            />
+            <TextField
+              name="crNumber"
+              label={t("crNumber")}
+              defaultValue={seller?.crNumber ?? ""}
+              dir="ltr"
+            />
+          </div>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium">{t("address")}</span>
+            <textarea
+              name="address"
+              maxLength={500}
+              rows={3}
+              defaultValue={seller?.address ?? ""}
+              className="border-border bg-surface w-full rounded-lg border p-2"
+            />
+          </label>
+        </ActionForm>
+      </Card>
 
       <Card title={t("plansTitle")}>
         {plans.length === 0 ? (
@@ -185,6 +238,7 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
             <tr>
               <Th>{t("organization")}</Th>
               <Th>{t("plan")}</Th>
+              <Th>{t("tax")}</Th>
             </tr>
           </thead>
           <tbody data-testid="billing-orgs">
@@ -209,6 +263,28 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                         ...active.map((p) => ({ value: p.id, label: `${p.code} — ${p.name}` })),
                       ]}
                       defaultValue={o.billingPlan?.id ?? ""}
+                    />
+                  </ActionForm>
+                </Td>
+                <Td>
+                  <ActionForm
+                    action={setTaxAction.bind(null, o.id)}
+                    submitLabel={t("saveTax")}
+                    pendingLabel={t("saving")}
+                    submitVariant="secondary"
+                    className="flex flex-wrap items-end gap-2"
+                  >
+                    <TextField
+                      name="taxLabel"
+                      label={t("taxLabel")}
+                      defaultValue={o.billingTaxLabel ?? ""}
+                    />
+                    <TextField
+                      name="taxPercent"
+                      label={t("taxPercent")}
+                      defaultValue={o.billingTaxPercent?.toString() ?? ""}
+                      inputMode="decimal"
+                      dir="ltr"
                     />
                   </ActionForm>
                 </Td>
@@ -249,17 +325,41 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                     </span>{" "}
                     <Badge tone={s.status === "ISSUED" ? "success" : "warning"}>
                       {t(`status.${s.status as "DRAFT"}`)}
-                    </Badge>
+                    </Badge>{" "}
+                    {s.position ? (
+                      <Badge
+                        tone={
+                          s.position.status === "PAID"
+                            ? "success"
+                            : s.position.overdue
+                              ? "danger"
+                              : "warning"
+                        }
+                      >
+                        {s.position.overdue ? t("overdue") : t(`payStatus.${s.position.status}`)}
+                      </Badge>
+                    ) : null}
                   </span>
                   {s.status === "DRAFT" ? (
-                    <ConfirmActionButton
+                    <ActionForm
                       action={issueStatementAction.bind(null, s.id)}
-                      label={t("issue")}
-                      confirmMessage={t("issueConfirm")}
-                      variant="primary"
-                    />
+                      submitLabel={t("issue")}
+                      pendingLabel={t("saving")}
+                      className="flex flex-wrap items-end gap-2"
+                    >
+                      <TextField name="dueOn" label={t("dueOn")} type="date" dir="ltr" />
+                      <p className="text-muted text-xs">{t("issueHint")}</p>
+                    </ActionForm>
                   ) : (
                     <span className="text-muted text-xs">
+                      {s.invoiceNumber ? (
+                        <a
+                          href={`/platform/statements/${s.id}/pdf`}
+                          className="text-primary me-2 hover:underline"
+                        >
+                          <span className="ltr-value">{s.invoiceNumber}</span> · {t("invoicePdf")}
+                        </a>
+                      ) : null}
                       {t("issuedBy", {
                         who: s.issuedBy ?? "",
                         when: s.issuedAt
@@ -274,6 +374,133 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                   metric={metric}
                   t={t}
                 />
+                <p className="ltr-value mt-2 text-sm tabular-nums">
+                  {t("subtotalLine", { amount: s.subtotal.toString(), currency: s.currency })}
+                  {s.taxLabel
+                    ? ` · ${s.taxLabel}: ${s.taxAmount.toString()} ${s.currency}`
+                    : ` · ${t("noTax")}`}
+                  {` · ${t("totalLine", { amount: s.total.toString(), currency: s.currency })}`}
+                </p>
+                {s.position ? (
+                  <div className="mt-3 space-y-2 text-sm">
+                    <p className="ltr-value tabular-nums">
+                      {t("paidLine", {
+                        paid: s.position.paid,
+                        credited: s.position.credited,
+                        balance: s.position.balance,
+                        currency: s.currency,
+                      })}
+                      {s.dueOn
+                        ? ` · ${t("dueLine", { date: s.dueOn.toISOString().slice(0, 10) })}`
+                        : ""}
+                    </p>
+                    {s.payments.length ? (
+                      <ul className="divide-border divide-y" data-testid="payments">
+                        {s.payments.map((p) => (
+                          <li
+                            key={p.id}
+                            className="flex flex-wrap items-end justify-between gap-2 py-1"
+                          >
+                            <span className={p.voidedAt ? "text-muted line-through" : ""}>
+                              <span className="ltr-value tabular-nums">
+                                {p.paidOn.toISOString().slice(0, 10)} · {p.amount.toString()}{" "}
+                                {s.currency}
+                              </span>{" "}
+                              · {t(`methods.${p.method as "OTHER"}`)}
+                              {p.reference ? ` · ${p.reference}` : ""} · {p.recordedBy}
+                            </span>
+                            {p.voidedAt ? (
+                              <span className="text-muted text-xs">
+                                {t("voidedBecause", { reason: p.voidReason ?? "" })}
+                              </span>
+                            ) : (
+                              <ActionForm
+                                action={voidPaymentAction.bind(null, p.id)}
+                                submitLabel={t("voidPayment")}
+                                pendingLabel={t("saving")}
+                                submitVariant="secondary"
+                                className="flex flex-wrap items-end gap-2"
+                              >
+                                <TextField name="reason" label={t("voidReason")} required />
+                              </ActionForm>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {s.creditNotes.length ? (
+                      <ul className="divide-border divide-y" data-testid="credit-notes">
+                        {s.creditNotes.map((c) => (
+                          <li key={c.id} className="py-1">
+                            <span className="ltr-value tabular-nums">
+                              {c.number} · {c.amount.toString()} {s.currency}
+                            </span>{" "}
+                            · {c.reason} · {c.issuedBy} ·{" "}
+                            <a
+                              href={`/platform/credit-notes/${c.id}/pdf`}
+                              className="text-primary hover:underline"
+                            >
+                              {t("creditNotePdf")}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {s.position.balance !== "0.00" ? (
+                      <ActionForm
+                        action={giveCreditAction.bind(null, s.id)}
+                        submitLabel={t("giveCredit")}
+                        pendingLabel={t("saving")}
+                        submitVariant="secondary"
+                        className="flex flex-wrap items-end gap-2"
+                      >
+                        <TextField
+                          name="amount"
+                          label={t("creditAmount")}
+                          inputMode="decimal"
+                          dir="ltr"
+                          required
+                        />
+                        <TextField name="reason" label={t("creditReason")} required />
+                      </ActionForm>
+                    ) : null}
+                    {s.position.balance !== "0.00" ? (
+                      <ActionForm
+                        action={recordPaymentAction.bind(null, s.id)}
+                        submitLabel={t("recordPayment")}
+                        pendingLabel={t("saving")}
+                        submitVariant="secondary"
+                        className="flex flex-wrap items-end gap-2"
+                      >
+                        <TextField
+                          name="amount"
+                          label={t("amount")}
+                          defaultValue={s.position.balance}
+                          inputMode="decimal"
+                          dir="ltr"
+                          required
+                        />
+                        <TextField
+                          name="paidOn"
+                          label={t("paidOn")}
+                          type="date"
+                          dir="ltr"
+                          required
+                        />
+                        <SelectField
+                          name="method"
+                          label={t("method")}
+                          options={PAYMENT_METHODS.map((m) => ({
+                            value: m,
+                            label: t(`methods.${m}`),
+                          }))}
+                          defaultValue="BANK_TRANSFER"
+                        />
+                        <TextField name="reference" label={t("reference")} dir="ltr" />
+                      </ActionForm>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

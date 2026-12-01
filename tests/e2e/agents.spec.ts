@@ -12,6 +12,14 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await page.goto(`/o/${slug}`);
   const nav = page.getByRole("navigation", { name: "Main" });
   await nav.getByRole("link", { name: "Agents", exact: true }).click();
+  // ADR-180: the overview is the Agents front door.
+  await expect(page.getByRole("heading", { name: "Agents overview" })).toBeVisible();
+  await expect(page.getByTestId("agents-tiles")).toContainText("Waiting for you");
+  await expect(page.getByTestId("agents-overview")).toContainText("Menu & margin agent");
+  // ADR-200: each agent's share of the month's limits, for settings managers.
+  await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("AI tokens:");
+  await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("Actions done alone:");
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { name: "Agent inbox" })).toBeVisible();
   await expect(page.getByText("Nothing here.")).toBeVisible();
 
@@ -20,9 +28,10 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(
     page.getByText(/nothing takes effect until a person approves it, unless you let an agent act/),
   ).toBeVisible();
-  // ADR-142, ADR-145: invoice matching only proposes; food safety and menu & margin may act within limits.
+  // ADR-142, ADR-145, ADR-187: labour vs sales only proposes; invoice matching, food safety and menu & margin may act within limits.
   for (const [kind, options] of [
-    ["INVOICE_MATCHING", 1],
+    ["LABOUR_SALES", 1],
+    ["INVOICE_MATCHING", 2],
     ["FOOD_SAFETY", 2],
     ["MENU_MARGIN", 2],
   ] as const) {
@@ -79,10 +88,31 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(page.getByTestId("trust-MENU_MARGIN")).toContainText(
     "Switch the agent on in its settings first.",
   );
-  await expect(page.getByTestId("trust-DAILY_CLOSE")).toHaveCount(0);
+  await expect(page.getByTestId("trust-LABOUR_SALES")).toHaveCount(0);
   // ADR-158: a week of agent work, per agent (last full week by default).
   await page.getByTestId("process-tabs").getByRole("link", { name: "Weekly" }).click();
   await expect(page.getByRole("heading", { name: "Agent week" })).toBeVisible();
   await expect(page.getByTestId("week-DAILY_CLOSE")).toBeVisible();
+  // ADR-195: what needs the person now, as in the weekly summary.
+  await expect(page.getByTestId("week-now")).toContainText("Waiting for you: 0");
+  // ADR-188: the activity timeline shows the two runs and the settings changes.
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Activity" }).click();
+  await expect(page.getByRole("heading", { name: "Agent activity" })).toBeVisible();
+  await expect(page.locator('[data-testid="activity-event"][data-type="RUN"]')).toHaveCount(2);
+  await expect(
+    page.locator('[data-testid="activity-event"][data-type="SETTINGS_CHANGED"]').first(),
+  ).toBeVisible();
+  await page.getByTestId("activity-filter").getByLabel("Event").selectOption("RUN");
+  await page.getByTestId("activity-filter").getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/type=RUN/);
+  await expect(page.getByTestId("activity-event")).toHaveCount(2);
+  // ADR-189: asking the agents needs the assistant, which is off here.
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Ask" }).click();
+  await expect(page.getByRole("heading", { name: "Ask your agents" })).toBeVisible();
+  await expect(page.getByText("The assistant is not switched on.")).toBeVisible();
+  // ADR-185: a preview with the saved settings, nothing saved.
+  await page.goto(`/o/${slug}/agents/preview/MENU_MARGIN`);
+  await expect(page.getByRole("heading", { name: "Preview: Menu & margin agent" })).toBeVisible();
+  await expect(page.getByText("Nothing to propose.")).toBeVisible();
   await context.close();
 });
