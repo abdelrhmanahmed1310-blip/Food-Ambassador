@@ -24,6 +24,8 @@ import { codeSchema, optionalText, requiredText, uuidSchema } from "@/modules/sh
 import { loadTaxContextInTx } from "@/modules/tax/service";
 import { issueCreditNoteInTx, issueOrderInvoiceInTx, receiptQrInTx } from "@/modules/zatca/service";
 import { applyDiscounts, promotionFor, saleMoment, type OrderDiscount } from "./discounts";
+import { clockIn } from "./board-rules";
+import { onSaleAt, sellingHours } from "./hours-rules";
 import {
   loyaltySettingsInTx,
   orderCustomerInTx,
@@ -630,7 +632,9 @@ async function loadMenuItems(
   return tx.menuItem.findMany({
     where: { organizationId: ctx.organizationId, id: { in: ids } },
     include: {
-      category: { select: { archivedAt: true } },
+      category: {
+        select: { archivedAt: true, sellInHoursOnly: true, boardFrom: true, boardTo: true },
+      },
       prices: {
         where: {
           ...(ownPricesOnly ? { branchId } : { OR: [{ branchId: null }, { branchId }] }),
@@ -733,6 +737,11 @@ export async function priceLinesInTx(
     asOf: Date;
     /** Per line: the unit price (VAT included, options included) a delivery platform charged. */
     unitPrices?: Array<string | undefined>;
+    /**
+     * When each line was ordered, to refuse items outside their category's selling
+     * hours (ADR-204). Left out for kitchen waste, voids and delivery platforms.
+     */
+    saleTimes?: { timeZone: string; at: Date[] };
   },
 ) {
   // Prices are in the branch's company's currency (ADR-086). Prices without a branch
@@ -807,6 +816,14 @@ export async function priceLinesInTx(
       throw businessRuleViolation("MENU_ITEM_NOT_SOLD", "This item is not on sale here", {
         field,
       });
+    const hours = sellingHours(item.category);
+    const orderedAt = a.saleTimes?.at[index];
+    if (a.saleTimes && orderedAt && !onSaleAt(hours, clockIn(a.saleTimes.timeZone, orderedAt)))
+      throw businessRuleViolation(
+        "MENU_ITEM_OUTSIDE_HOURS",
+        "This item is sold only during its category's hours",
+        { field, item: item.name, from: hours!.from, to: hours!.to },
+      );
     const charged = a.unitPrices?.[index];
     const price = charged
       ? { price: toDecimal(charged), includesTax: true }
@@ -1031,6 +1048,10 @@ export async function recordOrderInTx(
     date,
     asOf,
     unitPrices: platform?.unitPrices,
+    // Selling hours at the time the order was taken, also when a till sends it later
+    // (ADR-204). Items on a check were checked when added; a delivery platform keeps
+    // its own menu hours, and its order is already taken.
+    saleTimes: platform || tab ? undefined : { timeZone: tz, at: input.lines.map(() => orderedAt) },
   });
   const { recipeUse, productUse } = priced;
   // Discounts (ADR-067): promotions live on the till's menu, at the time each item was ordered.
@@ -1743,6 +1764,8 @@ export async function sellableMenu(ctx: TenantContext, branchId: string, date: s
         nameAr: i.category.nameAr,
         boardFrom: i.category.boardFrom,
         boardTo: i.category.boardTo,
+        /** Sold only during these hours, branch time (ADR-204); null = all day. */
+        sellingHours: sellingHours(i.category),
       },
       price: i.price.price.toFixed(),
       includesTax: i.price.includesTax,

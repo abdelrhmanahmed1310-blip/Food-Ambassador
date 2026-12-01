@@ -5888,6 +5888,63 @@ Others get `limits: null`, as the overview hides usage from them.
   tests/e2e/till-hold.spec.ts (hold, the till's banner, release, selling
   again).
 
+### ADR-203 Render demo without demo data (numbered ADR-163 on the deploy branch) — Accepted (built)
+
+Decision (2026-11-29): the Render demo (ADR-076) no longer loads the
+`[DEMO]` seed, and its existing demo data is removed by emptying the whole
+database.
+
+- `render.yaml` runs only `prisma migrate deploy` before each deploy.
+  `ALLOW_DEMO_SEED` and `SEED_PASSWORD` are gone from the Blueprint.
+- The database is emptied with `prisma migrate reset --force` from the web
+  service's Shell. It drops the schema and re-applies every migration, so
+  no append-only rule is bypassed. Picking out only the `[DEMO]`
+  organizations is not possible without bypassing those rules: about 30
+  tables (ledger, audit, ZATCA, salaries and others) refuse deletes.
+- Rehearsed here on PostgreSQL 16 with a non-superuser owner that can create
+  roles, as on Render. Demo seeded (2 organizations, 5 users, 37 ledger
+  entries, 144 audit events), then emptied: 0 rows each. Afterwards the
+  120 migrations, 144 triggers and 810 `fa_tenant` grants were all back.
+  `fa_tenant` is created only if missing, so it survives the reset.
+- After the reset, the first person signs up at `/sign-up` and creates an
+  organization. `PLATFORM_ADMIN_EMAILS` still names the operators (ADR-147).
+- `prisma/seed.ts` stays for local development (`pnpm db:seed`). It still
+  refuses `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
+
+### ADR-204 Menu categories sold only during their hours (numbered ADR-164 on the deploy branch; the migration comment keeps that number) — Accepted (built)
+
+Decision (2026-11-29): a menu category can be limited to its hours when
+sold, not only on menu boards. Breakfast from 06:00 to 11:00, for example,
+is then offered at the till, on checks, at kiosks and on the online
+ordering page only in that window.
+
+- **One set of hours.** The category's existing hours (ADR-133, HH:MM in
+  the branch's time zone, may run past midnight) plus a switch, "Sell only
+  during these hours" (`menu_categories.sell_in_hours_only`). The switch
+  needs the hours (form and database CHECK). Without it, the hours limit
+  menu boards only, as before.
+- **When an item counts as ordered.** The same moments as promotions
+  (ADR-067):
+  - counter orders: the time the till took the order, so an order queued
+    offline in the window and sent later is accepted;
+  - checks: the time the item was added. Paying a check later is never
+    refused for an item the kitchen already has;
+  - guest orders (web and kiosk): the time the guest orders, also for a
+    later pick-up time.
+- **Refused by the server.** The shared pricing step refuses an item
+  outside its hours with `MENU_ITEM_OUTSIDE_HOURS`, naming the item and its
+  hours. Kitchen waste and voids are not checked.
+- **Delivery platforms are not checked.** They keep their own menu hours,
+  and their orders arrive already taken and paid.
+- **Screens.** The menu feed gives each category its selling hours. The
+  till and the ordering pages hide items outside them, re-checked every
+  half minute; the check screen filters them on its 20-second refresh. The
+  till also refuses a scanned item outside its hours, and stops payment
+  when the cart holds one, with the same message as the server.
+- **Not yet**: different hours per branch or per weekday; time-based
+  prices other than promotions (ADR-067 already gives a percentage off by
+  weekday and time window).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

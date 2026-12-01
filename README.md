@@ -53,15 +53,13 @@ traceability, point of sale, sales/invoice workflows and analytics.
 > simplified invoices (POS4a — not yet validated against ZATCA), and
 > discounts: timed promotions, coupons and manual discounts (POS5a), customers with loyalty points and gift cards (POS5b), delivery platform orders (POS5c, [docs/DELIVERY.md](docs/DELIVERY.md)), and online ordering and self-order kiosks (POS5d). See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-| Document                                                   | Contents                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------- |
-| [PROJECT_PLAN.md](PROJECT_PLAN.md)                         | Milestones, dependencies, acceptance criteria, backlog, risks |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                         | Module boundaries, security model, structure                  |
-| [DATA_MODEL.md](DATA_MODEL.md)                             | Entities, constraints, inventory invariants, formulas         |
-| [DECISIONS.md](DECISIONS.md)                               | ADRs, assumptions, open questions                             |
-| [docs/SUPY_FEATURE_MAP.md](docs/SUPY_FEATURE_MAP.md)       | Supy capability review and gap analysis                       |
-| [docs/FOODICS_FEATURE_MAP.md](docs/FOODICS_FEATURE_MAP.md) | Foodics capability review and POS scope                       |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)       | What is done, in progress and not started                     |
+| Document                                             | Contents                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| [PROJECT_PLAN.md](PROJECT_PLAN.md)                   | Milestones, dependencies, acceptance criteria, backlog, risks |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                   | Module boundaries, security model, structure                  |
+| [DATA_MODEL.md](DATA_MODEL.md)                       | Entities, constraints, inventory invariants, formulas         |
+| [DECISIONS.md](DECISIONS.md)                         | ADRs, assumptions, open questions                             |
+| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | What is done, in progress and not started                     |
 
 ## Requirements
 
@@ -186,13 +184,16 @@ docker run -p 3000:3000 \
   food-ambassador
 ```
 
-**Hosted demo (Render, ADR-076).** `render.yaml` describes a demo instance:
-in Render choose New → Blueprint, connect this repository and apply. Render
-creates the database and the web service, generates `AUTH_SECRET` and
-`SEED_PASSWORD`, runs the migrations and the `[DEMO]` seed before each
-deploy, and serves the app at its `onrender.com` address. Sign in with a demo
-account above, using the `SEED_PASSWORD` value from the service's
-Environment tab. Demo only: keep real customer data off it.
+**Hosted demo (Render, ADR-076, ADR-203).** `render.yaml` describes a demo
+instance: in Render choose New → Blueprint, connect this repository and apply.
+Render creates the database and the web service, generates `AUTH_SECRET`,
+runs the migrations before each deploy, and serves the app at its
+`onrender.com` address. It loads no `[DEMO]` data: sign up at `/sign-up` and
+create an organization. To empty an existing demo database, open the web
+service's Shell in Render and run
+`./node_modules/.bin/prisma migrate reset --force` (it drops every table and
+re-applies the migrations; nothing can be recovered). Demo only: keep real
+customer data off it.
 
 Before starting a new version, run `pnpm db:deploy` from a checkout of the same
 commit against the target database (the runtime image does not contain the

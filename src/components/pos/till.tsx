@@ -15,6 +15,8 @@ import {
 } from "@/app/o/[orgSlug]/pos/tables-actions";
 import { promotionFor, saleMoment } from "@/modules/pos/discounts";
 import { matchBarcode } from "@/modules/pos/barcode-match";
+import { clockIn } from "@/modules/pos/board-rules";
+import { onSaleAt } from "@/modules/pos/hours-rules";
 import { lineAmounts } from "@/modules/pos/rules";
 import type { TillData } from "@/modules/pos/service";
 import {
@@ -237,6 +239,21 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
 
   const pay = (method: "CASH" | "CARD" | null) => {
     const at = new Date();
+    // Items outside their selling hours now are refused by the server too (ADR-204).
+    const late = cart.find(
+      (l) => !onSaleAt(l.item.category.sellingHours, clockIn(data.timeZone, at)),
+    );
+    if (late) {
+      setClock(at);
+      setError(
+        t("pos.itemOutsideHours", {
+          item: named(late.item, locale),
+          from: late.item.category.sellingHours!.from,
+          to: late.item.category.sellingHours!.to,
+        }),
+      );
+      return;
+    }
     if (!priceAt(at).total.equals(total)) {
       // A promotion started or ended since the total was shown.
       setClock(at);
@@ -344,13 +361,26 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
       </p>
     );
 
-  const shown = category ? items.filter((i) => i.category.id === category) : items;
+  // Only what is on sale now: categories sold in hours appear in their hours (ADR-204).
+  const timeNow = clockIn(data.timeZone, clock);
+  const onSale = items.filter((i) => onSaleAt(i.category.sellingHours, timeNow));
+  const shown = category ? onSale.filter((i) => i.category.id === category) : onSale;
   // Barcode scanners type the code and press Enter (ADR-133); found on this device's menu.
   const scanned = (code: string) => {
     const item = matchBarcode(items, code);
     setScan("");
     if (!item) {
       setError(t("pos.scanNotFound", { code: code.trim() }));
+      return;
+    }
+    if (!onSaleAt(item.category.sellingHours, clockIn(data.timeZone, new Date()))) {
+      setError(
+        t("pos.itemOutsideHours", {
+          item: named(item, locale),
+          from: item.category.sellingHours!.from,
+          to: item.category.sellingHours!.to,
+        }),
+      );
       return;
     }
     setError(null);
@@ -412,16 +442,18 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
           >
             {t("pos.allCategories")}
           </button>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={chip(category === c.id)}
-              onClick={() => setCategory(c.id)}
-            >
-              {named(c, locale)}
-            </button>
-          ))}
+          {categories
+            .filter((c) => onSale.some((i) => i.category.id === c.id))
+            .map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={chip(category === c.id)}
+                onClick={() => setCategory(c.id)}
+              >
+                {named(c, locale)}
+              </button>
+            ))}
         </div>
         <form
           className="flex gap-2"

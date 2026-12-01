@@ -894,6 +894,10 @@ Migration `20270124090000_board_options_extra_photos`:
   `board_page_seconds` (CK 0 or 5–300).
 - `menu_categories.board_from` and `board_to`: HH:MM, both or neither,
   never equal.
+- `menu_categories.sell_in_hours_only` (migration
+  `20270211090000_menu_category_selling_hours`, ADR-204): boolean, default
+  false; CK it is false or both `board_from` and `board_to` are set. When
+  true, the category is sold only during those hours.
 
 **Subcategories** (migration `20270125090000_category_tree`, ADR-134):
 `product_categories.parent_id` references a category of the same

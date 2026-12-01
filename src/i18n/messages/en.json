@@ -1054,7 +1054,8 @@
     "NOTE_TEMPLATES_TOO_MANY": "At most ten quick notes.",
     "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
     "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
-    "SHIFT_NOT_HELD": "This shift is not held."
+    "SHIFT_NOT_HELD": "This shift is not held.",
+    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
   },
   "notFound": {
     "title": "Page not found",
@@ -3507,7 +3508,10 @@
     "boardHoursShown": "On menu boards {from}–{to} only.",
     "editCategory": "Edit category",
     "sellOn": "Sold on",
-    "priceNowHint": "Leave the price empty to add a price later."
+    "priceNowHint": "Leave the price empty to add a price later.",
+    "sellInHoursOnly": "Sell only during these hours",
+    "sellInHoursOnlyHint": "The till, kiosks and the online ordering page then offer these items only between the times above. Delivery platforms keep their own menu hours.",
+    "sellHoursShown": "On menu boards and on sale {from}–{to} only."
   },
   "pos": {
     "title": "Point of sale",
@@ -3870,7 +3874,8 @@
     "holdTill": "Hold the till",
     "holdingTill": "Holding…",
     "holdReason": "Why",
-    "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released."
+    "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released.",
+    "itemOutsideHours": "{item} is sold only between {from} and {to}."
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",

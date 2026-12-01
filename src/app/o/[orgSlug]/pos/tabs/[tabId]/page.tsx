@@ -5,6 +5,8 @@ import { CheckScreen, type CheckView } from "@/components/pos/check-screen";
 import { Badge, LinkButton } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { businessDate } from "@/modules/inventory/rules";
+import { clockIn } from "@/modules/pos/board-rules";
+import { onSaleAt } from "@/modules/pos/hours-rules";
 import { sellableMenu } from "@/modules/pos/service";
 import { paymentProvider } from "@/modules/payments/links";
 import { getTab } from "@/modules/pos/tables";
@@ -43,9 +45,15 @@ export default async function CheckPage({ params }: PageProps<"/o/[orgSlug]/pos/
   const open = tab.status === "OPEN";
   const menu =
     open && tab.can.serve
-      ? ((
-          await sellableMenu(ctx, tab.branchId, businessDate(tab.branch.timeZone ?? ctx.timeZone))
-        ).find((c) => c.channel === tab.channel)?.items ?? [])
+      ? (
+          (
+            await sellableMenu(ctx, tab.branchId, businessDate(tab.branch.timeZone ?? ctx.timeZone))
+          ).find((c) => c.channel === tab.channel)?.items ?? []
+        )
+          // On sale now (ADR-204); the page refreshes itself, so hours open and close here.
+          .filter((i) =>
+            onSaleAt(i.category.sellingHours, clockIn(tab.branch.timeZone ?? ctx.timeZone)),
+          )
       : [];
   const check: CheckView = {
     id: tab.id,

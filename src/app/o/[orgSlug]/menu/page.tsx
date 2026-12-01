@@ -64,7 +64,10 @@ export default async function MenuPage({ params }: PageProps<"/o/[orgSlug]/menu"
           <Card key={c.id} title={name(c)}>
             {c.boardFrom && c.boardTo ? (
               <p className="text-muted mb-3 text-sm">
-                {t("menu.boardHoursShown", { from: c.boardFrom, to: c.boardTo })}
+                {t(c.sellInHoursOnly ? "menu.sellHoursShown" : "menu.boardHoursShown", {
+                  from: c.boardFrom,
+                  to: c.boardTo,
+                })}
               </p>
             ) : null}
             {manage ? (
@@ -82,6 +85,7 @@ export default async function MenuPage({ params }: PageProps<"/o/[orgSlug]/menu"
                       sortOrder: String(c.sortOrder),
                       boardFrom: c.boardFrom ?? undefined,
                       boardTo: c.boardTo ?? undefined,
+                      sellInHoursOnly: String(c.sellInHoursOnly),
                     }}
                   />
                 </div>

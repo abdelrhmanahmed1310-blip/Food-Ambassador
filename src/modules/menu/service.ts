@@ -99,10 +99,16 @@ const categorySchema = z
     // Shown on menu boards only between these times (ADR-133); both or neither.
     boardFrom: hhmm,
     boardTo: hhmm,
+    // Sold at the till, kiosk and ordering page only during those hours (ADR-204).
+    sellInHoursOnly: z.preprocess((v) => v === true || v === "on" || v === "true", z.boolean()),
   })
   .refine((v) => (v.boardFrom === null) === (v.boardTo === null), {
     error: "required",
     path: ["boardTo"],
+  })
+  .refine((v) => !v.sellInHoursOnly || v.boardFrom !== null, {
+    error: "required",
+    path: ["boardFrom"],
   })
   .refine((v) => v.boardFrom === null || v.boardFrom !== v.boardTo, {
     error: "invalid",
@@ -767,6 +773,7 @@ export async function menuForBranch(
             sortOrder: true,
             boardFrom: true,
             boardTo: true,
+            sellInHoursOnly: true,
           },
         },
         extraPhotos: { select: { imageId: true }, orderBy: [{ sortOrder: "asc" }] },
