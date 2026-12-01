@@ -33,7 +33,8 @@ export interface NewProposal {
     | "ROSTER_REVIEW"
     | "SUPPLIER_SWITCH"
     | "WIN_BACK_CAMPAIGN"
-    | "HOLD_TILL";
+    | "HOLD_TILL"
+    | "PAYOUT_CLAIM";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

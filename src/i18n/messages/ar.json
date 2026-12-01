@@ -8329,6 +8329,10 @@
       "WIN_BACK": {
         "name": "وكيل استعادة العملاء",
         "does": "يجد يوميًا الضيوف الدائمين الذين توقفوا عن الحضور، وكم منهم وافق على تلقي العروض وكم أنفقوا، ويقترح حملة استعادة بالرسالة التي تحددها. الموافقة تُنشئ شريحة ومسودة حملة؛ ويبقى الإطلاق لك وينتظر مزوّد رسائل."
+      },
+      "DELIVERY_PAYOUTS": {
+        "name": "وكيل مستحقات التوصيل",
+        "does": "يراجع يوميًا كشوف مستحقات منصات التوصيل المستوردة مؤخرًا مقابل طلبات التوصيل لديك: طلبات لم تُدفع، وطلبات دُفعت ناقصة، وعمولة أعلى من المتفق عليها، وتحويل بنكي أقل من الكشف. ويقترح مطالبة واحدة لكل كشف مع رسالة جاهزة للإرسال؛ لا يُرسل شيء."
       }
     },
     "autonomyLabel": "حدود صلاحية الوكيل",
@@ -8368,6 +8372,9 @@
       },
       "WIN_BACK": {
         "SUGGEST": "اقتراح حملات الاستعادة (أنت توافق؛ وتُنشأ مسودة)"
+      },
+      "DELIVERY_PAYOUTS": {
+        "SUGGEST": "اقتراح مطالبات المستحقات (أنت ترسلها إلى المنصة)"
       }
     },
     "enabled": "مفعّل (يعمل يوميًا)",
@@ -8413,7 +8420,8 @@
       "ROSTER_REVIEW": "مراجعة الجدول",
       "SUPPLIER_SWITCH": "تغيير المورّد",
       "WIN_BACK_CAMPAIGN": "حملة استعادة",
-      "HOLD_TILL": "إيقاف نقطة بيع تُركت مفتوحة"
+      "HOLD_TILL": "إيقاف نقطة بيع تُركت مفتوحة",
+      "PAYOUT_CLAIM": "مطالبة على كشف مستحقات توصيل"
     },
     "draftOrder": "مسودة الطلب {number}",
     "linesTotal": "{lines, plural, one {بند واحد} other {# بنود}}، {total} {currency}",
@@ -8498,7 +8506,8 @@
       "SUPPLIER_PRICE_RISE": "{supplier} سعّر {sku} بـ {latest} {currency} لكل {unit} (الاستلام {receipt})، أعلى بنسبة {percent}% من متوسطه في 90 يومًا {average}.",
       "CHEAPER_SUPPLIER": "{sku}: {to} بسعر {toPrice} {currency} لكل {unit} أرخص بنسبة {saving}% من المورّد المفضّل {from} بسعر {fromPrice}.",
       "LAPSED_REGULARS": "{count, plural, one {ضيف دائم واحد لم يعد} other {# ضيوف دائمين لم يعودوا}} منذ {lapsedDays}–{lostDays} يومًا ({minOrders}+ طلبات في السنة)؛ وافق {reachable} على العروض؛ وأنفقوا {spend} {currency}.",
-      "WIN_BACK_MESSAGE_MISSING": "لم تُحدَّد رسالة استعادة؛ أدخل واحدة في إعدادات الوكيل ليقترح حملة."
+      "WIN_BACK_MESSAGE_MISSING": "لم تُحدَّد رسالة استعادة؛ أدخل واحدة في إعدادات الوكيل ليقترح حملة.",
+      "PAYOUT_OWED": "كشف {platform} رقم {reference} ({from} – {to}): بنود مستحقة: {items}، بمبلغ {amount} {currency}."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -8817,7 +8826,13 @@
     "shareActionsNoLimit": "إجراءات نفذها وحده: بلا حد",
     "approveHoldTill": "أوقف نقطة البيع",
     "holdTillLine": "{register} في {branch}: وردية مفتوحة منذ {since} ({hours} ساعة)",
-    "holdAfterHours": "أوقف نقاط البيع المفتوحة منذ (ساعات؛ 0: لا شيء دون موافقة)"
+    "holdAfterHours": "أوقف نقاط البيع المفتوحة منذ (ساعات؛ 0: لا شيء دون موافقة)",
+    "lookbackDays": "راجع الكشوف المستوردة خلال آخر (أيام)",
+    "minClaimAmount": "اقترح مطالبة بدءًا من (مبلغ)",
+    "agreedCommissionPercent": "العمولة والرسوم المتفق عليها (% من الإجمالي؛ فارغ: لا تُفحص)",
+    "approvePayoutClaim": "سأرسل هذه المطالبة",
+    "payoutClaimLine": "كشف {platform} رقم {reference} ({from} – {to}): مستحق {total} {currency}",
+    "payoutClaimMessage": "الرسالة المراد إرسالها"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

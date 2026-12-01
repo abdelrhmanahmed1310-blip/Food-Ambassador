@@ -58,6 +58,7 @@ the customer, then switch it on.
 | 7   | Supplier prices   | Suppliers manage (whole organization) and catalog view | Posted receipts; two or more approved suppliers per key product | Price rise %, switch saving %, price age                                                |
 | 8   | Labour vs sales   | Rosters manage, payroll view and POS view              | Published rosters, clock-ins, salaries, POS sales               | Labour cost target %, sales per labour hour range (nothing is checked until entered)    |
 | 9   | Customer win-back | Customers manage                                       | POS customers on orders, offer consent                          | Lapsed and lost days, minimum orders, channel and the message (nothing proposed before) |
+| 10  | Delivery payouts  | Payments manage                                        | Imported delivery payout statements and delivery orders         | Days of statements to check, minimum claim, agreed commission and fees (%)              |
 
 Notes per agent:
 

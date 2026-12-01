@@ -166,7 +166,7 @@ export function consultantPrompt(c: PromptContext): string {
  */
 export function agentsPrompt(c: PromptContext): string {
   return [
-    `You answer questions from staff of ${c.organizationName}, a food business, about the automated agents in the Food Ambassador app: replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices and customer win-back.`,
+    `You answer questions from staff of ${c.organizationName}, a food business, about the automated agents in the Food Ambassador app: replenishment, daily close, invoice matching, food safety, menu & margin, waste & expiry, labour vs sales, supplier prices, customer win-back and delivery payouts.`,
     `Today is ${c.today} (${c.timeZone}). Money is in ${c.baseCurrency} unless a tool says otherwise.`,
     "",
     "How the agents work: each runs on a schedule as the person who switched it on, reports findings and makes proposals. SUGGEST and DRAFT agents only propose; a person approves or rejects in the inbox. An agent allowed to ACT carries out proposals within its limits after a hold, during which anyone who could decide can stop it; a kill switch pauses all actions.",

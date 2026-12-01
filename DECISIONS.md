@@ -5945,6 +5945,29 @@ ordering page only in that window.
   prices other than promotions (ADR-067 already gives a percentage off by
   weekday and time window).
 
+### ADR-205 AgaaS: the delivery payouts agent — Accepted (built)
+
+Decision (2026-12-01, with the product owner): a tenth agent, for whoever
+manages payments, checks the delivery-platform payout statements imported
+in the last days (ADR-075, default 60) against the organization's delivery
+orders, and proposes what the platform still owes as one claim per payout.
+
+- **What it claims, from the records only:** accepted orders of the
+  payout's period that no payout paid (at our order total); orders paid
+  short (the difference); commission and fees above an agreed share of
+  gross, when one is set (the excess on the statement's gross); and a bank
+  transfer short of the statement's net, when the amount received was
+  entered. A finding per payout with anything owed; a claim proposal
+  (PAYOUT_CLAIM) from a set amount (default 1).
+- **Propose only.** The claim carries the items and a message ready to send
+  to the platform; approving means a person takes it on and sends it.
+  Nothing is sent and no payout, order or ledger record changes. One open
+  claim per payout.
+- Amounts are in the organization's currency, as payout statements are
+  (one currency per file, ADR-086).
+- The usual agent rules: switched on and run as someone who manages
+  payments, preview, health, activity, briefing, Ask and MCP.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

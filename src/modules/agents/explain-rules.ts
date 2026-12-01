@@ -42,6 +42,8 @@ const FINDING_MEANINGS: Record<string, string> = {
     "about {quantity} of lot {lot} of {sku} in {warehouse} will likely be left unused when it expires on {date} ({days} days), worth {value} {currency}, judging by the warehouse's usage",
   WASTE_ABOVE_NORMAL:
     "{sku} in {warehouse}: {value} {currency} written off in the last 7 days against a weekly average of {average}",
+  PAYOUT_OWED:
+    "the {platform} payout {reference} for {from} to {to} leaves {items} items owed, {amount} {currency} in all (orders not paid or paid short, commission above the agreed rate, or a short bank transfer)",
   LAPSED_REGULARS:
     "{count} regular guests (at least {minOrders} paid orders in the last year) have not been back for {lapsedDays} to {lostDays} days; {reachable} agreed to receive offers; they spent {spend} {currency} in the year",
   WIN_BACK_MESSAGE_MISSING:
@@ -120,6 +122,7 @@ export const EXPLAIN_SYSTEM_PROMPT = [
   "- INVOICE_MATCHING reviews draft supplier invoices that fail the 3-way match and proposes accepting each with a credit note request for what was billed beyond the order and receipt (CREDIT_REQUEST).",
   "- FOOD_SAFETY checks per branch overdue corrective actions, open serious non-conformances, equipment calibration and maintenance, expired or expiring stock and the compliance score, and proposes non-conformances (RAISE_NC).",
   "- MENU_MARGIN reads dish food cost against targets and proposes the price that meets the target (PRICE_CHANGE), and an ingredient swap to a cheaper product of the same food with the same allergen statements (RECIPE_CHANGE), which becomes a draft recipe a person checks and activates.",
+  "- DELIVERY_PAYOUTS checks delivery-platform payout statements against the organization's delivery orders and proposes one claim per payout (PAYOUT_CLAIM) with a message ready to send; a person sends it, nothing is sent by the agent.",
   "- WIN_BACK finds regular guests who stopped coming and, with a message set by a person, proposes a win-back campaign (WIN_BACK_CAMPAIGN) whose approval makes a segment and a draft campaign; launching stays a person's.",
   "- SUPPLIER_PRICES reports supplier price rises on receipts against their 90-day average, and proposes making a cheaper approved supplier of the same product preferred (SUPPLIER_SWITCH), which a buyer approves.",
   "- LABOUR_SALES compares last week's labour cost with net sales against the organization's target, and hourly staffing with sales per labour hour against its range; it proposes reviewing next week's roster (ROSTER_REVIEW), which a manager takes on; it changes no shift.",

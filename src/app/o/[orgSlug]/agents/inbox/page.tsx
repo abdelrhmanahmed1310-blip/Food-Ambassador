@@ -86,6 +86,7 @@ const APPROVE_LABEL = {
   ROSTER_REVIEW: "approveRosterReview",
   SUPPLIER_SWITCH: "approveSupplierSwitch",
   WIN_BACK_CAMPAIGN: "approveWinBack",
+  PAYOUT_CLAIM: "approvePayoutClaim",
   FOLLOW_UP: "approveFollowUp",
   HOLD_TILL: "approveHoldTill",
 } as const;
@@ -232,6 +233,31 @@ export default async function AgentInboxPage({
                   ) : null}
                   {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
                   {p.kind === "WIN_BACK_CAMPAIGN" ? <WinBack p={p} base={base} t={t} /> : null}
+                  {p.kind === "PAYOUT_CLAIM" && p.entityId ? (
+                    <div className="space-y-2" data-testid="payout-claim">
+                      <p>
+                        <Link
+                          href={`${base}/pos/delivery/payouts/${p.entityId}`}
+                          className="text-primary hover:underline"
+                        >
+                          {t("payoutClaimLine", {
+                            platform: String((p.detail as Record<string, unknown>).platform ?? ""),
+                            reference: String(
+                              (p.detail as Record<string, unknown>).reference ?? "",
+                            ),
+                            from: String((p.detail as Record<string, unknown>).from ?? ""),
+                            to: String((p.detail as Record<string, unknown>).to ?? ""),
+                            total: String((p.detail as Record<string, unknown>).total ?? ""),
+                            currency: String((p.detail as Record<string, unknown>).currency ?? ""),
+                          })}
+                        </Link>
+                      </p>
+                      <p className="text-muted text-xs">{t("payoutClaimMessage")}</p>
+                      <pre className="bg-surface-muted overflow-x-auto rounded-md p-3 text-xs whitespace-pre-wrap">
+                        {String((p.detail as Record<string, unknown>).message ?? "")}
+                      </pre>
+                    </div>
+                  ) : null}
                   {p.kind === "FOLLOW_UP" ? (
                     <FollowUp p={p} base={base} t={t} lang={locale === "ar" ? "ar" : "en"} />
                   ) : null}

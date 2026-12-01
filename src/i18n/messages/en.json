@@ -8329,6 +8329,10 @@
       "WIN_BACK": {
         "name": "Customer win-back agent",
         "does": "Each day it finds regular guests who have stopped coming, how many agreed to receive offers and what they spent, and proposes a win-back campaign with the message you set. Approving makes a segment and a draft campaign; launching stays yours and waits for a messaging provider."
+      },
+      "DELIVERY_PAYOUTS": {
+        "name": "Delivery payouts agent",
+        "does": "Each day it checks the delivery-platform payout statements imported recently against your delivery orders: orders not paid, orders paid short, commission above the agreed rate and a bank transfer short of the statement. It proposes one claim per payout with a message ready to send; nothing is sent."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8368,6 +8372,9 @@
       },
       "WIN_BACK": {
         "SUGGEST": "Propose win-back campaigns (you approve; a draft is made)"
+      },
+      "DELIVERY_PAYOUTS": {
+        "SUGGEST": "Propose payout claims (you send them to the platform)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8413,7 +8420,8 @@
       "ROSTER_REVIEW": "Roster review",
       "SUPPLIER_SWITCH": "Supplier switch",
       "WIN_BACK_CAMPAIGN": "Win-back campaign",
-      "HOLD_TILL": "Hold the till left open"
+      "HOLD_TILL": "Hold the till left open",
+      "PAYOUT_CLAIM": "Claim on a delivery payout"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8498,7 +8506,8 @@
       "SUPPLIER_PRICE_RISE": "{supplier} charged {latest} {currency} per {unit} of {sku} (receipt {receipt}), {percent}% above its 90-day average of {average}.",
       "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}.",
       "LAPSED_REGULARS": "{count, plural, one {# regular has} other {# regulars have}} not been back for {lapsedDays}–{lostDays} days ({minOrders}+ orders in the year); {reachable} agreed to offers; they spent {spend} {currency}.",
-      "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed."
+      "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed.",
+      "PAYOUT_OWED": "{platform} payout {reference} ({from} – {to}): {items, plural, one {# item} other {# items}} owed, {amount} {currency}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8817,7 +8826,13 @@
     "shareActionsNoLimit": "Actions done alone: no limit",
     "approveHoldTill": "Hold the till",
     "holdTillLine": "{register} at {branch}: shift open since {since} ({hours} h)",
-    "holdAfterHours": "Hold tills open at least (hours; 0: never alone)"
+    "holdAfterHours": "Hold tills open at least (hours; 0: never alone)",
+    "lookbackDays": "Check payouts imported in the last (days)",
+    "minClaimAmount": "Propose a claim from (amount)",
+    "agreedCommissionPercent": "Agreed commission and fees (% of gross; empty: not checked)",
+    "approvePayoutClaim": "I'll send this claim",
+    "payoutClaimLine": "{platform} payout {reference} ({from} – {to}): {total} {currency} owed",
+    "payoutClaimMessage": "Message to send"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
