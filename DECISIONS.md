@@ -5968,6 +5968,28 @@ orders, and proposes what the platform still owes as one claim per payout.
 - The usual agent rules: switched on and run as someone who manages
   payments, preview, health, activity, briefing, Ask and MCP.
 
+### ADR-206 AgaaS: the allergen labels agent — Accepted (built)
+
+Decision (2026-12-01, with the product owner): an eleventh agent, for whoever
+can read nutrition and recipes, checks each recipe's latest approved label
+(ADR-040) against the data it would be calculated from today.
+
+- **Out of date** when the recipe has another active version, or the
+  fingerprint of its inputs changed (ingredients, sub-recipes, allergen and
+  nutrition declarations or their verification). Each such label is a
+  finding with the allergens the data now shows that the label does not,
+  and the other way round. A label missing an allergen is **critical**;
+  otherwise it is a warning.
+- **Proposal (RELABEL):** make a new label. Approving, by someone who makes
+  labels (`nutrition.manage`), creates one waiting for review by a second
+  person (`labels.approve`), exactly as by hand. Nothing is proposed while a
+  new label already waits for review, or while the data is incomplete for a
+  label (the finding says so). The agent never changes a declaration or
+  approves a label. Propose only.
+- **Optional report** (on by default): active dishes whose allergens are not
+  established, as an information finding with examples.
+- Analysts, who can read nutrition and recipes, see its runs.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

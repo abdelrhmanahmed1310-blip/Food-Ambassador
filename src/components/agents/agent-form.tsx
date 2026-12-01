@@ -32,7 +32,8 @@ export function AgentForm({
     | "LABOUR_SALES"
     | "SUPPLIER_PRICES"
     | "WIN_BACK"
-    | "DELIVERY_PAYOUTS";
+    | "DELIVERY_PAYOUTS"
+    | "ALLERGEN_LABELS";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -71,6 +72,7 @@ export function AgentForm({
     lookbackDays?: number;
     minClaimAmount?: string;
     agreedCommissionPercent?: number | null;
+    reportUnknown?: boolean;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
     lapsedDays?: number;
@@ -151,6 +153,7 @@ export function AgentForm({
     | "lookbackDays"
     | "minClaimAmount"
     | "agreedCommissionPercent"
+    | "reportUnknown"
     | "branchOverridesTitle"
     | "branchOverridesHint"
     | "branchOff"
@@ -266,6 +269,13 @@ export function AgentForm({
               dir="ltr"
             />
           </>
+        ) : null}
+        {kind === "ALLERGEN_LABELS" ? (
+          <CheckboxField
+            name="reportUnknown"
+            label={labels.reportUnknown}
+            defaultChecked={defaults.reportUnknown ?? true}
+          />
         ) : null}
         {kind === "DELIVERY_PAYOUTS" ? (
           <>

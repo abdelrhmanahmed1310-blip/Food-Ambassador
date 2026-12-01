@@ -34,7 +34,8 @@ export interface NewProposal {
     | "SUPPLIER_SWITCH"
     | "WIN_BACK_CAMPAIGN"
     | "HOLD_TILL"
-    | "PAYOUT_CLAIM";
+    | "PAYOUT_CLAIM"
+    | "RELABEL";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

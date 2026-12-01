@@ -718,6 +718,82 @@ export async function reviewLabel(ctx: TenantContext, labelId: string, rawInput:
   });
 }
 
+/**
+ * Approved labels that no longer match their recipe (ADR-206): the recipe has
+ * another active version, or what the label was calculated from changed
+ * (ingredients, sub-recipes, declarations or their verification). For each,
+ * the allergens the label states and those the data gives now, and whether a
+ * new label already waits for review. Read only.
+ */
+export async function labelChecks(ctx: TenantContext) {
+  assertPermission(ctx.grants, "nutrition.view");
+  assertPermission(ctx.grants, "recipes.view");
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const labels = await tx.recipeLabel.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        status: "APPROVED",
+        supersededAt: null,
+        recipe: { archivedAt: null },
+      },
+      orderBy: { labelNo: "desc" },
+      take: 300,
+      select: {
+        id: true,
+        recipeId: true,
+        labelNo: true,
+        versionId: true,
+        inputsHash: true,
+        content: true,
+        recipe: { select: { code: true, name: true } },
+      },
+    });
+    // The latest approved label of each recipe.
+    const latest = new Map<string, (typeof labels)[number]>();
+    for (const l of labels) if (!latest.has(l.recipeId)) latest.set(l.recipeId, l);
+    const pending = new Set(
+      (
+        await tx.recipeLabel.findMany({
+          where: {
+            organizationId: ctx.organizationId,
+            status: "PENDING_REVIEW",
+            recipeId: { in: [...latest.keys()] },
+          },
+          select: { recipeId: true },
+        })
+      ).map((p) => p.recipeId),
+    );
+    const units = await unitMap(tx, ctx);
+    const out = [];
+    for (const l of latest.values()) {
+      const { active } = await activeVersionOf(tx, ctx, l.recipeId);
+      if (!active) continue;
+      const calc = await calculateInTx(tx, ctx, active.id, units);
+      const versionChanged = active.id !== l.versionId;
+      if (!versionChanged && calc.inputsHash === l.inputsHash) continue;
+      const content = l.content as unknown as LabelContent;
+      const nowContains = ALLERGEN_CODES.filter((c) => calc.allergens[c].status === "CONTAINS");
+      const nowMay = ALLERGEN_CODES.filter((c) => calc.allergens[c].status === "MAY_CONTAIN");
+      const was = new Set([...content.contains, ...content.mayContain]);
+      const now = new Set([...nowContains, ...nowMay]);
+      out.push({
+        recipeId: l.recipeId,
+        code: l.recipe.code,
+        name: l.recipe.name,
+        labelId: l.id,
+        labelNo: l.labelNo,
+        versionChanged,
+        // Allergens the data now shows that the label does not, and the other way round.
+        added: [...now].filter((c) => !was.has(c)),
+        removed: [...was].filter((c) => !now.has(c)),
+        pendingReview: pending.has(l.recipeId),
+        readyForLabel: labelBlockers(calc).length === 0,
+      });
+    }
+    return out;
+  });
+}
+
 export async function listLabels(ctx: TenantContext, recipeId: string) {
   assertPermission(ctx.grants, "nutrition.view");
   return withTenantTx(ctx.organizationId, (tx) =>

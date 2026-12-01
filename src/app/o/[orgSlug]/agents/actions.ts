@@ -98,6 +98,9 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    ALLERGEN_LABELS: () => ({
+      reportUnknown: formData.get("reportUnknown") === "on",
+    }),
     DELIVERY_PAYOUTS: () => ({
       lookbackDays: v("lookbackDays") || "60",
       minClaimAmount: v("minClaimAmount") || "1",
