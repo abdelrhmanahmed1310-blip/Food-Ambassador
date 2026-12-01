@@ -5836,6 +5836,17 @@ built-in three in English when it has set none, and
 `comment_on_agent_proposal` asks outside agents to prefer one of them when
 it fits, so notes from customers' own agents read the same as people's.
 
+### ADR-200 AgaaS: each agent's share of the monthly limits — Accepted (built)
+
+Decision (2026-12-01, with the product owner): the Agents overview (ADR-180)
+already showed settings managers the month's AI tokens and agent actions
+against the organization's limits, and each agent's AI tokens. It now also
+shows, per agent, its share of those limits: its AI tokens as a percent of
+the AI token limit, and the actions it carried out by itself as a percent of
+the agent action limit (ADR-146), to one decimal ("<0.1" for a trace, more
+than 100 when over). With no limit it says "no limit". Settings managers
+only, like the usage tiles; computed from the same month figures.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

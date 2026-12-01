@@ -8790,7 +8790,12 @@
     "noteDefault2": "نُفّذ يدويًا",
     "noteDefault3": "بانتظار التوريد",
     "quickNote": "ملاحظة سريعة",
-    "quickNoteNone": "أكتب ملاحظتي"
+    "quickNoteNone": "أكتب ملاحظتي",
+    "overviewShare": "الحصة من حدود هذا الشهر",
+    "shareTokens": "رموز الذكاء الاصطناعي: {percent} %",
+    "shareTokensNoLimit": "رموز الذكاء الاصطناعي: بلا حد",
+    "shareActions": "إجراءات نفذها وحده: {percent} %",
+    "shareActionsNoLimit": "إجراءات نفذها وحده: بلا حد"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

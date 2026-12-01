@@ -8790,7 +8790,12 @@
     "noteDefault2": "Done by hand",
     "noteDefault3": "Waiting for the delivery",
     "quickNote": "Quick note",
-    "quickNoteNone": "Write my own"
+    "quickNoteNone": "Write my own",
+    "overviewShare": "Share of this month's limits",
+    "shareTokens": "AI tokens: {percent} %",
+    "shareTokensNoLimit": "AI tokens: no limit",
+    "shareActions": "Actions done alone: {percent} %",
+    "shareActionsNoLimit": "Actions done alone: no limit"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

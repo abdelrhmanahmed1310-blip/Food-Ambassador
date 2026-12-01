@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shareLabel, shareOfLimit } from "@/modules/agents/usage-share";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
@@ -95,6 +96,7 @@ export default async function AgentsOverviewPage({
                 <Th>{t("overviewMonth")}</Th>
                 <Th>{t("perfTokens")}</Th>
                 {manager ? <Th>{t("overviewAgentDays")}</Th> : null}
+                {manager && o.usage ? <Th>{t("overviewShare")}</Th> : null}
               </tr>
             </thead>
             <tbody data-testid="agents-overview">
@@ -176,6 +178,34 @@ export default async function AgentsOverviewPage({
                   </Td>
                   <Td className="tabular-nums">{a.month ? n(a.month.aiTokens) : "—"}</Td>
                   {manager ? <Td className="tabular-nums">{n(a.agentDays ?? 0)}</Td> : null}
+                  {manager && o.usage ? (
+                    <Td className="text-xs tabular-nums" data-testid={`share-${a.kind}`}>
+                      {(() => {
+                        // This agent's part of the month's limits (ADR-200).
+                        const tokens = a.month?.aiTokens ?? 0;
+                        const acted = a.month?.acted ?? 0;
+                        const tk = shareLabel(shareOfLimit(tokens, o.usage.aiTokens.limit), tokens);
+                        const ac = shareLabel(
+                          shareOfLimit(acted, o.usage.agentActions.limit),
+                          acted,
+                        );
+                        return (
+                          <>
+                            <div>
+                              {tk === null
+                                ? t("shareTokensNoLimit")
+                                : t("shareTokens", { percent: tk })}
+                            </div>
+                            <div>
+                              {ac === null
+                                ? t("shareActionsNoLimit")
+                                : t("shareActions", { percent: ac })}
+                            </div>
+                          </>
+                        );
+                      })()}
+                    </Td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

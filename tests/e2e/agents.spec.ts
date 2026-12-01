@@ -16,6 +16,9 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(page.getByRole("heading", { name: "Agents overview" })).toBeVisible();
   await expect(page.getByTestId("agents-tiles")).toContainText("Waiting for you");
   await expect(page.getByTestId("agents-overview")).toContainText("Menu & margin agent");
+  // ADR-200: each agent's share of the month's limits, for settings managers.
+  await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("AI tokens:");
+  await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("Actions done alone:");
   await page.getByTestId("process-tabs").getByRole("link", { name: "Inbox" }).click();
   await expect(page.getByRole("heading", { name: "Agent inbox" })).toBeVisible();
   await expect(page.getByText("Nothing here.")).toBeVisible();
