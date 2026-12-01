@@ -67,6 +67,12 @@ describe("agents briefing (ADR-192)", () => {
     expect(b.needsYou.oldest.map((p) => p.title)).toEqual(["Older", "Newer"]);
     expect(b.needsYou.oldest[0].waitingHours).toBeGreaterThanOrEqual(29);
     expect(b.agentWillDo).toMatchObject({ scheduled: 1, next: [{ title: "Due soon" }] });
+    // Settings managers also see this month's use of the limits (ADR-202).
+    expect(b.limits).toMatchObject({
+      aiTokens: { used: expect.any(Number) },
+      agentActions: { used: expect.any(Number) },
+      byAgent: expect.any(Array),
+    });
     expect(b.switchedOn).toEqual([
       {
         agent: "FOOD_SAFETY",
@@ -90,6 +96,9 @@ describe("agents briefing (ADR-192)", () => {
   it("is only for people who may see agents, and stays within a month", async () => {
     const driver = (await addMember(ctx, "driver", {}, "briefing-driver")).ctx;
     await expectAppError(agentsBriefing(driver), "FORBIDDEN");
+    // Others who see agents do not see the limits.
+    const inspector = (await addMember(ctx, "food_safety", {}, "briefing-fs")).ctx;
+    expect((await agentsBriefing(inspector)).limits).toBeNull();
     const b = await agentsBriefing(ctx, { days: 400 });
     expect(b.lastDays.from < b.lastDays.to).toBe(true);
     const span = (Date.parse(b.lastDays.to) - Date.parse(b.lastDays.from)) / 86_400_000 + 1;

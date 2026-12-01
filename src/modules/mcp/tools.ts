@@ -156,7 +156,7 @@ const agentTools: McpTool[] = [
     name: "agents_briefing",
     title: "Agents briefing",
     description:
-      "Start here. In one call, what this person needs to know about the agents (ADR-192): proposals waiting for them (oldest first, with hours waited), what agents will carry out by themselves and when, agents with problems (failing, no access, not running), which agents are on and their last run, and over the last days (7 by default, at most 31) a count per agent of runs, proposals, approvals, rejections, actions done alone and stops, with the notable events. People are not named. Read only.",
+      "Start here. In one call, what this person needs to know about the agents (ADR-192): proposals waiting for them (oldest first, with hours waited), what agents will carry out by themselves and when, agents with problems (failing, no access, not running), which agents are on and their last run, for settings managers this month's AI tokens and agent actions against the limits with each agent's share (ADR-202), and over the last days (7 by default, at most 31) a count per agent of runs, proposals, approvals, rejections, actions done alone and stops, with the notable events. People are not named. Read only.",
     inputSchema: strict({
       days: { type: "integer", minimum: 1, maximum: 31, description: "How many days back (7)." },
     }),

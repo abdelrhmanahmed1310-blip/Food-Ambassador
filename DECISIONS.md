@@ -5874,6 +5874,15 @@ once trusted may do so itself within limits.
   the till takes no new orders, why, and a link to count and close the
   shift, so the cashier is not left with only a refused order.
 
+### ADR-202 AgaaS: usage share in the agents briefing — Accepted (built)
+
+Decision (2026-12-01, with the product owner): the agents briefing (ADR-192),
+and so MCP `agents_briefing` and "Ask your agents", also carries `limits`
+for settings managers: this month's AI tokens and agent actions against the
+organization's limits, and per agent with any use its AI tokens, actions
+done alone and their share of each limit, as on the overview (ADR-200).
+Others get `limits: null`, as the overview hides usage from them.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

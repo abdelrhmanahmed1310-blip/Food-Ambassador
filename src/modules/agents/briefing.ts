@@ -6,6 +6,7 @@ import { agentActivity } from "./activity";
 import { NOTABLE, tallyActivity } from "./activity-rules";
 import { agentsOverview } from "./overview";
 import { AGENT_KINDS } from "./rules";
+import { shareOfLimit } from "./usage-share";
 import { canSeeAgents, canSeeKind, listProposals } from "./service";
 
 /**
@@ -69,6 +70,22 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         autonomy: a.autonomy,
         lastRun: a.lastRun ? { status: a.lastRun.status, at: a.lastRun.startedAt } : null,
       })),
+    // This month's use of the organization's limits (ADR-200, ADR-202): settings managers only.
+    limits: overview.usage
+      ? {
+          aiTokens: overview.usage.aiTokens,
+          agentActions: overview.usage.agentActions,
+          byAgent: overview.agents
+            .filter((a) => a.month && (a.month.aiTokens > 0 || a.month.acted > 0))
+            .map((a) => ({
+              agent: a.kind,
+              aiTokens: a.month!.aiTokens,
+              aiTokensPercent: shareOfLimit(a.month!.aiTokens, overview.usage!.aiTokens.limit),
+              actedAlone: a.month!.acted,
+              actionsPercent: shareOfLimit(a.month!.acted, overview.usage!.agentActions.limit),
+            })),
+        }
+      : null,
     lastDays: {
       from,
       to,
