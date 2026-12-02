@@ -73,6 +73,7 @@ export function AgentForm({
     minClaimAmount?: string;
     agreedCommissionPercent?: number | null;
     reportUnknown?: boolean;
+    connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
     lapsedDays?: number;
@@ -95,6 +96,7 @@ export function AgentForm({
     branches: Option[];
     bases: Option[];
     suppliers: Option[];
+    deliveryConnectors: Option[];
     stockWarehouses: Option[];
   };
   labels: Record<
@@ -154,6 +156,8 @@ export function AgentForm({
     | "minClaimAmount"
     | "agreedCommissionPercent"
     | "reportUnknown"
+    | "connectorRatesTitle"
+    | "connectorRatesHint"
     | "branchOverridesTitle"
     | "branchOverridesHint"
     | "branchOff"
@@ -305,6 +309,29 @@ export function AgentForm({
               inputMode="decimal"
               dir="ltr"
             />
+            {options.deliveryConnectors.length ? (
+              <details className="sm:col-span-2" data-testid="connector-rates">
+                <summary className="cursor-pointer text-sm font-medium">
+                  {labels.connectorRatesTitle}
+                </summary>
+                <p className="text-muted mt-1 text-xs">{labels.connectorRatesHint}</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  {options.deliveryConnectors.map((c) => (
+                    <TextField
+                      key={c.value}
+                      name={`connectorRate_${c.value}`}
+                      label={c.label}
+                      defaultValue={String(
+                        defaults.connectorRates?.find((r) => r.connectorId === c.value)
+                          ?.agreedCommissionPercent ?? "",
+                      )}
+                      inputMode="decimal"
+                      dir="ltr"
+                    />
+                  ))}
+                </div>
+              </details>
+            ) : null}
           </>
         ) : null}
         {kind === "WIN_BACK" ? (

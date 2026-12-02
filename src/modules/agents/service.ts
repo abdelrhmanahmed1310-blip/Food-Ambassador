@@ -1972,6 +1972,12 @@ export async function agentFormOptions(ctx: TenantContext) {
       select: { id: true, code: true, name: true },
       orderBy: { code: "asc" },
     }),
+    // Delivery platforms, for their own agreed rates (ADR-207).
+    deliveryConnectors: await tx.connector.findMany({
+      where: { organizationId: ctx.organizationId, kind: "DELIVERY_ORDERS" },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
     // Suppliers the replenishment agent can order from, for their own limits (ADR-171).
     suppliers: await tx.supplier.findMany({
       where: { organizationId: ctx.organizationId, products: { some: {} } },

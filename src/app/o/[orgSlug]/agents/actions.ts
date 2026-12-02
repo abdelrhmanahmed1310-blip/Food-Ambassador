@@ -105,6 +105,17 @@ export async function saveAgentAction(
       lookbackDays: v("lookbackDays") || "60",
       minClaimAmount: v("minClaimAmount") || "1",
       agreedCommissionPercent: v("agreedCommissionPercent"),
+      // A platform's own agreed rate; empty uses the general one (ADR-207).
+      connectorRates: [...formData.entries()].flatMap(([k, val]) =>
+        k.startsWith("connectorRate_") && String(val).trim() !== ""
+          ? [
+              {
+                connectorId: k.slice("connectorRate_".length),
+                agreedCommissionPercent: String(val).trim(),
+              },
+            ]
+          : [],
+      ),
     }),
     WIN_BACK: () => ({
       lapsedDays: v("lapsedDays") || "45",

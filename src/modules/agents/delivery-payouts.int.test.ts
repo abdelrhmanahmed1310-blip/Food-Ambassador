@@ -13,6 +13,7 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { addMember, createTenant } from "../../../test/support/factories";
 import { decideProposal, getRun, listProposals, runAgentNow, updateAgent } from "./service";
+import { agentSettingsView, updateAgentSettings } from "./settings-io";
 import { getDeliveryPayout, importDeliveryPayout } from "@/modules/delivery/payouts";
 import {
   acceptDeliveryOrder,
@@ -199,5 +200,36 @@ describe("delivery payouts agent (ADR-205)", () => {
     const run = await getRun(ctx, (await runAgentNow(ctx, "DELIVERY_PAYOUTS")).runId);
     expect(run.summary).toMatchObject({ claims: 0 });
     expect(run.findings.map((f) => f.code)).toEqual(["PAYOUT_OWED"]);
+  });
+
+  it("uses a platform's own agreed rate in place of the general one (ADR-207)", async () => {
+    // 29.6 % charged: under a general 30 %, but over HungerStation's own 20 %.
+    const after = await updateAgentSettings(ctx, "DELIVERY_PAYOUTS", {
+      settings: {
+        minClaimAmount: "1",
+        agreedCommissionPercent: 30,
+        connectorRates: [{ platform: "HungerStation", agreedCommissionPercent: 20 }],
+      },
+    });
+    expect(after.settings.connectorRates).toEqual([
+      { platform: "HungerStation", agreedCommissionPercent: 20 },
+    ]);
+    expect(
+      (
+        (await agentSettingsView(ctx)).find((a) => a.agent === "DELIVERY_PAYOUTS")!
+          .settings as Record<string, unknown>
+      ).agreedCommissionPercent,
+    ).toBe(30);
+    const run = await getRun(ctx, (await runAgentNow(ctx, "DELIVERY_PAYOUTS")).runId);
+    expect(run.findings[0].params.amount).toBe("79.58");
+    // Without the platform's rate, the general 30 % claims no commission.
+    await updateAgentSettings(ctx, "DELIVERY_PAYOUTS", { settings: { connectorRates: [] } });
+    const general = await getRun(ctx, (await runAgentNow(ctx, "DELIVERY_PAYOUTS")).runId);
+    expect(general.findings[0].params.amount).toBe("69.58");
+    await expect(
+      updateAgentSettings(ctx, "DELIVERY_PAYOUTS", {
+        settings: { connectorRates: [{ platform: "Nope", agreedCommissionPercent: 10 }] },
+      }),
+    ).rejects.toThrow();
   });
 });

@@ -355,6 +355,14 @@ export const deliveryPayoutsSettings = z.object({
     .union([z.literal(""), z.null(), z.coerce.number().min(0).max(100)])
     .transform((v) => (v === "" || v === null ? null : v))
     .default(null),
+  /** A platform's own agreed share, in place of the general one (ADR-207). */
+  connectorRates: z
+    .array(
+      z.object({ connectorId: uuid, agreedCommissionPercent: z.coerce.number().min(0).max(100) }),
+    )
+    .max(50)
+    .refine((l) => new Set(l.map((x) => x.connectorId)).size === l.length, { error: "duplicate" })
+    .default([]),
 });
 export type DeliveryPayoutsSettings = z.infer<typeof deliveryPayoutsSettings>;
 
