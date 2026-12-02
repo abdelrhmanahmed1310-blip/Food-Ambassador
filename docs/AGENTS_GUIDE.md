@@ -101,6 +101,9 @@ Notes per agent:
 - [ ] Health alerts are addressed the same day: a failing agent, an agent
       whose person lost access, or one that did not run — for a branch at
       its own run hour, the alert names the branch (ADR-211).
+- [ ] Agree how long proposals may wait before a reminder ("Remind after
+      (hours)" on each agent, 24 by default; 0 for none). The deciders are
+      reminded after that, settings managers after twice that (ADR-217).
 
 ## Letting agents act
 

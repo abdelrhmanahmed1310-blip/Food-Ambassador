@@ -254,7 +254,7 @@ interface ProposalScope {
  * ordering for the warehouse, approving invoice exceptions, recording food
  * safety at the branch, or managing recipes.
  */
-function mayDecide(
+export function mayDecide(
   grants: TenantContext["grants"],
   p: ProposalScope,
   warehouseBranch: ReadonlyMap<string, string | null>,
@@ -320,7 +320,7 @@ function mayDecide(
   }
 }
 
-async function warehouseBranchesInTx(tx: Tx, organizationId: string, ids: string[]) {
+export async function warehouseBranchesInTx(tx: Tx, organizationId: string, ids: string[]) {
   const whs = ids.length
     ? await tx.warehouse.findMany({
         where: { organizationId, id: { in: ids } },

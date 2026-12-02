@@ -6171,6 +6171,25 @@ branch manager without Claude's explanation of an organization run.
   branches), `explain_agent_run` and `get_agent_run` over MCP, and Ask your
   agents. The `AGENT_RUN_OTHER_BRANCHES` refusal of ADR-214 is gone.
 
+### ADR-217 AgaaS: reminders for proposals left waiting — Accepted (built)
+
+Decision (2026-12-02, with the product owner): proposals that nobody decides
+quietly go stale; the inbox only shows them to people who look.
+
+- **Setting:** each agent has "Remind after (hours)", `escalateAfterHours`,
+  0 to 720, default 24. 0 turns reminders off for that agent.
+- **Who is told:** hourly, open proposals that have waited longer than the
+  hours are counted per agent, and the people who could decide at least one
+  of them (the same rule as deciding, per branch or warehouse) get one in-app
+  notice, "Agent proposals left waiting" (`AGENT_PROPOSALS_WAITING`), linking to
+  the inbox. After twice the hours, the people who manage settings get a
+  second notice that they are still undecided.
+- **How often:** at most one notice per agent, stage and day (the
+  organization's day). Only while Agents are switched on for the organization.
+- **Nothing changes:** proposals are not decided, expired or reassigned; the
+  reminder only brings them to people. No migration: the setting lives in the
+  agent's settings and notification kinds are free text.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

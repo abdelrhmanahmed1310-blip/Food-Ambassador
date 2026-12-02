@@ -86,6 +86,7 @@ export function AgentForm({
     maxIncreasePercent?: number;
     holdHours?: number;
     investigateCritical?: boolean;
+    escalateAfterHours?: number;
     proposeRecipeChanges?: boolean;
   };
   options: {
@@ -130,6 +131,8 @@ export function AgentForm({
     | "holdHours"
     | "investigateCritical"
     | "investigateCriticalHint"
+    | "escalateAfterHours"
+    | "escalateAfterHoursHint"
     | "proposeRecipeChanges"
     | "proposeRecipeChangesHint"
     | "supplierLimitsTitle"
@@ -184,6 +187,16 @@ export function AgentForm({
           defaultChecked={defaults.investigateCritical ?? false}
         />
         <p className="text-muted mt-1 text-xs">{labels.investigateCriticalHint}</p>
+      </div>
+      <div>
+        <TextField
+          name="escalateAfterHours"
+          label={labels.escalateAfterHours}
+          defaultValue={String(defaults.escalateAfterHours ?? 24)}
+          inputMode="numeric"
+          dir="ltr"
+        />
+        <p className="text-muted mt-1 text-xs">{labels.escalateAfterHoursHint}</p>
       </div>
       {kind === "MENU_MARGIN" ? (
         <div>
