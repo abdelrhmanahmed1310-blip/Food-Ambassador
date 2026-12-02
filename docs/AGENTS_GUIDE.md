@@ -17,7 +17,8 @@ manager switches it on.
   Rejecting the same thing twice as "not needed" or "already done" pauses
   it for 30 days (ADR-155).
 - **Acting within limits is earned.** Replenishment, daily close (holding
-  tills left open, ADR-201), invoice matching, food safety, menu & margin, waste & expiry and supplier prices can be allowed to act by
+  tills left open, ADR-201), invoice matching, allergen labels (making a
+  new label for review, ADR-209), food safety, menu & margin, waste & expiry and supplier prices can be allowed to act by
   themselves, within amounts the customer sets, after a hold during which
   anyone who could decide can stop the action (ADR-145, ADR-186, ADR-187). Raise
   them from the Performance page when the record says READY (ADR-151); a

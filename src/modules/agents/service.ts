@@ -1388,8 +1388,10 @@ async function applyDecision(
       ),
     });
   } else if (decision === "APPROVE" && p.kind === "RELABEL" && p.entityId) {
-    // A new label waiting for a second person's review (ADR-206).
-    const label = await generateLabel(ctx, p.entityId);
+    // A new label waiting for a second person's review (ADR-206). Proposals keyed to
+    // the label carry the recipe in their detail (ADR-209); older ones are keyed to it.
+    const recipeId = typeof detail.recipeId === "string" ? detail.recipeId : (p.entityId as string);
+    const label = await generateLabel(ctx, recipeId);
     outcome = { labelId: label.id, labelNo: label.labelNo };
   } else if (decision === "APPROVE" && p.kind === "HOLD_TILL" && p.entityId) {
     // Hold the till (ADR-201): no new orders until someone counts and closes the shift.

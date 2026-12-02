@@ -237,7 +237,7 @@ export default async function AgentInboxPage({
                   {p.kind === "RELABEL" && p.entityId ? (
                     <p data-testid="relabel">
                       <Link
-                        href={`${base}/recipes/${p.entityId}/nutrition`}
+                        href={`${base}/recipes/${String((p.detail as { recipeId?: string }).recipeId ?? p.entityId)}/nutrition`}
                         className="text-primary hover:underline"
                       >
                         {t("relabelLine", {

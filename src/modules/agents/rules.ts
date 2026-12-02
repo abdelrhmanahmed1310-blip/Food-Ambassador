@@ -49,8 +49,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   WIN_BACK: ["SUGGEST"],
   // Claims go to the platform through a person (ADR-205).
   DELIVERY_PAYOUTS: ["SUGGEST"],
-  // A new label always waits for a second person's review (ADR-206).
-  ALLERGEN_LABELS: ["SUGGEST"],
+  // Making the new label may be earned; it still waits for a second person's review (ADR-209).
+  ALLERGEN_LABELS: ["SUGGEST", "ACT"],
 };
 
 /**
@@ -374,6 +374,9 @@ export const allergenLabelsSettings = z.object({
   reportUnknown: z
     .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())
     .default(true),
+  /** Act within limits (ADR-209): make at most this many new labels a run (0: never alone)… */
+  maxActionsPerRun: perRun.default(0),
+  holdHours: holdHours.default(4),
 });
 export type AllergenLabelsSettings = z.infer<typeof allergenLabelsSettings>;
 
@@ -646,6 +649,13 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "ALLERGEN_LABELS") {
+    const s = settings as AllergenLabelsSettings;
+    return candidates
+      .filter((c) => c.kind === "RELABEL")
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

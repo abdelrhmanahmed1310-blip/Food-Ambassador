@@ -6020,6 +6020,25 @@ none).
   run. Set under the branch exceptions on the agent's settings ("Runs for
   this branch at") and over MCP (`runHour` in a branch exception).
 
+### ADR-209 AgaaS: the allergen labels agent may make new labels within limits — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-206.
+
+- **Acting within limits:** once raised from the Performance page (ADR-151),
+  the agent may make the new label itself, at most N a run
+  (`maxActionsPerRun`, default 0: never alone), after the hold (default 4
+  hours), with the kill switch and the monthly action limit. The label still
+  waits for review by a second person; the agent never approves one. Its
+  person must be able to make labels, or the action goes back to the inbox.
+- **Fix found on the way:** relabel proposals were keyed to the recipe, so
+  the rule that proposes nothing again for 30 days after an approval
+  (ADR-142) held back a new proposal when a recipe changed again soon after
+  a relabel, leaving only the finding. Proposals are now keyed to the
+  out-of-date label (`entityType` `recipe_label`, recipe in the detail):
+  once a new label is approved, a later change gets its own proposal.
+  Proposals made before carry the recipe as their record and still approve;
+  for a recipe with such an open proposal, a second one may appear once.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
