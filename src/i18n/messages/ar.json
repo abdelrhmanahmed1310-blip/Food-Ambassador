@@ -8771,7 +8771,7 @@
     "activityTheAgent": "الوكيل",
     "activityNone": "لا نشاط للوكلاء في هذه الأيام.",
     "activityTruncated": "تُعرض آخر 500 حدث فقط. ضيّق الأيام أو المرشحات لرؤية البقية.",
-    "activityBranchNote": "لفرع واحد: اقتراحاته وقراراته. الدورات والإعدادات لا تخص فرعًا فتُستبعد.",
+    "activityBranchNote": "لفرع واحد: اقتراحاته وقراراته والدورات التي تعمل له في ساعته الخاصة. تُستبعد دورات المؤسسة كلها والإعدادات.",
     "activityRunDetail": "ملاحظات: {findings} (حرجة: {critical}) · اقتراحات: {proposals}",
     "activityDue": "يُنفذ في {due} ما لم يُوقف",
     "activityReturned": "أُعيد إلى الوارد: {count}",
@@ -8850,7 +8850,9 @@
     "connectorRatesTitle": "النسبة المتفق عليها لكل منصة",
     "connectorRatesHint": "عمولة ورسوم المنصة المتفق عليها (% من الإجمالي). الفارغ يستخدم النسبة أعلاه.",
     "branchRunHour": "يعمل لهذا الفرع في (بتوقيته المحلي)",
-    "branchRunHourNone": "مع بقية الفروع"
+    "branchRunHourNone": "مع بقية الفروع",
+    "runsFor": "لـ",
+    "runsOrgWide": "كل الفروع"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

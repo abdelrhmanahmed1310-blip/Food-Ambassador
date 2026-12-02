@@ -26,8 +26,8 @@ import { canSeeAgents, canSeeKind, visibleProposalsInTx } from "./service";
  * settings managers — settings, trust and kill-switch changes. Each person
  * sees runs of the agents they may see and the proposals they could decide,
  * exactly as on the Runs and Inbox pages. A branch filter keeps the
- * proposals for that branch (or its warehouses) and leaves out runs and
- * organization-wide events, which belong to no branch.
+ * proposals for that branch (or its warehouses) and that branch's own runs
+ * (ADR-208, ADR-210), and leaves out organization-wide runs and events.
  */
 
 const MAX_EVENTS = 500;
@@ -70,14 +70,16 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
         : null;
     const events: ActivityEvent[] = [];
 
-    // Runs of the agents this person may see; they belong to no branch.
-    if (!branch) {
+    // Runs of the agents this person may see. With a branch chosen, only that
+    // branch's own runs (ADR-208); organization runs belong to no branch.
+    {
       const runs = await tx.agentRun.findMany({
         where: {
           organizationId: org,
           startedAt: window,
           status: { not: "RUNNING" },
           agent: { kind: { in: agent ? [agent] : [...seen] } },
+          ...(branch ? { branchId: branch.id } : {}),
         },
         orderBy: { startedAt: "desc" },
         take: MAX_EVENTS,
@@ -89,6 +91,7 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           error: true,
           startedByUserId: true,
           agent: { select: { kind: true } },
+          branch: { select: { code: true } },
           _count: { select: { proposals: true } },
         },
       });
@@ -103,14 +106,16 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           kind: r.agent.kind as AgentKindCode,
           title: "",
           actorUserId: r.startedByUserId,
-          params:
-            r.status === "FAILED"
+          params: {
+            ...(r.status === "FAILED"
               ? { error: (r.error ?? "").slice(0, 200) }
               : {
                   findings: findings.length,
                   critical: findings.filter((f) => f.severity === "CRITICAL").length,
                   proposals: r._count.proposals,
-                },
+                }),
+            ...(r.branch ? { branch: r.branch.code } : {}),
+          },
           link: `agents/runs/${r.id}`,
         });
       }

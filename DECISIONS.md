@@ -6039,6 +6039,19 @@ Decision (2026-12-02, with the product owner): amends ADR-206.
   Proposals made before carry the recipe as their record and still approve;
   for a recipe with such an open proposal, a second one may appear once.
 
+### ADR-210 AgaaS: branch runs shown on the Runs page and in the activity — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-208.
+
+- **Runs page:** a "For" column shows the branch a run was made for at its
+  own hour, or "All branches" for an organization run. A filter shows all
+  runs, organization runs only, or one branch's own runs (`?branch=`).
+- **Activity (ADR-188):** with a branch chosen, the timeline now includes
+  that branch's own runs, with the branch code on the run line; organization
+  runs and settings changes still belong to no branch and are left out.
+- **MCP:** `list_agent_runs` returns each run's `branch` code, or null.
+- Who sees a run is unchanged: any person who may see the agent's runs.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
