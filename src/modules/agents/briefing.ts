@@ -1,6 +1,7 @@
 import "server-only";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { addDays, businessDate } from "@/modules/inventory/rules";
+import { withTenantTx } from "@/server/db/transactions";
 import { forbidden } from "@/server/errors";
 import { agentActivity } from "./activity";
 import { NOTABLE, tallyActivity } from "./activity-rules";
@@ -35,8 +36,19 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
   const soon = [...scheduled.items].sort(
     (a, b) => (a.scheduledFor?.getTime() ?? 0) - (b.scheduledFor?.getTime() ?? 0),
   );
+  // For a person who works in some branches only (ADR-212): which ones, by code.
+  const yourBranches = overview.reachBranchIds
+    ? await withTenantTx(ctx.organizationId, (tx) =>
+        tx.branch.findMany({
+          where: { organizationId: ctx.organizationId, id: { in: overview.reachBranchIds! } },
+          orderBy: { code: "asc" },
+          select: { code: true },
+        }),
+      )
+    : null;
   return {
     asOf: new Date(now),
+    ...(yourBranches ? { yourBranches: yourBranches.map((b) => b.code) } : {}),
     actionsPaused: Boolean(overview.actionsPausedAt),
     needsYou: {
       waiting: waiting.length,

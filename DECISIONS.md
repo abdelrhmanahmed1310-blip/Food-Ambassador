@@ -6076,6 +6076,27 @@ did not look at.
   allergen labels agents (ADR-205, ADR-206) were worded as the win-back
   agent's; each now names its own agent, in English and Arabic.
 
+### ADR-212 AgaaS: branch managers see their own branches' agent work — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-208 and ADR-211.
+A person whose roles all hold at branch or warehouse level (a branch
+manager, say) now sees the agents' work for their branches only.
+
+- **Their reach:** the branches of their branch-level roles and the branches
+  of their warehouse-level roles. Master-data reads, which every role holds
+  across the organization (ADR-027), don't count. Anyone with a role across
+  the organization, settings managers included, sees everything as before.
+- **Runs:** the organization's runs and their branches' own runs (ADR-208).
+  This applies to the Runs page and its filter, a run's page (another
+  branch's own run is "not found"), the activity timeline and its branch
+  list, and the last run on the overview.
+- **Health (ADR-211):** branch badges on the overview and in the briefing
+  only for their branches. The agent's own issues still show.
+- **Briefing and weekly summary (ADR-192, ADR-195):** built from the above,
+  so they follow it, and the briefing names their branches (`yourBranches`).
+- **Unchanged:** proposals already follow who could decide them, and
+  settings and trust stay with settings managers.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

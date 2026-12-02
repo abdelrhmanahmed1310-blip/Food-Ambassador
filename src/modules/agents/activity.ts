@@ -17,6 +17,7 @@ import {
   type ActivityEvent,
   type ActivityType,
 } from "./activity-rules";
+import { reachBranchIdsInTx, runReachWhere } from "./reach";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
 import { canSeeAgents, canSeeKind, visibleProposalsInTx } from "./service";
 
@@ -61,8 +62,12 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
   const window = { gte: start, lt: end };
 
   const result = await withTenantTx(org, async (tx) => {
+    // The branches this person works in (ADR-212); null: all of them.
+    const reach = await reachBranchIdsInTx(tx, ctx);
     const branch =
-      typeof raw.branch === "string" && /^[0-9a-f-]{36}$/i.test(raw.branch)
+      typeof raw.branch === "string" &&
+      /^[0-9a-f-]{36}$/i.test(raw.branch) &&
+      (reach === null || reach.includes(raw.branch))
         ? await tx.branch.findFirst({
             where: { organizationId: org, id: raw.branch },
             select: { id: true },
@@ -79,7 +84,7 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           startedAt: window,
           status: { not: "RUNNING" },
           agent: { kind: { in: agent ? [agent] : [...seen] } },
-          ...(branch ? { branchId: branch.id } : {}),
+          ...(branch ? { branchId: branch.id } : runReachWhere(reach)),
         },
         orderBy: { startedAt: "desc" },
         take: MAX_EVENTS,
@@ -293,12 +298,14 @@ export async function agentActivityCsv(ctx: TenantContext, raw: ActivityFilter =
 /** Branches to filter the timeline by. */
 export async function activityBranches(ctx: TenantContext) {
   if (!canSeeAgents(ctx)) throw forbidden();
-  return withTenantTx(ctx.organizationId, (tx) =>
-    tx.branch.findMany({
-      where: { organizationId: ctx.organizationId },
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    return tx.branch.findMany({
+      // Only the branches this person works in (ADR-212).
+      where: { organizationId: ctx.organizationId, ...(reach ? { id: { in: reach } } : {}) },
       orderBy: { code: "asc" },
       select: { id: true, code: true, name: true },
       take: 500,
-    }),
-  );
+    });
+  });
 }
