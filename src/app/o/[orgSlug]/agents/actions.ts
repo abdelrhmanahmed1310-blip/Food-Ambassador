@@ -166,6 +166,7 @@ export async function saveAgentAction(
     investigateCritical: formData.get("investigateCritical") === "on",
     // Proposals left waiting (ADR-217).
     escalateAfterHours: v("escalateAfterHours") || "24",
+    expireAfterDays: v("expireAfterDays") || "0",
   };
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await updateAgent(ctx, kind, {

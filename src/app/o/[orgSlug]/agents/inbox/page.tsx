@@ -21,7 +21,7 @@ import {
   stopActionAction,
 } from "../actions";
 
-const STATUSES = ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"] as const;
+const STATUSES = ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"] as const;
 
 type Detail = {
   orderNumber?: string;

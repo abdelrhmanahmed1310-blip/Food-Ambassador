@@ -6190,6 +6190,28 @@ quietly go stale; the inbox only shows them to people who look.
   reminder only brings them to people. No migration: the setting lives in the
   agent's settings and notification kinds are free text.
 
+### ADR-218 AgaaS: stale proposals closed undecided — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-217. Advice that
+nobody decided for weeks is out of date, and it crowds the inbox.
+
+- **Setting:** each agent has "Close after (days)", `expireAfterDays`, 0 to
+  365, default 0 (never), so nothing changes until an organization chooses.
+- **What happens:** hourly (with the ADR-217 reminders, in the same job),
+  open proposals older than the days are closed with the new status
+  `EXPIRED` ("Closed undecided") and `expired_at`. Nothing is carried out and
+  no one is recorded as deciding; `decided_at` stays empty, so decision
+  times, approval rates and rejection pauses (ADR-150, ADR-155) are not
+  affected. Scheduled proposals (ADR-145) are never closed this way.
+- **Afterwards:** an expired proposal doesn't block the agent: if the record
+  still needs it, the next run proposes it afresh, with today's figures.
+- **Where it shows:** the inbox ("Closed undecided" filter), the activity as
+  "Closed undecided" by no person, the performance export (`expired`),
+  `list_agent_proposals` and the activity over MCP, and Ask your agents.
+- **Migration** `20270304090000_agent_proposal_expiry`: the `EXPIRED` value,
+  `expired_at`, and checks that an expired proposal has `expired_at` and no
+  `decided_at`.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

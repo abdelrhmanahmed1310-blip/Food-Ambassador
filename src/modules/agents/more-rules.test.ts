@@ -81,6 +81,7 @@ describe("settings and autonomy", () => {
     expect(readSettings("INVOICE_MATCHING", { minCreditAmount: "abc" })).toEqual({
       investigateCritical: false,
       escalateAfterHours: 24,
+      expireAfterDays: 0,
       minCreditAmount: "0",
       uninvoicedAfterDays: 14,
       maxCreditAmount: "0",
@@ -90,6 +91,7 @@ describe("settings and autonomy", () => {
     expect(readSettings("FOOD_SAFETY", {})).toEqual({
       investigateCritical: false,
       escalateAfterHours: 24,
+      expireAfterDays: 0,
       branchIds: [],
       complianceBelowPercent: 80,
       expiringWithinDays: 2,
@@ -102,6 +104,7 @@ describe("settings and autonomy", () => {
     ).toEqual({
       investigateCritical: true,
       escalateAfterHours: 24,
+      expireAfterDays: 0,
       proposeRecipeChanges: true,
       effectiveInDays: 3,
       maxIncreasePercent: 5,

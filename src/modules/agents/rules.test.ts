@@ -86,6 +86,7 @@ describe("daily close checks (ADR-140)", () => {
     expect(readSettings("REPLENISHMENT", { basis: "GUESS" })).toEqual({
       investigateCritical: false,
       escalateAfterHours: 24,
+      expireAfterDays: 0,
       warehouseIds: [],
       basis: "MIN_MAX",
       // Acting within limits is off until amounts are set (ADR-145).

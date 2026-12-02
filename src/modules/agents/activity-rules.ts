@@ -14,6 +14,7 @@ export const ACTIVITY_TYPES = [
   "SCHEDULED",
   "APPROVED",
   "REJECTED",
+  "EXPIRED",
   "ACTED",
   "STOPPED",
   "COMMENTED",
@@ -69,6 +70,7 @@ type ProposalRow = {
   actedByAgent: boolean;
   scheduledFor: Date | null;
   rejectionReason: string | null;
+  expiredAt?: Date | null;
   agentKind: AgentKindCode;
 };
 
@@ -121,6 +123,16 @@ export function proposalEvents(p: ProposalRow, start: Date, end: Date): Activity
         params: { proposal: p.kind, ...(p.rejectionReason ? { reason: p.rejectionReason } : {}) },
       });
   }
+  // Closed undecided past the agent's days (ADR-218).
+  if (p.status === "EXPIRED" && inside(p.expiredAt ?? null))
+    out.push({
+      ...base,
+      key: `${p.id}:EXPIRED`,
+      at: p.expiredAt!,
+      type: "EXPIRED",
+      actorUserId: null,
+      params: { proposal: p.kind },
+    });
   return out;
 }
 

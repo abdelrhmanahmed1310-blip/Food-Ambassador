@@ -72,6 +72,7 @@ export async function agentPerformance(
         count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND p."status"::text = 'APPROVED' AND NOT p."acted_by_agent") AS approved,
         count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND p."status"::text = 'REJECTED') AS rejected,
         count(*) FILTER (WHERE p."status"::text = 'SUPERSEDED') AS superseded,
+        count(*) FILTER (WHERE p."status"::text = 'EXPIRED') AS expired,
         count(*) FILTER (WHERE p."status"::text IN ('OPEN', 'SCHEDULED')) AS open,
         count(*) FILTER (WHERE p."acted_by_agent") AS acted,
         count(*) FILTER (WHERE p."kind" = 'FOLLOW_UP' AND p."status"::text = 'APPROVED') AS follow_ups,
@@ -137,6 +138,7 @@ export async function agentPerformance(
       m.approved += n(r.approved);
       m.rejected += n(r.rejected);
       m.superseded += n(r.superseded);
+      m.expired += n(r.expired);
       m.open += n(r.open);
       m.actedByAgent += n(r.acted);
       m.followUpsTaken += n(r.follow_ups);
