@@ -8771,7 +8771,7 @@
     "activityTheAgent": "The agent",
     "activityNone": "No agent activity in these days.",
     "activityTruncated": "Only the latest 500 events are shown. Narrow the days or filters to see the rest.",
-    "activityBranchNote": "For one branch: its proposals and decisions. Runs and settings belong to no branch and are left out.",
+    "activityBranchNote": "For one branch: its proposals, decisions and the runs made for it at its own hour. Organization-wide runs and settings are left out.",
     "activityRunDetail": "Findings: {findings} ({critical} critical) · proposals: {proposals}",
     "activityDue": "Carried out at {due} unless stopped",
     "activityReturned": "Returned to the inbox: {count}",
@@ -8850,7 +8850,9 @@
     "connectorRatesTitle": "Agreed rate per platform",
     "connectorRatesHint": "A platform's own agreed commission and fees (% of gross). Empty uses the rate above.",
     "branchRunHour": "Runs for this branch at (its local time)",
-    "branchRunHourNone": "With the others"
+    "branchRunHourNone": "With the others",
+    "runsFor": "For",
+    "runsOrgWide": "All branches"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

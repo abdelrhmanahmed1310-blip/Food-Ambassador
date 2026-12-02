@@ -259,6 +259,8 @@ const agentTools: McpTool[] = [
             businessDate: r.businessDate,
             startedAt: r.startedAt,
             summary: r.summary,
+            // The branch of a run at a branch's own hour; null: organization-wide (ADR-208).
+            branch: r.branch?.code ?? null,
             findings: Array.isArray(r.findings) ? r.findings.length : 0,
             proposals: r._count.proposals,
           }));

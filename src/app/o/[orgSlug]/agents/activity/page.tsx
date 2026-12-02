@@ -66,11 +66,17 @@ export default async function AgentActivityPage({
     const p = e.params;
     switch (e.type) {
       case "RUN":
-        return t("activityRunDetail", {
-          findings: Number(p.findings ?? 0),
-          critical: Number(p.critical ?? 0),
-          proposals: Number(p.proposals ?? 0),
-        });
+        return [
+          t("activityRunDetail", {
+            findings: Number(p.findings ?? 0),
+            critical: Number(p.critical ?? 0),
+            proposals: Number(p.proposals ?? 0),
+          }),
+          // A branch's own run (ADR-208, ADR-210).
+          p.branch ? String(p.branch) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
       case "RUN_FAILED":
         return String(p.error ?? "");
       case "SCHEDULED":

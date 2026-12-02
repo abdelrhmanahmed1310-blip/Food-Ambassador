@@ -14,9 +14,11 @@ import {
   previewAgent,
   runAgent,
   runAgentNow,
+  listRuns,
   runScheduledAgent,
   updateAgent,
 } from "./service";
+import { agentActivity } from "./activity";
 import { agentSettingsView, updateAgentSettings } from "./settings-io";
 
 /** Per-branch agent settings (ADR-190). */
@@ -163,5 +165,18 @@ describe("per-branch agent settings (ADR-190)", () => {
     expect(
       (restRun.summary as { figures: Array<{ code: string }> }).figures.map((f) => f.code).sort(),
     ).toEqual(["BBB", "CCC"]);
+
+    // The Runs page and the activity timeline show which branch a run was for (ADR-210).
+    const all = await listRuns(ctx);
+    expect(all.find((r) => r.id === own.runId)?.branch?.code).toBe("AAA");
+    expect(all.find((r) => r.id === rest.runId)?.branch).toBeNull();
+    const forAaa = await listRuns(ctx, { branch: ids.AAA });
+    expect(forAaa.map((r) => r.id)).toEqual([own.runId]);
+    const orgWide = await listRuns(ctx, { branch: "ORG" });
+    expect(orgWide.map((r) => r.id)).toContain(rest.runId);
+    expect(orgWide.every((r) => r.branchId === null)).toBe(true);
+    const timeline = await agentActivity(ctx, { branch: ids.AAA, type: "RUN" });
+    const runEvents = timeline.events.filter((e) => e.type === "RUN");
+    expect(runEvents.map((e) => e.params.branch)).toEqual(["AAA"]);
   });
 });

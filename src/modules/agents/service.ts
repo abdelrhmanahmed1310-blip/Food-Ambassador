@@ -876,16 +876,32 @@ export async function dueAgents(
 
 // ─── Reading ───
 
-export async function listRuns(ctx: TenantContext, opts: { limit?: number } = {}) {
+export async function listRuns(
+  ctx: TenantContext,
+  /** branch: one branch's own runs, or "ORG" for organization-wide runs (ADR-210). */
+  opts: { limit?: number; branch?: string } = {},
+) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
+  const branch =
+    opts.branch === "ORG"
+      ? { branchId: null }
+      : opts.branch && /^[0-9a-f-]{36}$/i.test(opts.branch)
+        ? { branchId: opts.branch }
+        : {};
   return withTenantTx(ctx.organizationId, (tx) =>
     tx.agentRun.findMany({
-      where: { organizationId: ctx.organizationId, agent: { kind: { in: [...kinds] } } },
+      where: {
+        organizationId: ctx.organizationId,
+        agent: { kind: { in: [...kinds] } },
+        ...branch,
+      },
       orderBy: { startedAt: "desc" },
       take: Math.min(opts.limit ?? 50, 200),
       include: {
         agent: { select: { kind: true, autonomy: true } },
+        // The branch a run was for, when it ran at the branch's own hour (ADR-208).
+        branch: { select: { code: true, name: true } },
         _count: { select: { proposals: true } },
       },
     }),
