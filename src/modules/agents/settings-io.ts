@@ -23,16 +23,25 @@ export async function agentSettingsView(ctx: TenantContext) {
     [...options.stockWarehouses, ...options.warehouses].map((w) => [w.id, w.code]),
   );
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
+  const cnName = new Map(options.deliveryConnectors.map((c) => [c.id, c.name]));
   const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
   return agents.map((a) => {
-    const { warehouseIds, branchIds, supplierLimits, warehouseLimits, branchOverrides, ...rest } =
-      a.settings as Settings & {
-        warehouseIds?: string[];
-        branchIds?: string[];
-        branchOverrides?: Array<{ branchId: string } & Settings>;
-        supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
-        warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
-      };
+    const {
+      warehouseIds,
+      branchIds,
+      supplierLimits,
+      warehouseLimits,
+      branchOverrides,
+      connectorRates,
+      ...rest
+    } = a.settings as Settings & {
+      connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
+      warehouseIds?: string[];
+      branchIds?: string[];
+      branchOverrides?: Array<{ branchId: string } & Settings>;
+      supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
+      warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
+    };
     return {
       agent: a.kind,
       enabled: a.enabled,
@@ -45,6 +54,17 @@ export async function agentSettingsView(ctx: TenantContext) {
         ...rest,
         ...(warehouseIds ? { warehouses: warehouseIds.flatMap((id) => whCode.get(id) ?? []) } : {}),
         ...(branchIds ? { branches: branchIds.flatMap((id) => brCode.get(id) ?? []) } : {}),
+        // A platform's own agreed rate (ADR-207), by platform name.
+        ...(connectorRates
+          ? {
+              connectorRates: connectorRates.flatMap((r) => {
+                const platform = cnName.get(r.connectorId);
+                return platform
+                  ? [{ platform, agreedCommissionPercent: r.agreedCommissionPercent }]
+                  : [];
+              }),
+            }
+          : {}),
         // A branch's own settings (ADR-190), by branch code.
         ...(branchOverrides
           ? {
@@ -118,8 +138,29 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
       return hit.id;
     });
   };
-  const { warehouses, branches, supplierLimits, warehouseLimits, branchOverrides, ...plain } =
-    given;
+  const {
+    warehouses,
+    branches,
+    supplierLimits,
+    warehouseLimits,
+    branchOverrides,
+    connectorRates,
+    ...plain
+  } = given;
+  const ratesByName = (raw: unknown) => {
+    if (!Array.isArray(raw))
+      throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "connectorRates must be a list");
+    return raw.map((l) => {
+      const { platform, agreedCommissionPercent } = (l ?? {}) as Record<string, unknown>;
+      const hit = options.deliveryConnectors.find((c) => c.name === platform);
+      if (!hit)
+        throw businessRuleViolation(
+          "AGENT_SETTING_UNKNOWN",
+          `Unknown platform: ${String(platform)}`,
+        );
+      return { connectorId: hit.id, agreedCommissionPercent };
+    });
+  };
   const overridesByCode = (raw: unknown) => {
     if (!Array.isArray(raw))
       throw businessRuleViolation("AGENT_SETTING_UNKNOWN", "branchOverrides must be a list");
@@ -162,6 +203,7 @@ export async function updateAgentSettings(ctx: TenantContext, kind: AgentKindCod
     ...(branches !== undefined ? { branchIds: byCode(options.branches, branches, "branch") } : {}),
     ...(supplierLimits !== undefined ? { supplierLimits: limitsByCode(supplierLimits) } : {}),
     ...(branchOverrides !== undefined ? { branchOverrides: overridesByCode(branchOverrides) } : {}),
+    ...(connectorRates !== undefined ? { connectorRates: ratesByName(connectorRates) } : {}),
     ...(warehouseLimits !== undefined
       ? { warehouseLimits: warehouseLimitsByCode(warehouseLimits) }
       : {}),

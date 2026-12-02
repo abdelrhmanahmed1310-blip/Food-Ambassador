@@ -178,6 +178,10 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                     value: s.id,
                     label: `${s.code} — ${s.name}`,
                   })),
+                  deliveryConnectors: o.deliveryConnectors.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                  })),
                   bases: (["MIN_MAX", "FORECAST"] as const).map((k) => ({
                     value: k,
                     label: t(`bases.${k}`),
@@ -238,6 +242,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   holdAfterHours: t("holdAfterHours"),
                   lookbackDays: t("lookbackDays"),
                   reportUnknown: t("reportUnknown"),
+                  connectorRatesTitle: t("connectorRatesTitle"),
+                  connectorRatesHint: t("connectorRatesHint"),
                   minClaimAmount: t("minClaimAmount"),
                   agreedCommissionPercent: t("agreedCommissionPercent"),
                   branchOverridesTitle: t("branchOverridesTitle"),

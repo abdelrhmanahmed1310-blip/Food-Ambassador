@@ -8845,7 +8845,9 @@
     "payoutClaimMessage": "الرسالة المراد إرسالها",
     "reportUnknown": "أبلغ أيضًا عن الأطباق غير المحددة مسببات حساسيتها",
     "approveRelabel": "أنشئ ملصقًا جديدًا للمراجعة",
-    "relabelLine": "الملصق {label} قديم؛ مسببات تظهر الآن وليست عليه: {added}"
+    "relabelLine": "الملصق {label} قديم؛ مسببات تظهر الآن وليست عليه: {added}",
+    "connectorRatesTitle": "النسبة المتفق عليها لكل منصة",
+    "connectorRatesHint": "عمولة ورسوم المنصة المتفق عليها (% من الإجمالي). الفارغ يستخدم النسبة أعلاه."
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

@@ -8845,7 +8845,9 @@
     "payoutClaimMessage": "Message to send",
     "reportUnknown": "Also report dishes whose allergens are not established",
     "approveRelabel": "Make a new label for review",
-    "relabelLine": "Label {label} is out of date; allergens now shown but not on it: {added}"
+    "relabelLine": "Label {label} is out of date; allergens now shown but not on it: {added}",
+    "connectorRatesTitle": "Agreed rate per platform",
+    "connectorRatesHint": "A platform's own agreed commission and fees (% of gross). Empty uses the rate above."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

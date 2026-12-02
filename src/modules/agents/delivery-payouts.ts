@@ -58,7 +58,9 @@ export async function runDeliveryPayouts(
         net: new Decimal(p.net.toString()),
         received: dec(p.receivedAmount),
       },
-      settings.agreedCommissionPercent,
+      // The platform's own agreed rate, else the general one (ADR-207).
+      settings.connectorRates.find((r) => r.connectorId === p.connectorId)
+        ?.agreedCommissionPercent ?? settings.agreedCommissionPercent,
     );
     if (claim.items.length === 0) continue;
     const base = {

@@ -5990,6 +5990,16 @@ can read nutrition and recipes, checks each recipe's latest approved label
   established, as an information finding with examples.
 - Analysts, who can read nutrition and recipes, see its runs.
 
+### ADR-207 AgaaS: agreed commission per delivery platform — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-205. The delivery
+payouts agent can hold an agreed commission and fees rate per platform
+(`connectorRates`, per delivery connector), used in place of the general
+rate for that platform's payouts; a platform without one uses the general
+rate, and with neither, commission is not checked. Set under "Agreed rate
+per platform" on the agent's settings, and over MCP
+(`update_agent_settings`, platforms by name).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
