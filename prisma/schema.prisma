@@ -345,6 +345,7 @@ model Organization {
   billingPayments              BillingPayment[]
   billingCreditNotes           BillingCreditNote[]
   agentInvestigations          AgentInvestigation[]
+  agentRunBranchExplanations   AgentRunBranchExplanation[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -9371,11 +9372,12 @@ model AgentRun {
   explanationError        String?         @map("explanation_error")
   explainedAt             DateTime?       @map("explained_at") @db.Timestamptz(3)
 
-  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  agent          Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
-  branch         Branch?              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  proposals      AgentProposal[]
-  investigations AgentInvestigation[]
+  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  agent              Agent                       @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  branch             Branch?                     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  proposals          AgentProposal[]
+  investigations     AgentInvestigation[]
+  branchExplanations AgentRunBranchExplanation[]
 
   @@unique([organizationId, id])
   @@index([organizationId, agentId, startedAt])
@@ -9719,4 +9721,29 @@ model AgentLineDrop {
 
   @@index([organizationId, agentId, warehouseId, productId, droppedAt])
   @@map("agent_line_drops")
+}
+
+/// Claude's explanation of an organization run for one set of branches (ADR-216):
+/// shared by everyone who works in exactly those branches; the latest counts.
+model AgentRunBranchExplanation {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  runId             String   @map("run_id") @db.Uuid
+  /// The branch ids, sorted and joined: one explanation per set of branches.
+  branchKey         String   @map("branch_key")
+  branchIds         String[] @map("branch_ids") @db.Uuid
+  requestedByUserId String   @map("requested_by_user_id") @db.Uuid
+  /// { en, ar } when written; null with error otherwise.
+  explanation       Json?
+  error             String?
+  model             String?
+  inputTokens       Int      @default(0) @map("input_tokens")
+  outputTokens      Int      @default(0) @map("output_tokens")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  run          AgentRun     @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, runId, branchKey, createdAt])
+  @@map("agent_run_branch_explanations")
 }

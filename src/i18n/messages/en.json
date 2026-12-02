@@ -1055,8 +1055,7 @@
     "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
     "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
     "SHIFT_NOT_HELD": "This shift is not held.",
-    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}.",
-    "AGENT_RUN_OTHER_BRANCHES": "Claude's explanation covers branches outside yours, so a manager of all of them can explain this run."
+    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
   },
   "notFound": {
     "title": "Page not found",
@@ -8856,7 +8855,7 @@
     "runsFor": "For",
     "runsOrgWide": "All branches",
     "healthBranch": "Branch {branch}: {issue}",
-    "runPartial": "This run also covers branches outside yours. You see their findings and figures for your branches only; the explanation, which covers every branch, is left out."
+    "runPartial": "This run also covers branches outside yours. You see its findings, figures and proposals for your branches only, and Claude's explanation here is written for your branches."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
