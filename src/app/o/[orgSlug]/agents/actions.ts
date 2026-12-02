@@ -164,6 +164,8 @@ export async function saveAgentAction(
   const settings = {
     ...SETTINGS[kind](),
     investigateCritical: formData.get("investigateCritical") === "on",
+    // Proposals left waiting (ADR-217).
+    escalateAfterHours: v("escalateAfterHours") || "24",
   };
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await updateAgent(ctx, kind, {

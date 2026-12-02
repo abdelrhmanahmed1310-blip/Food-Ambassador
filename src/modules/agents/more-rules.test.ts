@@ -80,6 +80,7 @@ describe("settings and autonomy", () => {
   it("falls back to defaults; drafts are replenishment's, and invoices act only from an amount", () => {
     expect(readSettings("INVOICE_MATCHING", { minCreditAmount: "abc" })).toEqual({
       investigateCritical: false,
+      escalateAfterHours: 24,
       minCreditAmount: "0",
       uninvoicedAfterDays: 14,
       maxCreditAmount: "0",
@@ -88,6 +89,7 @@ describe("settings and autonomy", () => {
     });
     expect(readSettings("FOOD_SAFETY", {})).toEqual({
       investigateCritical: false,
+      escalateAfterHours: 24,
       branchIds: [],
       complianceBelowPercent: 80,
       expiringWithinDays: 2,
@@ -99,6 +101,7 @@ describe("settings and autonomy", () => {
       readSettings("MENU_MARGIN", { effectiveInDays: "3", investigateCritical: "on" }),
     ).toEqual({
       investigateCritical: true,
+      escalateAfterHours: 24,
       proposeRecipeChanges: true,
       effectiveInDays: 3,
       maxIncreasePercent: 5,

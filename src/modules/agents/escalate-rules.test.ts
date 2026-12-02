@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { escalationStage } from "./escalate-rules";
+
+describe("escalationStage (ADR-217)", () => {
+  const now = new Date("2027-03-04T12:00:00Z");
+  const ago = (h: number) => new Date(now.getTime() - h * 3_600_000);
+
+  it("waits for the hours, then twice the hours", () => {
+    expect(escalationStage(24, ago(23.9), now)).toBe(0);
+    expect(escalationStage(24, ago(24), now)).toBe(1);
+    expect(escalationStage(24, ago(47), now)).toBe(1);
+    expect(escalationStage(24, ago(48), now)).toBe(2);
+    expect(escalationStage(24, ago(500), now)).toBe(2);
+  });
+
+  it("never reminds when the hours are 0", () => {
+    expect(escalationStage(0, ago(500), now)).toBe(0);
+  });
+});
