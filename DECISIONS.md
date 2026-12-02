@@ -6133,6 +6133,7 @@ and in Ask your agents (`agent_run`), only what belongs to their branches.
   (`index`), which investigations are keyed by.
 - **Explanation:** Claude's explanation covers every branch, so it is left
   out and can't be asked for (`AGENT_RUN_OTHER_BRANCHES`); the page says so.
+  Amended by ADR-216: they can ask for one for their branches.
   They can still have Claude investigate a finding they see.
 - **Investigations and follow-ups:** only for findings they see.
 - **Unchanged:** the activity timeline's run line still counts the whole
@@ -6149,6 +6150,26 @@ proposals of their branches, or of no branch, matching the run's page. The
 same holds for its CSV/Excel, `agent_activity` over MCP and in Ask your
 agents, and the briefing's notable events. People with a role across the
 organization see the whole run's counts as before.
+
+### ADR-216 AgaaS: an explanation of an organization run for a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-214, which left a
+branch manager without Claude's explanation of an organization run.
+
+- **What:** a person who sees only some branches of a run (ADR-214) can ask
+  Claude to explain it from what they see: their branches' findings, figures
+  and proposals, and those of no branch. Nothing of other branches is sent.
+- **Who and when:** as for any explanation (ADR-141): people who may use the
+  assistant, on a successful run, while the assistant is on and the monthly
+  AI limit allows. Tokens are metered as usual (ADR-146). It is never
+  written automatically after a run; only when asked.
+- **Kept per set of branches:** in `agent_run_branch_explanations` (migration
+  `20270303090000_agent_branch_explanations`), keyed to the sorted branch
+  ids, so people working in the same branches share it; the latest counts.
+  The run's own explanation for the whole organization is untouched.
+- **Where:** the run's page ("Explain"; the page says it is for their
+  branches), `explain_agent_run` and `get_agent_run` over MCP, and Ask your
+  agents. The `AGENT_RUN_OTHER_BRANCHES` refusal of ADR-214 is gone.
 
 ## Business assumptions (recorded, not invented rules)
 

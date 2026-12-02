@@ -895,7 +895,7 @@ const agentTools: McpTool[] = [
     name: "explain_agent_run",
     title: "Have Claude explain a run again",
     description:
-      "As this person (who may use the assistant), have Claude write the explanation of a successful agent run again, in English and Arabic, from business data only, exactly as Explain again on the run page. Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. Read get_agent_run first: most runs are already explained.",
+      "As this person (who may use the assistant), have Claude write the explanation of a successful agent run again, in English and Arabic, from business data only, exactly as Explain again on the run page. For a person who sees only some branches of an organization run, it is written for those branches only and kept for them (ADR-216). Needs the assistant switched on; uses the organization's AI tokens and stops at its monthly AI limit. Read get_agent_run first: most runs are already explained.",
     inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
     scope: "mcp:decide",
     readOnly: false,

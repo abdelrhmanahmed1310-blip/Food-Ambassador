@@ -201,7 +201,8 @@ describe("per-branch agent settings (ADR-190)", () => {
       (theirView.summary as { figures: Array<{ code: string }> }).figures.map((f) => f.code),
     ).toEqual(["BBB"]);
     expect(theirView.findings.every((f) => !f.branchId || f.branchId === ids.BBB)).toBe(true);
-    await expect(explainAgentRun(bbb, rest.runId)).rejects.toThrow(/outside yours/);
+    // Explained for BBB only, once the assistant is on (ADR-216); here it is off.
+    await expect(explainAgentRun(bbb, rest.runId)).rejects.toThrow(/not switched on/);
     // The owner sees the whole run.
     const whole = await getRun(ctx, rest.runId);
     expect(whole.partial).toBe(false);

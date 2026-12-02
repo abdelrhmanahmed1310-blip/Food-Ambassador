@@ -182,4 +182,60 @@ describe("agent run explanations (ADR-141)", () => {
     const other = (await createTenant("agent-explain-other")).ctx;
     await expectAppError(explainAgentRun(other, ok.id), "NOT_FOUND");
   });
+
+  it("are written for a branch manager's branches only, and kept per set of branches (ADR-216)", async () => {
+    // A second branch with a till and no sales: the run finds both branches.
+    const jed = (await createBranch(ctx, { code: "JED", name: "Jeddah", type: "RESTAURANT" })).id;
+    const jedKitchen = (
+      await createWarehouse(ctx, {
+        branchId: jed,
+        code: "JKIT",
+        name: "Jed kitchen",
+        type: "KITCHEN_STORE",
+      })
+    ).id;
+    await createRegister(ctx, {
+      branchId: jed,
+      warehouseId: jedKitchen,
+      code: "TILL2",
+      name: "Till 2",
+    });
+    replies = [json({ en: EN, ar: AR })];
+    const r = await run();
+    const whole = await getRun(ctx, r.runId);
+    expect(whole.partial).toBe(false);
+    expect(whole.explanation).toEqual({ en: EN, ar: AR });
+
+    const { ctx: manager } = await addMember(
+      ctx,
+      "branch_manager",
+      { scopeType: "BRANCH", branchId: jed },
+      "jed-manager",
+    );
+    let seen = await getRun(manager, r.runId);
+    expect(seen.partial).toBe(true);
+    // The organization's explanation covers RUH too, so it isn't shown.
+    expect(seen.explanation).toBeNull();
+
+    const JED_EN = "- JED: no sales were recorded although a till is set up.";
+    const JED_AR = "- JED: لم تُسجّل مبيعات رغم وجود جهاز بيع.";
+    replies = [json({ en: JED_EN, ar: JED_AR })];
+    const before = calls.length;
+    await explainAgentRun(manager, r.runId);
+    // Claude was given JED's part of the run only.
+    const sent = JSON.stringify(calls[before].messages);
+    expect(sent).toContain("JED");
+    expect(sent).not.toContain("RUH");
+    seen = await getRun(manager, r.runId);
+    expect(seen.explanation).toEqual({ en: JED_EN, ar: JED_AR });
+    // The run's own explanation is untouched, and another JED manager shares this one.
+    expect((await getRun(ctx, r.runId)).explanation).toEqual({ en: EN, ar: AR });
+    const { ctx: second } = await addMember(
+      ctx,
+      "branch_manager",
+      { scopeType: "BRANCH", branchId: jed },
+      "jed-manager-2",
+    );
+    expect((await getRun(second, r.runId)).explanation).toEqual({ en: JED_EN, ar: JED_AR });
+  });
 });
