@@ -1,6 +1,7 @@
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import { dueAgents, executeDueActions, runScheduledAgent } from "@/modules/agents/service";
+import type { RunScope } from "@/modules/agents/branch-plans";
 import { generateStatementsFor } from "@/modules/billing/platform";
 import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/service";
 import { recordAgentDays } from "@/modules/usage/service";
@@ -135,10 +136,13 @@ const HANDLERS = {
   // An agent's daily run (ADR-140): counts only, the run itself is recorded in agent_runs.
   "agents.run": async (payload) => {
     // The daily close may check several skipped days (ADR-159).
+    const scope = payload.scope as RunScope | undefined;
     const runs = await runScheduledAgent(
       String(payload.organizationId),
       String(payload.agentId),
       String(payload.runAsUserId),
+      // One branch at its own hour, or the rest (ADR-208).
+      scope && typeof scope === "object" ? scope : undefined,
     );
     return {
       succeeded: runs.filter((r) => r.status === "SUCCEEDED").length,
@@ -257,6 +261,7 @@ export async function scheduleRecurringJobs(now = new Date()) {
           organizationId: a.organizationId,
           agentId: a.agentId,
           runAsUserId: a.runAsUserId,
+          ...(a.scope ? { scope: a.scope } : {}),
         },
         dedupeKey: a.dedupeKey,
         maxAttempts: 1,

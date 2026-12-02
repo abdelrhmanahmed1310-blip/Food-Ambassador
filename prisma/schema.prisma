@@ -630,6 +630,7 @@ model Branch {
   safetyCheckpoints SafetyCheckpoint[]
   safetyRecords     FoodSafetyRecord[]
   checklistRuns     ChecklistRun[]
+  agentRuns         AgentRun[]
   nonConformances   NonConformance[]
 
   menuItemPrices      MenuItemPrice[]
@@ -9356,6 +9357,8 @@ model AgentRun {
   findings                Json            @default("[]")
   error                   String?
   startedByUserId         String?         @map("started_by_user_id") @db.Uuid
+  /// A run for one branch at its own hour (ADR-208); null for organization-wide runs.
+  branchId                String?         @map("branch_id") @db.Uuid
   /// What the run found, written by Claude in English and Arabic: { en, ar } (ADR-141).
   explanation             Json?
   /// The model that wrote it, and its tokens (metering).
@@ -9368,6 +9371,7 @@ model AgentRun {
 
   organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   agent          Agent                @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  branch         Branch?              @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
   proposals      AgentProposal[]
   investigations AgentInvestigation[]
 

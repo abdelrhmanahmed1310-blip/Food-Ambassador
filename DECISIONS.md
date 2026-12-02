@@ -6000,6 +6000,26 @@ rate, and with neither, commission is not checked. Set under "Agreed rate
 per platform" on the agent's settings, and over MCP
 (`update_agent_settings`, platforms by name).
 
+### ADR-208 AgaaS: a branch's own run hour — Accepted (built)
+
+Decision (2026-12-02, with the product owner): branches do not record
+opening hours, so instead of scheduling against them, a branch exception
+(ADR-190) of daily close, food safety or labour vs sales may set its own
+run hour, in the branch's time zone (or the organization's when it has
+none).
+
+- **Scheduling:** the organization run keeps the agent's hour (and extra
+  hours, ADR-191) and leaves out the branches with their own hour; each of
+  those gets its own job at its hour on the agent's weekdays, with its own
+  job key, so nothing runs twice. Run now still covers every branch.
+- **Each run is recorded with its branch** (`agent_runs.branch_id`, null for
+  organization runs). The daily close checks the day that ended in the
+  branch's time zone and catches up (ADR-159) only on that branch's own
+  runs; the organization run only on organization runs.
+- A branch switched off, or outside the agent's chosen branches, gets no
+  run. Set under the branch exceptions on the agent's settings ("Runs for
+  this branch at") and over MCP (`runHour` in a branch exception).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

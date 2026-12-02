@@ -243,6 +243,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   lookbackDays: t("lookbackDays"),
                   reportUnknown: t("reportUnknown"),
                   connectorRatesTitle: t("connectorRatesTitle"),
+                  branchRunHour: t("branchRunHour"),
+                  branchRunHourNone: t("branchRunHourNone"),
                   connectorRatesHint: t("connectorRatesHint"),
                   minClaimAmount: t("minClaimAmount"),
                   agreedCommissionPercent: t("agreedCommissionPercent"),

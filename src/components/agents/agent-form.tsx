@@ -157,6 +157,8 @@ export function AgentForm({
     | "agreedCommissionPercent"
     | "reportUnknown"
     | "connectorRatesTitle"
+    | "branchRunHour"
+    | "branchRunHourNone"
     | "connectorRatesHint"
     | "branchOverridesTitle"
     | "branchOverridesHint"
@@ -711,6 +713,14 @@ export function AgentForm({
                         dir="ltr"
                       />
                     ))}
+                    {/* Its own run hour, in the branch's time zone (ADR-208). */}
+                    <SelectField
+                      name={`bo_${b.value}_runHour`}
+                      label={labels.branchRunHour}
+                      placeholder={labels.branchRunHourNone}
+                      options={options.hours}
+                      defaultValue={own?.runHour === undefined ? "" : String(own.runHour)}
+                    />
                   </div>
                 </fieldset>
               );

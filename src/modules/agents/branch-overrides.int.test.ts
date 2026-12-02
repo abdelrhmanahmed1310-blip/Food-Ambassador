@@ -8,7 +8,15 @@ import { getDb } from "@/server/db/client";
 import { addMember, createTenant } from "../../../test/support/factories";
 import { runDailyClose } from "./daily-close";
 import { readSettings } from "./rules";
-import { getRun, previewAgent, runAgentNow, updateAgent } from "./service";
+import {
+  dueAgents,
+  getRun,
+  previewAgent,
+  runAgent,
+  runAgentNow,
+  runScheduledAgent,
+  updateAgent,
+} from "./service";
 import { agentSettingsView, updateAgentSettings } from "./settings-io";
 
 /** Per-branch agent settings (ADR-190). */
@@ -110,5 +118,50 @@ describe("per-branch agent settings (ADR-190)", () => {
       runDailyClose(manager, readSettings("DAILY_CLOSE", { branchIds }), null, () => {});
     expect((await run([ids.BBB])).summary.branches).toBe(0);
     expect(cashFindings((await run([ids.AAA, ids.BBB])).findings)).toEqual(["AAA"]);
+  });
+
+  it("runs a branch at its own hour, and the others without it (ADR-208)", async () => {
+    await updateAgent(ctx, "DAILY_CLOSE", {
+      enabled: true,
+      autonomy: "SUGGEST",
+      runHour: "6",
+      settings: { cashTolerance: "0", branchOverrides: [{ branchId: ids.AAA, runHour: "3" }] },
+    });
+    const due = async (hour: number) =>
+      (await dueAgents(new Date(), () => ({ date: "2026-11-30", hour }))).filter(
+        (a) => a.organizationId === ctx.organizationId,
+      );
+    // At 04:00 only AAA is due; from 06:00 the others too, as a separate job.
+    expect((await due(4)).map((a) => a.scope)).toEqual([{ branchId: ids.AAA }]);
+    const later = await due(7);
+    expect(later.map((a) => a.scope)).toEqual([{ rest: true }, { branchId: ids.AAA }]);
+    expect(new Set(later.map((a) => a.dedupeKey)).size).toBe(2);
+
+    const db = getDb();
+    const agent = await db.agent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, kind: "DAILY_CLOSE" },
+    });
+    const [own] = await runScheduledAgent(ctx.organizationId, agent.id, ctx.userId, {
+      branchId: ids.AAA,
+    });
+    const ownRun = await getRun(ctx, own.runId);
+    expect(ownRun.branchId).toBe(ids.AAA);
+    expect(
+      (ownRun.summary as { figures: Array<{ code: string }> }).figures.map((f) => f.code),
+    ).toEqual(["AAA"]);
+    // The organization's catch-up counts only organization runs: earlier tests here
+    // already checked yesterday for all branches, so it has nothing left to check.
+    expect(
+      await runScheduledAgent(ctx.organizationId, agent.id, ctx.userId, { rest: true }),
+    ).toEqual([]);
+    // Run for the rest, it leaves AAA out.
+    const rest = await runAgent(ctx.organizationId, agent.id, "SCHEDULE", ctx.userId, {
+      scope: { rest: true },
+    });
+    const restRun = await getRun(ctx, rest.runId);
+    expect(restRun.branchId).toBeNull();
+    expect(
+      (restRun.summary as { figures: Array<{ code: string }> }).figures.map((f) => f.code).sort(),
+    ).toEqual(["BBB", "CCC"]);
   });
 });

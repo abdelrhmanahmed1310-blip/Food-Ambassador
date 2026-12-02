@@ -45,7 +45,7 @@ export async function saveAgentAction(
     return [...ids].flatMap((id) => {
       const off = formData.get(`bo_${id}_off`) === "on";
       const own = Object.fromEntries(
-        fields.flatMap((f) => {
+        [...fields, "runHour"].flatMap((f) => {
           const val = String(formData.get(`bo_${id}_${f}`) ?? "").trim();
           return val ? [[f, val]] : [];
         }),

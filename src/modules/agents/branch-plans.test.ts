@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { branchPlans, mergeResults, planBranchWhere } from "./branch-plans";
+import {
+  branchPlans,
+  branchRunHours,
+  mergeResults,
+  planBranchWhere,
+  scopedSettings,
+} from "./branch-plans";
 import { readSettings } from "./rules";
 
 const A = "00000000-0000-7000-8000-00000000000a";
@@ -72,5 +78,30 @@ describe("branch where-clause (ADR-190)", () => {
       AND: [{ id: { in: [A] } }, { id: { in: [A, C] } }, { id: { notIn: [B] } }],
     });
     expect(planBranchWhere({ branchIds: [] }, "all")).toEqual({ AND: [] });
+  });
+});
+
+describe("branches at their own hour (ADR-208)", () => {
+  const s = readSettings("DAILY_CLOSE", {
+    branchOverrides: [
+      { branchId: A, runHour: "3" },
+      { branchId: B, cashTolerance: "1" },
+      { branchId: C, off: true, runHour: "4" },
+    ],
+  });
+  it("lists only switched-on branches with an hour", () => {
+    expect(branchRunHours(s)).toEqual([{ branchId: A, runHour: 3 }]);
+  });
+  it("runs one branch alone with its own settings, and the rest without it", () => {
+    const own = scopedSettings(s, { branchId: A });
+    expect(branchPlans(own).map((p) => [p.branchIds, p.skipBranchIds])).toEqual([
+      [[A], [A]],
+      [[A], []],
+    ]);
+    const rest = scopedSettings(s, { rest: true });
+    expect(branchPlans(rest).map((p) => [p.branchIds, p.skipBranchIds])).toEqual([
+      [[], [A, B, C]],
+      [[B], []],
+    ]);
   });
 });

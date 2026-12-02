@@ -32,7 +32,14 @@ import { saveSegment } from "@/modules/crm/segments";
 import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
 import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
-import { branchPlans, mergeResults } from "./branch-plans";
+import {
+  branchPlans,
+  branchRunHours,
+  isBranchAgent,
+  mergeResults,
+  scopedSettings,
+  type RunScope,
+} from "./branch-plans";
 import {
   MAX_EXTRA_RUN_HOURS,
   dueSlot,
@@ -391,13 +398,20 @@ export async function runAgent(
   agentId: string,
   trigger: "SCHEDULE" | "MANUAL",
   runAsUserId: string,
-  opts: { startedByUserId?: string; date?: string } = {},
+  opts: { startedByUserId?: string; date?: string; scope?: RunScope } = {},
 ) {
   const started = Date.now();
+  const branchScope = opts.scope && "branchId" in opts.scope ? opts.scope.branchId : null;
   const { agent, run, slug } = await withTenantTx(organizationId, async (tx) => {
     const agent = await tx.agent.findFirstOrThrow({ where: { organizationId, id: agentId } });
     const run = await tx.agentRun.create({
-      data: { organizationId, agentId, trigger, startedByUserId: opts.startedByUserId ?? null },
+      data: {
+        organizationId,
+        agentId,
+        trigger,
+        startedByUserId: opts.startedByUserId ?? null,
+        branchId: branchScope,
+      },
       select: { id: true },
     });
     const org = await tx.organization.findUniqueOrThrow({
@@ -441,7 +455,12 @@ export async function runAgent(
         "AGENT_RUN_AS_NO_ACCESS",
         "The agent's person cannot do its work",
       );
-    const result = await runKind(kind, ctx, agent.settings, agent.autonomy, count, opts.date);
+    // A scheduled run for one branch at its own hour, or the rest of them (ADR-208).
+    const settings =
+      opts.scope && isBranchAgent(kind)
+        ? scopedSettings(readSettings(kind, agent.settings), opts.scope)
+        : agent.settings;
+    const result = await runKind(kind, ctx, settings, agent.autonomy, count, opts.date);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
     const saved: Array<{
@@ -711,6 +730,8 @@ export async function runScheduledAgent(
   organizationId: string,
   agentId: string,
   runAsUserId: string,
+  /** One branch at its own hour, or the rest of the branches (ADR-208). */
+  scope?: RunScope,
 ) {
   const agent = await withTenantTx(organizationId, (tx) =>
     tx.agent.findFirstOrThrow({
@@ -719,14 +740,26 @@ export async function runScheduledAgent(
     }),
   );
   if (agent.kind !== "DAILY_CLOSE")
-    return [await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId)];
-  const yesterday = addDays(businessDate(agent.organization.timeZone), -1);
+    return [await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { scope })];
+  // A branch's own run checks the day that ended in its time zone, and catches up
+  // only on its own runs; the organization run only on organization runs.
+  const branchId = scope && "branchId" in scope ? scope.branchId : null;
+  const branchZone = branchId
+    ? await withTenantTx(organizationId, (tx) =>
+        tx.branch.findFirst({
+          where: { organizationId, id: branchId },
+          select: { timeZone: true },
+        }),
+      )
+    : null;
+  const yesterday = addDays(businessDate(branchZone?.timeZone ?? agent.organization.timeZone), -1);
   const recent = await withTenantTx(organizationId, (tx) =>
     tx.agentRun.findMany({
       where: {
         organizationId,
         agentId,
         status: "SUCCEEDED",
+        branchId,
         businessDate: { not: null, gte: new Date(addDays(yesterday, -(CATCH_UP_DAYS + 30))) },
       },
       select: { businessDate: true },
@@ -737,7 +770,7 @@ export async function runScheduledAgent(
   const last = recent[0]?.businessDate?.toISOString().slice(0, 10) ?? null;
   const results = [];
   for (const date of daysToCheck(yesterday, last, checked))
-    results.push(await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { date }));
+    results.push(await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { date, scope }));
   return results;
 }
 
@@ -776,33 +809,68 @@ export async function dueAgents(
         runDays: true,
         extraRunHours: true,
         kind: true,
+        settings: true,
         runAsUserId: true,
         organization: { select: { timeZone: true, disabledFeatures: true } },
       },
     });
-    return agents.flatMap((a) => {
+    const due: Array<{
+      agentId: string;
+      organizationId: string;
+      runAsUserId: string;
+      date: string;
+      slot: number;
+      dedupeKey: string;
+      scope?: RunScope;
+    }> = [];
+    for (const a of agents) {
+      if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) continue;
+      const kind = a.kind as AgentKindCode;
+      // Branches with their own hour (ADR-208) run apart from the organization run.
+      const own = isBranchAgent(kind) ? branchRunHours(readSettings(kind, a.settings)) : [];
       const local = localDateHour(now, a.organization.timeZone);
       // Its main hour and, for some agents, more hours (ADR-191): the latest that has come.
-      const slots = runSlots(
-        a.runHour,
-        mayRunSeveralTimes(a.kind as AgentKindCode) ? a.extraRunHours : [],
-      );
+      const slots = runSlots(a.runHour, mayRunSeveralTimes(kind) ? a.extraRunHours : []);
       const slot = dueSlot(slots, local.hour);
-      if (slot === null) return [];
       // Only on its weekdays (ADR-157).
-      if (!a.runDays.includes(isoWeekday(local.date))) return [];
-      if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) return [];
-      return [
-        {
+      if (slot !== null && a.runDays.includes(isoWeekday(local.date)))
+        due.push({
           agentId: a.id,
           organizationId: a.organizationId,
           runAsUserId: a.runAsUserId!,
           date: local.date,
           slot,
           dedupeKey: runKey(a.id, local.date, slots, slot),
-        },
-      ];
-    });
+          ...(own.length ? { scope: { rest: true } as const } : {}),
+        });
+      if (own.length === 0) continue;
+      const zones = new Map(
+        (
+          await tx.branch.findMany({
+            where: { organizationId: a.organizationId, id: { in: own.map((b) => b.branchId) } },
+            select: { id: true, timeZone: true, archivedAt: true },
+          })
+        )
+          .filter((b) => b.archivedAt === null)
+          .map((b) => [b.id, b.timeZone ?? a.organization.timeZone]),
+      );
+      for (const b of own) {
+        const zone = zones.get(b.branchId);
+        if (!zone) continue;
+        const here = localDateHour(now, zone);
+        if (here.hour < b.runHour || !a.runDays.includes(isoWeekday(here.date))) continue;
+        due.push({
+          agentId: a.id,
+          organizationId: a.organizationId,
+          runAsUserId: a.runAsUserId!,
+          date: here.date,
+          slot: b.runHour,
+          dedupeKey: `agents.run:${a.id}:${here.date}:branch:${b.branchId}`,
+          scope: { branchId: b.branchId },
+        });
+      }
+    }
+    return due;
   });
 }
 
