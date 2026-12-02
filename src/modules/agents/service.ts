@@ -12,6 +12,7 @@ import { createOrdersFromPlan } from "@/modules/procurement/reorder";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { reachBranchIdsInTx, runReachWhere } from "./reach";
+import { runForReach } from "./reach-rules";
 import { isRetryable } from "./retry-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
@@ -954,25 +955,49 @@ export async function listRuns(
 }
 
 export async function getRun(ctx: TenantContext, runId: string) {
-  const run = await withTenantTx(ctx.organizationId, async (tx) =>
-    tx.agentRun.findFirst({
+  const { run, reach, warehouseBranch } = await withTenantTx(ctx.organizationId, async (tx) => {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    const run = await tx.agentRun.findFirst({
       // Another branch's own run is out of reach (ADR-212).
-      where: {
-        organizationId: ctx.organizationId,
-        id: runId,
-        ...runReachWhere(await reachBranchIdsInTx(tx, ctx)),
-      },
+      where: { organizationId: ctx.organizationId, id: runId, ...runReachWhere(reach) },
       include: {
         agent: { select: { kind: true, autonomy: true } },
         proposals: { orderBy: { createdAt: "asc" } },
       },
-    }),
-  );
+    });
+    const whIds = [...new Set((run?.proposals ?? []).flatMap((p) => p.warehouseId ?? []))];
+    const warehouses =
+      reach && whIds.length
+        ? await tx.warehouse.findMany({
+            where: { organizationId: ctx.organizationId, id: { in: whIds } },
+            select: { id: true, branchId: true },
+          })
+        : [];
+    return { run, reach, warehouseBranch: new Map(warehouses.map((w) => [w.id, w.branchId])) };
+  });
   if (!run || !canSeeKind(ctx, run.agent.kind as AgentKindCode)) throw notFound("Agent run");
+  // Within an organization run, only this person's branches (ADR-214).
+  const view = runForReach(
+    {
+      findings: run.findings as unknown as Finding[],
+      summary: run.summary as Record<string, unknown>,
+      proposals: run.proposals.map((p) => ({
+        ...p,
+        branchId:
+          p.branchId ?? (p.warehouseId ? (warehouseBranch.get(p.warehouseId) ?? null) : null),
+      })),
+    },
+    reach,
+  );
+  const proposalIds = new Set(view.proposals.map((p) => p.id));
   return {
     ...run,
-    findings: run.findings as unknown as Finding[],
-    explanation: readExplanation(run.explanation),
+    findings: view.findings,
+    summary: view.summary as Prisma.JsonValue,
+    proposals: run.proposals.filter((p) => proposalIds.has(p.id)),
+    /** Something of other branches is left out (ADR-214); the explanation covers them, so it is too. */
+    partial: view.partial,
+    explanation: view.partial ? null : readExplanation(run.explanation),
   };
 }
 
@@ -1016,6 +1041,7 @@ export async function followUpFromInvestigation(ctx: TenantContext, investigatio
   );
   if (!inv) throw notFound("Investigation");
   const run = await getRun(ctx, inv.runId);
+  if (!run.findings.some((f) => f.index === inv.findingIndex)) throw notFound("Investigation");
   const result = inv.result as InvestigationResult | null;
   if (inv.status !== "OK" || !result)
     throw businessRuleViolation("INVESTIGATION_FAILED", "This investigation has no next step");
@@ -1147,18 +1173,31 @@ export async function investigateAgentFinding(
   const run = await getRun(ctx, runId);
   if (run.status !== "SUCCEEDED")
     throw businessRuleViolation("AGENT_RUN_NOT_SUCCEEDED", "Only a successful run is investigated");
+  if (!canUseAssistant(ctx)) throw forbidden();
+  // Only a finding this person sees (ADR-214).
+  if (!run.findings.some((f) => f.index === findingIndex)) throw notFound("Finding");
   return investigateFinding(ctx, run.id, findingIndex);
 }
 
 /** The latest investigation of each finding, for a run the person may see. */
 export async function runInvestigations(ctx: TenantContext, runId: string) {
-  await getRun(ctx, runId);
-  return investigationsOf(ctx, runId);
+  const run = await getRun(ctx, runId);
+  // Only those of findings this person sees (ADR-214).
+  const shown = new Set(run.findings.map((f) => f.index));
+  const all = await investigationsOf(ctx, runId);
+  return new Map([...all].filter(([index]) => shown.has(index)));
 }
 
 /** Explain a run (again) from its page (ADR-141). */
-export const explainAgentRun = (ctx: TenantContext, runId: string) =>
-  explainRunNow(ctx, runId, (kind) => canSeeKind(ctx, kind));
+export async function explainAgentRun(ctx: TenantContext, runId: string) {
+  // The explanation covers every branch of the run, so only someone who sees them all (ADR-214).
+  if ((await getRun(ctx, runId)).partial)
+    throw businessRuleViolation(
+      "AGENT_RUN_OTHER_BRANCHES",
+      "This run covers branches outside yours; a manager of all of them can explain it",
+    );
+  return explainRunNow(ctx, runId, (kind) => canSeeKind(ctx, kind));
+}
 
 /** Where-clauses for the proposals this person could decide (ADR-142); none: nothing. */
 export async function visibleProposalsInTx(

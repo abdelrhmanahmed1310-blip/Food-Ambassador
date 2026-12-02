@@ -22,3 +22,41 @@ export function branchReachOf(grants: readonly Grant[]): BranchReach {
   }
   return { all: false, branchIds: [...branchIds], warehouseIds: [...warehouseIds] };
 }
+
+/** A finding with its place in the run, which investigations are keyed by (ADR-148). */
+export type IndexedFinding<F> = F & { index: number };
+
+/**
+ * A run as one person sees it (ADR-214): with `branchIds` (their reach; null:
+ * every branch), only findings, branch figures and proposals that belong to
+ * no branch or to one of theirs. `partial` says something was left out.
+ */
+export function runForReach<F extends { branchId?: string }, P extends { branchId: string | null }>(
+  run: { findings: readonly F[]; summary: Record<string, unknown>; proposals: readonly P[] },
+  branchIds: readonly string[] | null,
+): {
+  findings: IndexedFinding<F>[];
+  summary: Record<string, unknown>;
+  proposals: P[];
+  partial: boolean;
+} {
+  const mine = (b: string | null | undefined) => !b || branchIds === null || branchIds.includes(b);
+  const findings = run.findings
+    .map((f, index) => ({ ...f, index }))
+    .filter((f) => mine(f.branchId));
+  const proposals = run.proposals.filter((p) => mine(p.branchId));
+  const allFigures = Array.isArray(run.summary.figures)
+    ? (run.summary.figures as Array<{ branchId?: string }>)
+    : null;
+  const figures = allFigures?.filter((f) => mine(f.branchId)) ?? null;
+  const partial =
+    findings.length < run.findings.length ||
+    proposals.length < run.proposals.length ||
+    (allFigures !== null && figures!.length < allFigures.length);
+  return {
+    findings,
+    summary: figures ? { ...run.summary, figures } : run.summary,
+    proposals,
+    partial,
+  };
+}

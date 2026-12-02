@@ -130,10 +130,11 @@ const runView = (
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
   summary: r.summary,
-  findings: r.findings.map((f, index) => {
-    const inv = investigations.get(index);
+  findings: r.findings.map((f) => {
+    const inv = investigations.get(f.index);
     return {
-      index,
+      // Its place in the run, also for other branches' findings left out (ADR-214).
+      index: f.index,
       severity: f.severity,
       code: f.code,
       params: f.params,
@@ -143,6 +144,8 @@ const runView = (
   }),
   error: r.error,
   explanation: r.explanation,
+  // Findings of branches outside this person's are left out, with the explanation (ADR-214).
+  partial: r.partial,
   proposals: r.proposals.map((p) => ({
     id: p.id,
     kind: p.kind,
