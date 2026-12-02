@@ -6136,8 +6136,19 @@ and in Ask your agents (`agent_run`), only what belongs to their branches.
   They can still have Claude investigate a finding they see.
 - **Investigations and follow-ups:** only for findings they see.
 - **Unchanged:** the activity timeline's run line still counts the whole
-  run's findings. People with a role across the organization see the whole
+  run's findings (amended by ADR-215). People with a role across the organization see the whole
   run as before.
+
+### ADR-215 AgaaS: the activity counts a run from a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-214, which left
+the activity timeline's run line counting the whole run. For a person
+whose roles hold at branch or warehouse level, the run line of an
+organization run now counts only the findings (and critical ones) and the
+proposals of their branches, or of no branch, matching the run's page. The
+same holds for its CSV/Excel, `agent_activity` over MCP and in Ask your
+agents, and the briefing's notable events. People with a role across the
+organization see the whole run's counts as before.
 
 ## Business assumptions (recorded, not invented rules)
 

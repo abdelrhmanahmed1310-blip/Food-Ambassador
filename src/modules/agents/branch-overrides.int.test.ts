@@ -203,7 +203,16 @@ describe("per-branch agent settings (ADR-190)", () => {
     expect(theirView.findings.every((f) => !f.branchId || f.branchId === ids.BBB)).toBe(true);
     await expect(explainAgentRun(bbb, rest.runId)).rejects.toThrow(/outside yours/);
     // The owner sees the whole run.
-    expect((await getRun(ctx, rest.runId)).partial).toBe(false);
+    const whole = await getRun(ctx, rest.runId);
+    expect(whole.partial).toBe(false);
+    // The activity counts the same as the run page, for each of them (ADR-215).
+    const runLine = async (who: TenantContext) =>
+      (await agentActivity(who, { type: "RUN" })).events.find((e) => e.key === `${rest.runId}:RUN`)
+        ?.params;
+    expect((await runLine(ctx))?.findings).toBe(whole.findings.length);
+    expect((await runLine(bbb))?.findings).toBe(theirView.findings.length);
+    expect((await runLine(bbb))?.proposals).toBe(theirView.proposals.length);
+    expect(theirView.findings.length).toBeLessThan(whole.findings.length);
     const seen = await agentActivity(bbb, { type: "RUN" });
     expect(seen.events.some((e) => e.params.branch === "AAA")).toBe(false);
     // A branch outside their reach is no filter at all, not a window into it.

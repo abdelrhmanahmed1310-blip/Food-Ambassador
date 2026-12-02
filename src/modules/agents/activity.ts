@@ -18,6 +18,7 @@ import {
   type ActivityType,
 } from "./activity-rules";
 import { reachBranchIdsInTx, runReachWhere } from "./reach";
+import { runForReach } from "./reach-rules";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
 import { canSeeAgents, canSeeKind, visibleProposalsInTx } from "./service";
 
@@ -97,13 +98,35 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           startedByUserId: true,
           agent: { select: { kind: true } },
           branch: { select: { code: true } },
-          _count: { select: { proposals: true } },
+          proposals: { select: { id: true, branchId: true, warehouseId: true } },
         },
       });
+      // A person working in some branches counts only theirs within an organization run (ADR-215).
+      const warehouseBranch = new Map(
+        reach
+          ? (
+              await tx.warehouse.findMany({
+                where: { organizationId: org },
+                select: { id: true, branchId: true },
+              })
+            ).map((w) => [w.id, w.branchId])
+          : [],
+      );
       for (const r of runs) {
-        const findings = Array.isArray(r.findings)
-          ? (r.findings as Array<{ severity?: string }>)
-          : [];
+        const mine = runForReach(
+          {
+            findings: Array.isArray(r.findings)
+              ? (r.findings as Array<{ severity?: string; branchId?: string }>)
+              : [],
+            summary: {},
+            proposals: r.proposals.map((p) => ({
+              branchId:
+                p.branchId ?? (p.warehouseId ? (warehouseBranch.get(p.warehouseId) ?? null) : null),
+            })),
+          },
+          reach,
+        );
+        const findings = mine.findings;
         events.push({
           key: `${r.id}:RUN`,
           at: r.startedAt,
@@ -117,7 +140,7 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
               : {
                   findings: findings.length,
                   critical: findings.filter((f) => f.severity === "CRITICAL").length,
-                  proposals: r._count.proposals,
+                  proposals: mine.proposals.length,
                 }),
             ...(r.branch ? { branch: r.branch.code } : {}),
           },
