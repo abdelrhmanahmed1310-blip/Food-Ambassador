@@ -192,7 +192,9 @@ export const AGENT_ASK_TOOLS = [
     },
     input: z
       .object({
-        status: z.enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"]).optional(),
+        status: z
+          .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
+          .optional(),
         agent: kind.optional(),
       })
       .strict(),
