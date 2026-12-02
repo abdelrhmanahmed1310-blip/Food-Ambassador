@@ -305,7 +305,9 @@ const agentTools: McpTool[] = [
     async run(ctx, input) {
       const i = parse(
         z.object({
-          status: z.enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"]).optional(),
+          status: z
+            .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
+            .optional(),
         }),
         input,
       );
