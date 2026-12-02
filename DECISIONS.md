@@ -6097,6 +6097,30 @@ manager, say) now sees the agents' work for their branches only.
 - **Unchanged:** proposals already follow who could decide them, and
   settings and trust stay with settings managers.
 
+### ADR-213 AgaaS: a failed scheduled run is retried once — Accepted (built)
+
+Decision (2026-12-02, with the product owner): a scheduled run that fails
+for an unexpected reason (a timeout, a lost connection, a conflict with
+another write) is tried once more an hour later, so a short outage doesn't
+cost a day's checks.
+
+- **Which failures:** unexpected errors and conflicts. A refusal a retry
+  can't change, such as the person's access (NO_ACCESS), the feature
+  switched off, or invalid settings or data, is not retried; health alerts
+  (ADR-183) say so.
+- **Once:** a retry that fails is not retried again. Its job key is the
+  failed run's, so it is never queued twice.
+- **Skipped** when the agent is switched off by then, or when it has run
+  successfully since for the same scope (ADR-208). A Run now counts for
+  every branch.
+- **As what:** the same scope (one branch at its own hour, or the rest), as
+  the agent's person at that time. Daily close catches up the unchecked
+  days (ADR-159), so the failed day is checked.
+- **Recorded:** runs get a new trigger, `RETRY` ("Retry" on the Runs page,
+  over MCP and in the activity). Migration `20270302090000_agent_run_retry`.
+  Health: one failure followed by a successful retry is healthy; a failed
+  retry makes two failures in a row, which is FAILING.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -8454,7 +8454,8 @@
     "workDetail": "{calls} استدعاءات للخدمات، {ms} مللي ثانية",
     "triggers": {
       "SCHEDULE": "الجدولة",
-      "MANUAL": "تشغيل يدوي"
+      "MANUAL": "تشغيل يدوي",
+      "RETRY": "إعادة محاولة"
     },
     "status": {
       "RUNNING": "قيد التشغيل",

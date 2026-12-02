@@ -9295,6 +9295,8 @@ enum AgentRunStatus {
 enum AgentRunTrigger {
   SCHEDULE
   MANUAL
+  /// A failed scheduled run tried once more (ADR-213).
+  RETRY
 }
 
 enum AgentProposalStatus {
