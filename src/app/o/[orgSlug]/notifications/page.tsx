@@ -42,7 +42,14 @@ export default async function NotificationsPage({
       jobKey && t.has(jobKey as "jobKinds.attention_digest")
         ? t(jobKey as "jobKinds.attention_digest")
         : p.kind;
-    return t(key, { ...p, outcome: outcome ?? "", kind: jobKind ?? "" });
+    return t(key, {
+      // Agent health for one branch (ADR-211); older messages have no scope.
+      scope: "",
+      branch: "",
+      ...p,
+      outcome: outcome ?? "",
+      kind: jobKind ?? "",
+    });
   };
   return (
     <>

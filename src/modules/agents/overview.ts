@@ -4,7 +4,7 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { usageSummary } from "@/modules/usage/service";
 import { withTenantTx } from "@/server/db/transactions";
 import { forbidden } from "@/server/errors";
-import { agentHealth } from "./health";
+import { agentHealthDetail } from "./health";
 import { agentPerformance } from "./performance";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
 import { agentControls, canSeeAgents, canSeeKind, listProposals } from "./service";
@@ -44,7 +44,7 @@ export async function agentsOverview(ctx: TenantContext) {
     agentPerformance(ctx, 1),
     agentControls(ctx),
     manager ? usageSummary(ctx) : Promise.resolve(null),
-    agentHealth(ctx.organizationId),
+    agentHealthDetail(ctx.organizationId),
   ]);
   const waiting = (kind: AgentKindCode) => open.items.filter((p) => p.agent.kind === kind).length;
   const agentDays = (kind: AgentKindCode) =>
@@ -86,7 +86,12 @@ export async function agentsOverview(ctx: TenantContext) {
           : null,
         agentDays: agentDays(kind),
         // Failing, without access or not running (ADR-183).
-        health: health.get(kind) ?? [],
+        health: health.get(kind)?.issues ?? [],
+        // Branches at their own hour whose runs have a problem (ADR-211).
+        branchHealth: (health.get(kind)?.branches ?? []).map((b) => ({
+          code: b.code,
+          issues: b.issues,
+        })),
       };
     }),
   };

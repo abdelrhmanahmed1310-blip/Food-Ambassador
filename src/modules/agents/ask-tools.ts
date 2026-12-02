@@ -55,7 +55,7 @@ export const AGENT_ASK_TOOLS = [
     definition: {
       name: "agents_overview",
       description:
-        "Every agent this person may see: switched on or off, how far it may go (SUGGEST, DRAFT or ACT), its last run, proposals waiting, this month's runs, approvals, rejections and actions taken alone, and health problems (failing, no access, not running). Also whether all agent actions are paused. Call it first for a general question.",
+        "Every agent this person may see: switched on or off, how far it may go (SUGGEST, DRAFT or ACT), its last run, proposals waiting, this month's runs, approvals, rejections and actions taken alone, and health problems (failing, no access, not running), with branches at their own run hour by code. Also whether all agent actions are paused. Call it first for a general question.",
       input_schema: schema({}),
       strict: true,
     },

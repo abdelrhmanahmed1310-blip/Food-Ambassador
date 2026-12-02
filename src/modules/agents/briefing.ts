@@ -61,8 +61,13 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
       })),
     },
     problems: overview.agents
-      .filter((a) => a.enabled && a.health.length)
-      .map((a) => ({ agent: a.kind, issues: a.health })),
+      .filter((a) => a.enabled && (a.health.length || a.branchHealth.length))
+      .map((a) => ({
+        agent: a.kind,
+        issues: a.health,
+        // Branches at their own hour (ADR-211), by code.
+        ...(a.branchHealth.length ? { branches: a.branchHealth } : {}),
+      })),
     switchedOn: overview.agents
       .filter((a) => a.enabled)
       .map((a) => ({

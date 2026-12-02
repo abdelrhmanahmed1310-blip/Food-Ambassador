@@ -6052,6 +6052,30 @@ Decision (2026-12-02, with the product owner): follows ADR-208.
 - **MCP:** `list_agent_runs` returns each run's `branch` code, or null.
 - Who sees a run is unchanged: any person who may see the agent's runs.
 
+### ADR-211 AgaaS: health alerts for branch runs — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-183 and ADR-193
+for branches with their own run hour (ADR-208), whose runs the health check
+did not look at.
+
+- **Organization runs:** the agent's failing and not-running checks look
+  only at runs with no branch, at the agent's hours. A branch's own run no
+  longer hides a missing organization run.
+- **Each branch with its own hour:** checked on its own runs, at its hour in
+  its time zone (or the organization's), on the agent's weekdays, with the
+  same two hours of grace: FAILING when its last two runs failed,
+  NOT_RUNNING when nothing ran for it since its slot. A Run now covers every
+  branch (ADR-208), so it counts as each branch's run. Branches switched off,
+  outside the chosen branches or archived are not checked. Access (NO_ACCESS)
+  stays with the agent.
+- **Where:** a badge per branch on the Agents overview ("Branch AAA: …"); the
+  hourly notice to settings managers names the branch, once a day per agent,
+  issue and branch; `agents_briefing` lists the branches by code under the
+  agent's problems.
+- **Fix found on the way:** health notices for the delivery payouts and
+  allergen labels agents (ADR-205, ADR-206) were worded as the win-back
+  agent's; each now names its own agent, in English and Arabic.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

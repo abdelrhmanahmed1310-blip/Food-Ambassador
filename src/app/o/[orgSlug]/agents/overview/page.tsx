@@ -135,6 +135,15 @@ export default async function AgentsOverviewPage({
                         <Badge tone="danger">{t(`health.${h}`)}</Badge>
                       </div>
                     ))}
+                    {a.branchHealth.flatMap((b) =>
+                      b.issues.map((h) => (
+                        <div key={`${b.code}:${h}`} className="mt-1" data-testid="branch-health">
+                          <Badge tone="danger">
+                            {t("healthBranch", { branch: b.code, issue: t(`health.${h}`) })}
+                          </Badge>
+                        </div>
+                      )),
+                    )}
                     {a.enabled ? (
                       <div className="text-muted mt-1 text-xs">
                         {t(`autonomy.${a.kind}.${a.autonomy}` as "autonomy.REPLENISHMENT.SUGGEST")}
