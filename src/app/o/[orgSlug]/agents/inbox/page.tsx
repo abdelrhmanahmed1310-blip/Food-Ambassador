@@ -87,6 +87,7 @@ const APPROVE_LABEL = {
   SUPPLIER_SWITCH: "approveSupplierSwitch",
   WIN_BACK_CAMPAIGN: "approveWinBack",
   PAYOUT_CLAIM: "approvePayoutClaim",
+  RELABEL: "approveRelabel",
   FOLLOW_UP: "approveFollowUp",
   HOLD_TILL: "approveHoldTill",
 } as const;
@@ -233,6 +234,19 @@ export default async function AgentInboxPage({
                   ) : null}
                   {p.kind === "SUPPLIER_SWITCH" ? <SupplierSwitch p={p} base={base} t={t} /> : null}
                   {p.kind === "WIN_BACK_CAMPAIGN" ? <WinBack p={p} base={base} t={t} /> : null}
+                  {p.kind === "RELABEL" && p.entityId ? (
+                    <p data-testid="relabel">
+                      <Link
+                        href={`${base}/recipes/${p.entityId}/nutrition`}
+                        className="text-primary hover:underline"
+                      >
+                        {t("relabelLine", {
+                          label: Number((p.detail as { labelNo?: number }).labelNo ?? 0),
+                          added: ((p.detail as { added?: string[] }).added ?? []).join(", ") || "—",
+                        })}
+                      </Link>
+                    </p>
+                  ) : null}
                   {p.kind === "PAYOUT_CLAIM" && p.entityId ? (
                     <div className="space-y-2" data-testid="payout-claim">
                       <p>

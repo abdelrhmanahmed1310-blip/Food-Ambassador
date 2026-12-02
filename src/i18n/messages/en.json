@@ -8333,6 +8333,10 @@
       "DELIVERY_PAYOUTS": {
         "name": "Delivery payouts agent",
         "does": "Each day it checks the delivery-platform payout statements imported recently against your delivery orders: orders not paid, orders paid short, commission above the agreed rate and a bank transfer short of the statement. It proposes one claim per payout with a message ready to send; nothing is sent."
+      },
+      "ALLERGEN_LABELS": {
+        "name": "Allergen labels agent",
+        "does": "Each day it checks approved recipe labels against their current data: a new active version, or changed ingredients or allergen declarations. A label missing an allergen the data now shows is critical. It proposes making a new label, which waits for a second person's review, and can report dishes whose allergens are not established."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8375,6 +8379,9 @@
       },
       "DELIVERY_PAYOUTS": {
         "SUGGEST": "Propose payout claims (you send them to the platform)"
+      },
+      "ALLERGEN_LABELS": {
+        "SUGGEST": "Propose new labels (a second person reviews them)"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8421,7 +8428,8 @@
       "SUPPLIER_SWITCH": "Supplier switch",
       "WIN_BACK_CAMPAIGN": "Win-back campaign",
       "HOLD_TILL": "Hold the till left open",
-      "PAYOUT_CLAIM": "Claim on a delivery payout"
+      "PAYOUT_CLAIM": "Claim on a delivery payout",
+      "RELABEL": "New label for an out-of-date one"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8507,7 +8515,9 @@
       "CHEAPER_SUPPLIER": "{sku}: {to} at {toPrice} {currency} per {unit} is {saving}% cheaper than the preferred {from} at {fromPrice}.",
       "LAPSED_REGULARS": "{count, plural, one {# regular has} other {# regulars have}} not been back for {lapsedDays}–{lostDays} days ({minOrders}+ orders in the year); {reachable} agreed to offers; they spent {spend} {currency}.",
       "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed.",
-      "PAYOUT_OWED": "{platform} payout {reference} ({from} – {to}): {items, plural, one {# item} other {# items}} owed, {amount} {currency}."
+      "PAYOUT_OWED": "{platform} payout {reference} ({from} – {to}): {items, plural, one {# item} other {# items}} owed, {amount} {currency}.",
+      "LABEL_OUT_OF_DATE": "Label {label} of {recipe} is out of date ({reason, select, VERSION {new active version} other {data changed}}); now shown but not on the label: {added}; on the label but no longer shown: {removed}.",
+      "ALLERGENS_NOT_ESTABLISHED": "{count, plural, one {# dish has} other {# dishes have}} allergens not established, for example {examples}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -8832,7 +8842,10 @@
     "agreedCommissionPercent": "Agreed commission and fees (% of gross; empty: not checked)",
     "approvePayoutClaim": "I'll send this claim",
     "payoutClaimLine": "{platform} payout {reference} ({from} – {to}): {total} {currency} owed",
-    "payoutClaimMessage": "Message to send"
+    "payoutClaimMessage": "Message to send",
+    "reportUnknown": "Also report dishes whose allergens are not established",
+    "approveRelabel": "Make a new label for review",
+    "relabelLine": "Label {label} is out of date; allergens now shown but not on it: {added}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

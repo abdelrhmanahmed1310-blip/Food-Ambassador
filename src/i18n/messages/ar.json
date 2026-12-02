@@ -8333,6 +8333,10 @@
       "DELIVERY_PAYOUTS": {
         "name": "وكيل مستحقات التوصيل",
         "does": "يراجع يوميًا كشوف مستحقات منصات التوصيل المستوردة مؤخرًا مقابل طلبات التوصيل لديك: طلبات لم تُدفع، وطلبات دُفعت ناقصة، وعمولة أعلى من المتفق عليها، وتحويل بنكي أقل من الكشف. ويقترح مطالبة واحدة لكل كشف مع رسالة جاهزة للإرسال؛ لا يُرسل شيء."
+      },
+      "ALLERGEN_LABELS": {
+        "name": "وكيل ملصقات مسببات الحساسية",
+        "does": "يراجع يوميًا ملصقات الوصفات المعتمدة مقابل بياناتها الحالية: نسخة نشطة جديدة، أو تغيّر المكونات أو بيانات مسببات الحساسية. الملصق الذي ينقصه مسبب حساسية تُظهره البيانات الآن يُعد حرجًا. ويقترح إنشاء ملصق جديد ينتظر مراجعة شخص ثانٍ، ويمكنه الإبلاغ عن الأطباق غير المحددة مسببات حساسيتها."
       }
     },
     "autonomyLabel": "حدود صلاحية الوكيل",
@@ -8375,6 +8379,9 @@
       },
       "DELIVERY_PAYOUTS": {
         "SUGGEST": "اقتراح مطالبات المستحقات (أنت ترسلها إلى المنصة)"
+      },
+      "ALLERGEN_LABELS": {
+        "SUGGEST": "اقتراح ملصقات جديدة (يراجعها شخص ثانٍ)"
       }
     },
     "enabled": "مفعّل (يعمل يوميًا)",
@@ -8421,7 +8428,8 @@
       "SUPPLIER_SWITCH": "تغيير المورّد",
       "WIN_BACK_CAMPAIGN": "حملة استعادة",
       "HOLD_TILL": "إيقاف نقطة بيع تُركت مفتوحة",
-      "PAYOUT_CLAIM": "مطالبة على كشف مستحقات توصيل"
+      "PAYOUT_CLAIM": "مطالبة على كشف مستحقات توصيل",
+      "RELABEL": "ملصق جديد بدل ملصق قديم"
     },
     "draftOrder": "مسودة الطلب {number}",
     "linesTotal": "{lines, plural, one {بند واحد} other {# بنود}}، {total} {currency}",
@@ -8507,7 +8515,9 @@
       "CHEAPER_SUPPLIER": "{sku}: {to} بسعر {toPrice} {currency} لكل {unit} أرخص بنسبة {saving}% من المورّد المفضّل {from} بسعر {fromPrice}.",
       "LAPSED_REGULARS": "{count, plural, one {ضيف دائم واحد لم يعد} other {# ضيوف دائمين لم يعودوا}} منذ {lapsedDays}–{lostDays} يومًا ({minOrders}+ طلبات في السنة)؛ وافق {reachable} على العروض؛ وأنفقوا {spend} {currency}.",
       "WIN_BACK_MESSAGE_MISSING": "لم تُحدَّد رسالة استعادة؛ أدخل واحدة في إعدادات الوكيل ليقترح حملة.",
-      "PAYOUT_OWED": "كشف {platform} رقم {reference} ({from} – {to}): بنود مستحقة: {items}، بمبلغ {amount} {currency}."
+      "PAYOUT_OWED": "كشف {platform} رقم {reference} ({from} – {to}): بنود مستحقة: {items}، بمبلغ {amount} {currency}.",
+      "LABEL_OUT_OF_DATE": "الملصق {label} للوصفة {recipe} قديم ({reason, select, VERSION {نسخة نشطة جديدة} other {تغيّرت البيانات}})؛ تظهر الآن وليست على الملصق: {added}؛ على الملصق ولم تعد تظهر: {removed}.",
+      "ALLERGENS_NOT_ESTABLISHED": "أطباق غير محددة مسببات حساسيتها: {count}، مثل {examples}."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -8832,7 +8842,10 @@
     "agreedCommissionPercent": "العمولة والرسوم المتفق عليها (% من الإجمالي؛ فارغ: لا تُفحص)",
     "approvePayoutClaim": "سأرسل هذه المطالبة",
     "payoutClaimLine": "كشف {platform} رقم {reference} ({from} – {to}): مستحق {total} {currency}",
-    "payoutClaimMessage": "الرسالة المراد إرسالها"
+    "payoutClaimMessage": "الرسالة المراد إرسالها",
+    "reportUnknown": "أبلغ أيضًا عن الأطباق غير المحددة مسببات حساسيتها",
+    "approveRelabel": "أنشئ ملصقًا جديدًا للمراجعة",
+    "relabelLine": "الملصق {label} قديم؛ مسببات تظهر الآن وليست عليه: {added}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

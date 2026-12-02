@@ -17,6 +17,7 @@ export const AGENT_KINDS = [
   "SUPPLIER_PRICES",
   "WIN_BACK",
   "DELIVERY_PAYOUTS",
+  "ALLERGEN_LABELS",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -48,6 +49,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   WIN_BACK: ["SUGGEST"],
   // Claims go to the platform through a person (ADR-205).
   DELIVERY_PAYOUTS: ["SUGGEST"],
+  // A new label always waits for a second person's review (ADR-206).
+  ALLERGEN_LABELS: ["SUGGEST"],
 };
 
 /**
@@ -355,6 +358,15 @@ export const deliveryPayoutsSettings = z.object({
 });
 export type DeliveryPayoutsSettings = z.infer<typeof deliveryPayoutsSettings>;
 
+export const allergenLabelsSettings = z.object({
+  investigateCritical,
+  /** Also report active dishes whose allergens are not established (ADR-206). */
+  reportUnknown: z
+    .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())
+    .default(true),
+});
+export type AllergenLabelsSettings = z.infer<typeof allergenLabelsSettings>;
+
 const SETTINGS = {
   REPLENISHMENT: replenishmentSettings,
   DAILY_CLOSE: dailyCloseSettings,
@@ -366,6 +378,7 @@ const SETTINGS = {
   SUPPLIER_PRICES: supplierPricesSettings,
   WIN_BACK: winBackSettings,
   DELIVERY_PAYOUTS: deliveryPayoutsSettings,
+  ALLERGEN_LABELS: allergenLabelsSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -378,6 +391,7 @@ type SettingsOf = {
   SUPPLIER_PRICES: SupplierPricesSettings;
   WIN_BACK: WinBackSettings;
   DELIVERY_PAYOUTS: DeliveryPayoutsSettings;
+  ALLERGEN_LABELS: AllergenLabelsSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

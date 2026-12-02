@@ -237,6 +237,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   maxCreditAmount: t("maxCreditAmount"),
                   holdAfterHours: t("holdAfterHours"),
                   lookbackDays: t("lookbackDays"),
+                  reportUnknown: t("reportUnknown"),
                   minClaimAmount: t("minClaimAmount"),
                   agreedCommissionPercent: t("agreedCommissionPercent"),
                   branchOverridesTitle: t("branchOverridesTitle"),

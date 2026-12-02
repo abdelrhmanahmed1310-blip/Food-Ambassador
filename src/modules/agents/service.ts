@@ -26,6 +26,8 @@ import { canRunLabourSales, runLabourSales } from "./labour";
 import { canRunSupplierPrices, runSupplierPrices } from "./supplier-prices";
 import { canRunWinBack, runWinBack } from "./win-back";
 import { canRunDeliveryPayouts, runDeliveryPayouts } from "./delivery-payouts";
+import { canRunAllergenLabels, runAllergenLabels } from "./allergen-labels";
+import { generateLabel } from "@/modules/nutrition/service";
 import { saveSegment } from "@/modules/crm/segments";
 import { saveCampaign } from "@/modules/crm/campaigns";
 import { setPreferredSupplier } from "@/modules/procurement/suppliers";
@@ -87,6 +89,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   SUPPLIER_PRICES: canRunSupplierPrices,
   WIN_BACK: canRunWinBack,
   DELIVERY_PAYOUTS: canRunDeliveryPayouts,
+  ALLERGEN_LABELS: canRunAllergenLabels,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -265,6 +268,9 @@ function mayDecide(
     case "PRICE_CHANGE":
     case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever makes labels (ADR-206).
+    case "RELABEL":
+      return hasPermission(grants, "nutrition.manage") && hasPermission(grants, "recipes.view");
     // Whoever manages payments (ADR-205).
     case "PAYOUT_CLAIM":
       return hasPermission(grants, "payments.manage");
@@ -642,6 +648,8 @@ async function runKind(
       return runWinBack(ctx, readSettings("WIN_BACK", settings), count);
     case "DELIVERY_PAYOUTS":
       return runDeliveryPayouts(ctx, readSettings("DELIVERY_PAYOUTS", settings), count);
+    case "ALLERGEN_LABELS":
+      return runAllergenLabels(ctx, readSettings("ALLERGEN_LABELS", settings), count);
     case "SUPPLIER_PRICES":
       return runSupplierPrices(ctx, readSettings("SUPPLIER_PRICES", settings), count);
     case "MENU_MARGIN":
@@ -1047,6 +1055,9 @@ export async function visibleProposalsInTx(
     or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
   if (hasPermission(ctx.grants, "recipes.manage"))
     or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+  // New labels, for those who make labels (ADR-206).
+  if (hasPermission(ctx.grants, "nutrition.manage") && hasPermission(ctx.grants, "recipes.view"))
+    or.push({ kind: "RELABEL" });
   // Payout claims, for those who manage payments (ADR-205).
   if (hasPermission(ctx.grants, "payments.manage")) or.push({ kind: "PAYOUT_CLAIM" });
   // Win-back campaigns, for those who manage customers (ADR-182).
@@ -1308,6 +1319,10 @@ async function applyDecision(
         1000,
       ),
     });
+  } else if (decision === "APPROVE" && p.kind === "RELABEL" && p.entityId) {
+    // A new label waiting for a second person's review (ADR-206).
+    const label = await generateLabel(ctx, p.entityId);
+    outcome = { labelId: label.id, labelNo: label.labelNo };
   } else if (decision === "APPROVE" && p.kind === "HOLD_TILL" && p.entityId) {
     // Hold the till (ADR-201): no new orders until someone counts and closes the shift.
     const d = detail as { openedOn?: string };
