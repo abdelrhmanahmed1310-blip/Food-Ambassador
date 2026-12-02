@@ -4780,7 +4780,7 @@
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
       "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}",
-      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} other {استعادة العملاء}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}",
+      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}}{scope, select, branch { في الفرع {branch}} other {}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}",
       "AGENT_NOTE_MENTION": "طلب منك زميل الاطلاع على اقتراح وكيل: {title}"
     },
     "kindNames": {
@@ -8852,7 +8852,8 @@
     "branchRunHour": "يعمل لهذا الفرع في (بتوقيته المحلي)",
     "branchRunHourNone": "مع بقية الفروع",
     "runsFor": "لـ",
-    "runsOrgWide": "كل الفروع"
+    "runsOrgWide": "كل الفروع",
+    "healthBranch": "الفرع {branch}: {issue}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

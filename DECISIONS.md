@@ -6052,6 +6052,51 @@ Decision (2026-12-02, with the product owner): follows ADR-208.
 - **MCP:** `list_agent_runs` returns each run's `branch` code, or null.
 - Who sees a run is unchanged: any person who may see the agent's runs.
 
+### ADR-211 AgaaS: health alerts for branch runs — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-183 and ADR-193
+for branches with their own run hour (ADR-208), whose runs the health check
+did not look at.
+
+- **Organization runs:** the agent's failing and not-running checks look
+  only at runs with no branch, at the agent's hours. A branch's own run no
+  longer hides a missing organization run.
+- **Each branch with its own hour:** checked on its own runs, at its hour in
+  its time zone (or the organization's), on the agent's weekdays, with the
+  same two hours of grace: FAILING when its last two runs failed,
+  NOT_RUNNING when nothing ran for it since its slot. A Run now covers every
+  branch (ADR-208), so it counts as each branch's run. Branches switched off,
+  outside the chosen branches or archived are not checked. Access (NO_ACCESS)
+  stays with the agent.
+- **Where:** a badge per branch on the Agents overview ("Branch AAA: …"); the
+  hourly notice to settings managers names the branch, once a day per agent,
+  issue and branch; `agents_briefing` lists the branches by code under the
+  agent's problems.
+- **Fix found on the way:** health notices for the delivery payouts and
+  allergen labels agents (ADR-205, ADR-206) were worded as the win-back
+  agent's; each now names its own agent, in English and Arabic.
+
+### ADR-212 AgaaS: branch managers see their own branches' agent work — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-208 and ADR-211.
+A person whose roles all hold at branch or warehouse level (a branch
+manager, say) now sees the agents' work for their branches only.
+
+- **Their reach:** the branches of their branch-level roles and the branches
+  of their warehouse-level roles. Master-data reads, which every role holds
+  across the organization (ADR-027), don't count. Anyone with a role across
+  the organization, settings managers included, sees everything as before.
+- **Runs:** the organization's runs and their branches' own runs (ADR-208).
+  This applies to the Runs page and its filter, a run's page (another
+  branch's own run is "not found"), the activity timeline and its branch
+  list, and the last run on the overview.
+- **Health (ADR-211):** branch badges on the overview and in the briefing
+  only for their branches. The agent's own issues still show.
+- **Briefing and weekly summary (ADR-192, ADR-195):** built from the above,
+  so they follow it, and the briefing names their branches (`yourBranches`).
+- **Unchanged:** proposals already follow who could decide them, and
+  settings and trust stay with settings managers.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

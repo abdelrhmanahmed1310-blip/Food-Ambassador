@@ -11,6 +11,7 @@ import { holdShift } from "@/modules/pos/service";
 import { createOrdersFromPlan } from "@/modules/procurement/reorder";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
+import { reachBranchIdsInTx, runReachWhere } from "./reach";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -889,12 +890,14 @@ export async function listRuns(
       : opts.branch && /^[0-9a-f-]{36}$/i.test(opts.branch)
         ? { branchId: opts.branch }
         : {};
-  return withTenantTx(ctx.organizationId, (tx) =>
+  return withTenantTx(ctx.organizationId, async (tx) =>
     tx.agentRun.findMany({
       where: {
         organizationId: ctx.organizationId,
         agent: { kind: { in: [...kinds] } },
         ...branch,
+        // Only the branches this person works in (ADR-212).
+        AND: [runReachWhere(await reachBranchIdsInTx(tx, ctx))],
       },
       orderBy: { startedAt: "desc" },
       take: Math.min(opts.limit ?? 50, 200),
@@ -909,9 +912,14 @@ export async function listRuns(
 }
 
 export async function getRun(ctx: TenantContext, runId: string) {
-  const run = await withTenantTx(ctx.organizationId, (tx) =>
+  const run = await withTenantTx(ctx.organizationId, async (tx) =>
     tx.agentRun.findFirst({
-      where: { organizationId: ctx.organizationId, id: runId },
+      // Another branch's own run is out of reach (ADR-212).
+      where: {
+        organizationId: ctx.organizationId,
+        id: runId,
+        ...runReachWhere(await reachBranchIdsInTx(tx, ctx)),
+      },
       include: {
         agent: { select: { kind: true, autonomy: true } },
         proposals: { orderBy: { createdAt: "asc" } },

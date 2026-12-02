@@ -18,7 +18,8 @@ import {
   runScheduledAgent,
   updateAgent,
 } from "./service";
-import { agentActivity } from "./activity";
+import { activityBranches, agentActivity } from "./activity";
+import { agentsBriefing } from "./briefing";
 import { agentSettingsView, updateAgentSettings } from "./settings-io";
 
 /** Per-branch agent settings (ADR-190). */
@@ -178,5 +179,28 @@ describe("per-branch agent settings (ADR-190)", () => {
     const timeline = await agentActivity(ctx, { branch: ids.AAA, type: "RUN" });
     const runEvents = timeline.events.filter((e) => e.type === "RUN");
     expect(runEvents.map((e) => e.params.branch)).toEqual(["AAA"]);
+
+    // A manager of BBB sees organization runs and BBB's, not AAA's own run (ADR-212).
+    const { ctx: bbb } = await addMember(
+      ctx,
+      "branch_manager",
+      { scopeType: "BRANCH", branchId: ids.BBB },
+      "bo-mgr-bbb",
+    );
+    const theirs = await listRuns(bbb);
+    expect(theirs.map((r) => r.id)).toContain(rest.runId);
+    expect(theirs.map((r) => r.id)).not.toContain(own.runId);
+    expect(await listRuns(bbb, { branch: ids.AAA })).toEqual([]);
+    await expect(getRun(bbb, own.runId)).rejects.toThrow();
+    expect((await getRun(bbb, rest.runId)).id).toBe(rest.runId);
+    const seen = await agentActivity(bbb, { type: "RUN" });
+    expect(seen.events.some((e) => e.params.branch === "AAA")).toBe(false);
+    // A branch outside their reach is no filter at all, not a window into it.
+    const asked = await agentActivity(bbb, { branch: ids.AAA, type: "RUN" });
+    expect(asked.branchId).toBeNull();
+    expect(asked.events.some((e) => e.params.branch === "AAA")).toBe(false);
+    expect((await activityBranches(bbb)).map((b) => b.code)).toEqual(["BBB"]);
+    expect((await agentsBriefing(bbb)).yourBranches).toEqual(["BBB"]);
+    expect((await agentsBriefing(ctx)).yourBranches).toBeUndefined();
   });
 });

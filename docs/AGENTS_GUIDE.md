@@ -99,7 +99,8 @@ Notes per agent:
       the agents did alone and who stopped what. With the assistant on,
       managers can also ask on Agents → Ask (ADR-189).
 - [ ] Health alerts are addressed the same day: a failing agent, an agent
-      whose person lost access, or one that did not run.
+      whose person lost access, or one that did not run — for a branch at
+      its own run hour, the alert names the branch (ADR-211).
 
 ## Letting agents act
 
