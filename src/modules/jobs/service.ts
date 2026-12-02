@@ -13,6 +13,7 @@ import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/serv
 import { recordAgentDays } from "@/modules/usage/service";
 import { alertAgentHealth } from "@/modules/agents/health";
 import { escalateWaitingProposals } from "@/modules/agents/escalate";
+import { expireStaleProposals } from "@/modules/agents/expire";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -185,8 +186,11 @@ const HANDLERS = {
   }),
   // Agents failing, without access or not running, hourly (ADR-183).
   "agents.health": async () => alertAgentHealth(),
-  // Proposals left waiting past the agent's hours (ADR-217).
-  "agents.escalate": async () => escalateWaitingProposals(),
+  // Stale proposals closed (ADR-218), then those left waiting brought to people (ADR-217).
+  "agents.escalate": async () => ({
+    ...(await expireStaleProposals()),
+    ...(await escalateWaitingProposals()),
+  }),
   // One agent-day for each agent switched on, once a day (ADR-179).
   "usage.agentDays": async (payload) => recordAgentDays(String(payload.organizationId)),
   // Reminders of statements unpaid after their due date (ADR-167), once a week.

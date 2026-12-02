@@ -104,6 +104,9 @@ Notes per agent:
 - [ ] Agree how long proposals may wait before a reminder ("Remind after
       (hours)" on each agent, 24 by default; 0 for none). The deciders are
       reminded after that, settings managers after twice that (ADR-217).
+- [ ] Optionally close stale proposals ("Close after (days)", off by
+      default): proposals left undecided that long are closed, and the
+      agent proposes them afresh if still needed (ADR-218).
 
 ## Letting agents act
 

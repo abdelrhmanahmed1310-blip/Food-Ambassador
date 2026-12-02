@@ -21,6 +21,8 @@ export interface MonthFigures {
   approved: number;
   rejected: number;
   superseded: number;
+  /** Closed undecided past the agent's days (ADR-218). */
+  expired: number;
   open: number;
   actedByAgent: number;
   stopped: number;
@@ -39,6 +41,7 @@ export const emptyMonth = (month: string): MonthFigures => ({
   approved: 0,
   rejected: 0,
   superseded: 0,
+  expired: 0,
   open: 0,
   actedByAgent: 0,
   stopped: 0,
@@ -87,6 +90,7 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
       approved: a.approved + m.approved,
       rejected: a.rejected + m.rejected,
       superseded: a.superseded + m.superseded,
+      expired: a.expired + m.expired,
       open: a.open + m.open,
       actedByAgent: a.actedByAgent + m.actedByAgent,
       stopped: a.stopped + m.stopped,

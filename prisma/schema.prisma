@@ -9307,6 +9307,8 @@ enum AgentProposalStatus {
   APPROVED
   REJECTED
   SUPERSEDED
+  /// Left undecided past the agent's `expireAfterDays` and closed (ADR-218).
+  EXPIRED
 }
 
 /// One agent of a kind per organization. It runs as the person who switched it on, with their access.
@@ -9434,6 +9436,8 @@ model AgentProposal {
   rejectionReason String?             @map("rejection_reason")
   /// When someone let the agent propose this record again despite the rejection (ADR-155).
   pauseLiftedAt   DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
+  /// When it was closed as expired, undecided (ADR-218).
+  expiredAt       DateTime?           @map("expired_at") @db.Timestamptz(3)
   createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)

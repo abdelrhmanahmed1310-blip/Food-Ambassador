@@ -8416,6 +8416,7 @@
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
       "SUPERSEDED": "Replaced by a newer run",
+      "EXPIRED": "Closed undecided",
       "SCHEDULED": "Scheduled by agents"
     },
     "proposalKinds": {
@@ -8792,6 +8793,7 @@
       "SCHEDULED": "Scheduled to act",
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
+      "EXPIRED": "Closed undecided",
       "ACTED": "Done by the agent",
       "STOPPED": "Stopped",
       "SETTINGS_CHANGED": "Settings changed",
@@ -8859,7 +8861,9 @@
     "healthBranch": "Branch {branch}: {issue}",
     "runPartial": "This run also covers branches outside yours. You see its findings, figures and proposals for your branches only, and Claude's explanation here is written for your branches.",
     "escalateAfterHours": "Remind after (hours)",
-    "escalateAfterHoursHint": "If its proposals wait this long, the people who could decide them are reminded, and settings managers after twice as long. 0: never."
+    "escalateAfterHoursHint": "If its proposals wait this long, the people who could decide them are reminded, and settings managers after twice as long. 0: never.",
+    "expireAfterDays": "Close after (days)",
+    "expireAfterDaysHint": "Open proposals older than this are closed undecided; if still needed, the next run proposes them afresh. 0: never."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

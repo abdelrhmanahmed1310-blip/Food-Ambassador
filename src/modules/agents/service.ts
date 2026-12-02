@@ -1304,7 +1304,7 @@ export async function visibleProposalsInTx(
 export async function listProposals(ctx: TenantContext, raw: { status?: string } = {}) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const status =
-    (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"] as const).find(
+    (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"] as const).find(
       (s) => s === raw.status,
     ) ?? "OPEN";
   return withTenantTx(ctx.organizationId, async (tx) => {

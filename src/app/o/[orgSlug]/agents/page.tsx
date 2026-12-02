@@ -220,6 +220,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   investigateCriticalHint: t("investigateCriticalHint"),
                   escalateAfterHours: t("escalateAfterHours"),
                   escalateAfterHoursHint: t("escalateAfterHoursHint"),
+                  expireAfterDays: t("expireAfterDays"),
+                  expireAfterDaysHint: t("expireAfterDaysHint"),
                   proposeRecipeChanges: t("proposeRecipeChanges"),
                   proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
                   supplierLimitsTitle: t("supplierLimitsTitle"),

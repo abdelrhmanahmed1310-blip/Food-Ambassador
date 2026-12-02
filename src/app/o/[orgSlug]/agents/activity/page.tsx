@@ -18,6 +18,7 @@ const TONE: Record<ActivityEvent["type"], "success" | "danger" | "warning" | "ne
     SCHEDULED: "warning",
     APPROVED: "success",
     REJECTED: "danger",
+    EXPIRED: "muted",
     ACTED: "success",
     STOPPED: "warning",
     COMMENTED: "neutral",

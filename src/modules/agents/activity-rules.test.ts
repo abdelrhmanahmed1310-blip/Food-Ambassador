@@ -72,6 +72,25 @@ describe("proposal events (ADR-188)", () => {
     ]);
     expect(proposalEvents({ ...rejected, status: "SUPERSEDED" }, start, end)).toEqual([]);
   });
+  it("shows a proposal closed undecided, by no person (ADR-218)", () => {
+    const expired = {
+      ...p,
+      status: "EXPIRED",
+      actedByAgent: false,
+      scheduledFor: null,
+      decidedAt: null,
+      decidedByUserId: null,
+      createdAt: new Date("2026-11-01T06:00:00Z"),
+      expiredAt: new Date("2026-11-27T09:00:00Z"),
+    };
+    expect(proposalEvents(expired, start, end)).toEqual([
+      expect.objectContaining({
+        type: "EXPIRED",
+        actorUserId: null,
+        params: { proposal: "TRANSFER" },
+      }),
+    ]);
+  });
 });
 
 describe("sorting and CSV (ADR-188)", () => {

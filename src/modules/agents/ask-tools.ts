@@ -175,12 +175,12 @@ export const AGENT_ASK_TOOLS = [
     definition: {
       name: "agent_proposals",
       description:
-        "Proposals this person could decide, newest first (at most 50): OPEN waiting for a person, SCHEDULED to be done by the agent after its hold, or recently APPROVED, REJECTED or SUPERSEDED. Each with its agent, kind, title, when it was made and its key figures.",
+        "Proposals this person could decide, newest first (at most 50): OPEN waiting for a person, SCHEDULED to be done by the agent after its hold, or recently APPROVED, REJECTED, SUPERSEDED or EXPIRED (closed undecided). Each with its agent, kind, title, when it was made and its key figures.",
       input_schema: schema({
         status: {
           type: "string",
           description: "Which ones (OPEN by default).",
-          enum: ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"],
+          enum: ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"],
         },
         agent: {
           type: "string",
@@ -192,7 +192,9 @@ export const AGENT_ASK_TOOLS = [
     },
     input: z
       .object({
-        status: z.enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"]).optional(),
+        status: z
+          .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
+          .optional(),
         agent: kind.optional(),
       })
       .strict(),

@@ -195,6 +195,7 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           OR: [
             { createdAt: window },
             { decidedAt: window },
+            { expiredAt: window },
             ...(stoppedIds.length ? [{ id: { in: stoppedIds } }] : []),
           ],
         },
@@ -211,6 +212,7 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           actedByAgent: true,
           scheduledFor: true,
           rejectionReason: true,
+          expiredAt: true,
           agent: { select: { kind: true } },
         },
       });

@@ -10,3 +10,8 @@ export function escalationStage(hours: number, createdAt: Date, now: Date): 0 | 
   if (waited >= hours) return 1;
   return 0;
 }
+
+/** Open proposals made before this are closed as expired (ADR-218); null when `days` is 0. */
+export function expiryCutoff(days: number, now: Date): Date | null {
+  return days > 0 ? new Date(now.getTime() - days * 86_400_000) : null;
+}
