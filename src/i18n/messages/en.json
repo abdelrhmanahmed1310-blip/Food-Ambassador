@@ -8805,7 +8805,7 @@
     "askExample3": "Why were the replenishment agent's proposals rejected last month?",
     "askExample4": "Is any agent failing or not running?",
     "branchOverridesTitle": "Branch exceptions",
-    "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above.",
+    "branchOverridesHint": "Switch the agent off for a branch, or give a branch its own thresholds. Blank fields keep the settings above. A branch can also run at its own hour, in its own time zone.",
     "branchOff": "Off for this branch",
     "extraRunHours": "Also run at (at most three more hours)",
     "extraRunHoursHint": "For stock and food safety that change during the day. Each run counts like any other; the daily limits and billing per day are unchanged.",
@@ -8847,7 +8847,9 @@
     "approveRelabel": "Make a new label for review",
     "relabelLine": "Label {label} is out of date; allergens now shown but not on it: {added}",
     "connectorRatesTitle": "Agreed rate per platform",
-    "connectorRatesHint": "A platform's own agreed commission and fees (% of gross). Empty uses the rate above."
+    "connectorRatesHint": "A platform's own agreed commission and fees (% of gross). Empty uses the rate above.",
+    "branchRunHour": "Runs for this branch at (its local time)",
+    "branchRunHourNone": "With the others"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

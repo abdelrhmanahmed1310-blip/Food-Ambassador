@@ -38,7 +38,13 @@ export function branchPlans<S extends WithBranches>(settings: S): Array<Plan<S>>
     if (o.off || !inScope(o.branchId)) continue;
     const own = Object.fromEntries(
       Object.entries(o).filter(
-        ([k, v]) => k !== "branchId" && k !== "off" && v !== undefined && v !== null && v !== "",
+        ([k, v]) =>
+          k !== "branchId" &&
+          k !== "off" &&
+          k !== "runHour" &&
+          v !== undefined &&
+          v !== null &&
+          v !== "",
       ),
     );
     plans.push({
@@ -92,5 +98,41 @@ export function planBranchWhere(
       ...(access === "all" ? [] : [{ id: { in: [...access] } }]),
       ...(plan.skipBranchIds?.length ? [{ id: { notIn: plan.skipBranchIds } }] : []),
     ],
+  };
+}
+
+/** Branches with their own run hour (ADR-208), switched on for the agent. */
+export function branchRunHours(
+  settings: WithBranches,
+): Array<{ branchId: string; runHour: number }> {
+  return settings.branchOverrides.flatMap((o) =>
+    !o.off &&
+    typeof o.runHour === "number" &&
+    (settings.branchIds.length === 0 || settings.branchIds.includes(o.branchId))
+      ? [{ branchId: o.branchId, runHour: o.runHour }]
+      : [],
+  );
+}
+
+/** What a scheduled run looks at (ADR-208): one branch at its own hour, or the rest. */
+export type RunScope = { branchId: string } | { rest: true };
+
+/**
+ * Settings for a scoped run: one branch keeps its own thresholds; the
+ * organization run leaves out the branches that run at their own hour.
+ */
+export function scopedSettings<S extends WithBranches>(settings: S, scope: RunScope): S {
+  if ("branchId" in scope)
+    return {
+      ...settings,
+      branchIds: [scope.branchId],
+      branchOverrides: settings.branchOverrides.filter((o) => o.branchId === scope.branchId),
+    };
+  const own = new Set(branchRunHours(settings).map((b) => b.branchId));
+  return {
+    ...settings,
+    branchOverrides: settings.branchOverrides.map((o) =>
+      own.has(o.branchId) ? { ...o, off: true } : o,
+    ),
   };
 }

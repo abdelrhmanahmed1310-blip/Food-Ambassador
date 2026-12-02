@@ -102,6 +102,8 @@ const branchOverride = <T extends z.ZodRawShape>(fields: T) =>
         off: z
           .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
           .default(false),
+        /** Its own scheduled run at this local hour, in the branch's time zone (ADR-208). */
+        runHour: z.coerce.number().int().min(0).max(23).optional(),
         ...fields,
       }),
     )
