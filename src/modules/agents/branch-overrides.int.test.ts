@@ -10,6 +10,7 @@ import { runDailyClose } from "./daily-close";
 import { readSettings } from "./rules";
 import {
   dueAgents,
+  explainAgentRun,
   getRun,
   previewAgent,
   runAgent,
@@ -192,7 +193,17 @@ describe("per-branch agent settings (ADR-190)", () => {
     expect(theirs.map((r) => r.id)).not.toContain(own.runId);
     expect(await listRuns(bbb, { branch: ids.AAA })).toEqual([]);
     await expect(getRun(bbb, own.runId)).rejects.toThrow();
-    expect((await getRun(bbb, rest.runId)).id).toBe(rest.runId);
+    // Within the organization run, only BBB's figures and findings (ADR-214).
+    const theirView = await getRun(bbb, rest.runId);
+    expect(theirView.partial).toBe(true);
+    expect(theirView.explanation).toBeNull();
+    expect(
+      (theirView.summary as { figures: Array<{ code: string }> }).figures.map((f) => f.code),
+    ).toEqual(["BBB"]);
+    expect(theirView.findings.every((f) => !f.branchId || f.branchId === ids.BBB)).toBe(true);
+    await expect(explainAgentRun(bbb, rest.runId)).rejects.toThrow(/outside yours/);
+    // The owner sees the whole run.
+    expect((await getRun(ctx, rest.runId)).partial).toBe(false);
     const seen = await agentActivity(bbb, { type: "RUN" });
     expect(seen.events.some((e) => e.params.branch === "AAA")).toBe(false);
     // A branch outside their reach is no filter at all, not a window into it.

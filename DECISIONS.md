@@ -6121,6 +6121,24 @@ cost a day's checks.
   Health: one failure followed by a successful retry is healthy; a failed
   retry makes two failures in a row, which is FAILING.
 
+### ADR-214 AgaaS: an organization run seen from a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-212. An
+organization-wide run covers every branch. A person whose roles hold at
+branch or warehouse level now sees, on its page, over MCP (`get_agent_run`)
+and in Ask your agents (`agent_run`), only what belongs to their branches.
+
+- **Findings, branch figures and proposals:** those of their branches, and
+  those that belong to no branch. A finding keeps its place in the run
+  (`index`), which investigations are keyed by.
+- **Explanation:** Claude's explanation covers every branch, so it is left
+  out and can't be asked for (`AGENT_RUN_OTHER_BRANCHES`); the page says so.
+  They can still have Claude investigate a finding they see.
+- **Investigations and follow-ups:** only for findings they see.
+- **Unchanged:** the activity timeline's run line still counts the whole
+  run's findings. People with a role across the organization see the whole
+  run as before.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
