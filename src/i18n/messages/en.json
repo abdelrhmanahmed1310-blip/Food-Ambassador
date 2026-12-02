@@ -8454,7 +8454,8 @@
     "workDetail": "{calls} service calls, {ms} ms",
     "triggers": {
       "SCHEDULE": "Schedule",
-      "MANUAL": "Run now"
+      "MANUAL": "Run now",
+      "RETRY": "Retry"
     },
     "status": {
       "RUNNING": "Running",

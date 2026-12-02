@@ -12,6 +12,7 @@ import { createOrdersFromPlan } from "@/modules/procurement/reorder";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { reachBranchIdsInTx, runReachWhere } from "./reach";
+import { isRetryable } from "./retry-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -397,7 +398,7 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e)).s
 export async function runAgent(
   organizationId: string,
   agentId: string,
-  trigger: "SCHEDULE" | "MANUAL",
+  trigger: "SCHEDULE" | "MANUAL" | "RETRY",
   runAsUserId: string,
   opts: { startedByUserId?: string; date?: string; scope?: RunScope } = {},
 ) {
@@ -612,7 +613,13 @@ export async function runAgent(
     return { runId: run.id, status: "SUCCEEDED" as const };
   } catch (error) {
     await finish({ status: "FAILED", error: errorText(error) });
-    return { runId: run.id, status: "FAILED" as const, error: errorText(error) };
+    return {
+      runId: run.id,
+      status: "FAILED" as const,
+      error: errorText(error),
+      // Whether trying again later may help (ADR-213).
+      retryable: isRetryable(error),
+    };
   }
 }
 
@@ -733,6 +740,8 @@ export async function runScheduledAgent(
   runAsUserId: string,
   /** One branch at its own hour, or the rest of the branches (ADR-208). */
   scope?: RunScope,
+  /** RETRY: a failed scheduled run tried once more (ADR-213). */
+  trigger: "SCHEDULE" | "RETRY" = "SCHEDULE",
 ) {
   const agent = await withTenantTx(organizationId, (tx) =>
     tx.agent.findFirstOrThrow({
@@ -741,7 +750,7 @@ export async function runScheduledAgent(
     }),
   );
   if (agent.kind !== "DAILY_CLOSE")
-    return [await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { scope })];
+    return [await runAgent(organizationId, agentId, trigger, runAsUserId, { scope })];
   // A branch's own run checks the day that ended in its time zone, and catches up
   // only on its own runs; the organization run only on organization runs.
   const branchId = scope && "branchId" in scope ? scope.branchId : null;
@@ -771,8 +780,41 @@ export async function runScheduledAgent(
   const last = recent[0]?.businessDate?.toISOString().slice(0, 10) ?? null;
   const results = [];
   for (const date of daysToCheck(yesterday, last, checked))
-    results.push(await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { date, scope }));
+    results.push(await runAgent(organizationId, agentId, trigger, runAsUserId, { date, scope }));
   return results;
+}
+
+/**
+ * The retry of a failed scheduled run, an hour later (ADR-213): skipped when
+ * the agent is off by then, or when it has run successfully since for the
+ * same scope (a Run now counts for every branch). Runs as the agent's person
+ * at that time.
+ */
+export async function retryScheduledAgent(
+  organizationId: string,
+  agentId: string,
+  failedAt: Date,
+  scope?: RunScope,
+) {
+  const branchId = scope && "branchId" in scope ? scope.branchId : null;
+  const { agent, since } = await withTenantTx(organizationId, async (tx) => ({
+    agent: await tx.agent.findFirst({
+      where: { organizationId, id: agentId },
+      select: { enabled: true, runAsUserId: true },
+    }),
+    since: await tx.agentRun.findFirst({
+      where: {
+        organizationId,
+        agentId,
+        status: "SUCCEEDED",
+        startedAt: { gt: failedAt },
+        OR: [{ branchId }, { branchId: null, trigger: "MANUAL" }],
+      },
+      select: { id: true },
+    }),
+  }));
+  if (!agent?.enabled || !agent.runAsUserId || since) return [];
+  return runScheduledAgent(organizationId, agentId, agent.runAsUserId, scope, "RETRY");
 }
 
 /** Run now from Settings: as the agent's person when on, else as the one asking. */
