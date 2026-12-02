@@ -126,4 +126,37 @@ describe("allergen labels agent (ADR-206)", () => {
     const cashier = (await addMember(ctx, "cashier", {}, "labels-cashier")).ctx;
     expect((await listProposals(cashier)).items).toEqual([]);
   });
+
+  it("makes the new label itself once trusted, still waiting for review (ADR-209)", async () => {
+    // Label 2 is reviewed and approved first, so a new one may be made.
+    const [pending] = (await listLabels(ctx, dishId)).filter((l) => l.status === "PENDING_REVIEW");
+    await reviewLabel(qa, pending.id, { decision: "APPROVE" });
+    // A second recipe change: the flour now contains milk too.
+    await declareAllergens(ctx, flour, {
+      source: "SUPPLIER_SPEC",
+      reference: "Mill spec 3",
+      statements: {
+        ...allFree(["GLUTEN", "SESAME", "MILK"]),
+        GLUTEN: "CONTAINS",
+        SESAME: "MAY_CONTAIN",
+        MILK: "CONTAINS",
+      },
+    });
+    await verifyAllergenDeclarations(qa, flour);
+    await updateAgent(ctx, "ALLERGEN_LABELS", {
+      enabled: true,
+      autonomy: "ACT",
+      runHour: "6",
+      settings: { reportUnknown: false, maxActionsPerRun: "1", holdHours: "0" },
+    });
+    await run();
+    const done = (await listProposals(ctx, { status: "APPROVED" })).items.find(
+      (p) => p.kind === "RELABEL" && p.actedByAgent,
+    );
+    expect(done).toBeTruthy();
+    expect((await listLabels(ctx, dishId))[0]).toMatchObject({
+      labelNo: 3,
+      status: "PENDING_REVIEW",
+    });
+  });
 });

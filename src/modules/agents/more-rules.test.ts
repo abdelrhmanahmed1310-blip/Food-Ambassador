@@ -260,6 +260,21 @@ describe("acting within limits: waste & expiry and supplier prices (ADR-186)", (
       actionsWithinLimits("WASTE_EXPIRY", readSettings("WASTE_EXPIRY", {}), cands, ctx),
     ).toEqual([]);
   });
+  it("makes new labels alone only up to the number per run, never by default (ADR-209)", () => {
+    const r = (index: number) => ({ index, kind: "RELABEL", detail: {} });
+    const cands = [r(0), r(1), r(2)];
+    expect(
+      actionsWithinLimits(
+        "ALLERGEN_LABELS",
+        readSettings("ALLERGEN_LABELS", { maxActionsPerRun: "2" }),
+        cands,
+        ctx,
+      ),
+    ).toEqual([0, 1]);
+    expect(
+      actionsWithinLimits("ALLERGEN_LABELS", readSettings("ALLERGEN_LABELS", {}), cands, ctx),
+    ).toEqual([]);
+  });
   it("holds tills only past the set hours, never by default (ADR-201)", () => {
     const h = (index: number, hoursOpen: number | null) => ({
       index,

@@ -49,6 +49,7 @@ export async function runAllergenLabels(
       kind: "RELABEL",
       title: `${c.code} · ${c.name}`,
       detail: {
+        recipeId: c.recipeId,
         recipe: c.code,
         name: c.name,
         labelNo: c.labelNo,
@@ -56,8 +57,10 @@ export async function runAllergenLabels(
         added: c.added,
         removed: c.removed,
       },
-      entityType: "recipe",
-      entityId: c.recipeId,
+      // Keyed to the out-of-date label, not the recipe (ADR-209): once a new label is
+      // approved, a later change to the recipe gets a proposal of its own.
+      entityType: "recipe_label",
+      entityId: c.labelId,
     });
   }
   let unknown = 0;

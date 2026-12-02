@@ -8381,7 +8381,8 @@
         "SUGGEST": "Propose payout claims (you send them to the platform)"
       },
       "ALLERGEN_LABELS": {
-        "SUGGEST": "Propose new labels (a second person reviews them)"
+        "SUGGEST": "Propose new labels (a second person reviews them)",
+        "ACT": "Act within limits: make new labels itself (a second person still reviews them), up to the number per run below"
       }
     },
     "enabled": "Switched on (runs every day)",

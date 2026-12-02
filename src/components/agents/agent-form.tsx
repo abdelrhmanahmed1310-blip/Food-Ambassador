@@ -584,6 +584,7 @@ export function AgentForm({
             kind === "MENU_MARGIN" ||
             kind === "INVOICE_MATCHING" ||
             kind === "DAILY_CLOSE" ||
+            kind === "ALLERGEN_LABELS" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField
