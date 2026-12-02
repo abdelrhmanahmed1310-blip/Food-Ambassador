@@ -6212,6 +6212,29 @@ nobody decided for weeks is out of date, and it crowds the inbox.
   `expired_at`, and checks that an expired proposal has `expired_at` and no
   `decided_at`.
 
+### ADR-219 AgaaS: deciding several proposals of one kind together — Accepted (built)
+
+Decision (2026-12-02, with the product owner): a buyer or manager facing
+many proposals of the same kind (several follow-ups, a run of
+non-conformances) had to decide each one alone.
+
+- **What:** in the inbox, when two or more open proposals of a kind are
+  waiting, they can be ticked and approved or rejected together, with one
+  reason and note ("Decide several at once"). The same over MCP:
+  `decide_agent_proposals`, up to 50 at a time.
+- **Each on its own:** every proposal goes through the single decision of
+  ADR-140 — the same permission check (ADR-177 and later per kind), the same
+  outcome (orders, labels, holds…), audit and rejection pauses (ADR-155). It
+  is not all-or-nothing: one that can't be decided (already decided, not this
+  person's, the work refused) is reported and the others still go ahead.
+- **Limits:** one kind per batch, so a reason and note fit them all;
+  at most 50. A wrong decision, a rejection without a reason, or "Other"
+  without a note is refused for the whole batch before anything is decided.
+  Open proposals only on the page (scheduled ones are stopped or decided one
+  by one).
+- **Afterwards:** the inbox shows how many were decided and how many could
+  not be. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
