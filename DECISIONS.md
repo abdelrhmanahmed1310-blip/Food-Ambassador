@@ -6235,6 +6235,25 @@ non-conformances) had to decide each one alone.
 - **Afterwards:** the inbox shows how many were decided and how many could
   not be. No migration.
 
+### ADR-220 AgaaS: stopping several scheduled actions together — Accepted (built)
+
+Decision (2026-12-03, with the product owner): follows ADR-219. When an agent
+acting within its limits (ADR-145) schedules several actions that a person
+wants to look at first, each had to be stopped alone; the only other way was
+the kill switch for every agent.
+
+- **What:** in the inbox, under "Scheduled by agents", when two or more
+  actions are scheduled they can be ticked and stopped together ("Stop
+  several at once"), of any kind. The same over MCP: `stop_agent_actions`,
+  up to 50 at a time.
+- **Each on its own:** every action goes through Stop as before — the same
+  permission check (whoever could decide it), back to the inbox as an open
+  proposal, audited as `agent.action_stopped`, counted as stopped on the
+  Performance page. One that can't be stopped (already carried out or
+  decided, not this person's) is reported and the others are still stopped.
+- **Not the kill switch:** agents keep acting within their limits; only the
+  ticked actions wait for a person. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -3,7 +3,7 @@ import { createBranch } from "@/modules/sites/branches";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
-import { decideProposals } from "./bulk";
+import { decideProposals, stopScheduledActions } from "./bulk";
 import { updateAgent } from "./service";
 
 /** Deciding several proposals of one kind together (ADR-219). */
@@ -57,6 +57,25 @@ beforeAll(async () => {
   await proposal("Jeddah 3", jed);
   await proposal("Riyadh 1", ruh);
   await proposal("Roster", jed, "ROSTER_REVIEW");
+  const scheduled = async (key: string, branchId: string) => {
+    ids[key] = (
+      await db.agentProposal.create({
+        data: {
+          organizationId: ctx.organizationId,
+          agentId: agent.id,
+          runId: run.id,
+          kind: "RAISE_NC",
+          title: key,
+          branchId,
+          status: "SCHEDULED",
+          scheduledFor: new Date(Date.now() + 3_600_000),
+        },
+      })
+    ).id;
+  };
+  await scheduled("Due Jeddah 1", jed);
+  await scheduled("Due Jeddah 2", jed);
+  await scheduled("Due Riyadh", ruh);
 });
 
 afterAll(async () => {
@@ -120,5 +139,36 @@ describe("deciding several proposals together (ADR-219)", () => {
     expect(r.failed.map((f) => [f.title, f.code])).toEqual([
       ["Jeddah 1", "BUSINESS_RULE_VIOLATION"],
     ]);
+  });
+});
+
+describe("stopping several scheduled actions together (ADR-220)", () => {
+  it("stops each on its own: back to open and audited; the others are listed", async () => {
+    const r = await stopScheduledActions(jedManager, {
+      ids: [ids["Due Jeddah 1"], ids["Due Jeddah 2"], ids["Due Riyadh"], ids["Roster"]],
+    });
+    expect(r.stopped).toEqual([ids["Due Jeddah 1"], ids["Due Jeddah 2"]]);
+    expect(r.failed.map((f) => [f.title, f.code])).toEqual([
+      ["Due Riyadh", "FORBIDDEN"],
+      ["Roster", "BUSINESS_RULE_VIOLATION"],
+    ]);
+    expect(await statusOf("Due Jeddah 1")).toBe("OPEN");
+    expect(await statusOf("Due Riyadh")).toBe("SCHEDULED");
+    const audits = await getDb().auditEvent.count({
+      where: {
+        organizationId: ctx.organizationId,
+        action: "agent.action_stopped",
+        actorUserId: jedManager.userId,
+      },
+    });
+    expect(audits).toBe(2);
+  });
+
+  it("refuses an empty list and an unknown proposal", async () => {
+    await expectAppError(stopScheduledActions(ctx, { ids: [] }), "VALIDATION_FAILED");
+    await expectAppError(
+      stopScheduledActions(ctx, { ids: ["01900000-0000-7000-8000-000000000000"] }),
+      "NOT_FOUND",
+    );
   });
 });
