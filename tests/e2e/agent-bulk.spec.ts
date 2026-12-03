@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newClient, signUp, uniqueEmail } from "./helpers";
 
-test("agent proposals: several of one kind decided together in the inbox (ADR-219)", async ({
+test("agent proposals: several of one kind decided together, and one snoozed (ADR-219, ADR-221)", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -66,5 +66,19 @@ test("agent proposals: several of one kind decided together in the inbox (ADR-21
   await expect(page.getByTestId("proposal")).toContainText("Check till three");
   await page.goto(`/o/${slug}/agents/inbox?status=REJECTED`);
   await expect(page.getByTestId("proposal")).toHaveCount(2);
+
+  // Snooze the last one for a day (ADR-221): it leaves Waiting at once, until then or woken.
+  await page.goto(`/o/${slug}/agents/inbox`);
+  const last = page.getByTestId("proposal").filter({ hasText: "Check till three" });
+  await last.getByLabel("Snooze for").selectOption("1");
+  await last.getByRole("button", { name: "Snooze" }).click();
+  await expect(page.getByTestId("proposal")).toHaveCount(0);
+  await page.getByRole("link", { name: "1 snoozed proposal" }).click();
+  const snoozed = page.getByTestId("proposal").filter({ hasText: "Check till three" });
+  await expect(snoozed.getByTestId("snoozed-until")).toBeVisible();
+  await snoozed.getByRole("button", { name: "Wake now" }).click();
+  await expect(page.getByTestId("proposal")).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to Waiting" }).click();
+  await expect(page.getByTestId("proposal")).toHaveCount(1);
   await context.close();
 });

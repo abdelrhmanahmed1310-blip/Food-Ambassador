@@ -21,6 +21,7 @@ const TONE: Record<ActivityEvent["type"], "success" | "danger" | "warning" | "ne
     EXPIRED: "muted",
     ACTED: "success",
     STOPPED: "warning",
+    SNOOZED: "muted",
     COMMENTED: "neutral",
     SETTINGS_CHANGED: "neutral",
     TRUST_RAISED: "warning",
@@ -88,6 +89,16 @@ export default async function AgentActivityPage({
             timeZone: ctx.timeZone,
           }),
         });
+      case "SNOOZED":
+        return p.until
+          ? t("activitySnoozedUntil", {
+              until: format.dateTime(new Date(String(p.until)), {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: ctx.timeZone,
+              }),
+            })
+          : "";
       case "REJECTED":
         return p.reason ? t(`rejectionReasons.${p.reason as "OTHER"}`) : "";
       case "SETTINGS_CHANGED":

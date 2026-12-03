@@ -8801,7 +8801,8 @@
       "TRUST_LOWERED": "Back to proposing",
       "ACTIONS_PAUSED": "All actions paused",
       "ACTIONS_RESUMED": "Actions resumed",
-      "COMMENTED": "Note left"
+      "COMMENTED": "Note left",
+      "SNOOZED": "Snoozed"
     },
     "askTitle": "Ask your agents",
     "askHint": "Ask in English or Arabic what the agents found, proposed and did, and what needs you now. Claude answers from the agents' records.",
@@ -8882,7 +8883,18 @@
     "bulkStopSelect": "Select to stop together",
     "bulkNoneSelectedStop": "Tick at least one scheduled action.",
     "bulkStopped": "{count, plural, one {# action stopped and back in Waiting.} other {# actions stopped and back in Waiting.}}",
-    "bulkStopFailed": "{count, plural, one {# could not be stopped: it was already carried out or decided, or isn't yours to stop.} other {# could not be stopped: they were already carried out or decided, or aren't yours to stop.}}"
+    "bulkStopFailed": "{count, plural, one {# could not be stopped: it was already carried out or decided, or isn't yours to stop.} other {# could not be stopped: they were already carried out or decided, or aren't yours to stop.}}",
+    "snooze": "Snooze",
+    "snoozeFor": "Snooze for",
+    "snoozeDays": "{count, plural, one {# day} other {# days}}",
+    "snoozedDone": "Snoozed. It comes back to Waiting when the time is up.",
+    "wokenDone": "Back in Waiting.",
+    "wakeNow": "Wake now",
+    "snoozedUntil": "Snoozed until {until}",
+    "snoozedShow": "{count, plural, one {# snoozed proposal} other {# snoozed proposals}}",
+    "snoozedBack": "Back to Waiting",
+    "snoozedEmpty": "Nothing snoozed.",
+    "activitySnoozedUntil": "until {until}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

@@ -1301,7 +1301,11 @@ export async function visibleProposalsInTx(
 }
 
 /** Proposals the person may decide: those for warehouses they order for. */
-export async function listProposals(ctx: TenantContext, raw: { status?: string } = {}) {
+export async function listProposals(
+  ctx: TenantContext,
+  raw: { status?: string; snoozed?: boolean } = {},
+  now = new Date(),
+) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const status =
     (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"] as const).find(
@@ -1309,11 +1313,29 @@ export async function listProposals(ctx: TenantContext, raw: { status?: string }
     ) ?? "OPEN";
   return withTenantTx(ctx.organizationId, async (tx) => {
     const or = await visibleProposalsInTx(tx, ctx);
+    // Open ones snoozed by a person are listed apart (ADR-221).
+    const snoozedWhere: Prisma.AgentProposalWhereInput = { snoozedUntil: { gt: now } };
+    const awakeWhere: Prisma.AgentProposalWhereInput = {
+      OR: [{ snoozedUntil: null }, { snoozedUntil: { lte: now } }],
+    };
+    const snoozed = status === "OPEN" && raw.snoozed === true;
+    const extra = status === "OPEN" ? [snoozed ? snoozedWhere : awakeWhere] : [];
     return {
       status,
+      snoozed,
+      snoozedCount:
+        status === "OPEN" && or.length
+          ? await tx.agentProposal.count({
+              where: {
+                organizationId: ctx.organizationId,
+                status,
+                AND: [{ OR: or }, snoozedWhere],
+              },
+            })
+          : 0,
       items: or.length
         ? await tx.agentProposal.findMany({
-            where: { organizationId: ctx.organizationId, status, OR: or },
+            where: { organizationId: ctx.organizationId, status, AND: [{ OR: or }, ...extra] },
             orderBy: { createdAt: "desc" },
             take: 100,
             include: {

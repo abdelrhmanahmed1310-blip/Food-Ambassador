@@ -4,7 +4,7 @@ import { featureOn } from "@/modules/features/access";
 import { localDateHour } from "@/modules/jobs/rules";
 import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
-import { escalationStage } from "./escalate-rules";
+import { escalationStage, waitingSince } from "./escalate-rules";
 import { readSettings, type AgentKindCode } from "./rules";
 import { mayDecide, warehouseBranchesInTx } from "./service";
 
@@ -46,12 +46,14 @@ export async function escalateWaitingProposals(now = new Date()) {
           branchId: true,
           warehouseId: true,
           createdAt: true,
+          snoozedUntil: true,
           agent: { select: { kind: true } },
         },
       });
       const waiting = open.flatMap((p) => {
         const h = hours.get(p.agentId) ?? 0;
-        const stage = escalationStage(h, p.createdAt, now);
+        // A snoozed proposal waits from the end of its snooze (ADR-221).
+        const stage = escalationStage(h, waitingSince(p.createdAt, p.snoozedUntil), now);
         return stage ? [{ ...p, stage, hours: h }] : [];
       });
       if (waiting.length === 0) return 0;

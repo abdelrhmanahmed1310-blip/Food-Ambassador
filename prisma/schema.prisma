@@ -9438,6 +9438,9 @@ model AgentProposal {
   pauseLiftedAt   DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
   /// When it was closed as expired, undecided (ADR-218).
   expiredAt       DateTime?           @map("expired_at") @db.Timestamptz(3)
+  /// Snoozed by a person until then (ADR-221): out of the inbox, no reminders, not closed as stale.
+  snoozedUntil    DateTime?           @map("snoozed_until") @db.Timestamptz(3)
+  snoozedByUserId String?             @map("snoozed_by_user_id") @db.Uuid
   createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)

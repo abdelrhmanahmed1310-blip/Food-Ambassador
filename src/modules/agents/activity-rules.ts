@@ -17,6 +17,7 @@ export const ACTIVITY_TYPES = [
   "EXPIRED",
   "ACTED",
   "STOPPED",
+  "SNOOZED",
   "COMMENTED",
   "SETTINGS_CHANGED",
   "TRUST_RAISED",

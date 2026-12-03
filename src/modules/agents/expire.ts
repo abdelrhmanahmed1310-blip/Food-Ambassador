@@ -33,7 +33,14 @@ export async function expireStaleProposals(now = new Date()) {
         );
         if (!before) continue;
         const r = await tx.agentProposal.updateMany({
-          where: { organizationId: o.id, agentId: a.id, status: "OPEN", createdAt: { lt: before } },
+          where: {
+            organizationId: o.id,
+            agentId: a.id,
+            status: "OPEN",
+            createdAt: { lt: before },
+            // Snoozed: counted from the end of the snooze (ADR-221).
+            OR: [{ snoozedUntil: null }, { snoozedUntil: { lt: before } }],
+          },
           data: { status: "EXPIRED", expiredAt: now },
         });
         n += r.count;

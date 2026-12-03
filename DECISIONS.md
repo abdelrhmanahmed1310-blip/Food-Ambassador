@@ -6254,6 +6254,29 @@ the kill switch for every agent.
 - **Not the kill switch:** agents keep acting within their limits; only the
   ticked actions wait for a person. No migration.
 
+### ADR-221 AgaaS: snoozing a proposal — Accepted (built)
+
+Decision (2026-12-03, with the product owner): some proposals can't be
+decided yet (the supplier is on holiday, the manager is waiting for a
+delivery) but are still right. Leaving them waiting triggers reminders
+(ADR-217) and may close them as stale (ADR-218).
+
+- **What:** whoever could decide an open proposal can snooze it for 1, 3 or
+  7 days, or wake it early ("Wake now"). Same over MCP:
+  `snooze_agent_proposal` (days 0 wakes it); `list_agent_proposals` leaves
+  snoozed ones out unless asked (`snoozed: true`) and returns `snoozedUntil`.
+- **While snoozed:** out of the inbox's Waiting list (a "snoozed proposals"
+  link lists them), the briefing and the overview; no reminders; not closed
+  as stale. It can still be decided. Scheduled actions can't be snoozed
+  (stop them instead).
+- **Afterwards:** it comes back to Waiting by itself, and its reminder hours
+  and closing days count from the end of the snooze, not from when it was
+  made.
+- **Record:** `snoozed_until` and `snoozed_by_user_id` on the proposal
+  (migration `20270305090000_agent_proposal_snooze`); audited as
+  `agent.proposal_snoozed` / `agent.proposal_woken`; snoozes show in the
+  activity as "Snoozed" with the date.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

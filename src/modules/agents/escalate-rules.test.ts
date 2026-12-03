@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escalationStage, expiryCutoff } from "./escalate-rules";
+import { escalationStage, expiryCutoff, waitingSince } from "./escalate-rules";
 
 describe("escalationStage (ADR-217)", () => {
   const now = new Date("2027-03-04T12:00:00Z");
@@ -23,5 +23,16 @@ describe("expiryCutoff (ADR-218)", () => {
   it("is the days before now, or none for 0", () => {
     expect(expiryCutoff(14, now)).toEqual(new Date("2027-02-18T12:00:00Z"));
     expect(expiryCutoff(0, now)).toBeNull();
+  });
+});
+
+describe("waitingSince (ADR-221)", () => {
+  const made = new Date("2027-03-01T08:00:00Z");
+  it("is when it was made, or the end of a later snooze", () => {
+    expect(waitingSince(made, null)).toEqual(made);
+    expect(waitingSince(made, new Date("2027-03-04T08:00:00Z"))).toEqual(
+      new Date("2027-03-04T08:00:00Z"),
+    );
+    expect(waitingSince(made, new Date("2027-02-01T08:00:00Z"))).toEqual(made);
   });
 });

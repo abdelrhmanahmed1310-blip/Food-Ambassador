@@ -24,6 +24,7 @@ import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
 import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import { snoozeProposal } from "@/modules/agents/snooze";
 
 type S = ActionState;
 
@@ -295,6 +296,20 @@ export async function stopActionsAction(orgSlug: string, previous: S, formData: 
       `/o/${orgSlug}/agents/inbox?status=SCHEDULED&stopped=${outcome.stopped}&failed=${outcome.failed}`,
     );
   return state;
+}
+
+/** Snooze an open proposal for a few days, or wake it (ADR-221). */
+export async function snoozeProposalAction(
+  orgSlug: string,
+  proposalId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await snoozeProposal(ctx, proposalId, { days: formData.get("days") ?? "" });
+    return { message: t(r.snoozedUntil ? "snoozedDone" : "wokenDone") };
+  });
 }
 
 /** A note on a proposal (ADR-194). */
