@@ -15,6 +15,7 @@ import { pausedLines } from "@/modules/agents/line-drops";
 import {
   commentAction,
   decideProposalAction,
+  decideProposalsAction,
   dropLineAction,
   liftLinePauseAction,
   liftPauseAction,
@@ -122,6 +123,11 @@ export default async function AgentInboxPage({
     value: r,
     label: t(`rejectionReasons.${r}`),
   }));
+  // Kinds with two or more open proposals can be decided together (ADR-219).
+  const openKinds = data.items.filter((p) => p.status === "OPEN").map((p) => p.kind);
+  const bulkKinds = [...new Set(openKinds)].filter(
+    (k) => openKinds.filter((x) => x === k).length > 1,
+  );
   const base = `/o/${orgSlug}`;
   return (
     <>
@@ -154,6 +160,18 @@ export default async function AgentInboxPage({
           </ul>
         </Card>
       ) : null}
+      {typeof sp.decided === "string" ? (
+        <p
+          role="status"
+          className="border-success/40 bg-success-surface text-success mb-4 rounded-md border px-3 py-2 text-sm"
+          data-testid="bulk-outcome"
+        >
+          {t(sp.decision === "REJECT" ? "bulkRejected" : "bulkApproved", {
+            count: Number(sp.decided) || 0,
+          })}
+          {Number(sp.failed) > 0 ? ` ${t("bulkFailed", { count: Number(sp.failed) })}` : null}
+        </p>
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {STATUSES.map((s) => (
           <Link
@@ -170,11 +188,60 @@ export default async function AgentInboxPage({
         <EmptyState title={t("inboxEmpty")} />
       ) : (
         <div className="space-y-4">
+          {bulkKinds.length ? (
+            <Card title={t("bulkTitle")}>
+              <p className="text-muted mb-3 text-sm">{t("bulkIntro")}</p>
+              <div className="space-y-4">
+                {bulkKinds.map((k) => (
+                  <ActionForm
+                    key={k}
+                    id={`bulk-${k}`}
+                    action={decideProposalsAction.bind(null, orgSlug)}
+                    submitLabel={t("bulkSubmit")}
+                    pendingLabel={t("saving")}
+                    className="flex flex-wrap items-end gap-2"
+                  >
+                    <p className="w-full text-sm font-medium" data-testid="bulk-kind">
+                      {t(`proposalKinds.${k as "REORDER"}`)}
+                    </p>
+                    <SelectField
+                      name="decision"
+                      label={t("bulkDecision")}
+                      placeholder={t("bulkDecisionPick")}
+                      options={[
+                        { value: "APPROVE", label: t("bulkApprove") },
+                        { value: "REJECT", label: t("reject") },
+                      ]}
+                    />
+                    <SelectField
+                      name="reason"
+                      label={t("rejectReason")}
+                      placeholder={t("rejectReasonPick")}
+                      options={reasonOptions}
+                    />
+                    <TextField name="note" label={t("rejectNote")} />
+                  </ActionForm>
+                ))}
+              </div>
+            </Card>
+          ) : null}
           {data.items.map((p) => {
             const d = p.detail as Detail;
             return (
               <Card key={p.id} title={p.title}>
                 <div className="space-y-3 text-sm" data-testid="proposal">
+                  {p.status === "OPEN" && bulkKinds.includes(p.kind) ? (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={p.id}
+                        form={`bulk-${p.kind}`}
+                        aria-label={t("bulkSelectOne", { title: p.title })}
+                      />
+                      {t("bulkSelect")}
+                    </label>
+                  ) : null}
                   <p className="text-muted">
                     {t(`kinds.${p.agent.kind as "REPLENISHMENT"}.name`)} ·{" "}
                     {t(`proposalKinds.${p.kind as "REORDER"}`)} ·{" "}

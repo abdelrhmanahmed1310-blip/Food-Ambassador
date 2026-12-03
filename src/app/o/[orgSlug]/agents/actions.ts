@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
 import { getTranslations } from "next-intl/server";
@@ -22,6 +23,7 @@ import {
 import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
+import { decideProposals } from "@/modules/agents/bulk";
 
 type S = ActionState;
 
@@ -219,6 +221,35 @@ export async function decideProposalAction(
             : t("approvedSubmitted"),
     };
   });
+}
+
+/**
+ * Decide the ticked proposals of one kind together (ADR-219). The inbox is
+ * shown again with the outcome, since the decided ones (and maybe the form)
+ * leave the list.
+ */
+export async function decideProposalsAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("agents");
+  const ids = formData.getAll("ids").map(String);
+  if (ids.length === 0) return { ...previous, ok: false, formError: t("bulkNoneSelected") };
+  const decision = String(formData.get("decision") ?? "");
+  if (decision !== "APPROVE" && decision !== "REJECT")
+    return { ...previous, ok: false, formError: t("bulkDecisionPick") };
+  let outcome = { decided: 0, failed: 0 };
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await decideProposals(ctx, {
+      ids,
+      decision,
+      note: String(formData.get("note") ?? "") || undefined,
+      reason: decision === "REJECT" ? String(formData.get("reason") ?? "") || undefined : undefined,
+    });
+    outcome = { decided: r.decided.length, failed: r.failed.length };
+  });
+  if (state.ok)
+    redirect(
+      `/o/${orgSlug}/agents/inbox?decided=${outcome.decided}&decision=${decision}&failed=${outcome.failed}`,
+    );
+  return state;
 }
 
 /** Ask Claude to explain a run (again), in English and Arabic (ADR-141). */

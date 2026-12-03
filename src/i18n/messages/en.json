@@ -8863,7 +8863,19 @@
     "escalateAfterHours": "Remind after (hours)",
     "escalateAfterHoursHint": "If its proposals wait this long, the people who could decide them are reminded, and settings managers after twice as long. 0: never.",
     "expireAfterDays": "Close after (days)",
-    "expireAfterDaysHint": "Open proposals older than this are closed undecided; if still needed, the next run proposes them afresh. 0: never."
+    "expireAfterDaysHint": "Open proposals older than this are closed undecided; if still needed, the next run proposes them afresh. 0: never.",
+    "bulkTitle": "Decide several at once",
+    "bulkIntro": "Tick proposals of the same kind below, then approve or reject them together with one reason and note. Each is still checked and carried out on its own.",
+    "bulkSubmit": "Decide selected",
+    "bulkDecision": "Decision",
+    "bulkDecisionPick": "Choose approve or reject",
+    "bulkApprove": "Approve",
+    "bulkSelect": "Select to decide together",
+    "bulkSelectOne": "Select {title}",
+    "bulkNoneSelected": "Tick at least one proposal of this kind.",
+    "bulkApproved": "{count, plural, one {# proposal approved.} other {# proposals approved.}}",
+    "bulkRejected": "{count, plural, one {# proposal rejected.} other {# proposals rejected.}}",
+    "bulkFailed": "{count, plural, one {# could not be decided and is still listed with its status.} other {# could not be decided and are still listed with their status.}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

@@ -1,0 +1,66 @@
+import "server-only";
+import { z } from "zod";
+import type { TenantContext } from "@/modules/tenancy/context";
+import { withTenantTx } from "@/server/db/transactions";
+import {
+  AppError,
+  businessRuleViolation,
+  forbidden,
+  notFound,
+  validationFailed,
+} from "@/server/errors";
+import { canSeeAgents, decideProposal } from "./service";
+
+/** At most this many proposals in one go (ADR-219). */
+export const MAX_BULK_DECISIONS = 50;
+
+const bulkSchema = z.object({
+  ids: z.array(z.uuid()).min(1).max(MAX_BULK_DECISIONS),
+});
+
+/**
+ * Decide several proposals of one kind together (DECISIONS.md ADR-219), with
+ * one decision, reason and note. Each is decided on its own, exactly as from
+ * the inbox — the same permission check, the same audit and outcome — so one
+ * that fails (already decided, not this person's to decide, the work it
+ * carries out refused) is reported and the others still go ahead.
+ */
+export async function decideProposals(ctx: TenantContext, raw: unknown) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const r = raw as { ids?: unknown } & Record<string, unknown>;
+  const parsed = bulkSchema.safeParse({
+    ids: Array.isArray(r?.ids) ? [...new Set(r.ids)] : r?.ids,
+  });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { ids } = parsed.data;
+  const found = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: ids } },
+      select: { id: true, kind: true, title: true },
+    }),
+  );
+  if (found.length !== ids.length) throw notFound("Proposal");
+  if (new Set(found.map((p) => p.kind)).size > 1)
+    throw businessRuleViolation(
+      "PROPOSALS_MIXED_KINDS",
+      "Proposals decided together must be of one kind",
+    );
+  const title = new Map(found.map((p) => [p.id, p.title]));
+  const decision = { decision: r.decision, reason: r.reason, note: r.note };
+  const decided: string[] = [];
+  const createdOrders: string[] = [];
+  const failed: Array<{ id: string; title: string; code: string; message: string }> = [];
+  for (const id of ids) {
+    try {
+      const out = await decideProposal(ctx, id, decision);
+      decided.push(id);
+      createdOrders.push(...out.createdOrders);
+    } catch (e) {
+      if (!(e instanceof AppError)) throw e;
+      // A wrong decision, reason or note is wrong for all of them: stop at the first.
+      if (e.code === "VALIDATION_FAILED" && decided.length === 0 && failed.length === 0) throw e;
+      failed.push({ id, title: title.get(id) ?? "", code: e.code, message: e.message });
+    }
+  }
+  return { decided, createdOrders, failed };
+}

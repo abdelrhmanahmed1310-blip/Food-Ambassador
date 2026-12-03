@@ -89,6 +89,8 @@ Notes per agent:
       morning (Agents → Runs) and the overview (Agents → Overview).
 - [ ] Week 2: invoice matching and replenishment (SUGGEST) on. Buyers
       decide in the inbox, always with a reason when rejecting.
+      Several of one kind can be ticked and decided together, still with a
+      reason; each is checked and carried out on its own (ADR-219).
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.
 - [ ] Branches that differ (a central kitchen, a small kiosk) get branch
       exceptions on the agent rather than looser settings for everyone

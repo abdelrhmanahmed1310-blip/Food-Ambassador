@@ -24,6 +24,7 @@ import {
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
+import { decideProposals } from "@/modules/agents/bulk";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -392,6 +393,55 @@ const agentTools: McpTool[] = [
       if (!i) return invalid;
       return attempt(async () => {
         const r = await decideProposal(ctx, i.proposalId, {
+          decision: i.decision,
+          reason: i.reason,
+          note: i.note || undefined,
+        });
+        return { decision: i.decision, ...r };
+      });
+    },
+  },
+  {
+    name: "decide_agent_proposals",
+    title: "Decide several agent proposals",
+    description:
+      "Approve or reject up to 50 open (or agent-scheduled) agent proposals of one kind together as this person, with one decision, reason and note (ADR-219). Each is decided on its own exactly as with decide_agent_proposal — the same permission check and the same outcome — so one that cannot be decided is listed in failed and the others still go ahead. Proposals of different kinds are refused. Confirm with the person, naming the proposals, before approving.",
+    inputSchema: strict(
+      {
+        proposalIds: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 1,
+          maxItems: 50,
+          description: "The proposals' IDs, all of one kind.",
+        },
+        decision: { type: "string", enum: ["APPROVE", "REJECT"], description: "The decision." },
+        reason: {
+          type: "string",
+          enum: [...REJECTION_REASONS],
+          description: "Required to reject, as for decide_agent_proposal.",
+        },
+        note: { type: "string", maxLength: 500, description: "Why, kept with each decision." },
+      },
+      ["proposalIds", "decision"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z.object({
+          proposalIds: z.array(uuid).min(1).max(50),
+          decision: z.enum(["APPROVE", "REJECT"]),
+          reason: z.enum(REJECTION_REASONS).optional(),
+          note: z.string().trim().max(500).optional(),
+        }),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        const r = await decideProposals(ctx, {
+          ids: i.proposalIds,
           decision: i.decision,
           reason: i.reason,
           note: i.note || undefined,
