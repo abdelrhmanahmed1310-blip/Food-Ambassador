@@ -23,7 +23,7 @@ import {
 import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
-import { decideProposals } from "@/modules/agents/bulk";
+import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 
 type S = ActionState;
 
@@ -278,6 +278,23 @@ export async function stopActionAction(
     await stopScheduledAction(ctx, proposalId);
     return { message: t("stopped") };
   });
+}
+
+/** Stop the ticked scheduled actions together (ADR-220). */
+export async function stopActionsAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("agents");
+  const ids = formData.getAll("ids").map(String);
+  if (ids.length === 0) return { ...previous, ok: false, formError: t("bulkNoneSelectedStop") };
+  let outcome = { stopped: 0, failed: 0 };
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await stopScheduledActions(ctx, { ids });
+    outcome = { stopped: r.stopped.length, failed: r.failed.length };
+  });
+  if (state.ok)
+    redirect(
+      `/o/${orgSlug}/agents/inbox?status=SCHEDULED&stopped=${outcome.stopped}&failed=${outcome.failed}`,
+    );
+  return state;
 }
 
 /** A note on a proposal (ADR-194). */

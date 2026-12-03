@@ -8875,7 +8875,14 @@
     "bulkNoneSelected": "Tick at least one proposal of this kind.",
     "bulkApproved": "{count, plural, one {# proposal approved.} other {# proposals approved.}}",
     "bulkRejected": "{count, plural, one {# proposal rejected.} other {# proposals rejected.}}",
-    "bulkFailed": "{count, plural, one {# could not be decided and is still listed with its status.} other {# could not be decided and are still listed with their status.}}"
+    "bulkFailed": "{count, plural, one {# could not be decided and is still listed with its status.} other {# could not be decided and are still listed with their status.}}",
+    "bulkStopTitle": "Stop several at once",
+    "bulkStopIntro": "Tick the scheduled actions below to stop them together. Each goes back to Waiting for a person to decide, as with Stop.",
+    "bulkStopSubmit": "Stop selected",
+    "bulkStopSelect": "Select to stop together",
+    "bulkNoneSelectedStop": "Tick at least one scheduled action.",
+    "bulkStopped": "{count, plural, one {# action stopped and back in Waiting.} other {# actions stopped and back in Waiting.}}",
+    "bulkStopFailed": "{count, plural, one {# could not be stopped: it was already carried out or decided, or isn't yours to stop.} other {# could not be stopped: they were already carried out or decided, or aren't yours to stop.}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

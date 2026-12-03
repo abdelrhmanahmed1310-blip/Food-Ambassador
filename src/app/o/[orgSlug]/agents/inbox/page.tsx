@@ -16,6 +16,7 @@ import {
   commentAction,
   decideProposalAction,
   decideProposalsAction,
+  stopActionsAction,
   dropLineAction,
   liftLinePauseAction,
   liftPauseAction,
@@ -128,6 +129,8 @@ export default async function AgentInboxPage({
   const bulkKinds = [...new Set(openKinds)].filter(
     (k) => openKinds.filter((x) => x === k).length > 1,
   );
+  // Two or more scheduled actions can be stopped together (ADR-220).
+  const bulkStop = data.items.filter((p) => p.status === "SCHEDULED").length > 1;
   const base = `/o/${orgSlug}`;
   return (
     <>
@@ -172,6 +175,16 @@ export default async function AgentInboxPage({
           {Number(sp.failed) > 0 ? ` ${t("bulkFailed", { count: Number(sp.failed) })}` : null}
         </p>
       ) : null}
+      {typeof sp.stopped === "string" ? (
+        <p
+          role="status"
+          className="border-success/40 bg-success-surface text-success mb-4 rounded-md border px-3 py-2 text-sm"
+          data-testid="bulk-outcome"
+        >
+          {t("bulkStopped", { count: Number(sp.stopped) || 0 })}
+          {Number(sp.failed) > 0 ? ` ${t("bulkStopFailed", { count: Number(sp.failed) })}` : null}
+        </p>
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {STATUSES.map((s) => (
           <Link
@@ -188,6 +201,20 @@ export default async function AgentInboxPage({
         <EmptyState title={t("inboxEmpty")} />
       ) : (
         <div className="space-y-4">
+          {bulkStop ? (
+            <Card title={t("bulkStopTitle")}>
+              <ActionForm
+                id="bulk-stop"
+                action={stopActionsAction.bind(null, orgSlug)}
+                submitLabel={t("bulkStopSubmit")}
+                pendingLabel={t("saving")}
+                submitVariant="secondary"
+                className="space-y-3"
+              >
+                <p className="text-muted text-sm">{t("bulkStopIntro")}</p>
+              </ActionForm>
+            </Card>
+          ) : null}
           {bulkKinds.length ? (
             <Card title={t("bulkTitle")}>
               <p className="text-muted mb-3 text-sm">{t("bulkIntro")}</p>
@@ -240,6 +267,18 @@ export default async function AgentInboxPage({
                         aria-label={t("bulkSelectOne", { title: p.title })}
                       />
                       {t("bulkSelect")}
+                    </label>
+                  ) : null}
+                  {p.status === "SCHEDULED" && bulkStop ? (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={p.id}
+                        form="bulk-stop"
+                        aria-label={t("bulkSelectOne", { title: p.title })}
+                      />
+                      {t("bulkStopSelect")}
                     </label>
                   ) : null}
                   <p className="text-muted">

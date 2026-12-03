@@ -124,6 +124,9 @@ Notes per agent:
 - [ ] Raise the agent to "act within limits" from the Performance page.
       Review the actions it carried out in the inbox for the first weeks;
       lower it again at once if something is off.
+      During the hold, scheduled actions can be stopped one by one or
+      several together under "Scheduled by agents" (ADR-220); the kill
+      switch stops every agent.
 
 ## Billing (platform operator)
 

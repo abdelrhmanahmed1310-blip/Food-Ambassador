@@ -9,7 +9,7 @@ import {
   notFound,
   validationFailed,
 } from "@/server/errors";
-import { canSeeAgents, decideProposal } from "./service";
+import { canSeeAgents, decideProposal, stopScheduledAction } from "./service";
 
 /** At most this many proposals in one go (ADR-219). */
 export const MAX_BULK_DECISIONS = 50;
@@ -63,4 +63,41 @@ export async function decideProposals(ctx: TenantContext, raw: unknown) {
     }
   }
   return { decided, createdOrders, failed };
+}
+
+/**
+ * Stop several actions the agents scheduled within their limits (DECISIONS.md
+ * ADR-220), of any kind. Each is stopped on its own, exactly as Stop in the
+ * inbox — the same permission check and audit — and goes back to the inbox
+ * as an open proposal; one that can't be stopped (already carried out or
+ * decided, not this person's) is reported and the others are still stopped.
+ */
+export async function stopScheduledActions(ctx: TenantContext, raw: unknown) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const r = raw as { ids?: unknown } | null;
+  const parsed = bulkSchema.safeParse({
+    ids: Array.isArray(r?.ids) ? [...new Set(r.ids)] : r?.ids,
+  });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { ids } = parsed.data;
+  const found = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: ids } },
+      select: { id: true, title: true },
+    }),
+  );
+  if (found.length !== ids.length) throw notFound("Proposal");
+  const title = new Map(found.map((p) => [p.id, p.title]));
+  const stopped: string[] = [];
+  const failed: Array<{ id: string; title: string; code: string; message: string }> = [];
+  for (const id of ids) {
+    try {
+      await stopScheduledAction(ctx, id);
+      stopped.push(id);
+    } catch (e) {
+      if (!(e instanceof AppError)) throw e;
+      failed.push({ id, title: title.get(id) ?? "", code: e.code, message: e.message });
+    }
+  }
+  return { stopped, failed };
 }

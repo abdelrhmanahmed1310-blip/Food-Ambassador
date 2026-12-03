@@ -24,7 +24,7 @@ import {
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
-import { decideProposals } from "@/modules/agents/bulk";
+import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -754,6 +754,32 @@ const agentTools: McpTool[] = [
         const r = await runAgentNow(ctx, i.agent);
         return runView(await getRun(ctx, r.runId), await runInvestigations(ctx, r.runId));
       });
+    },
+  },
+  {
+    name: "stop_agent_actions",
+    title: "Stop several agents' scheduled actions",
+    description:
+      "As this person, stop up to 50 actions the agents scheduled to carry out themselves (SCHEDULED proposals from list_agent_proposals, of any kind) together, exactly as stop_agent_action for each (ADR-220): each goes back to the inbox as an open proposal. Each is stopped on its own, with the same permission check and audit; one that can't be stopped (already carried out or decided, not this person's) is listed in failed and the others are still stopped.",
+    inputSchema: strict(
+      {
+        proposalIds: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 1,
+          maxItems: 50,
+          description: "The scheduled proposals' IDs.",
+        },
+      },
+      ["proposalIds"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ proposalIds: z.array(uuid).min(1).max(50) }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => stopScheduledActions(ctx, { ids: i.proposalIds }));
     },
   },
   {
