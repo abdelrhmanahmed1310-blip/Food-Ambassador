@@ -15,3 +15,11 @@ export function escalationStage(hours: number, createdAt: Date, now: Date): 0 | 
 export function expiryCutoff(days: number, now: Date): Date | null {
   return days > 0 ? new Date(now.getTime() - days * 86_400_000) : null;
 }
+
+/**
+ * When a proposal started waiting, for reminders and closing (ADR-221): when it
+ * was made, or when its snooze ends if later (in the future while snoozed).
+ */
+export function waitingSince(createdAt: Date, snoozedUntil: Date | null): Date {
+  return snoozedUntil && snoozedUntil > createdAt ? snoozedUntil : createdAt;
+}

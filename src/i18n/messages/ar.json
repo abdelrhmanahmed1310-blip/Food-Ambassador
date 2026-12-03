@@ -8801,7 +8801,8 @@
       "TRUST_LOWERED": "عاد إلى الاقتراح",
       "ACTIONS_PAUSED": "أُوقفت كل الإجراءات",
       "ACTIONS_RESUMED": "استؤنفت الإجراءات",
-      "COMMENTED": "ملاحظة"
+      "COMMENTED": "ملاحظة",
+      "SNOOZED": "أُجِّل"
     },
     "askTitle": "اسأل وكلاءك",
     "askHint": "اسأل بالعربية أو الإنجليزية عمّا وجده الوكلاء واقترحوه وفعلوه، وما يحتاجك الآن. يجيب Claude من سجلات الوكلاء.",
@@ -8882,7 +8883,18 @@
     "bulkStopSelect": "حدّد للإيقاف معًا",
     "bulkNoneSelectedStop": "حدّد إجراءً مجدولًا واحدًا على الأقل.",
     "bulkStopped": "{count, plural, one {أُوقف إجراء واحد وعاد إلى بانتظار القرار.} other {أُوقفت # إجراءات وعادت إلى بانتظار القرار.}}",
-    "bulkStopFailed": "{count, plural, one {تعذّر إيقاف إجراء واحد: نُفّذ أو بُتّ فيه، أو ليس لك إيقافه.} other {تعذّر إيقاف # إجراءات: نُفّذت أو بُتّ فيها، أو ليس لك إيقافها.}}"
+    "bulkStopFailed": "{count, plural, one {تعذّر إيقاف إجراء واحد: نُفّذ أو بُتّ فيه، أو ليس لك إيقافه.} other {تعذّر إيقاف # إجراءات: نُفّذت أو بُتّ فيها، أو ليس لك إيقافها.}}",
+    "snooze": "تأجيل",
+    "snoozeFor": "التأجيل لمدة",
+    "snoozeDays": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "snoozedDone": "أُجِّل. يعود إلى «بانتظار القرار» عند انتهاء المدة.",
+    "wokenDone": "عاد إلى «بانتظار القرار».",
+    "wakeNow": "إعادته الآن",
+    "snoozedUntil": "مؤجَّل حتى {until}",
+    "snoozedShow": "{count, plural, one {اقتراح مؤجَّل واحد} other {# اقتراحات مؤجَّلة}}",
+    "snoozedBack": "العودة إلى «بانتظار القرار»",
+    "snoozedEmpty": "لا شيء مؤجَّل.",
+    "activitySnoozedUntil": "حتى {until}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

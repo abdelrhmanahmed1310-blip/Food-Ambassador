@@ -25,6 +25,7 @@ import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -292,12 +293,16 @@ const agentTools: McpTool[] = [
     name: "list_agent_proposals",
     title: "Agent proposals",
     description:
-      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Also says whether agent actions are paused (actionsPausedAt).",
+      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Open ones a person snoozed (snoozedUntil, ADR-221) are left out unless snoozed is true. Also says whether agent actions are paused (actionsPausedAt).",
     inputSchema: strict({
       status: {
         type: "string",
         enum: ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"],
         description: "Which proposals (OPEN).",
+      },
+      snoozed: {
+        type: "boolean",
+        description: "With OPEN: only the snoozed ones instead (false).",
       },
     }),
     scope: "mcp:read",
@@ -309,12 +314,13 @@ const agentTools: McpTool[] = [
           status: z
             .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
             .optional(),
+          snoozed: z.boolean().optional(),
         }),
         input,
       );
       if (!i) return invalid;
       return attempt(async () => {
-        const r = await listProposals(ctx, { status: i.status });
+        const r = await listProposals(ctx, { status: i.status, snoozed: i.snoozed });
         const { pausedAt, noteTemplates } = await agentControls(ctx);
         // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
         const mentionable = await mentionableFor(
@@ -323,6 +329,8 @@ const agentTools: McpTool[] = [
         );
         return {
           status: r.status,
+          // Snoozed open proposals not listed (or listed, with snoozed: true) (ADR-221).
+          snoozedCount: r.snoozedCount,
           // The kill switch (ADR-145): while set, agents carry out nothing.
           actionsPausedAt: pausedAt,
           // The wording people use for notes (ADR-198, ADR-199): the organization's, else built-in.
@@ -337,6 +345,7 @@ const agentTools: McpTool[] = [
             runId: p.runId,
             createdAt: p.createdAt,
             scheduledFor: p.scheduledFor,
+            snoozedUntil: p.snoozedUntil,
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
@@ -399,6 +408,31 @@ const agentTools: McpTool[] = [
         });
         return { decision: i.decision, ...r };
       });
+    },
+  },
+  {
+    name: "snooze_agent_proposal",
+    title: "Snooze an agent proposal",
+    description:
+      "As this person, snooze one open agent proposal for 1, 3 or 7 days, or wake it with 0 (ADR-221), exactly as Snooze in the Agents inbox. Until then it is left out of list_agent_proposals, the briefing and the overview counts, gets no reminders and is not closed as stale; it can still be decided. Anyone who could decide it may; audited.",
+    inputSchema: strict(
+      {
+        proposalId: { type: "string", description: "The proposal's ID." },
+        days: {
+          type: "integer",
+          enum: [0, ...SNOOZE_DAYS],
+          description: "Days to snooze it; 0 wakes it now.",
+        },
+      },
+      ["proposalId", "days"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ proposalId: uuid, days: z.number().int() }).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => snoozeProposal(ctx, i.proposalId, { days: i.days }));
     },
   },
   {

@@ -4,6 +4,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { REJECTION_REASONS } from "@/modules/agents/rules";
+import { SNOOZE_DAYS } from "@/modules/agents/snooze";
 import {
   agentControls,
   canSeeAgents,
@@ -17,6 +18,7 @@ import {
   decideProposalAction,
   decideProposalsAction,
   stopActionsAction,
+  snoozeProposalAction,
   dropLineAction,
   liftLinePauseAction,
   liftPauseAction,
@@ -107,7 +109,10 @@ export default async function AgentInboxPage({
     getTranslations("agents"),
     getFormatter(),
     getLocale(),
-    listProposals(ctx, { status: typeof sp.status === "string" ? sp.status : undefined }),
+    listProposals(ctx, {
+      status: typeof sp.status === "string" ? sp.status : undefined,
+      snoozed: sp.snoozed === "1",
+    }),
     pausedLines(ctx),
   ]);
   // Quick notes (ADR-198): the organization's own, else the built-in ones.
@@ -131,6 +136,7 @@ export default async function AgentInboxPage({
   );
   // Two or more scheduled actions can be stopped together (ADR-220).
   const bulkStop = data.items.filter((p) => p.status === "SCHEDULED").length > 1;
+  const now = new Date();
   const base = `/o/${orgSlug}`;
   return (
     <>
@@ -197,8 +203,27 @@ export default async function AgentInboxPage({
           </Link>
         ))}
       </div>
+      {data.status === "OPEN" && (data.snoozed || data.snoozedCount > 0) ? (
+        <p className="mb-4 text-sm" data-testid="snoozed-link">
+          {data.snoozed ? (
+            <Link
+              href={`${base}/agents/inbox?status=OPEN`}
+              className="text-primary hover:underline"
+            >
+              {t("snoozedBack")}
+            </Link>
+          ) : (
+            <Link
+              href={`${base}/agents/inbox?status=OPEN&snoozed=1`}
+              className="text-primary hover:underline"
+            >
+              {t("snoozedShow", { count: data.snoozedCount })}
+            </Link>
+          )}
+        </p>
+      ) : null}
       {data.items.length === 0 ? (
-        <EmptyState title={t("inboxEmpty")} />
+        <EmptyState title={t(data.snoozed ? "snoozedEmpty" : "inboxEmpty")} />
       ) : (
         <div className="space-y-4">
           {bulkStop ? (
@@ -487,6 +512,43 @@ export default async function AgentInboxPage({
                         />
                         <TextField name="note" label={t("rejectNote")} />
                       </ActionForm>
+                      {p.status === "OPEN" && p.snoozedUntil && p.snoozedUntil > now ? (
+                        <ActionForm
+                          action={snoozeProposalAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("wakeNow")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <input type="hidden" name="days" value="0" />
+                          <p className="text-muted" data-testid="snoozed-until">
+                            {t("snoozedUntil", {
+                              until: format.dateTime(p.snoozedUntil, {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: ctx.timeZone,
+                              }),
+                            })}
+                          </p>
+                        </ActionForm>
+                      ) : p.status === "OPEN" ? (
+                        <ActionForm
+                          action={snoozeProposalAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("snooze")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <SelectField
+                            name="days"
+                            label={t("snoozeFor")}
+                            options={SNOOZE_DAYS.map((d) => ({
+                              value: String(d),
+                              label: t("snoozeDays", { count: d }),
+                            }))}
+                          />
+                        </ActionForm>
+                      ) : null}
                     </div>
                   ) : p.rejectionReason || p.decisionNote ? (
                     <p className="text-muted">

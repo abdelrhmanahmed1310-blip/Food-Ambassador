@@ -149,17 +149,24 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
       }
     }
 
-    // Stops of scheduled actions, from the audit trail (ADR-145).
+    // Stops of scheduled actions (ADR-145) and snoozes (ADR-221), from the audit trail.
     const stops = await tx.auditEvent.findMany({
       where: {
         organizationId: org,
-        action: "agent.action_stopped",
+        action: { in: ["agent.action_stopped", "agent.proposal_snoozed"] },
         entityType: "agent_proposal",
         occurredAt: window,
       },
       orderBy: { occurredAt: "desc" },
       take: MAX_EVENTS,
-      select: { id: true, entityId: true, actorUserId: true, occurredAt: true },
+      select: {
+        id: true,
+        action: true,
+        changes: true,
+        entityId: true,
+        actorUserId: true,
+        occurredAt: true,
+      },
     });
 
     // Notes left on proposals (ADR-194).
@@ -238,14 +245,19 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
       for (const s of stops) {
         const p = s.entityId ? byId.get(s.entityId) : undefined;
         if (!p) continue;
+        const snoozed = s.action === "agent.proposal_snoozed";
+        const until = (s.changes as { until?: unknown } | null)?.until;
         events.push({
-          key: `${s.id}:STOPPED`,
+          key: `${s.id}:${snoozed ? "SNOOZED" : "STOPPED"}`,
           at: s.occurredAt,
-          type: "STOPPED",
+          type: snoozed ? "SNOOZED" : "STOPPED",
           kind: p.agent.kind as AgentKindCode,
           title: p.title,
           actorUserId: s.actorUserId,
-          params: { proposal: p.kind },
+          params: {
+            proposal: p.kind,
+            ...(snoozed && typeof until === "string" ? { until } : {}),
+          },
           link: `agents/inbox?status=${p.status}`,
         });
       }
