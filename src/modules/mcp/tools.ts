@@ -24,7 +24,7 @@ import {
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
-import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
 import { agentPerformance } from "@/modules/agents/performance";
@@ -462,6 +462,44 @@ const agentTools: McpTool[] = [
       );
       if (!i) return invalid;
       return attempt(async () => assignProposal(ctx, i.proposalId, { userId: i.userId }));
+    },
+  },
+  {
+    name: "assign_agent_proposals",
+    title: "Hand several agent proposals to a teammate",
+    description:
+      "As this person, hand up to 50 open agent proposals to one teammate together, or back to no one with userId empty (ADR-226), exactly as assign_agent_proposal for each: the same checks, notice and audit. One the teammate couldn't decide, or that is no longer open, is listed in failed and the others still go to them. Confirm with the person first.",
+    inputSchema: strict(
+      {
+        proposalIds: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 1,
+          maxItems: 50,
+          description: "The proposals' IDs.",
+        },
+        userId: {
+          type: "string",
+          description: "The teammate's user ID; empty to hand them back to no one.",
+        },
+      },
+      ["proposalIds", "userId"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            proposalIds: z.array(uuid).min(1).max(50),
+            userId: z.union([z.literal(""), uuid]),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => assignProposals(ctx, { ids: i.proposalIds, userId: i.userId }));
     },
   },
   {

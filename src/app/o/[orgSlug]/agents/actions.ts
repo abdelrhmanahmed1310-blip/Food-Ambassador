@@ -24,7 +24,7 @@ import {
 import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
-import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
 
@@ -248,6 +248,21 @@ export async function decideProposalsAction(orgSlug: string, previous: S, formDa
   const ids = formData.getAll("ids").map(String);
   if (ids.length === 0) return { ...previous, ok: false, formError: t("bulkNoneSelected") };
   const decision = String(formData.get("decision") ?? "");
+  // Handing them on to a teammate instead (ADR-226).
+  if (decision === "HAND_ON") {
+    const userId = String(formData.get("assignee") ?? "");
+    if (!userId) return { ...previous, ok: false, formError: t("bulkAssigneePick") };
+    let handed = { handed: 0, failed: 0 };
+    const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+      const r = await assignProposals(ctx, { ids, userId });
+      handed = { handed: r.handed.length, failed: r.failed.length };
+    });
+    if (state.ok)
+      redirect(
+        `/o/${orgSlug}/agents/inbox?handed=${handed.handed}&failed=${handed.failed}${inboxFilters(formData)}`,
+      );
+    return state;
+  }
   if (decision !== "APPROVE" && decision !== "REJECT")
     return { ...previous, ok: false, formError: t("bulkDecisionPick") };
   let outcome = { decided: 0, failed: 0 };

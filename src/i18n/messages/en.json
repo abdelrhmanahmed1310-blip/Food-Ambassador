@@ -8918,7 +8918,11 @@
     "notifyFrom": "Agent notices from",
     "notifyUntil": "until",
     "notifyAnyTime": "Any time",
-    "notifyHoursHint": "Reminders, health alerts and hand-on notices wait for these hours (your organization's time) and go out when they start. Leave both on Any time to send them whenever they arise."
+    "notifyHoursHint": "Reminders, health alerts and hand-on notices wait for these hours (your organization's time) and go out when they start. Leave both on Any time to send them whenever they arise.",
+    "bulkHandOn": "Hand on to a teammate",
+    "bulkAssigneePick": "Choose a teammate",
+    "bulkHanded": "{count, plural, one {# proposal handed on.} other {# proposals handed on.}}",
+    "bulkHandFailed": "{count, plural, one {# could not be handed on: the teammate can't decide it, or it is no longer open.} other {# could not be handed on: the teammate can't decide them, or they are no longer open.}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

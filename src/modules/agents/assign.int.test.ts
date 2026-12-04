@@ -5,6 +5,7 @@ import { getDb } from "@/server/db/client";
 import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
 import { agentActivity } from "./activity";
 import { assignProposal } from "./assign";
+import { assignProposals } from "./bulk";
 import { escalateWaitingProposals } from "./escalate";
 import { listProposals, updateAgent } from "./service";
 
@@ -14,6 +15,7 @@ let ctx: TenantContext;
 let jedA: TenantContext;
 let jedB: TenantContext;
 let ruh: TenantContext;
+let ruhBranch: string;
 const ids: Record<string, string> = {};
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
 
@@ -21,6 +23,7 @@ beforeAll(async () => {
   ({ ctx } = await createTenant("agents-assign", { timeZone: "UTC" }));
   const jed = (await createBranch(ctx, { code: "JED", name: "Jeddah", type: "RESTAURANT" })).id;
   const ruhId = (await createBranch(ctx, { code: "RUH", name: "Riyadh", type: "RESTAURANT" })).id;
+  ruhBranch = ruhId;
   const member = async (branchId: string, label: string) =>
     (await addMember(ctx, "branch_manager", { scopeType: "BRANCH", branchId }, label)).ctx;
   jedA = await member(jed, "assign-jed-a");
@@ -121,5 +124,41 @@ describe("handing a proposal to a teammate (ADR-224)", () => {
     const r = await assignProposal(jedA, ids["Old one"], { userId: "" });
     expect(r.assignedToUserId).toBeNull();
     expect((await listProposals(jedA, { status: "OPEN", mine: true })).items).toEqual([]);
+  });
+});
+
+describe("handing several on together (ADR-226)", () => {
+  it("hands each to the teammate on its own; one they can't decide is listed", async () => {
+    const db = getDb();
+    const old = await db.agentProposal.findUniqueOrThrow({ where: { id: ids["Old one"] } });
+    const make = async (title: string, branchId: string) =>
+      (
+        await db.agentProposal.create({
+          data: {
+            organizationId: ctx.organizationId,
+            agentId: old.agentId,
+            runId: old.runId,
+            kind: "RAISE_NC",
+            title,
+            branchId,
+          },
+        })
+      ).id;
+    const a = await make("Bulk A", old.branchId!);
+    const b = await make("Bulk B", old.branchId!);
+    const r1 = await make("Bulk Riyadh", ruhBranch);
+
+    await expectAppError(
+      assignProposals(ctx, { ids: [a, b], userId: "nope" }),
+      "VALIDATION_FAILED",
+    );
+    const r = await assignProposals(ctx, { ids: [a, b, r1], userId: jedB.userId });
+    expect(r.handed).toEqual([a, b]);
+    expect(r.failed.map((f) => [f.title, f.code])).toEqual([
+      ["Bulk Riyadh", "BUSINESS_RULE_VIOLATION"],
+    ]);
+    const mine = await listProposals(jedB, { status: "OPEN", mine: true });
+    expect(mine.items.map((p) => p.title).sort()).toEqual(["Bulk A", "Bulk B"]);
+    expect(await notices(jedB.userId, "AGENT_PROPOSAL_ASSIGNED")).toHaveLength(2);
   });
 });

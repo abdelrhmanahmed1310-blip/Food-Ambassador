@@ -151,6 +151,15 @@ export default async function AgentInboxPage({
   const bulkKinds = [...new Set(openKinds)].filter(
     (k) => openKinds.filter((x) => x === k).length > 1,
   );
+  // Teammates who could decide every open proposal of a kind shown: those
+  // several can be handed to together (ADR-226).
+  const teammatesOf = (kind: string) => {
+    const lists = data.items
+      .filter((p) => p.status === "OPEN" && p.kind === kind)
+      .map((p) => mentionable.get(p.id) ?? []);
+    if (lists.length === 0) return [];
+    return lists[0].filter((m) => lists.every((l) => l.some((x) => x.userId === m.userId)));
+  };
   // Two or more scheduled actions can be stopped together (ADR-220).
   const bulkStop = data.items.filter((p) => p.status === "SCHEDULED").length > 1;
   const now = new Date();
@@ -195,6 +204,16 @@ export default async function AgentInboxPage({
             count: Number(sp.decided) || 0,
           })}
           {Number(sp.failed) > 0 ? ` ${t("bulkFailed", { count: Number(sp.failed) })}` : null}
+        </p>
+      ) : null}
+      {typeof sp.handed === "string" ? (
+        <p
+          role="status"
+          className="border-success/40 bg-success-surface text-success mb-4 rounded-md border px-3 py-2 text-sm"
+          data-testid="bulk-outcome"
+        >
+          {t("bulkHanded", { count: Number(sp.handed) || 0 })}
+          {Number(sp.failed) > 0 ? ` ${t("bulkHandFailed", { count: Number(sp.failed) })}` : null}
         </p>
       ) : null}
       {typeof sp.stopped === "string" ? (
@@ -335,8 +354,19 @@ export default async function AgentInboxPage({
                       options={[
                         { value: "APPROVE", label: t("bulkApprove") },
                         { value: "REJECT", label: t("reject") },
+                        ...(teammatesOf(k).length
+                          ? [{ value: "HAND_ON", label: t("bulkHandOn") }]
+                          : []),
                       ]}
                     />
+                    {teammatesOf(k).length ? (
+                      <SelectField
+                        name="assignee"
+                        label={t("assignLabel")}
+                        placeholder={t("bulkAssigneePick")}
+                        options={teammatesOf(k).map((m) => ({ value: m.userId, label: m.name }))}
+                      />
+                    ) : null}
                     <SelectField
                       name="reason"
                       label={t("rejectReason")}
