@@ -9,6 +9,7 @@ import {
   notFound,
   validationFailed,
 } from "@/server/errors";
+import { assignProposal } from "./assign";
 import { canSeeAgents, decideProposal, stopScheduledAction } from "./service";
 
 /** At most this many proposals in one go (ADR-219). */
@@ -100,4 +101,43 @@ export async function stopScheduledActions(ctx: TenantContext, raw: unknown) {
     }
   }
   return { stopped, failed };
+}
+
+/**
+ * Hand several open proposals to one teammate together, or back to no one
+ * (DECISIONS.md ADR-226). Each is handed on by itself, exactly as Hand on in
+ * the inbox (ADR-224) — the same checks, notice and audit — so one the
+ * teammate couldn't decide, or that is no longer open, is reported and the
+ * others still go to them.
+ */
+export async function assignProposals(ctx: TenantContext, raw: unknown) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const r = raw as { ids?: unknown; userId?: unknown } | null;
+  const parsed = bulkSchema.safeParse({
+    ids: Array.isArray(r?.ids) ? [...new Set(r.ids)] : r?.ids,
+  });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { ids } = parsed.data;
+  const found = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: ids } },
+      select: { id: true, title: true },
+    }),
+  );
+  if (found.length !== ids.length) throw notFound("Proposal");
+  const title = new Map(found.map((p) => [p.id, p.title]));
+  const handed: string[] = [];
+  const failed: Array<{ id: string; title: string; code: string; message: string }> = [];
+  for (const id of ids) {
+    try {
+      await assignProposal(ctx, id, { userId: r?.userId ?? "" });
+      handed.push(id);
+    } catch (e) {
+      if (!(e instanceof AppError)) throw e;
+      // A teammate id that isn't one is wrong for all of them: stop at the first.
+      if (e.code === "VALIDATION_FAILED" && handed.length === 0 && failed.length === 0) throw e;
+      failed.push({ id, title: title.get(id) ?? "", code: e.code, message: e.message });
+    }
+  }
+  return { handed, failed };
 }

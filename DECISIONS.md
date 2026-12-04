@@ -6360,6 +6360,24 @@ hourly job ran, including overnight.
   weekly summary (ADR-153) and the inbox. Agents still act within their
   limits at their own hours (ADR-145).
 
+### ADR-226 AgaaS: handing several proposals on together — Accepted (built)
+
+Decision (2026-12-04, with the product owner): follows ADR-219 and ADR-224.
+A manager sharing out a morning's proposals had to hand each one on alone.
+
+- **What:** in "Decide several at once" (ADR-219), the decision can also be
+  "Hand on to a teammate": the ticked proposals of that kind go to the chosen
+  teammate together. Only teammates who could decide every open proposal of
+  that kind shown are offered. Same over MCP: `assign_agent_proposals`, up
+  to 50 at a time, of any kinds (`userId` empty hands them back to no one).
+- **Each on its own:** every proposal goes through Hand on (ADR-224) — the
+  same checks, notice (within the notice hours, ADR-225) and audit. One the
+  teammate couldn't decide, or that is no longer open, is reported and the
+  others still go to them. A teammate id that isn't valid refuses the whole
+  batch before anything changes.
+- **Afterwards:** the inbox shows how many were handed on and how many could
+  not be; filters are kept (ADR-222). No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
