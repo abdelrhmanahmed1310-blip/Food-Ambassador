@@ -2163,9 +2163,17 @@ export async function agentControls(ctx: TenantContext) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { agentActionsPausedAt: true, agentWeekStart: true, agentNoteTemplates: true },
+      select: {
+        agentActionsPausedAt: true,
+        agentWeekStart: true,
+        agentNoteTemplates: true,
+        agentNotifyFromHour: true,
+        agentNotifyUntilHour: true,
+      },
     });
     return {
+      // When agent notices go out (ADR-225); both null: any time.
+      notifyHours: { from: org.agentNotifyFromHour, until: org.agentNotifyUntilHour },
       pausedAt: org.agentActionsPausedAt,
       weekStart: org.agentWeekStart,
       // The organization's own quick notes (ADR-198); empty means the built-in ones.
@@ -2199,6 +2207,43 @@ export async function setAgentWeekStart(ctx: TenantContext, raw: unknown) {
       entityType: "organization",
       entityId: ctx.organizationId,
       changes: { weekStart },
+    });
+  });
+}
+
+/**
+ * The hours agent notices go out (DECISIONS.md ADR-225): reminders, health
+ * alerts and hand-on notices wait for them; both empty means any time.
+ */
+export async function setAgentNotifyHours(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const hour = z.union([
+    z.literal("").transform(() => null),
+    z.coerce.number().int().min(0).max(23),
+  ]);
+  const parsed = z
+    .object({ from: hour, until: hour })
+    .refine((h) => (h.from === null) === (h.until === null), {
+      path: ["until"],
+      error: "required",
+    })
+    .refine((h) => h.from === null || h.from !== h.until, {
+      path: ["until"],
+      error: "invalidOption",
+    })
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { from, until } = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentNotifyFromHour: from, agentNotifyUntilHour: until },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.notify_hours_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { from, until },
     });
   });
 }

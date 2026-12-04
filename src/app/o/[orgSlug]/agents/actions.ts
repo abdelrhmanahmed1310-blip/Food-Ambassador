@@ -15,6 +15,7 @@ import {
   runAgentNow,
   setAgentActionsPaused,
   setAgentWeekStart,
+  setAgentNotifyHours,
   setAgentNoteTemplates,
   stopScheduledAction,
   addProposalComment,
@@ -474,6 +475,18 @@ export async function setWeekStartAction(orgSlug: string, previous: S, formData:
   const t = await getTranslations("common");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
+    return { message: t("savedSuccessfully") };
+  });
+}
+
+/** The hours agent notices go out (ADR-225). */
+export async function setNotifyHoursAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentNotifyHours(ctx, {
+      from: String(formData.get("notifyFrom") ?? ""),
+      until: String(formData.get("notifyUntil") ?? ""),
+    });
     return { message: t("savedSuccessfully") };
   });
 }

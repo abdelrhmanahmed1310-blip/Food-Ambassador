@@ -8914,7 +8914,11 @@
     "unassignedDone": "عاد إلى كل من يستطيع البت فيه.",
     "activityAssignedYou": "إليك",
     "activityAssignedTo": "إلى {name}",
-    "activityAssignedNone": "إلى الجميع"
+    "activityAssignedNone": "إلى الجميع",
+    "notifyFrom": "إشعارات الوكلاء من",
+    "notifyUntil": "حتى",
+    "notifyAnyTime": "في أي وقت",
+    "notifyHoursHint": "تنتظر التذكيرات وتنبيهات الحالة وإشعارات التسليم هذه الساعات (بتوقيت مؤسستك) وتُرسل عند بدايتها. اترك الاثنين على «في أي وقت» لإرسالها متى نشأت."
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

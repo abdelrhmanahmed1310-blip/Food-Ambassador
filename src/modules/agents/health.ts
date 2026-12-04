@@ -1,4 +1,5 @@
 import "server-only";
+import { inNotifyHours } from "./notify-hours";
 import { hasPermission } from "@/modules/access/authorize";
 import { featureOn } from "@/modules/features/access";
 import { localDay } from "@/modules/hr/attendance-rules";
@@ -168,13 +169,16 @@ export async function alertAgentHealth(now = new Date()) {
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", agents: { some: { enabled: true } } },
-      select: { id: true, timeZone: true },
+      select: { id: true, timeZone: true, agentNotifyFromHour: true, agentNotifyUntilHour: true },
     }),
   );
   let sent = 0;
   for (const o of orgs) {
+    const { date: day, hour } = localDateHour(now, o.timeZone);
+    // Outside the organization's notice hours (ADR-225): the next run within them sends.
+    if (!inNotifyHours(hour, { from: o.agentNotifyFromHour, until: o.agentNotifyUntilHour }))
+      continue;
     const health = await agentHealthDetail(o.id, now);
-    const day = localDateHour(now, o.timeZone).date;
     // The agent's own issues, then each branch's (ADR-211) under its own key.
     const alerts = [...health].flatMap(([kind, d]) => [
       ...d.issues.map((issue) => ({ kind, issue, branch: null as string | null })),

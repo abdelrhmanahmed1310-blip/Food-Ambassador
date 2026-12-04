@@ -3,7 +3,9 @@ import { z } from "zod";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import type { TenantContext } from "@/modules/tenancy/context";
-import { withTenantTx } from "@/server/db/transactions";
+import { enqueueJobInTx } from "@/modules/jobs/service";
+import { withTenantTx, type Tx } from "@/server/db/transactions";
+import { nextNotifyTime } from "./notify-hours";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { canSeeAgents, mayDecide, warehouseBranchesInTx } from "./service";
 
@@ -67,13 +69,56 @@ export async function assignProposal(ctx: TenantContext, proposalId: string, raw
       entityId: p.id,
       changes: { kind: p.kind, from: p.assignedToUserId, to },
     });
-    if (to && to !== ctx.userId)
-      await notifyInTx(tx, ctx.organizationId, [to], {
-        kind: "AGENT_PROPOSAL_ASSIGNED",
-        params: { agent: p.agent.kind, title: p.title },
-        link: "/agents/inbox?status=OPEN&mine=1",
-        dedupeKey: `agent-assigned:${p.id}:${to}:${Date.now()}`,
+    if (to && to !== ctx.userId) {
+      // Within the notice hours now, or waiting for them (ADR-225).
+      const org = await tx.organization.findUniqueOrThrow({
+        where: { id: ctx.organizationId },
+        select: { timeZone: true, agentNotifyFromHour: true, agentNotifyUntilHour: true },
       });
+      const now = new Date();
+      const at = nextNotifyTime(now, org.timeZone, {
+        from: org.agentNotifyFromHour,
+        until: org.agentNotifyUntilHour,
+      });
+      if (at === now) await notifyAssignedInTx(tx, ctx.organizationId, p.id, to);
+      else
+        await enqueueJobInTx(tx, {
+          kind: "agents.notifyAssigned",
+          organizationId: ctx.organizationId,
+          payload: { organizationId: ctx.organizationId, proposalId: p.id, to },
+          runAt: at,
+          dedupeKey: `agents.notifyAssigned:${p.id}:${to}:${at.toISOString()}`,
+          maxAttempts: 1,
+        });
+    }
     return { proposalId: p.id, assignedToUserId: to };
   });
+}
+
+/** The hand-on notice, if the proposal is still open and still with that person. */
+async function notifyAssignedInTx(tx: Tx, organizationId: string, proposalId: string, to: string) {
+  const p = await tx.agentProposal.findFirst({
+    where: { organizationId, id: proposalId, status: "OPEN", assignedToUserId: to },
+    include: { agent: { select: { kind: true } } },
+  });
+  if (!p) return 0;
+  return notifyInTx(tx, organizationId, [to], {
+    kind: "AGENT_PROPOSAL_ASSIGNED",
+    params: { agent: p.agent.kind, title: p.title },
+    link: "/agents/inbox?status=OPEN&mine=1",
+    dedupeKey: `agent-assigned:${p.id}:${to}:${p.assignedAt?.toISOString() ?? ""}`,
+  });
+}
+
+/** A hand-on notice held back to the notice hours (ADR-225), sent by the job runner. */
+export async function notifyAssignedLater(payload: Record<string, unknown>) {
+  const organizationId = String(payload.organizationId ?? "");
+  const proposalId = String(payload.proposalId ?? "");
+  const to = String(payload.to ?? "");
+  if (!organizationId || !proposalId || !to) return { sent: 0 };
+  return {
+    sent: await withTenantTx(organizationId, (tx) =>
+      notifyAssignedInTx(tx, organizationId, proposalId, to),
+    ),
+  };
 }

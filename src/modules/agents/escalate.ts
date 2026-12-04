@@ -5,6 +5,7 @@ import { localDateHour } from "@/modules/jobs/rules";
 import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import { withSystemTx, withTenantTx } from "@/server/db/transactions";
 import { escalationStage, waitingSince } from "./escalate-rules";
+import { inNotifyHours } from "./notify-hours";
 import { readSettings, type AgentKindCode } from "./rules";
 import { mayDecide, warehouseBranchesInTx } from "./service";
 
@@ -19,13 +20,22 @@ export async function escalateWaitingProposals(now = new Date()) {
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", agentProposals: { some: { status: "OPEN" } } },
-      select: { id: true, timeZone: true, disabledFeatures: true },
+      select: {
+        id: true,
+        timeZone: true,
+        disabledFeatures: true,
+        agentNotifyFromHour: true,
+        agentNotifyUntilHour: true,
+      },
     }),
   );
   let sent = 0;
   for (const o of orgs) {
     if (!featureOn(o, "agents.center")) continue;
-    const day = localDateHour(now, o.timeZone).date;
+    const { date: day, hour } = localDateHour(now, o.timeZone);
+    // Outside the organization's notice hours (ADR-225): the next run within them sends.
+    if (!inNotifyHours(hour, { from: o.agentNotifyFromHour, until: o.agentNotifyUntilHour }))
+      continue;
     sent += await withTenantTx(o.id, async (tx) => {
       const agents = await tx.agent.findMany({
         where: { organizationId: o.id },
