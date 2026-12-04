@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
-import { REJECTION_REASONS } from "@/modules/agents/rules";
+import { activityBranches } from "@/modules/agents/activity";
+import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { SNOOZE_DAYS } from "@/modules/agents/snooze";
 import {
   agentControls,
   canSeeAgents,
+  canSeeKind,
   listProposals,
   mentionableFor,
 } from "@/modules/agents/service";
@@ -105,16 +107,29 @@ export default async function AgentInboxPage({
   const sp = await searchParams;
   const ctx = await requireTenant(orgSlug);
   if (!canSeeAgents(ctx)) notFound();
-  const [t, format, locale, data, paused] = await Promise.all([
+  const base = `/o/${orgSlug}`;
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  const [t, format, locale, data, paused, branches] = await Promise.all([
     getTranslations("agents"),
     getFormatter(),
     getLocale(),
     listProposals(ctx, {
       status: typeof sp.status === "string" ? sp.status : undefined,
       snoozed: sp.snoozed === "1",
+      agent: str(sp.agent),
+      kind: str(sp.kind),
+      branch: str(sp.branch),
     }),
     pausedLines(ctx),
+    activityBranches(ctx),
   ]);
+  // The filters in force (ADR-222), carried by the status tabs and after bulk actions.
+  const fq = new URLSearchParams(
+    Object.entries(data.filter).flatMap(([k, v]) => (v ? [[k, v]] : [])),
+  ).toString();
+  const withFilters = (q: string) => `${base}/agents/inbox?${q}${fq ? `&${fq}` : ""}`;
+  const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
+  const field = "border-border bg-surface rounded-md border px-3 py-2";
   // Quick notes (ADR-198): the organization's own, else the built-in ones.
   const { noteTemplates } = await agentControls(ctx);
   const quickNotes = (
@@ -137,7 +152,6 @@ export default async function AgentInboxPage({
   // Two or more scheduled actions can be stopped together (ADR-220).
   const bulkStop = data.items.filter((p) => p.status === "SCHEDULED").length > 1;
   const now = new Date();
-  const base = `/o/${orgSlug}`;
   return (
     <>
       <PageHeader title={t("inboxTitle")} description={t("inboxIntro")} />
@@ -191,11 +205,64 @@ export default async function AgentInboxPage({
           {Number(sp.failed) > 0 ? ` ${t("bulkStopFailed", { count: Number(sp.failed) })}` : null}
         </p>
       ) : null}
+      <form method="get" className="mb-4 flex flex-wrap items-end gap-3" data-testid="inbox-filter">
+        <input type="hidden" name="status" value={data.status} />
+        {data.snoozed ? <input type="hidden" name="snoozed" value="1" /> : null}
+        <label className="text-sm">
+          <span className="mb-1 block font-medium">{t("agent")}</span>
+          <select name="agent" defaultValue={data.filter.agent ?? ""} className={field}>
+            <option value="">{t("activityAll")}</option>
+            {kinds.map((k) => (
+              <option key={k} value={k}>
+                {t(`kinds.${k}.name`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block font-medium">{t("inboxKind")}</span>
+          <select name="kind" defaultValue={data.filter.kind ?? ""} className={field}>
+            <option value="">{t("activityAll")}</option>
+            {PROPOSAL_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`proposalKinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {branches.length > 1 ? (
+          <label className="text-sm">
+            <span className="mb-1 block font-medium">{t("activityBranch")}</span>
+            <select name="branch" defaultValue={data.filter.branch ?? ""} className={field}>
+              <option value="">{t("activityAll")}</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.code} — {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <button
+          type="submit"
+          className="border-border hover:bg-surface-muted rounded-md border px-3 py-2 text-sm"
+        >
+          {t("activityApply")}
+        </button>
+        {fq ? (
+          <Link
+            href={`${base}/agents/inbox?status=${data.status}${data.snoozed ? "&snoozed=1" : ""}`}
+            className="text-primary py-2 text-sm hover:underline"
+          >
+            {t("inboxClearFilters")}
+          </Link>
+        ) : null}
+      </form>
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {STATUSES.map((s) => (
           <Link
             key={s}
-            href={`${base}/agents/inbox?status=${s}`}
+            href={withFilters(`status=${s}`)}
             aria-current={data.status === s ? "page" : undefined}
             className={`rounded-full border px-3 py-1 ${data.status === s ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
           >
@@ -206,15 +273,12 @@ export default async function AgentInboxPage({
       {data.status === "OPEN" && (data.snoozed || data.snoozedCount > 0) ? (
         <p className="mb-4 text-sm" data-testid="snoozed-link">
           {data.snoozed ? (
-            <Link
-              href={`${base}/agents/inbox?status=OPEN`}
-              className="text-primary hover:underline"
-            >
+            <Link href={withFilters("status=OPEN")} className="text-primary hover:underline">
               {t("snoozedBack")}
             </Link>
           ) : (
             <Link
-              href={`${base}/agents/inbox?status=OPEN&snoozed=1`}
+              href={withFilters("status=OPEN&snoozed=1")}
               className="text-primary hover:underline"
             >
               {t("snoozedShow", { count: data.snoozedCount })}
@@ -236,6 +300,7 @@ export default async function AgentInboxPage({
                 submitVariant="secondary"
                 className="space-y-3"
               >
+                <input type="hidden" name="back" value={fq} />
                 <p className="text-muted text-sm">{t("bulkStopIntro")}</p>
               </ActionForm>
             </Card>
@@ -253,6 +318,7 @@ export default async function AgentInboxPage({
                     pendingLabel={t("saving")}
                     className="flex flex-wrap items-end gap-2"
                   >
+                    <input type="hidden" name="back" value={fq} />
                     <p className="w-full text-sm font-medium" data-testid="bulk-kind">
                       {t(`proposalKinds.${k as "REORDER"}`)}
                     </p>

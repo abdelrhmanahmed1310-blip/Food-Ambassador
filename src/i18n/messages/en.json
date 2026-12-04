@@ -8894,7 +8894,9 @@
     "snoozedShow": "{count, plural, one {# snoozed proposal} other {# snoozed proposals}}",
     "snoozedBack": "Back to Waiting",
     "snoozedEmpty": "Nothing snoozed.",
-    "activitySnoozedUntil": "until {until}"
+    "activitySnoozedUntil": "until {until}",
+    "inboxKind": "Kind",
+    "inboxClearFilters": "Clear filters"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

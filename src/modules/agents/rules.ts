@@ -6,6 +6,25 @@ import { Decimal } from "@/lib/decimal";
  * daily close checks, so they are tested without a database.
  */
 
+/** What an agent can propose (the `agent_proposals.kind` check), for filters (ADR-222). */
+export const PROPOSAL_KINDS = [
+  "PURCHASE_ORDER",
+  "REORDER",
+  "CREDIT_REQUEST",
+  "RAISE_NC",
+  "PRICE_CHANGE",
+  "RECIPE_CHANGE",
+  "FOLLOW_UP",
+  "TRANSFER",
+  "ROSTER_REVIEW",
+  "SUPPLIER_SWITCH",
+  "WIN_BACK_CAMPAIGN",
+  "HOLD_TILL",
+  "PAYOUT_CLAIM",
+  "RELABEL",
+] as const;
+export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
+
 export const AGENT_KINDS = [
   "REPLENISHMENT",
   "DAILY_CLOSE",

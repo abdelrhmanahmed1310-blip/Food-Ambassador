@@ -8894,7 +8894,9 @@
     "snoozedShow": "{count, plural, one {اقتراح مؤجَّل واحد} other {# اقتراحات مؤجَّلة}}",
     "snoozedBack": "العودة إلى «بانتظار القرار»",
     "snoozedEmpty": "لا شيء مؤجَّل.",
-    "activitySnoozedUntil": "حتى {until}"
+    "activitySnoozedUntil": "حتى {until}",
+    "inboxKind": "النوع",
+    "inboxClearFilters": "مسح عوامل التصفية"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
