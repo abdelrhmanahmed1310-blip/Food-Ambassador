@@ -91,6 +91,8 @@ Notes per agent:
       decide in the inbox, always with a reason when rejecting.
       Several of one kind can be ticked and decided together, still with a
       reason; each is checked and carried out on its own (ADR-219).
+      Managers with many proposals filter the inbox by agent, kind or
+      branch (ADR-222).
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.
 - [ ] Branches that differ (a central kitchen, a small kiosk) get branch
       exceptions on the agent rather than looser settings for everyone

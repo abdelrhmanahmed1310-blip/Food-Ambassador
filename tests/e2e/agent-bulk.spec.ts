@@ -50,8 +50,18 @@ test("agent proposals: several of one kind decided together, and one snoozed (AD
     expect((await res.json()).result.isError).toBeFalsy();
   }
 
-  // Tick two and reject them together.
+  // Filter the inbox by kind (ADR-222): none are reorders, all three are follow-ups.
   await page.goto(`/o/${slug}/agents/inbox`);
+  const filter = page.getByTestId("inbox-filter");
+  await filter.getByLabel("Kind").selectOption("REORDER");
+  await filter.getByRole("button", { name: "Apply" }).click();
+  await expect(page).toHaveURL(/kind=REORDER/);
+  await expect(page.getByTestId("proposal")).toHaveCount(0);
+  await filter.getByLabel("Kind").selectOption("FOLLOW_UP");
+  await filter.getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByTestId("proposal")).toHaveCount(3);
+
+  // Tick two and reject them together; the filter is kept.
   const bulk = page.locator("form").filter({ has: page.getByTestId("bulk-kind") });
   await expect(bulk).toHaveCount(1);
   for (const title of ["Check till one", "Check till two"])
@@ -60,6 +70,7 @@ test("agent proposals: several of one kind decided together, and one snoozed (AD
   await bulk.getByLabel("Why").selectOption("ALREADY_DONE");
   await bulk.getByRole("button", { name: "Decide selected" }).click();
   await expect(page.getByTestId("bulk-outcome")).toHaveText("2 proposals rejected.");
+  await expect(page).toHaveURL(/kind=FOLLOW_UP/);
 
   // One is left open; the two are with the rejected ones.
   await expect(page.getByTestId("proposal")).toHaveCount(1);

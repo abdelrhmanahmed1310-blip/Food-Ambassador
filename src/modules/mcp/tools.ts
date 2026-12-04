@@ -28,7 +28,7 @@ import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
-import { AGENT_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
+import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { agentTrustSteps, changeAgentTrust } from "@/modules/agents/trust";
 import { agentSettingsView, updateAgentSettings } from "@/modules/agents/settings-io";
 import { dropProposalLine, liftLinePauseByCodes, pausedLines } from "@/modules/agents/line-drops";
@@ -304,6 +304,12 @@ const agentTools: McpTool[] = [
         type: "boolean",
         description: "With OPEN: only the snoozed ones instead (false).",
       },
+      agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent's." },
+      kind: { type: "string", enum: [...PROPOSAL_KINDS], description: "Only this kind." },
+      branchId: {
+        type: "string",
+        description: "Only those for this branch or its warehouses (a branch the person works in).",
+      },
     }),
     scope: "mcp:read",
     readOnly: true,
@@ -315,12 +321,21 @@ const agentTools: McpTool[] = [
             .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
             .optional(),
           snoozed: z.boolean().optional(),
+          agent: kind.optional(),
+          kind: z.enum(PROPOSAL_KINDS).optional(),
+          branchId: uuid.optional(),
         }),
         input,
       );
       if (!i) return invalid;
       return attempt(async () => {
-        const r = await listProposals(ctx, { status: i.status, snoozed: i.snoozed });
+        const r = await listProposals(ctx, {
+          status: i.status,
+          snoozed: i.snoozed,
+          agent: i.agent,
+          kind: i.kind,
+          branch: i.branchId,
+        });
         const { pausedAt, noteTemplates } = await agentControls(ctx);
         // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
         const mentionable = await mentionableFor(
@@ -329,6 +344,8 @@ const agentTools: McpTool[] = [
         );
         return {
           status: r.status,
+          // The filters applied (ADR-222); an invalid or unreachable one is ignored.
+          filter: r.filter,
           // Snoozed open proposals not listed (or listed, with snoozed: true) (ADR-221).
           snoozedCount: r.snoozedCount,
           // The kill switch (ADR-145): while set, agents carry out nothing.

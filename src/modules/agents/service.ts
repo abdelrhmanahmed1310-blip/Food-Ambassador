@@ -62,6 +62,7 @@ import { canRunReplenishment, runReplenishment, type NewProposal } from "./reple
 import {
   AGENT_AUTONOMY,
   AGENT_KINDS,
+  PROPOSAL_KINDS,
   actionsWithinLimits,
   AUTONOMY_FOR,
   readSettings,
@@ -1300,10 +1301,48 @@ export async function visibleProposalsInTx(
   return or;
 }
 
+/**
+ * The inbox filters the person chose (DECISIONS.md ADR-222), kept only when
+ * valid: an agent kind, a kind of proposal, and a branch among those they
+ * work in (ADR-212). A branch takes the proposals made for it and those for
+ * its warehouses.
+ */
+async function proposalFilterInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  raw: { agent?: string; kind?: string; branch?: string },
+) {
+  const agent = AGENT_KINDS.find((k) => k === raw.agent) ?? null;
+  const kind = PROPOSAL_KINDS.find((k) => k === raw.kind) ?? null;
+  let branch: { id: string; warehouseIds: string[] } | null = null;
+  if (typeof raw.branch === "string" && /^[0-9a-f-]{36}$/i.test(raw.branch)) {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    if (reach === null || reach.includes(raw.branch)) {
+      const b = await tx.branch.findFirst({
+        where: { organizationId: ctx.organizationId, id: raw.branch },
+        select: { id: true, warehouses: { select: { id: true } } },
+      });
+      if (b) branch = { id: b.id, warehouseIds: b.warehouses.map((w) => w.id) };
+    }
+  }
+  return { agent, kind, branch };
+}
+
+function proposalFilterWhere(f: Awaited<ReturnType<typeof proposalFilterInTx>>) {
+  const where: Prisma.AgentProposalWhereInput[] = [];
+  if (f.agent) where.push({ agent: { kind: f.agent } });
+  if (f.kind) where.push({ kind: f.kind });
+  if (f.branch)
+    where.push({
+      OR: [{ branchId: f.branch.id }, { warehouseId: { in: f.branch.warehouseIds } }],
+    });
+  return where;
+}
+
 /** Proposals the person may decide: those for warehouses they order for. */
 export async function listProposals(
   ctx: TenantContext,
-  raw: { status?: string; snoozed?: boolean } = {},
+  raw: { status?: string; snoozed?: boolean; agent?: string; kind?: string; branch?: string } = {},
   now = new Date(),
 ) {
   if (!canSeeAgents(ctx)) throw forbidden();
@@ -1319,17 +1358,25 @@ export async function listProposals(
       OR: [{ snoozedUntil: null }, { snoozedUntil: { lte: now } }],
     };
     const snoozed = status === "OPEN" && raw.snoozed === true;
-    const extra = status === "OPEN" ? [snoozed ? snoozedWhere : awakeWhere] : [];
+    // Filters (ADR-222): an agent, a kind of proposal, a branch the person works in.
+    const filter = await proposalFilterInTx(tx, ctx, raw);
+    const narrow = proposalFilterWhere(filter);
+    const extra = [...narrow, ...(status === "OPEN" ? [snoozed ? snoozedWhere : awakeWhere] : [])];
     return {
       status,
       snoozed,
+      filter: {
+        agent: filter.agent,
+        kind: filter.kind,
+        branch: filter.branch?.id ?? null,
+      },
       snoozedCount:
         status === "OPEN" && or.length
           ? await tx.agentProposal.count({
               where: {
                 organizationId: ctx.organizationId,
                 status,
-                AND: [{ OR: or }, snoozedWhere],
+                AND: [{ OR: or }, ...narrow, snoozedWhere],
               },
             })
           : 0,

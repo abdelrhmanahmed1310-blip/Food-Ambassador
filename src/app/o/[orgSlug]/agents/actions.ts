@@ -224,6 +224,18 @@ export async function decideProposalAction(
   });
 }
 
+/** The inbox filters to return to (ADR-222): only agent, kind and branch, as given. */
+function inboxFilters(formData: FormData) {
+  const given = new URLSearchParams(String(formData.get("back") ?? ""));
+  const kept = new URLSearchParams();
+  for (const k of ["agent", "kind", "branch"]) {
+    const v = given.get(k);
+    if (v && /^[A-Za-z0-9_-]{1,64}$/.test(v)) kept.set(k, v);
+  }
+  const q = kept.toString();
+  return q ? `&${q}` : "";
+}
+
 /**
  * Decide the ticked proposals of one kind together (ADR-219). The inbox is
  * shown again with the outcome, since the decided ones (and maybe the form)
@@ -248,7 +260,7 @@ export async function decideProposalsAction(orgSlug: string, previous: S, formDa
   });
   if (state.ok)
     redirect(
-      `/o/${orgSlug}/agents/inbox?decided=${outcome.decided}&decision=${decision}&failed=${outcome.failed}`,
+      `/o/${orgSlug}/agents/inbox?decided=${outcome.decided}&decision=${decision}&failed=${outcome.failed}${inboxFilters(formData)}`,
     );
   return state;
 }
@@ -293,7 +305,7 @@ export async function stopActionsAction(orgSlug: string, previous: S, formData: 
   });
   if (state.ok)
     redirect(
-      `/o/${orgSlug}/agents/inbox?status=SCHEDULED&stopped=${outcome.stopped}&failed=${outcome.failed}`,
+      `/o/${orgSlug}/agents/inbox?status=SCHEDULED&stopped=${outcome.stopped}&failed=${outcome.failed}${inboxFilters(formData)}`,
     );
   return state;
 }

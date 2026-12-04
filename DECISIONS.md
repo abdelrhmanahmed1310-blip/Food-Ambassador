@@ -6277,6 +6277,24 @@ delivery) but are still right. Leaving them waiting triggers reminders
   `agent.proposal_snoozed` / `agent.proposal_woken`; snoozes show in the
   activity as "Snoozed" with the date.
 
+### ADR-222 AgaaS: inbox filters by agent, kind and branch — Accepted (built)
+
+Decision (2026-12-04, with the product owner): a manager with many
+proposals from several agents and branches had one long list.
+
+- **What:** the inbox can be narrowed to one agent, one kind of proposal and
+  one branch, together or apart, on every status tab (and the snoozed list,
+  ADR-221). A branch takes the proposals made for it and those for its
+  warehouses. The same over MCP: `list_agent_proposals` takes `agent`,
+  `kind` and `branchId` and returns the filters it applied.
+- **Within access:** only branches the person works in (ADR-212) are offered
+  or accepted; an invalid or unreachable filter is ignored, never widened.
+  Filters only narrow what the person could decide already.
+- **Kept:** in the link, on the status tabs, and after deciding several
+  together (ADR-219) or stopping several (ADR-220), so bulk work stays on
+  the same slice. "Clear filters" goes back to the whole list.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
