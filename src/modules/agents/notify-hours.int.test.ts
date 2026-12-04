@@ -115,5 +115,7 @@ describe("agent notice hours (ADR-225)", () => {
     // Run again (or after it was handed back): nothing more.
     await notifyAssignedLater(job.payload as Record<string, unknown>);
     expect(await count("AGENT_PROPOSAL_ASSIGNED", jed.userId)).toBe(1);
+    // Ran by hand here: leave no due job for other tests' job runs.
+    await getDb().job.delete({ where: { id: job.id } });
   });
 });
