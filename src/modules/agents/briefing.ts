@@ -6,7 +6,8 @@ import { forbidden } from "@/server/errors";
 import { agentActivity } from "./activity";
 import { NOTABLE, tallyActivity } from "./activity-rules";
 import { agentsOverview } from "./overview";
-import { AGENT_KINDS } from "./rules";
+import { overdueByAgent } from "./escalate-rules";
+import { AGENT_KINDS, readSettings, type AgentKindCode } from "./rules";
 import { shareOfLimit } from "./usage-share";
 import { canSeeAgents, canSeeKind, listProposals } from "./service";
 
@@ -36,6 +37,34 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
   const soon = [...scheduled.items].sort(
     (a, b) => (a.scheduledFor?.getTime() ?? 0) - (b.scheduledFor?.getTime() ?? 0),
   );
+  // The backlog (ADR-223): past each agent's reminder hours (ADR-217), snoozed (ADR-221),
+  // and closed undecided in the days asked for (ADR-218).
+  const settings = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agent.findMany({
+      where: { organizationId: ctx.organizationId },
+      select: { kind: true, settings: true },
+    }),
+  );
+  const hoursByKind = new Map(
+    settings.map((a) => [
+      a.kind as AgentKindCode,
+      readSettings(a.kind as AgentKindCode, a.settings).escalateAfterHours,
+    ]),
+  );
+  const overdue = overdueByAgent(
+    waiting.map((p) => ({
+      agentKind: p.agent.kind as AgentKindCode,
+      createdAt: p.createdAt,
+      snoozedUntil: p.snoozedUntil,
+    })),
+    hoursByKind,
+    new Date(now),
+  );
+  const closed = activity.events.filter((e) => e.type === "EXPIRED");
+  const closedByAgent = kinds.flatMap((k) => {
+    const count = closed.filter((e) => e.kind === k).length;
+    return count ? [{ agent: k, count }] : [];
+  });
   // For a person who works in some branches only (ADR-212): which ones, by code.
   const yourBranches = overview.reachBranchIds
     ? await withTenantTx(ctx.organizationId, (tx) =>
@@ -62,6 +91,14 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         notes: p.comments.length,
         lastNote: p.comments.at(-1)?.text ?? null,
       })),
+      // Past the agent's reminder hours, per agent, longest-waiting first (ADR-223).
+      overdue: overdue.reduce((n, a) => n + a.count, 0),
+      overdueByAgent: overdue,
+      // Snoozed by a person, not counted in waiting (ADR-221).
+      snoozed: open.snoozedCount,
+      // Closed undecided over the days asked for (ADR-218).
+      closedUndecided: closed.length,
+      closedByAgent,
     },
     agentWillDo: {
       scheduled: soon.length,

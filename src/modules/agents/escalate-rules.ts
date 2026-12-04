@@ -23,3 +23,30 @@ export function expiryCutoff(days: number, now: Date): Date | null {
 export function waitingSince(createdAt: Date, snoozedUntil: Date | null): Date {
   return snoozedUntil && snoozedUntil > createdAt ? snoozedUntil : createdAt;
 }
+
+/**
+ * Waiting proposals past their agent's reminder hours (ADR-223), per agent:
+ * how many, the hours, and how long the oldest has waited; longest first.
+ * Agents whose reminders are off (0 hours) are left out.
+ */
+export function overdueByAgent<K extends string>(
+  items: ReadonlyArray<{ agentKind: K; createdAt: Date; snoozedUntil: Date | null }>,
+  hoursByKind: ReadonlyMap<K, number>,
+  now: Date,
+) {
+  const by = new Map<K, { agent: K; count: number; hours: number; oldestHours: number }>();
+  for (const p of items) {
+    const hours = hoursByKind.get(p.agentKind) ?? 0;
+    if (hours <= 0) continue;
+    const waited =
+      (now.getTime() - waitingSince(p.createdAt, p.snoozedUntil).getTime()) / 3_600_000;
+    if (waited < hours) continue;
+    const row = by.get(p.agentKind) ?? { agent: p.agentKind, count: 0, hours, oldestHours: 0 };
+    row.count += 1;
+    row.oldestHours = Math.max(row.oldestHours, Math.floor(waited));
+    by.set(p.agentKind, row);
+  }
+  return [...by.values()].sort(
+    (a, b) => b.oldestHours - a.oldestHours || a.agent.localeCompare(b.agent),
+  );
+}

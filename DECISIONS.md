@@ -6295,6 +6295,24 @@ proposals from several agents and branches had one long list.
   the same slice. "Clear filters" goes back to the whole list.
 - No migration.
 
+### ADR-223 AgaaS: the backlog in the briefing and weekly summary — Accepted (built)
+
+Decision (2026-12-04, with the product owner): ADR-217, ADR-218 and ADR-221
+let proposals be reminded, closed and snoozed, but a manager could not see
+the size of the backlog at a glance.
+
+- **What:** the agents briefing (ADR-192; Weekly page "Right now", MCP
+  `agents_briefing`, Ask your agents) now says, for what the person could
+  decide: how many waiting proposals are past their agent's reminder hours,
+  per agent with the oldest's hours (longest-waiting first); how many are
+  snoozed; and how many were closed undecided over the days asked for, per
+  agent.
+- **Weekly summary:** the in-app summary (ADR-153, ADR-195) adds the same
+  three counts when not zero. Older summaries show as before.
+- **Counted as the rules count:** an agent with reminders off (0 hours) has
+  nothing overdue; a woken snooze waits afresh from its end (ADR-221).
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
