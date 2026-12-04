@@ -77,6 +77,38 @@ export default async function AgentWeekPage({
                   </li>
                 ))}
               </ul>
+              {now.needsYou.overdue ? (
+                <div className="mt-2" data-testid="week-now-overdue">
+                  <p className="font-medium">
+                    {t("weekNowOverdue", { count: now.needsYou.overdue })}
+                  </p>
+                  <ul className="mt-1 space-y-1 text-xs">
+                    {now.needsYou.overdueByAgent.map((a) => (
+                      <li key={a.agent}>
+                        {t("weekNowOverdueAgent", {
+                          agent: t(`kinds.${a.agent}.name`),
+                          count: a.count,
+                          hours: a.oldestHours,
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {now.needsYou.snoozed ? (
+                <p className="text-muted mt-2 text-xs">
+                  <Link className="underline" href={`${base}/agents/inbox?status=OPEN&snoozed=1`}>
+                    {t("weekNowSnoozed", { count: now.needsYou.snoozed })}
+                  </Link>
+                </p>
+              ) : null}
+              {now.needsYou.closedUndecided ? (
+                <p className="text-muted mt-1 text-xs">
+                  <Link className="underline" href={`${base}/agents/inbox?status=EXPIRED`}>
+                    {t("weekNowClosed", { count: now.needsYou.closedUndecided })}
+                  </Link>
+                </p>
+              ) : null}
             </div>
             <div>
               <p className="font-medium">

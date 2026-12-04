@@ -46,6 +46,10 @@ export default async function NotificationsPage({
       // Agent health for one branch (ADR-211); older messages have no scope.
       scope: "",
       branch: "",
+      // The weekly summary's backlog (ADR-223); older summaries have none.
+      overdue: 0,
+      snoozed: 0,
+      closed: 0,
       ...p,
       outcome: outcome ?? "",
       kind: jobKind ?? "",

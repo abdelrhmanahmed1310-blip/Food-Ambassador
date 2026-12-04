@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escalationStage, expiryCutoff, waitingSince } from "./escalate-rules";
+import { escalationStage, expiryCutoff, overdueByAgent, waitingSince } from "./escalate-rules";
 
 describe("escalationStage (ADR-217)", () => {
   const now = new Date("2027-03-04T12:00:00Z");
@@ -34,5 +34,36 @@ describe("waitingSince (ADR-221)", () => {
       new Date("2027-03-04T08:00:00Z"),
     );
     expect(waitingSince(made, new Date("2027-02-01T08:00:00Z"))).toEqual(made);
+  });
+});
+
+describe("overdueByAgent (ADR-223)", () => {
+  const now = new Date("2027-03-04T12:00:00Z");
+  const ago = (h: number) => new Date(now.getTime() - h * 3_600_000);
+  it("counts those past each agent's hours, longest-waiting agent first", () => {
+    const hours = new Map([
+      ["FOOD_SAFETY", 24],
+      ["REPLENISHMENT", 4],
+      ["WIN_BACK", 0],
+    ]);
+    expect(
+      overdueByAgent(
+        [
+          { agentKind: "FOOD_SAFETY", createdAt: ago(30), snoozedUntil: null },
+          { agentKind: "FOOD_SAFETY", createdAt: ago(10), snoozedUntil: null },
+          { agentKind: "REPLENISHMENT", createdAt: ago(50.5), snoozedUntil: null },
+          { agentKind: "REPLENISHMENT", createdAt: ago(5), snoozedUntil: null },
+          // Woken from a snooze two hours ago: waiting afresh from then.
+          { agentKind: "REPLENISHMENT", createdAt: ago(90), snoozedUntil: ago(2) },
+          // Reminders off.
+          { agentKind: "WIN_BACK", createdAt: ago(500), snoozedUntil: null },
+        ],
+        hours,
+        now,
+      ),
+    ).toEqual([
+      { agent: "REPLENISHMENT", count: 2, hours: 4, oldestHours: 50 },
+      { agent: "FOOD_SAFETY", count: 1, hours: 24, oldestHours: 30 },
+    ]);
   });
 });

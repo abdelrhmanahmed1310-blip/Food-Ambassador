@@ -4775,7 +4775,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} other {نفّذ الوكلاء # إجراءات}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} other {سينفّذ الوكلاء # إجراءات}} خلال {hours} ساعة ما لم يُوقَف}}",
       "USAGE_LIMIT_NEAR": "تجاوز الاستخدام 80% من أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
       "USAGE_LIMIT_REACHED": "بلغ الاستخدام أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
-      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}",
+      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}{overdue, plural, =0 {} one {؛ اقتراح واحد تجاوز وقت التذكير} other {؛ # تجاوزت وقت التذكير}}{snoozed, plural, =0 {} other {؛ # مؤجَّلة}}{closed, plural, =0 {} one {؛ اقتراح واحد أُغلق دون قرار} other {؛ # أُغلقت دون قرار}}",
       "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
@@ -8896,7 +8896,11 @@
     "snoozedEmpty": "لا شيء مؤجَّل.",
     "activitySnoozedUntil": "حتى {until}",
     "inboxKind": "النوع",
-    "inboxClearFilters": "مسح عوامل التصفية"
+    "inboxClearFilters": "مسح عوامل التصفية",
+    "weekNowOverdue": "تجاوزت وقت التذكير: {count}",
+    "weekNowOverdueAgent": "{agent}: {count}، أقدمها منذ {hours} ساعة",
+    "weekNowSnoozed": "مؤجَّلة: {count}",
+    "weekNowClosed": "أُغلقت دون قرار في آخر 7 أيام: {count}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

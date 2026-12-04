@@ -128,6 +128,10 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       oldest: now.needsYou.oldest[0]?.waitingHours ?? 0,
       scheduled: now.agentWillDo.scheduled,
       problems: now.problems.length,
+      // The backlog (ADR-223).
+      overdue: now.needsYou.overdue,
+      snoozed: now.needsYou.snoozed,
+      closed: now.needsYou.closedUndecided,
     };
     const d =
       digestFor(byKind, kinds, waiting) ??

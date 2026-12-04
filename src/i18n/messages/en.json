@@ -4775,7 +4775,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
-      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}",
+      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}{overdue, plural, =0 {} one {; # past its reminder time} other {; # past their reminder time}}{snoozed, plural, =0 {} other {; # snoozed}}{closed, plural, =0 {} one {; # closed undecided} other {; # closed undecided}}",
       "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
       "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
@@ -8896,7 +8896,11 @@
     "snoozedEmpty": "Nothing snoozed.",
     "activitySnoozedUntil": "until {until}",
     "inboxKind": "Kind",
-    "inboxClearFilters": "Clear filters"
+    "inboxClearFilters": "Clear filters",
+    "weekNowOverdue": "Past their reminder time: {count}",
+    "weekNowOverdueAgent": "{agent}: {count}, the oldest {hours} h",
+    "weekNowSnoozed": "Snoozed: {count}",
+    "weekNowClosed": "Closed undecided in the last 7 days: {count}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
