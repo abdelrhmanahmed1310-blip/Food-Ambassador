@@ -4782,7 +4782,8 @@
       "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}",
       "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}}{scope, select, branch { في الفرع {branch}} other {}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}",
       "AGENT_NOTE_MENTION": "طلب منك زميل الاطلاع على اقتراح وكيل: {title}",
-      "AGENT_PROPOSALS_WAITING": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} لديه {count, plural, one {اقتراح واحد} other {# اقتراحات}} بانتظار القرار منذ أكثر من {hours} ساعة{stage, select, 2 { — ولم يُقرَّر بعد} other {}}."
+      "AGENT_PROPOSALS_WAITING": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} لديه {count, plural, one {اقتراح واحد} other {# اقتراحات}} بانتظار القرار منذ أكثر من {hours} ساعة{stage, select, 2 { — ولم يُقرَّر بعد} other {}}.",
+      "AGENT_PROPOSAL_ASSIGNED": "سُلِّم إليك اقتراح من وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} للبت فيه: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4809,7 +4810,8 @@
       "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف",
       "AGENT_HEALTH": "الوكلاء المتعثرون أو المتوقفون",
       "AGENT_NOTE_MENTION": "طلب الاطلاع على اقتراح وكيل",
-      "AGENT_PROPOSALS_WAITING": "مقترحات الوكلاء المنتظرة"
+      "AGENT_PROPOSALS_WAITING": "مقترحات الوكلاء المنتظرة",
+      "AGENT_PROPOSAL_ASSIGNED": "اقتراح وكيل سُلِّم إليك"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -8802,7 +8804,8 @@
       "ACTIONS_PAUSED": "أُوقفت كل الإجراءات",
       "ACTIONS_RESUMED": "استؤنفت الإجراءات",
       "COMMENTED": "ملاحظة",
-      "SNOOZED": "أُجِّل"
+      "SNOOZED": "أُجِّل",
+      "ASSIGNED": "سُلِّم"
     },
     "askTitle": "اسأل وكلاءك",
     "askHint": "اسأل بالعربية أو الإنجليزية عمّا وجده الوكلاء واقترحوه وفعلوه، وما يحتاجك الآن. يجيب Claude من سجلات الوكلاء.",
@@ -8900,7 +8903,18 @@
     "weekNowOverdue": "تجاوزت وقت التذكير: {count}",
     "weekNowOverdueAgent": "{agent}: {count}، أقدمها منذ {hours} ساعة",
     "weekNowSnoozed": "مؤجَّلة: {count}",
-    "weekNowClosed": "أُغلقت دون قرار في آخر 7 أيام: {count}"
+    "weekNowClosed": "أُغلقت دون قرار في آخر 7 أيام: {count}",
+    "inboxForMe": "لي",
+    "assignedYou": "لك",
+    "assignedTo": "لدى {name}",
+    "assignLabel": "تسليم إلى",
+    "assignNobody": "لا أحد",
+    "assignSubmit": "تسليم",
+    "assignedDone": "سُلِّم وأُبلغ المستلم.",
+    "unassignedDone": "عاد إلى كل من يستطيع البت فيه.",
+    "activityAssignedYou": "إليك",
+    "activityAssignedTo": "إلى {name}",
+    "activityAssignedNone": "إلى الجميع"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

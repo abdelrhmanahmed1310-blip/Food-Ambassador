@@ -6313,6 +6313,30 @@ the size of the backlog at a glance.
   nothing overdue; a woken snooze waits afresh from its end (ADR-221).
 - No migration.
 
+### ADR-224 AgaaS: handing a proposal to a teammate — Accepted (built)
+
+Decision (2026-12-04, with the product owner): with several people able to
+decide the same proposal, nobody owned it; reminders (ADR-217) went to all
+of them.
+
+- **What:** whoever could decide an open proposal can hand it to a teammate
+  who could also decide it ("Hand to" in the inbox), or back to no one. Same
+  over MCP: `assign_agent_proposal` (`userId` empty takes it back);
+  `list_agent_proposals` returns `assignedTo` ("you", a name or null) and
+  takes `mine: true`.
+- **For the teammate:** an in-app notice ("Agent proposal handed to you"),
+  a "For you" badge, and the inbox filter "For me" (ADR-222). The briefing
+  counts `forYou`.
+- **Reminders:** a handed-on proposal reminds only that teammate at its
+  agent's hours, while they can still decide it; if they can't any more, it
+  reminds every decider as before. Settings managers still get the second
+  reminder at twice the hours.
+- **Not a lock:** anyone who could decide it still may; the decision is the
+  same as before. Handing to someone who couldn't decide it is refused.
+- **Record:** `assigned_to_user_id`, `assigned_by_user_id`, `assigned_at`
+  (migration `20270306090000_agent_proposal_assignee`); audited as
+  `agent.proposal_assigned`; shown in the activity as "Handed on".
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

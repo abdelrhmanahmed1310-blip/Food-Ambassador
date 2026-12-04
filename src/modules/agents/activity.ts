@@ -153,7 +153,9 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
     const stops = await tx.auditEvent.findMany({
       where: {
         organizationId: org,
-        action: { in: ["agent.action_stopped", "agent.proposal_snoozed"] },
+        action: {
+          in: ["agent.action_stopped", "agent.proposal_snoozed", "agent.proposal_assigned"],
+        },
         entityType: "agent_proposal",
         occurredAt: window,
       },
@@ -242,21 +244,46 @@ export async function agentActivity(ctx: TenantContext, raw: ActivityFilter = {}
           link: `agents/inbox?status=${p.status}`,
         });
       }
+      const assigneeIds = [
+        ...new Set(
+          stops.flatMap((s) => {
+            const to = (s.changes as { to?: unknown } | null)?.to;
+            return s.action === "agent.proposal_assigned" && typeof to === "string" ? [to] : [];
+          }),
+        ),
+      ];
+      const names = new Map(
+        (assigneeIds.length
+          ? await tx.user.findMany({
+              where: { id: { in: assigneeIds } },
+              select: { id: true, name: true },
+            })
+          : []
+        ).map((u) => [u.id, u.name]),
+      );
       for (const s of stops) {
         const p = s.entityId ? byId.get(s.entityId) : undefined;
         if (!p) continue;
         const snoozed = s.action === "agent.proposal_snoozed";
-        const until = (s.changes as { until?: unknown } | null)?.until;
+        const assigned = s.action === "agent.proposal_assigned";
+        const changes = s.changes as { until?: unknown; to?: unknown } | null;
+        const until = changes?.until;
+        const to = typeof changes?.to === "string" ? changes.to : null;
+        const type = assigned ? "ASSIGNED" : snoozed ? "SNOOZED" : "STOPPED";
         events.push({
-          key: `${s.id}:${snoozed ? "SNOOZED" : "STOPPED"}`,
+          key: `${s.id}:${type}`,
           at: s.occurredAt,
-          type: snoozed ? "SNOOZED" : "STOPPED",
+          type,
           kind: p.agent.kind as AgentKindCode,
           title: p.title,
           actorUserId: s.actorUserId,
           params: {
             proposal: p.kind,
             ...(snoozed && typeof until === "string" ? { until } : {}),
+            // Handed to (ADR-224): "you", a name, or "" when taken back.
+            ...(assigned
+              ? { to: to ? (to === ctx.userId ? "you" : (names.get(to) ?? "")) : "" }
+              : {}),
           },
           link: `agents/inbox?status=${p.status}`,
         });

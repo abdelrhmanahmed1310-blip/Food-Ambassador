@@ -25,6 +25,7 @@ import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
 import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { snoozeProposal } from "@/modules/agents/snooze";
+import { assignProposal } from "@/modules/agents/assign";
 
 type S = ActionState;
 
@@ -228,7 +229,7 @@ export async function decideProposalAction(
 function inboxFilters(formData: FormData) {
   const given = new URLSearchParams(String(formData.get("back") ?? ""));
   const kept = new URLSearchParams();
-  for (const k of ["agent", "kind", "branch"]) {
+  for (const k of ["agent", "kind", "branch", "mine"]) {
     const v = given.get(k);
     if (v && /^[A-Za-z0-9_-]{1,64}$/.test(v)) kept.set(k, v);
   }
@@ -321,6 +322,20 @@ export async function snoozeProposalAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     const r = await snoozeProposal(ctx, proposalId, { days: formData.get("days") ?? "" });
     return { message: t(r.snoozedUntil ? "snoozedDone" : "wokenDone") };
+  });
+}
+
+/** Hand an open proposal to a teammate, or back to no one (ADR-224). */
+export async function assignProposalAction(
+  orgSlug: string,
+  proposalId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await assignProposal(ctx, proposalId, { userId: formData.get("userId") ?? "" });
+    return { message: t(r.assignedToUserId ? "assignedDone" : "unassignedDone") };
   });
 }
 

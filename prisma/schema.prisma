@@ -9410,38 +9410,42 @@ model AgentProposalComment {
 
 /// Something an agent proposes for a person to approve or reject.
 model AgentProposal {
-  id              String              @id @default(uuid(7)) @db.Uuid
-  organizationId  String              @map("organization_id") @db.Uuid
-  agentId         String              @map("agent_id") @db.Uuid
-  runId           String              @map("run_id") @db.Uuid
+  id               String              @id @default(uuid(7)) @db.Uuid
+  organizationId   String              @map("organization_id") @db.Uuid
+  agentId          String              @map("agent_id") @db.Uuid
+  runId            String              @map("run_id") @db.Uuid
   /// PURCHASE_ORDER (a draft order), REORDER (suggested lines), CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), HOLD_TILL (ADR-201), PAYOUT_CLAIM (ADR-205), RELABEL (ADR-206) or FOLLOW_UP (ADR-149).
-  kind            String
-  status          AgentProposalStatus @default(OPEN)
-  title           String
-  detail          Json                @default("{}")
-  warehouseId     String?             @map("warehouse_id") @db.Uuid
+  kind             String
+  status           AgentProposalStatus @default(OPEN)
+  title            String
+  detail           Json                @default("{}")
+  warehouseId      String?             @map("warehouse_id") @db.Uuid
   /// The branch it is for (food safety proposals, ADR-142).
-  branchId        String?             @map("branch_id") @db.Uuid
+  branchId         String?             @map("branch_id") @db.Uuid
   /// When the agent carries it out unless stopped (ADR-145).
-  scheduledFor    DateTime?           @map("scheduled_for") @db.Timestamptz(3)
+  scheduledFor     DateTime?           @map("scheduled_for") @db.Timestamptz(3)
   /// Carried out by the agent within its limits, not decided by a person.
-  actedByAgent    Boolean             @default(false) @map("acted_by_agent")
+  actedByAgent     Boolean             @default(false) @map("acted_by_agent")
   /// The record it prepared, if any (a draft purchase order).
-  entityType      String?             @map("entity_type")
-  entityId        String?             @map("entity_id") @db.Uuid
-  decidedByUserId String?             @map("decided_by_user_id") @db.Uuid
-  decidedAt       DateTime?           @map("decided_at") @db.Timestamptz(3)
-  decisionNote    String?             @map("decision_note")
+  entityType       String?             @map("entity_type")
+  entityId         String?             @map("entity_id") @db.Uuid
+  decidedByUserId  String?             @map("decided_by_user_id") @db.Uuid
+  decidedAt        DateTime?           @map("decided_at") @db.Timestamptz(3)
+  decisionNote     String?             @map("decision_note")
   /// Why a person rejected it (ADR-152): NOT_NEEDED, ALREADY_DONE, WRONG_AMOUNT, WRONG_DATA, BAD_TIMING or OTHER.
-  rejectionReason String?             @map("rejection_reason")
+  rejectionReason  String?             @map("rejection_reason")
   /// When someone let the agent propose this record again despite the rejection (ADR-155).
-  pauseLiftedAt   DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
+  pauseLiftedAt    DateTime?           @map("pause_lifted_at") @db.Timestamptz(3)
   /// When it was closed as expired, undecided (ADR-218).
-  expiredAt       DateTime?           @map("expired_at") @db.Timestamptz(3)
+  expiredAt        DateTime?           @map("expired_at") @db.Timestamptz(3)
   /// Snoozed by a person until then (ADR-221): out of the inbox, no reminders, not closed as stale.
-  snoozedUntil    DateTime?           @map("snoozed_until") @db.Timestamptz(3)
-  snoozedByUserId String?             @map("snoozed_by_user_id") @db.Uuid
-  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  snoozedUntil     DateTime?           @map("snoozed_until") @db.Timestamptz(3)
+  snoozedByUserId  String?             @map("snoozed_by_user_id") @db.Uuid
+  /// Handed to a teammate who could decide it (ADR-224).
+  assignedToUserId String?             @map("assigned_to_user_id") @db.Uuid
+  assignedByUserId String?             @map("assigned_by_user_id") @db.Uuid
+  assignedAt       DateTime?           @map("assigned_at") @db.Timestamptz(3)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   agent        Agent                  @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
