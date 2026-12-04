@@ -40,6 +40,7 @@ export const NOTIFICATION_KINDS = [
   "AGENT_HEALTH",
   "AGENT_NOTE_MENTION",
   "AGENT_PROPOSALS_WAITING",
+  "AGENT_PROPOSAL_ASSIGNED",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

@@ -93,6 +93,8 @@ Notes per agent:
       reason; each is checked and carried out on its own (ADR-219).
       Managers with many proposals filter the inbox by agent, kind or
       branch (ADR-222).
+      A proposal that one person should take on is handed to them ("Hand
+      to"); reminders then go to them (ADR-224).
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.
 - [ ] Branches that differ (a central kitchen, a small kiosk) get branch
       exceptions on the agent rather than looser settings for everyone

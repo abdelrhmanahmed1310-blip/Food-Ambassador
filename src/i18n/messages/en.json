@@ -4782,7 +4782,8 @@
       "STATEMENT_CREDIT": "Credit note {number} of {amount} {currency} on the {month} statement; still due {balance} {currency}",
       "AGENT_HEALTH": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} WIN_BACK {The win-back agent} DELIVERY_PAYOUTS {The delivery payouts agent} other {The allergen labels agent}}{scope, select, branch { at branch {branch}} other {}}: {issue, select, FAILING {its last two runs failed} NO_ACCESS {the person it runs as can no longer do its work — switch it on again as someone who can} other {it did not run when scheduled}}",
       "AGENT_NOTE_MENTION": "A teammate asked you to look at an agent proposal: {title}",
-      "AGENT_PROPOSALS_WAITING": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} WIN_BACK {The win-back agent} DELIVERY_PAYOUTS {The delivery payouts agent} other {The allergen labels agent}} has {count, plural, one {# proposal} other {# proposals}} waiting for a decision for over {hours} hours{stage, select, 2 { — still undecided} other {}}."
+      "AGENT_PROPOSALS_WAITING": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} WIN_BACK {The win-back agent} DELIVERY_PAYOUTS {The delivery payouts agent} other {The allergen labels agent}} has {count, plural, one {# proposal} other {# proposals}} waiting for a decision for over {hours} hours{stage, select, 2 { — still undecided} other {}}.",
+      "AGENT_PROPOSAL_ASSIGNED": "{agent, select, REPLENISHMENT {A replenishment agent proposal} DAILY_CLOSE {A daily close agent proposal} INVOICE_MATCHING {An invoice matching agent proposal} FOOD_SAFETY {A food safety agent proposal} MENU_MARGIN {A menu & margin agent proposal} WASTE_EXPIRY {A waste & expiry agent proposal} LABOUR_SALES {A labour vs sales agent proposal} SUPPLIER_PRICES {A supplier prices agent proposal} WIN_BACK {A win-back agent proposal} DELIVERY_PAYOUTS {A delivery payouts agent proposal} other {An allergen labels agent proposal}} was handed to you to decide: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4809,7 +4810,8 @@
       "STATEMENT_CREDIT": "Credit notes on statements",
       "AGENT_HEALTH": "Agents failing or not running",
       "AGENT_NOTE_MENTION": "Asked to look at an agent proposal",
-      "AGENT_PROPOSALS_WAITING": "Agent proposals left waiting"
+      "AGENT_PROPOSALS_WAITING": "Agent proposals left waiting",
+      "AGENT_PROPOSAL_ASSIGNED": "Agent proposal handed to you"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -8802,7 +8804,8 @@
       "ACTIONS_PAUSED": "All actions paused",
       "ACTIONS_RESUMED": "Actions resumed",
       "COMMENTED": "Note left",
-      "SNOOZED": "Snoozed"
+      "SNOOZED": "Snoozed",
+      "ASSIGNED": "Handed on"
     },
     "askTitle": "Ask your agents",
     "askHint": "Ask in English or Arabic what the agents found, proposed and did, and what needs you now. Claude answers from the agents' records.",
@@ -8900,7 +8903,18 @@
     "weekNowOverdue": "Past their reminder time: {count}",
     "weekNowOverdueAgent": "{agent}: {count}, the oldest {hours} h",
     "weekNowSnoozed": "Snoozed: {count}",
-    "weekNowClosed": "Closed undecided in the last 7 days: {count}"
+    "weekNowClosed": "Closed undecided in the last 7 days: {count}",
+    "inboxForMe": "For me",
+    "assignedYou": "For you",
+    "assignedTo": "With {name}",
+    "assignLabel": "Hand to",
+    "assignNobody": "No one",
+    "assignSubmit": "Hand on",
+    "assignedDone": "Handed on. They've been told.",
+    "unassignedDone": "Back with everyone who can decide it.",
+    "activityAssignedYou": "to you",
+    "activityAssignedTo": "to {name}",
+    "activityAssignedNone": "back to everyone"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

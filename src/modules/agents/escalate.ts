@@ -47,6 +47,7 @@ export async function escalateWaitingProposals(now = new Date()) {
           warehouseId: true,
           createdAt: true,
           snoozedUntil: true,
+          assignedToUserId: true,
           agent: { select: { kind: true } },
         },
       });
@@ -72,8 +73,21 @@ export async function escalateWaitingProposals(now = new Date()) {
           // Stage 1 counts everything past its hours; stage 2 only what waited twice as long.
           const these = waiting.filter((p) => p.agent.kind === kind && p.stage >= stage);
           if (these.length === 0) continue;
+          // A proposal handed to a teammate who can still decide it reminds only
+          // them (ADR-224); the others remind everyone who could decide them.
+          const canDecide = (m: (typeof members)[number], p: (typeof these)[number]) =>
+            mayDecide(m.grants, p, whBranch);
           const deciders = members
-            .filter((m) => these.some((p) => mayDecide(m.grants, p, whBranch)))
+            .filter((m) =>
+              these.some((p) => {
+                const assignee = p.assignedToUserId
+                  ? members.find((x) => x.userId === p.assignedToUserId)
+                  : undefined;
+                return assignee && canDecide(assignee, p)
+                  ? m.userId === assignee.userId
+                  : canDecide(m, p);
+              }),
+            )
             .map((m) => m.userId);
           written += await notifyInTx(tx, o.id, stage === 1 ? deciders : managers, {
             kind: "AGENT_PROPOSALS_WAITING",

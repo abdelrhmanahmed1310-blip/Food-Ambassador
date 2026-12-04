@@ -85,7 +85,7 @@ describe("inbox filters (ADR-222)", () => {
     ]);
     expect(await titles(ctx, { branch: jed, kind: "RAISE_NC" })).toEqual(["NC Jeddah"]);
     const r = await listProposals(ctx, { status: "OPEN", agent: "FOOD_SAFETY", branch: ruh });
-    expect(r.filter).toEqual({ agent: "FOOD_SAFETY", kind: null, branch: ruh });
+    expect(r.filter).toEqual({ agent: "FOOD_SAFETY", kind: null, branch: ruh, mine: false });
   });
 
   it("ignores a filter that isn't valid or a branch the person doesn't work in", async () => {
@@ -95,7 +95,7 @@ describe("inbox filters (ADR-222)", () => {
       kind: "DROP TABLE",
       branch: jed,
     });
-    expect(r.filter).toEqual({ agent: null, kind: null, branch: null });
+    expect(r.filter).toEqual({ agent: null, kind: null, branch: null, mine: false });
     // Still only what the Riyadh manager could decide.
     expect(r.items.map((p) => p.title)).toEqual(["NC Riyadh"]);
   });

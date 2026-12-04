@@ -22,6 +22,7 @@ const TONE: Record<ActivityEvent["type"], "success" | "danger" | "warning" | "ne
     ACTED: "success",
     STOPPED: "warning",
     SNOOZED: "muted",
+    ASSIGNED: "neutral",
     COMMENTED: "neutral",
     SETTINGS_CHANGED: "neutral",
     TRUST_RAISED: "warning",
@@ -89,6 +90,12 @@ export default async function AgentActivityPage({
             timeZone: ctx.timeZone,
           }),
         });
+      case "ASSIGNED":
+        return p.to === "you"
+          ? t("activityAssignedYou")
+          : p.to
+            ? t("activityAssignedTo", { name: String(p.to) })
+            : t("activityAssignedNone");
       case "SNOOZED":
         return p.until
           ? t("activitySnoozedUntil", {

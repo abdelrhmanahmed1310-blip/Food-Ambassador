@@ -1342,7 +1342,14 @@ function proposalFilterWhere(f: Awaited<ReturnType<typeof proposalFilterInTx>>) 
 /** Proposals the person may decide: those for warehouses they order for. */
 export async function listProposals(
   ctx: TenantContext,
-  raw: { status?: string; snoozed?: boolean; agent?: string; kind?: string; branch?: string } = {},
+  raw: {
+    status?: string;
+    snoozed?: boolean;
+    agent?: string;
+    kind?: string;
+    branch?: string;
+    mine?: boolean;
+  } = {},
   now = new Date(),
 ) {
   if (!canSeeAgents(ctx)) throw forbidden();
@@ -1361,14 +1368,17 @@ export async function listProposals(
     // Filters (ADR-222): an agent, a kind of proposal, a branch the person works in.
     const filter = await proposalFilterInTx(tx, ctx, raw);
     const narrow = proposalFilterWhere(filter);
+    // Handed to this person (ADR-224).
+    if (raw.mine === true) narrow.push({ assignedToUserId: ctx.userId });
     const extra = [...narrow, ...(status === "OPEN" ? [snoozed ? snoozedWhere : awakeWhere] : [])];
-    return {
+    const result = {
       status,
       snoozed,
       filter: {
         agent: filter.agent,
         kind: filter.kind,
         branch: filter.branch?.id ?? null,
+        mine: raw.mine === true,
       },
       snoozedCount:
         status === "OPEN" && or.length
@@ -1405,6 +1415,17 @@ export async function listProposals(
           })
         : [],
     };
+    // Who each one was handed to (ADR-224), by name.
+    const assigneeIds = [
+      ...new Set(result.items.flatMap((p) => (p.assignedToUserId ? [p.assignedToUserId] : []))),
+    ];
+    const users = assigneeIds.length
+      ? await tx.user.findMany({
+          where: { id: { in: assigneeIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    return { ...result, assignees: Object.fromEntries(users.map((u) => [u.id, u.name])) };
   });
 }
 

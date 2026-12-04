@@ -26,6 +26,7 @@ import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
+import { assignProposal } from "@/modules/agents/assign";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -310,6 +311,7 @@ const agentTools: McpTool[] = [
         type: "string",
         description: "Only those for this branch or its warehouses (a branch the person works in).",
       },
+      mine: { type: "boolean", description: "Only those handed to this person (false)." },
     }),
     scope: "mcp:read",
     readOnly: true,
@@ -324,6 +326,7 @@ const agentTools: McpTool[] = [
           agent: kind.optional(),
           kind: z.enum(PROPOSAL_KINDS).optional(),
           branchId: uuid.optional(),
+          mine: z.boolean().optional(),
         }),
         input,
       );
@@ -335,6 +338,7 @@ const agentTools: McpTool[] = [
           agent: i.agent,
           kind: i.kind,
           branch: i.branchId,
+          mine: i.mine,
         });
         const { pausedAt, noteTemplates } = await agentControls(ctx);
         // Who a note may ask to look (ADR-196, ADR-197), for proposals still to decide.
@@ -363,6 +367,12 @@ const agentTools: McpTool[] = [
             createdAt: p.createdAt,
             scheduledFor: p.scheduledFor,
             snoozedUntil: p.snoozedUntil,
+            // Handed to (ADR-224): "you", a teammate's name, or null.
+            assignedTo: p.assignedToUserId
+              ? p.assignedToUserId === ctx.userId
+                ? "you"
+                : (r.assignees[p.assignedToUserId] ?? "a teammate")
+              : null,
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
@@ -425,6 +435,33 @@ const agentTools: McpTool[] = [
         });
         return { decision: i.decision, ...r };
       });
+    },
+  },
+  {
+    name: "assign_agent_proposal",
+    title: "Hand an agent proposal to a teammate",
+    description:
+      "As this person, hand one open agent proposal to a teammate who could also decide it, or back to no one with userId empty (ADR-224), exactly as Hand on in the Agents inbox. The teammate is told in the app and finds it with mine: true in list_agent_proposals; reminders go to them instead of every decider. Anyone who could decide it still may. The teammates who could decide each proposal are its mentionable list in list_agent_proposals. Confirm with the person first; audited.",
+    inputSchema: strict(
+      {
+        proposalId: { type: "string", description: "The proposal's ID." },
+        userId: {
+          type: "string",
+          description: "The teammate's user ID; empty to hand it back to no one.",
+        },
+      },
+      ["proposalId", "userId"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z.object({ proposalId: uuid, userId: z.union([z.literal(""), uuid]) }).strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => assignProposal(ctx, i.proposalId, { userId: i.userId }));
     },
   },
   {

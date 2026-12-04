@@ -94,6 +94,8 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
       // Past the agent's reminder hours, per agent, longest-waiting first (ADR-223).
       overdue: overdue.reduce((n, a) => n + a.count, 0),
       overdueByAgent: overdue,
+      // Handed to this person to decide (ADR-224).
+      forYou: waiting.filter((p) => p.assignedToUserId === ctx.userId).length,
       // Snoozed by a person, not counted in waiting (ADR-221).
       snoozed: open.snoozedCount,
       // Closed undecided over the days asked for (ADR-218).

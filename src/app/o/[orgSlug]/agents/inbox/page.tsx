@@ -20,6 +20,7 @@ import {
   decideProposalAction,
   decideProposalsAction,
   stopActionsAction,
+  assignProposalAction,
   snoozeProposalAction,
   dropLineAction,
   liftLinePauseAction,
@@ -119,13 +120,14 @@ export default async function AgentInboxPage({
       agent: str(sp.agent),
       kind: str(sp.kind),
       branch: str(sp.branch),
+      mine: sp.mine === "1",
     }),
     pausedLines(ctx),
     activityBranches(ctx),
   ]);
   // The filters in force (ADR-222), carried by the status tabs and after bulk actions.
   const fq = new URLSearchParams(
-    Object.entries(data.filter).flatMap(([k, v]) => (v ? [[k, v]] : [])),
+    Object.entries(data.filter).flatMap(([k, v]) => (v ? [[k, v === true ? "1" : String(v)]] : [])),
   ).toString();
   const withFilters = (q: string) => `${base}/agents/inbox?${q}${fq ? `&${fq}` : ""}`;
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
@@ -243,6 +245,10 @@ export default async function AgentInboxPage({
             </select>
           </label>
         ) : null}
+        <label className="flex items-center gap-2 py-2 text-sm">
+          <input type="checkbox" name="mine" value="1" defaultChecked={data.filter.mine} />
+          {t("inboxForMe")}
+        </label>
         <button
           type="submit"
           className="border-border hover:bg-surface-muted rounded-md border px-3 py-2 text-sm"
@@ -390,7 +396,14 @@ export default async function AgentInboxPage({
                       }
                     >
                       {t(`proposalStatus.${p.status}`)}
-                    </Badge>
+                    </Badge>{" "}
+                    {p.assignedToUserId ? (
+                      <Badge tone={p.assignedToUserId === ctx.userId ? "warning" : "neutral"}>
+                        {p.assignedToUserId === ctx.userId
+                          ? t("assignedYou")
+                          : t("assignedTo", { name: data.assignees[p.assignedToUserId] ?? "" })}
+                      </Badge>
+                    ) : null}
                   </p>
                   {p.kind === "PURCHASE_ORDER" && p.entityId ? (
                     <p>
@@ -675,6 +688,26 @@ export default async function AgentInboxPage({
                               }))}
                             />
                           ) : null}
+                        </ActionForm>
+                      ) : null}
+                      {p.status === "OPEN" &&
+                      (mentionable.get(p.id)?.length || p.assignedToUserId) ? (
+                        <ActionForm
+                          action={assignProposalAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("assignSubmit")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <SelectField
+                            name="userId"
+                            label={t("assignLabel")}
+                            placeholder={t("assignNobody")}
+                            options={(mentionable.get(p.id) ?? []).map((m) => ({
+                              value: m.userId,
+                              label: m.name,
+                            }))}
+                          />
                         </ActionForm>
                       ) : null}
                     </div>
