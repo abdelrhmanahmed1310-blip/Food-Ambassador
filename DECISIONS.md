@@ -6337,6 +6337,29 @@ of them.
   (migration `20270306090000_agent_proposal_assignee`); audited as
   `agent.proposal_assigned`; shown in the activity as "Handed on".
 
+### ADR-225 AgaaS: agent notices only in working hours — Accepted (built)
+
+Decision (2026-12-04, with the product owner): reminders (ADR-217), health
+alerts (ADR-183, ADR-211) and hand-on notices (ADR-224) went out whenever the
+hourly job ran, including overnight.
+
+- **Setting:** on the Agents page, settings managers choose the hours agent
+  notices go out, from one local hour until another in the organization's
+  time zone (22 until 6 wraps past midnight). "Any time" for both, the
+  default, keeps today's behaviour. Migration
+  `20270307090000_agent_notify_hours` (two small columns on organizations, a
+  check that both or neither are set and that they differ); audited as
+  `agent.notify_hours_set`.
+- **Reminders and health alerts:** the hourly jobs skip the organization
+  outside the hours; the first run within them sends what is due (still once
+  a day per agent, issue and stage).
+- **Hand-on notices:** handed on outside the hours, the notice waits as a job
+  (`agents.notifyAssigned`) until they start, and is sent only if the
+  proposal is still open and still with that person.
+- **Not held:** the proposals, decisions and agent runs themselves; the
+  weekly summary (ADR-153) and the inbox. Agents still act within their
+  limits at their own hours (ADR-145).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

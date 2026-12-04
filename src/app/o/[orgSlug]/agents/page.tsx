@@ -14,11 +14,15 @@ import {
   saveAgentAction,
   setActionsPausedAction,
   setWeekStartAction,
+  setNotifyHoursAction,
   setNoteTemplatesAction,
 } from "./actions";
 import { WEEK_STARTS } from "@/modules/agents/digest-rules";
 
 /** Agents and what they may do (ADR-140, AgaaS Phase 0). */
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const pad = (h: number) => String(h).padStart(2, "0");
+
 export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/agents">) {
   const { orgSlug } = await params;
   const ctx = await requireTenant(orgSlug);
@@ -79,6 +83,33 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
               defaultValue={String(controls.weekStart)}
             />
             <p className="text-muted text-xs">{t("weekStartHint")}</p>
+          </ActionForm>
+          <ActionForm
+            action={setNotifyHoursAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 flex flex-wrap items-end gap-2"
+          >
+            <SelectField
+              name="notifyFrom"
+              label={t("notifyFrom")}
+              placeholder={t("notifyAnyTime")}
+              options={HOURS.map((h) => ({ value: String(h), label: `${pad(h)}:00` }))}
+              defaultValue={
+                controls.notifyHours.from === null ? "" : String(controls.notifyHours.from)
+              }
+            />
+            <SelectField
+              name="notifyUntil"
+              label={t("notifyUntil")}
+              placeholder={t("notifyAnyTime")}
+              options={HOURS.map((h) => ({ value: String(h), label: `${pad(h)}:00` }))}
+              defaultValue={
+                controls.notifyHours.until === null ? "" : String(controls.notifyHours.until)
+              }
+            />
+            <p className="text-muted w-full text-xs">{t("notifyHoursHint")}</p>
           </ActionForm>
           <ActionForm
             action={setNoteTemplatesAction.bind(null, orgSlug)}

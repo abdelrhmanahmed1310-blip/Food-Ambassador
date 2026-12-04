@@ -8914,7 +8914,11 @@
     "unassignedDone": "Back with everyone who can decide it.",
     "activityAssignedYou": "to you",
     "activityAssignedTo": "to {name}",
-    "activityAssignedNone": "back to everyone"
+    "activityAssignedNone": "back to everyone",
+    "notifyFrom": "Agent notices from",
+    "notifyUntil": "until",
+    "notifyAnyTime": "Any time",
+    "notifyHoursHint": "Reminders, health alerts and hand-on notices wait for these hours (your organization's time) and go out when they start. Leave both on Any time to send them whenever they arise."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

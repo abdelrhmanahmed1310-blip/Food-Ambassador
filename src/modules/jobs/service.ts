@@ -14,6 +14,7 @@ import { recordAgentDays } from "@/modules/usage/service";
 import { alertAgentHealth } from "@/modules/agents/health";
 import { escalateWaitingProposals } from "@/modules/agents/escalate";
 import { expireStaleProposals } from "@/modules/agents/expire";
+import { notifyAssignedLater } from "@/modules/agents/assign";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -191,6 +192,8 @@ const HANDLERS = {
     ...(await expireStaleProposals()),
     ...(await escalateWaitingProposals()),
   }),
+  // A hand-on notice held back to the organization's notice hours (ADR-225).
+  "agents.notifyAssigned": async (payload) => notifyAssignedLater(payload),
   // One agent-day for each agent switched on, once a day (ADR-179).
   "usage.agentDays": async (payload) => recordAgentDays(String(payload.organizationId)),
   // Reminders of statements unpaid after their due date (ADR-167), once a week.
