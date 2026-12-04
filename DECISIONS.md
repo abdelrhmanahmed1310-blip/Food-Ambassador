@@ -6378,6 +6378,26 @@ A manager sharing out a morning's proposals had to hand each one on alone.
 - **Afterwards:** the inbox shows how many were handed on and how many could
   not be; filters are kept (ADR-222). No migration.
 
+### ADR-227 AgaaS: saved inbox views — Accepted (built)
+
+Decision (2026-12-04, with the product owner): people who use the inbox
+filters (ADR-222) daily set the same ones each time.
+
+- **What:** with filters in force, a person can save them under a name
+  ("Save these filters as"); saved views show above the status tabs and open
+  the inbox with those filters in one click. Saving under an existing name
+  replaces it; views can be removed. At most 20 per person, at least one
+  filter each, names up to 40 characters.
+- **Per person:** views belong to the person who saved them and are not
+  shared. They keep only filters; what a view shows is worked out when it is
+  opened, within the person's access then (a branch they no longer work in
+  is ignored, ADR-222).
+- **MCP:** `list_inbox_views` returns the names and filters, to pass to
+  `list_agent_proposals`.
+- **Record:** table `agent_inbox_views` (migration
+  `20270308090000_agent_inbox_views`), tenant-isolated with row-level
+  security like the other agent tables; removed with the user.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

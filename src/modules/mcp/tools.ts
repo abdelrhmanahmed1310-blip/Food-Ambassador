@@ -27,6 +27,7 @@ import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
+import { listInboxViews } from "@/modules/agents/inbox-views";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -435,6 +436,21 @@ const agentTools: McpTool[] = [
         });
         return { decision: i.decision, ...r };
       });
+    },
+  },
+  {
+    name: "list_inbox_views",
+    title: "Saved inbox views",
+    description:
+      "This person's saved Agents inbox views (ADR-227): a name and the filters it keeps (agent, kind, branchId as branch, mine). Pass the filters to list_agent_proposals to see what the view shows now, within the person's current access.",
+    inputSchema: strict({}),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx) {
+      return attempt(async () => ({
+        views: (await listInboxViews(ctx)).map((v) => ({ name: v.name, filters: v.filters })),
+      }));
     },
   },
   {

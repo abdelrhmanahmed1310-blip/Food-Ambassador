@@ -61,6 +61,16 @@ test("agent proposals: several of one kind decided together, and one snoozed (AD
   await filter.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByTestId("proposal")).toHaveCount(3);
 
+  // Save the filter as a view, then open it from a clean inbox (ADR-227).
+  const views = page.getByTestId("inbox-views");
+  await views.getByLabel("Save these filters as").fill("Follow-ups");
+  await views.getByRole("button", { name: "Save view" }).click();
+  await expect(page.getByText("View saved.")).toBeVisible();
+  await page.goto(`/o/${slug}/agents/inbox`);
+  await page.getByTestId("inbox-view").getByRole("link", { name: "Follow-ups" }).click();
+  await expect(page).toHaveURL(/kind=FOLLOW_UP/);
+  await expect(page.getByTestId("proposal")).toHaveCount(3);
+
   // Tick two and reject them together; the filter is kept.
   const bulk = page.locator("form").filter({ has: page.getByTestId("bulk-kind") });
   await expect(bulk).toHaveCount(1);

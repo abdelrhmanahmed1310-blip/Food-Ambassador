@@ -92,7 +92,7 @@ Notes per agent:
       Several of one kind can be ticked and decided together, still with a
       reason; each is checked and carried out on its own (ADR-219).
       Managers with many proposals filter the inbox by agent, kind or
-      branch (ADR-222).
+      branch (ADR-222), and save the filters they use daily as views (ADR-227).
       A proposal that one person should take on is handed to them ("Hand
       to"); reminders then go to them (ADR-224).
 - [ ] Week 3 onwards: the others, one at a time, each after a preview.

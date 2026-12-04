@@ -27,6 +27,7 @@ import { tenantMutation } from "@/server/actions/tenant";
 import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
 import { snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
+import { deleteInboxView, saveInboxView } from "@/modules/agents/inbox-views";
 
 type S = ActionState;
 
@@ -352,6 +353,36 @@ export async function assignProposalAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     const r = await assignProposal(ctx, proposalId, { userId: formData.get("userId") ?? "" });
     return { message: t(r.assignedToUserId ? "assignedDone" : "unassignedDone") };
+  });
+}
+
+/** Save the inbox filters in force under a name (ADR-227). */
+export async function saveInboxViewAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("agents");
+  const v = (k: string) => String(formData.get(k) ?? "");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await saveInboxView(ctx, {
+      name: v("name"),
+      agent: v("agent"),
+      kind: v("kind"),
+      branch: v("branch"),
+      mine: v("mine"),
+    });
+    return { message: t("viewSaved") };
+  });
+}
+
+/** Remove a saved inbox view (ADR-227). */
+export async function deleteInboxViewAction(
+  orgSlug: string,
+  viewId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await deleteInboxView(ctx, viewId);
+    return { message: t("viewDeleted") };
   });
 }
 

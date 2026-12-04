@@ -8922,7 +8922,13 @@
     "bulkHandOn": "Hand on to a teammate",
     "bulkAssigneePick": "Choose a teammate",
     "bulkHanded": "{count, plural, one {# proposal handed on.} other {# proposals handed on.}}",
-    "bulkHandFailed": "{count, plural, one {# could not be handed on: the teammate can't decide it, or it is no longer open.} other {# could not be handed on: the teammate can't decide them, or they are no longer open.}}"
+    "bulkHandFailed": "{count, plural, one {# could not be handed on: the teammate can't decide it, or it is no longer open.} other {# could not be handed on: the teammate can't decide them, or they are no longer open.}}",
+    "viewsLabel": "Saved views:",
+    "viewName": "Save these filters as",
+    "viewSave": "Save view",
+    "viewDelete": "Remove {name}",
+    "viewSaved": "View saved.",
+    "viewDeleted": "View removed."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
