@@ -8928,7 +8928,14 @@
     "viewSave": "حفظ العرض",
     "viewDelete": "إزالة {name}",
     "viewSaved": "حُفظ العرض.",
-    "viewDeleted": "أُزيل العرض."
+    "viewDeleted": "أُزيل العرض.",
+    "workloadTitle": "من لديه ماذا",
+    "workloadUnassigned": "اقتراحات مفتوحة لم تُسلَّم لأحد: {count}",
+    "workloadPerson": "الشخص",
+    "workloadHanded": "سُلِّم إليه",
+    "workloadOverdue": "تجاوز وقت التذكير",
+    "workloadOldest": "الأقدم",
+    "workloadYou": "أنت"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

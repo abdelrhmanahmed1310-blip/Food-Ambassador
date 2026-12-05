@@ -220,6 +220,39 @@ export default async function AgentsOverviewPage({
             </tbody>
           </Table>
         </Card>
+        {o.workload && (o.workload.people.length || o.workload.unassigned) ? (
+          <Card title={t("workloadTitle")}>
+            <p className="text-muted mb-3 text-sm">
+              {t("workloadUnassigned", { count: o.workload.unassigned })}
+            </p>
+            {o.workload.people.length ? (
+              <Table label={t("workloadTitle")}>
+                <thead>
+                  <tr>
+                    <Th>{t("workloadPerson")}</Th>
+                    <Th>{t("workloadHanded")}</Th>
+                    <Th>{t("workloadOverdue")}</Th>
+                    <Th>{t("workloadOldest")}</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.workload.people.map((p) => (
+                    <tr key={p.userId} data-testid="workload-row">
+                      <Td>{p.userId === ctx.userId ? t("workloadYou") : p.name}</Td>
+                      <Td className="tabular-nums">{n(p.count)}</Td>
+                      <Td className="tabular-nums">
+                        {p.overdue ? <Badge tone="warning">{n(p.overdue)}</Badge> : "0"}
+                      </Td>
+                      <Td className="tabular-nums">
+                        {t("weekNowWaitedHours", { hours: p.oldestHours })}
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            ) : null}
+          </Card>
+        ) : null}
       </div>
     </>
   );

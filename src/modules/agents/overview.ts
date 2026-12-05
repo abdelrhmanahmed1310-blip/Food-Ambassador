@@ -2,6 +2,7 @@ import "server-only";
 import { hasPermission } from "@/modules/access/authorize";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { usageSummary } from "@/modules/usage/service";
+import { teamWorkload } from "./workload";
 import { withTenantTx } from "@/server/db/transactions";
 import { forbidden } from "@/server/errors";
 import { agentHealthDetail } from "./health";
@@ -60,7 +61,10 @@ export async function agentsOverview(ctx: TenantContext) {
     usage?.lines
       .filter((l) => l.metric === "agent.days_on" && l.dimension === kind)
       .reduce((a, l) => a + l.quantity, 0) ?? null;
+  // Who has what, for settings managers (ADR-228).
+  const workload = await teamWorkload(ctx);
   return {
+    workload,
     // The branches this person works in (ADR-212); null: the whole organization.
     reachBranchIds: reach,
     actionsPausedAt: controls.pausedAt,
