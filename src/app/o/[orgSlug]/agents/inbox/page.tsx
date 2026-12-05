@@ -6,6 +6,7 @@ import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives"
 import { activityBranches } from "@/modules/agents/activity";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { SNOOZE_DAYS } from "@/modules/agents/snooze";
+import { inboxViewQuery, listInboxViews } from "@/modules/agents/inbox-views";
 import {
   agentControls,
   canSeeAgents,
@@ -22,6 +23,8 @@ import {
   stopActionsAction,
   assignProposalAction,
   snoozeProposalAction,
+  saveInboxViewAction,
+  deleteInboxViewAction,
   dropLineAction,
   liftLinePauseAction,
   liftPauseAction,
@@ -110,7 +113,7 @@ export default async function AgentInboxPage({
   if (!canSeeAgents(ctx)) notFound();
   const base = `/o/${orgSlug}`;
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
-  const [t, format, locale, data, paused, branches] = await Promise.all([
+  const [t, format, locale, data, paused, branches, views] = await Promise.all([
     getTranslations("agents"),
     getFormatter(),
     getLocale(),
@@ -124,6 +127,7 @@ export default async function AgentInboxPage({
     }),
     pausedLines(ctx),
     activityBranches(ctx),
+    listInboxViews(ctx),
   ]);
   // The filters in force (ADR-222), carried by the status tabs and after bulk actions.
   const fq = new URLSearchParams(
@@ -283,6 +287,45 @@ export default async function AgentInboxPage({
           </Link>
         ) : null}
       </form>
+      {views.length || fq ? (
+        <div className="mb-4 flex flex-wrap items-end gap-3 text-sm" data-testid="inbox-views">
+          {views.length ? <span className="text-muted">{t("viewsLabel")}</span> : null}
+          {views.map((v) => (
+            <span key={v.id} className="flex items-center gap-1" data-testid="inbox-view">
+              <Link
+                href={`${base}/agents/inbox?${inboxViewQuery(v.filters)}`}
+                className="border-border hover:bg-surface-muted rounded-full border px-3 py-1"
+              >
+                {v.name}
+              </Link>
+              <ActionForm
+                action={deleteInboxViewAction.bind(null, orgSlug, v.id)}
+                submitLabel={t("viewDelete", { name: v.name })}
+                pendingLabel={t("saving")}
+                submitVariant="secondary"
+                className="inline"
+              >
+                <span />
+              </ActionForm>
+            </span>
+          ))}
+          {fq ? (
+            <ActionForm
+              action={saveInboxViewAction.bind(null, orgSlug)}
+              submitLabel={t("viewSave")}
+              pendingLabel={t("saving")}
+              submitVariant="secondary"
+              className="flex flex-wrap items-end gap-2"
+            >
+              <input type="hidden" name="agent" value={data.filter.agent ?? ""} />
+              <input type="hidden" name="kind" value={data.filter.kind ?? ""} />
+              <input type="hidden" name="branch" value={data.filter.branch ?? ""} />
+              <input type="hidden" name="mine" value={data.filter.mine ? "1" : ""} />
+              <TextField name="name" label={t("viewName")} />
+            </ActionForm>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {STATUSES.map((s) => (
           <Link

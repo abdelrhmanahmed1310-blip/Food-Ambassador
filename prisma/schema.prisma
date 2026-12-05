@@ -56,6 +56,8 @@ model User {
   posShiftsHeld         PosShift[]             @relation("PosShiftHeldBy")
   interviewsToGive      Interview[]
 
+  agentInboxViews AgentInboxView[]
+
   @@map("users")
 }
 
@@ -349,6 +351,7 @@ model Organization {
   billingCreditNotes           BillingCreditNote[]
   agentInvestigations          AgentInvestigation[]
   agentRunBranchExplanations   AgentRunBranchExplanation[]
+  agentInboxViews              AgentInboxView[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -9760,4 +9763,21 @@ model AgentRunBranchExplanation {
 
   @@index([organizationId, runId, branchKey, createdAt])
   @@map("agent_run_branch_explanations")
+}
+
+/// A person's saved set of Agents inbox filters (ADR-227): agent, kind, branch, for me.
+model AgentInboxView {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  name           String
+  /// { agent?, kind?, branch?, mine? }, as the inbox takes them.
+  filters        Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId, name])
+  @@map("agent_inbox_views")
 }
