@@ -173,6 +173,7 @@ export async function saveAgentAction(
     // Proposals left waiting (ADR-217).
     escalateAfterHours: v("escalateAfterHours") || "24",
     expireAfterDays: v("expireAfterDays") || "0",
+    escalateBackupUserId: v("escalateBackupUserId"),
   };
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await updateAgent(ctx, kind, {

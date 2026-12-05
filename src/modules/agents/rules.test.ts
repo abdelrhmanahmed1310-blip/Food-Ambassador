@@ -87,6 +87,7 @@ describe("daily close checks (ADR-140)", () => {
       investigateCritical: false,
       escalateAfterHours: 24,
       expireAfterDays: 0,
+      escalateBackupUserId: "",
       warehouseIds: [],
       basis: "MIN_MAX",
       // Acting within limits is off until amounts are set (ADR-145).

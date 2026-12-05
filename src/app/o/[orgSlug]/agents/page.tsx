@@ -201,6 +201,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                     value: b.id,
                     label: `${b.code} — ${b.name}`,
                   })),
+                  members: o.members.map((m) => ({ value: m.id, label: m.name })),
                   stockWarehouses: o.stockWarehouses.map((w) => ({
                     value: w.id,
                     label: `${w.code} — ${w.name}`,
@@ -253,6 +254,9 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   escalateAfterHoursHint: t("escalateAfterHoursHint"),
                   expireAfterDays: t("expireAfterDays"),
                   expireAfterDaysHint: t("expireAfterDaysHint"),
+                  escalateBackup: t("escalateBackup"),
+                  escalateBackupNone: t("escalateBackupNone"),
+                  escalateBackupHint: t("escalateBackupHint"),
                   proposeRecipeChanges: t("proposeRecipeChanges"),
                   proposeRecipeChangesHint: t("proposeRecipeChangesHint"),
                   supplierLimitsTitle: t("supplierLimitsTitle"),

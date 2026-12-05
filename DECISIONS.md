@@ -6416,6 +6416,23 @@ load was even or someone was falling behind.
 - **Who:** settings managers only; anyone else sees nothing new. Counted
   across the organization, as settings managers see it. No migration.
 
+### ADR-229 AgaaS: a named backup for the second reminder — Accepted (built)
+
+Decision (2026-12-05, with the product owner): amends ADR-217. The second
+reminder, at twice an agent's hours, went only to settings managers, who in
+some teams are not the right second line.
+
+- **Setting:** each agent may name a "Backup for reminders"
+  (`escalateBackupUserId`), chosen from the organization's active members;
+  empty (the default) keeps settings managers only. Saving a backup who is
+  not an active member is refused. Set on the agent's settings, and over MCP
+  (`update_agent_settings`).
+- **Who is told:** at twice the hours, settings managers and the backup, as
+  long as the backup could decide at least one of those proposals; otherwise
+  only settings managers, so nobody is told about proposals they couldn't
+  act on. Once a day per agent, within the notice hours (ADR-225), as before.
+- No migration: the setting lives in the agent's settings.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
