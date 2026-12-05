@@ -8938,7 +8938,8 @@
     "workloadYou": "You",
     "escalateBackup": "Backup for reminders",
     "escalateBackupNone": "Settings managers only",
-    "escalateBackupHint": "Also gets the second reminder, at twice the hours, while they could decide those proposals."
+    "escalateBackupHint": "Also gets the second reminder, at twice the hours, while they could decide those proposals.",
+    "perfWithinHours": "Decided in time"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

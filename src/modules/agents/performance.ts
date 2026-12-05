@@ -12,7 +12,7 @@ import {
   type AgentSummary,
   type MonthFigures,
 } from "./performance-rules";
-import { AGENT_KINDS, type AgentKindCode } from "./rules";
+import { AGENT_KINDS, readSettings, type AgentKindCode } from "./rules";
 import { canSeeAgents, canSeeKind } from "./service";
 
 /**
@@ -46,6 +46,18 @@ export async function agentPerformance(
   const org = ctx.organizationId;
   const tz = ctx.timeZone;
   const rows = await withTenantTx(org, async (tx) => {
+    // Each agent's reminder hours as set now (ADR-217), to time decisions against (ADR-230).
+    const hours = JSON.stringify(
+      (
+        await tx.agent.findMany({
+          where: { organizationId: org },
+          select: { kind: true, settings: true },
+        })
+      ).map((a) => ({
+        kind: a.kind,
+        hours: readSettings(a.kind as AgentKindCode, a.settings).escalateAfterHours,
+      })),
+    );
     const runs = await tx.$queryRaw<Row[]>`
       SELECT a."kind"::text AS kind,
         to_char(r."started_at" AT TIME ZONE ${tz}, 'YYYY-MM') AS month,
@@ -73,12 +85,19 @@ export async function agentPerformance(
         count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND p."status"::text = 'REJECTED') AS rejected,
         count(*) FILTER (WHERE p."status"::text = 'SUPERSEDED') AS superseded,
         count(*) FILTER (WHERE p."status"::text = 'EXPIRED') AS expired,
+        count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND NOT p."acted_by_agent"
+          AND p."status"::text IN ('APPROVED', 'REJECTED') AND h."hours" > 0) AS timed,
+        count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND NOT p."acted_by_agent"
+          AND p."status"::text IN ('APPROVED', 'REJECTED') AND h."hours" > 0
+          AND p."decided_at" - p."created_at" <= h."hours" * interval '1 hour') AS within_hours,
         count(*) FILTER (WHERE p."status"::text IN ('OPEN', 'SCHEDULED')) AS open,
         count(*) FILTER (WHERE p."acted_by_agent") AS acted,
         count(*) FILTER (WHERE p."kind" = 'FOLLOW_UP' AND p."status"::text = 'APPROVED') AS follow_ups,
         percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM p."decided_at" - p."created_at") / 3600)
           FILTER (WHERE p."decided_at" IS NOT NULL AND NOT p."acted_by_agent" AND p."kind" <> 'FOLLOW_UP') AS median_hours
       FROM "agent_proposals" p JOIN "agents" a ON a."id" = p."agent_id"
+        LEFT JOIN jsonb_to_recordset(${hours}::jsonb) AS h("kind" text, "hours" int)
+          ON h."kind" = a."kind"::text
       WHERE p."organization_id" = ${org}::uuid
         AND (p."created_at" AT TIME ZONE ${tz})::date >= ${from}::date
       GROUP BY 1, 2`;
@@ -139,6 +158,8 @@ export async function agentPerformance(
       m.rejected += n(r.rejected);
       m.superseded += n(r.superseded);
       m.expired += n(r.expired);
+      m.decisionsTimed += n(r.timed);
+      m.decidedWithinHours += n(r.within_hours);
       m.open += n(r.open);
       m.actedByAgent += n(r.acted);
       m.followUpsTaken += n(r.follow_ups);

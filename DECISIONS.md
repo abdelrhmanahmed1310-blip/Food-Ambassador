@@ -6433,6 +6433,22 @@ some teams are not the right second line.
   act on. Once a day per agent, within the notice hours (ADR-225), as before.
 - No migration: the setting lives in the agent's settings.
 
+### ADR-230 AgaaS: decisions made within the reminder hours — Accepted (built)
+
+Decision (2026-12-05, with the product owner): reminders (ADR-217) and the
+other inbox tools exist to get proposals decided sooner; the Performance page
+showed only the median hours to a decision (ADR-150).
+
+- **What:** per agent and month, the share of people's decisions (approved
+  or rejected by a person; not follow-ups, not actions done by the agent)
+  made within the agent's reminder hours: "Decided in time". Closed
+  undecided (ADR-218) stays its own count next to it.
+- **Timed against the hours as set now:** changing an agent's hours re-times
+  its past months too; an agent with reminders off (0) has no figure ("—").
+- **Where:** the Performance page, the CSV/Excel export
+  (`decided_within_reminder_percent`), and `get_agent_performance` over MCP
+  (`decisionsTimed`, `decidedWithinHours`). No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
