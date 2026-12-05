@@ -2,7 +2,7 @@ import "server-only";
 import { toCsv } from "@/lib/csv";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { agentPerformance } from "./performance";
-import { approvalPercent } from "./performance-rules";
+import { approvalPercent, withinHoursPercent } from "./performance-rules";
 
 /**
  * Agent performance as a CSV (DECISIONS.md ADR-170): one row per agent the
@@ -29,6 +29,7 @@ export const PERFORMANCE_HEADERS = [
   "stopped",
   "follow_ups_taken",
   "median_decision_hours",
+  "decided_within_reminder_percent",
   "ai_tokens",
 ] as const;
 
@@ -54,6 +55,7 @@ export async function agentPerformanceCsv(ctx: TenantContext, months = 12) {
       m.stopped,
       m.followUpsTaken,
       m.medianDecisionHours === null ? null : Number(m.medianDecisionHours.toFixed(1)),
+      withinHoursPercent(m.decidedWithinHours, m.decisionsTimed),
       m.aiTokens,
     ]),
   );

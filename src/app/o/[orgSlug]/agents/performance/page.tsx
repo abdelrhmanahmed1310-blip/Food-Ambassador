@@ -10,6 +10,7 @@ import { agentPerformance } from "@/modules/agents/performance";
 import {
   READINESS_APPROVAL_PERCENT,
   READINESS_MIN_DECISIONS,
+  withinHoursPercent,
 } from "@/modules/agents/performance-rules";
 import { canSeeAgents } from "@/modules/agents/service";
 import { agentTrustSteps } from "@/modules/agents/trust";
@@ -147,6 +148,7 @@ export default async function AgentPerformancePage({
                     <Th>{t("perfStopped")}</Th>
                     <Th>{t("perfFollowUps")}</Th>
                     <Th>{t("perfDecisionHours")}</Th>
+                    <Th>{t("perfWithinHours")}</Th>
                     <Th>{t("perfTokens")}</Th>
                   </tr>
                 </thead>
@@ -172,6 +174,13 @@ export default async function AgentPerformancePage({
                       <Td className="tabular-nums">{n(m.followUpsTaken)}</Td>
                       <Td className="tabular-nums">
                         {m.medianDecisionHours === null ? "—" : n(m.medianDecisionHours)}
+                      </Td>
+                      <Td className="tabular-nums">
+                        {(() => {
+                          // Decided within the reminder hours (ADR-230).
+                          const pct = withinHoursPercent(m.decidedWithinHours, m.decisionsTimed);
+                          return pct === null ? "—" : `${pct}%`;
+                        })()}
                       </Td>
                       <Td className="tabular-nums">{n(m.aiTokens)}</Td>
                     </tr>

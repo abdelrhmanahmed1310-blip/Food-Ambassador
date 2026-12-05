@@ -23,6 +23,9 @@ export interface MonthFigures {
   superseded: number;
   /** Closed undecided past the agent's days (ADR-218). */
   expired: number;
+  /** People's decisions on agents with reminders on, and those made within the hours (ADR-230). */
+  decisionsTimed: number;
+  decidedWithinHours: number;
   open: number;
   actedByAgent: number;
   stopped: number;
@@ -42,6 +45,8 @@ export const emptyMonth = (month: string): MonthFigures => ({
   rejected: 0,
   superseded: 0,
   expired: 0,
+  decisionsTimed: 0,
+  decidedWithinHours: 0,
   open: 0,
   actedByAgent: 0,
   stopped: 0,
@@ -91,6 +96,8 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
       rejected: a.rejected + m.rejected,
       superseded: a.superseded + m.superseded,
       expired: a.expired + m.expired,
+      decisionsTimed: a.decisionsTimed + m.decisionsTimed,
+      decidedWithinHours: a.decidedWithinHours + m.decidedWithinHours,
       open: a.open + m.open,
       actedByAgent: a.actedByAgent + m.actedByAgent,
       stopped: a.stopped + m.stopped,
@@ -116,6 +123,11 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
 }
 
 /** Approved ÷ (approved + rejected) by people, whole percent; null when nothing was decided. */
+/** The share of people's decisions made within the reminder hours (ADR-230); null with none timed. */
+export function withinHoursPercent(within: number, timed: number): number | null {
+  return timed === 0 ? null : Math.round((within / timed) * 100);
+}
+
 export function approvalPercent(approved: number, rejected: number): number | null {
   const decided = approved + rejected;
   return decided === 0 ? null : Math.round((approved / decided) * 100);
