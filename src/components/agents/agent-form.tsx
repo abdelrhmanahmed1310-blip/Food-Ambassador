@@ -88,6 +88,7 @@ export function AgentForm({
     investigateCritical?: boolean;
     escalateAfterHours?: number;
     expireAfterDays?: number;
+    escalateBackupUserId?: string;
     proposeRecipeChanges?: boolean;
   };
   options: {
@@ -100,6 +101,7 @@ export function AgentForm({
     suppliers: Option[];
     deliveryConnectors: Option[];
     stockWarehouses: Option[];
+    members: Option[];
   };
   labels: Record<
     | "save"
@@ -136,6 +138,9 @@ export function AgentForm({
     | "escalateAfterHoursHint"
     | "expireAfterDays"
     | "expireAfterDaysHint"
+    | "escalateBackup"
+    | "escalateBackupNone"
+    | "escalateBackupHint"
     | "proposeRecipeChanges"
     | "proposeRecipeChangesHint"
     | "supplierLimitsTitle"
@@ -210,6 +215,16 @@ export function AgentForm({
           dir="ltr"
         />
         <p className="text-muted mt-1 text-xs">{labels.expireAfterDaysHint}</p>
+      </div>
+      <div>
+        <SelectField
+          name="escalateBackupUserId"
+          label={labels.escalateBackup}
+          placeholder={labels.escalateBackupNone}
+          options={options.members}
+          defaultValue={defaults.escalateBackupUserId ?? ""}
+        />
+        <p className="text-muted mt-1 text-xs">{labels.escalateBackupHint}</p>
       </div>
       {kind === "MENU_MARGIN" ? (
         <div>

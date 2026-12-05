@@ -181,6 +181,20 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
   const settings = settingsSchema(kind).safeParse(parsed.data.settings);
   if (!settings.success) throw validationFailed(settings.error);
   const input = parsed.data;
+  // A backup for the second reminder must be an active member (ADR-229).
+  const backup = settings.data.escalateBackupUserId;
+  if (backup) {
+    const member = await withTenantTx(ctx.organizationId, (tx) =>
+      tx.organizationMembership.findFirst({
+        where: { organizationId: ctx.organizationId, userId: backup, status: "ACTIVE" },
+        select: { id: true },
+      }),
+    );
+    if (!member)
+      throw businessRuleViolation("AGENT_BACKUP_NOT_MEMBER", "Choose an active member", {
+        field: "escalateBackupUserId",
+      });
+  }
   if (!AUTONOMY_FOR[kind].includes(input.autonomy))
     throw businessRuleViolation("AGENT_AUTONOMY_NOT_OFFERED", "This agent only proposes", {
       field: "autonomy",
@@ -2310,6 +2324,15 @@ export async function agentFormOptions(ctx: TenantContext) {
       select: { id: true, code: true, name: true },
       orderBy: { code: "asc" },
     }),
+    // Active members, as a backup for the second reminder (ADR-229).
+    members: (
+      await tx.organizationMembership.findMany({
+        where: { organizationId: ctx.organizationId, status: "ACTIVE", user: { status: "ACTIVE" } },
+        select: { user: { select: { id: true, name: true } } },
+      })
+    )
+      .map((m) => m.user)
+      .sort((a, b) => a.name.localeCompare(b.name)),
     // Every active warehouse, for the waste & expiry agent (ADR-177).
     stockWarehouses: await tx.warehouse.findMany({
       where: { organizationId: ctx.organizationId, archivedAt: null },

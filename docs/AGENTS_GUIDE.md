@@ -110,6 +110,8 @@ Notes per agent:
 - [ ] Agree how long proposals may wait before a reminder ("Remind after
       (hours)" on each agent, 24 by default; 0 for none). The deciders are
       reminded after that, settings managers after twice that (ADR-217).
+      Where the manager isn't the right second line, name a backup on the
+      agent (ADR-229).
 - [ ] Set the hours agent notices go out (Agents page, e.g. 08:00 until
       22:00) so nobody is pinged overnight (ADR-225).
 - [ ] Optionally close stale proposals ("Close after (days)", off by

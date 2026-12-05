@@ -47,6 +47,13 @@ export async function escalateWaitingProposals(now = new Date()) {
           readSettings(a.kind as AgentKindCode, a.settings).escalateAfterHours,
         ]),
       );
+      // Each agent's named backup for the second reminder (ADR-229).
+      const backupOf = new Map(
+        agents.map((a) => [
+          a.kind as AgentKindCode,
+          readSettings(a.kind as AgentKindCode, a.settings).escalateBackupUserId,
+        ]),
+      );
       const open = await tx.agentProposal.findMany({
         where: { organizationId: o.id, status: "OPEN" },
         select: {
@@ -99,7 +106,13 @@ export async function escalateWaitingProposals(now = new Date()) {
               }),
             )
             .map((m) => m.userId);
-          written += await notifyInTx(tx, o.id, stage === 1 ? deciders : managers, {
+          // The backup, while an active member who could decide one of them (ADR-229).
+          const backup = members.find((m) => m.userId === backupOf.get(kind));
+          const second =
+            backup && these.some((p) => canDecide(backup, p))
+              ? [...new Set([...managers, backup.userId])]
+              : managers;
+          written += await notifyInTx(tx, o.id, stage === 1 ? deciders : second, {
             kind: "AGENT_PROPOSALS_WAITING",
             params: { agent: kind, count: these.length, hours: these[0].hours * stage, stage },
             link: "/agents/inbox",

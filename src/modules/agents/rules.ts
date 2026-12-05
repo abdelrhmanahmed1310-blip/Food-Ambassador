@@ -118,6 +118,8 @@ const investigateCritical = z
 const escalateAfterHours = z.coerce.number().int().min(0).max(720).default(24);
 /** Open proposals older than this many days are closed as expired; 0: never (ADR-218). */
 const expireAfterDays = z.coerce.number().int().min(0).max(365).default(0);
+/** Also gets the second reminder (ADR-229); empty: settings managers only. */
+const escalateBackupUserId = z.union([z.literal(""), z.uuid()]).default("");
 
 /** A branch's own settings for an agent that works branch by branch (ADR-190). */
 const branchOverride = <T extends z.ZodRawShape>(fields: T) =>
@@ -146,6 +148,7 @@ export const replenishmentSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Empty: every warehouse with reorder rules the agent may order for. */
   warehouseIds: z.array(uuid).max(200).default([]),
   basis: z.enum(["MIN_MAX", "FORECAST"]).default("MIN_MAX"),
@@ -195,6 +198,7 @@ export const dailyCloseSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Empty: every branch the agent may see. */
   branchIds: z.array(uuid).max(200).default([]),
   /** A cash difference above this (absolute, in the branch currency) is reported. */
@@ -232,6 +236,7 @@ export const invoiceMatchingSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** A credit request is proposed only above this amount (invoice currency, before VAT). */
   minCreditAmount: money,
   /** Received goods not invoiced after this many days are reported. */
@@ -248,6 +253,7 @@ export const foodSafetySettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Empty: every branch the agent may see. */
   branchIds: z.array(uuid).max(200).default([]),
   /** A 30-day compliance score below this is reported. */
@@ -269,6 +275,7 @@ export const menuMarginSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /**
    * Also propose swapping an ingredient for a cheaper product of the same
    * library food with the same allergen statements (ADR-165). On unless
@@ -294,6 +301,7 @@ export const wasteExpirySettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Empty: every warehouse the agent's person may see stock values for (ADR-177). */
   warehouseIds: z.array(uuid).max(200).default([]),
   /** Lots expiring within this many days are checked against usage. */
@@ -323,6 +331,7 @@ export const labourSalesSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Empty: every branch the agent's person manages rosters for (ADR-178). */
   branchIds: z.array(uuid).max(200).default([]),
   /** Labour cost above this share of net sales is reported; none: not checked. */
@@ -355,6 +364,7 @@ export const supplierPricesSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** A receipt price above the 90-day average by more than this percent is reported (ADR-181). */
   priceRisePercent: z.coerce.number().min(0).max(1000).default(10),
   /** Another approved supplier cheaper by at least this percent is proposed as preferred. */
@@ -374,6 +384,7 @@ export const winBackSettings = z
     investigateCritical,
     escalateAfterHours,
     expireAfterDays,
+    escalateBackupUserId,
     /** A regular is lapsed after this many days without a visit (ADR-182)… */
     lapsedDays: z.coerce.number().int().min(7).max(365).default(45),
     /** …and lost (no longer counted) after this many. */
@@ -392,6 +403,7 @@ export const deliveryPayoutsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Payout statements imported in this many days are checked (ADR-205). */
   lookbackDays: z.coerce.number().int().min(7).max(365).default(60),
   /** A claim is proposed from this amount (organization currency). */
@@ -419,6 +431,7 @@ export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
   expireAfterDays,
+  escalateBackupUserId,
   /** Also report active dishes whose allergens are not established (ADR-206). */
   reportUnknown: z
     .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())

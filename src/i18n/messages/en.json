@@ -8935,7 +8935,10 @@
     "workloadHanded": "Handed to them",
     "workloadOverdue": "Past reminder time",
     "workloadOldest": "Oldest",
-    "workloadYou": "You"
+    "workloadYou": "You",
+    "escalateBackup": "Backup for reminders",
+    "escalateBackupNone": "Settings managers only",
+    "escalateBackupHint": "Also gets the second reminder, at twice the hours, while they could decide those proposals."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

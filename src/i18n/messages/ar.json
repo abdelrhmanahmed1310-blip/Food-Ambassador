@@ -8935,7 +8935,10 @@
     "workloadHanded": "سُلِّم إليه",
     "workloadOverdue": "تجاوز وقت التذكير",
     "workloadOldest": "الأقدم",
-    "workloadYou": "أنت"
+    "workloadYou": "أنت",
+    "escalateBackup": "البديل للتذكيرات",
+    "escalateBackupNone": "مديرو الإعدادات فقط",
+    "escalateBackupHint": "يتلقى أيضًا التذكير الثاني عند ضعف الساعات، ما دام يستطيع البت في تلك الاقتراحات."
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
