@@ -8,6 +8,7 @@ import { escalateWaitingProposals } from "./escalate";
 import { expireStaleProposals } from "./expire";
 import { listProposals, updateAgent } from "./service";
 import { snoozeProposal } from "./snooze";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 
 /** Snoozing a proposal (ADR-221). */
 
@@ -116,5 +117,27 @@ describe("snoozing proposals (ADR-221)", () => {
     const r = await snoozeProposal(ctx, ids.Old, { days: 0 }, now);
     expect(r.snoozedUntil).toBeNull();
     expect(await titles()).toEqual(["Old"]);
+  });
+});
+
+describe("snoozing until a date (ADR-231)", () => {
+  const today = businessDate("UTC", now);
+  it("comes back at the start of that day, from tomorrow up to 30 days ahead", async () => {
+    const r = await snoozeProposal(ctx, ids.Old, { until: addDays(today, 30) }, now);
+    expect(r.snoozedUntil).toEqual(new Date(`${addDays(today, 30)}T00:00:00Z`));
+    const tomorrow = await snoozeProposal(ctx, ids.Old, { until: addDays(today, 1) }, now);
+    expect(tomorrow.snoozedUntil).toEqual(new Date(`${addDays(today, 1)}T00:00:00Z`));
+  });
+
+  it("refuses today, past 30 days and a date that isn't one", async () => {
+    await expectAppError(
+      snoozeProposal(ctx, ids.Old, { until: today }, now),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    await expectAppError(
+      snoozeProposal(ctx, ids.Old, { until: addDays(today, 31) }, now),
+      "BUSINESS_RULE_VIOLATION",
+    );
+    await expectAppError(snoozeProposal(ctx, ids.Old, { until: "soon" }, now), "VALIDATION_FAILED");
   });
 });

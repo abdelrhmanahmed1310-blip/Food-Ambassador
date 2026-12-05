@@ -5,7 +5,8 @@ import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { activityBranches } from "@/modules/agents/activity";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
-import { SNOOZE_DAYS } from "@/modules/agents/snooze";
+import { SNOOZE_DAYS, SNOOZE_MAX_DAYS } from "@/modules/agents/snooze";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 import { inboxViewQuery, listInboxViews } from "@/modules/agents/inbox-views";
 import {
   agentControls,
@@ -167,6 +168,7 @@ export default async function AgentInboxPage({
   // Two or more scheduled actions can be stopped together (ADR-220).
   const bulkStop = data.items.filter((p) => p.status === "SCHEDULED").length > 1;
   const now = new Date();
+  const today = businessDate(ctx.timeZone, now);
   return (
     <>
       <PageHeader title={t("inboxTitle")} description={t("inboxIntro")} />
@@ -699,6 +701,16 @@ export default async function AgentInboxPage({
                               label: t("snoozeDays", { count: d }),
                             }))}
                           />
+                          <label className="text-sm">
+                            <span className="mb-1 block font-medium">{t("snoozeUntil")}</span>
+                            <input
+                              type="date"
+                              name="until"
+                              min={addDays(today, 1)}
+                              max={addDays(today, SNOOZE_MAX_DAYS)}
+                              className="border-border bg-surface rounded-md border px-3 py-2"
+                            />
+                          </label>
                         </ActionForm>
                       ) : null}
                     </div>

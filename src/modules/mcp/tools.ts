@@ -522,7 +522,7 @@ const agentTools: McpTool[] = [
     name: "snooze_agent_proposal",
     title: "Snooze an agent proposal",
     description:
-      "As this person, snooze one open agent proposal for 1, 3 or 7 days, or wake it with 0 (ADR-221), exactly as Snooze in the Agents inbox. Until then it is left out of list_agent_proposals, the briefing and the overview counts, gets no reminders and is not closed as stale; it can still be decided. Anyone who could decide it may; audited.",
+      "As this person, snooze one open agent proposal for 1, 3 or 7 days, or until a chosen day (until, YYYY-MM-DD, up to 30 days ahead; it comes back at the start of that day in the organization's time zone, ADR-231), or wake it with days 0 (ADR-221), exactly as Snooze in the Agents inbox. Until then it is left out of list_agent_proposals, the briefing and the overview counts, gets no reminders and is not closed as stale; it can still be decided. Anyone who could decide it may; audited.",
     inputSchema: strict(
       {
         proposalId: { type: "string", description: "The proposal's ID." },
@@ -531,16 +531,33 @@ const agentTools: McpTool[] = [
           enum: [0, ...SNOOZE_DAYS],
           description: "Days to snooze it; 0 wakes it now.",
         },
+        until: { type: "string", description: "Or snooze until this day, YYYY-MM-DD." },
       },
-      ["proposalId", "days"],
+      ["proposalId"],
     ),
     scope: "mcp:decide",
     readOnly: false,
     feature: AGENTS,
     async run(ctx, input) {
-      const i = parse(z.object({ proposalId: uuid, days: z.number().int() }).strict(), input);
+      const i = parse(
+        z
+          .object({
+            proposalId: uuid,
+            days: z.number().int().optional(),
+            until: z.string().optional(),
+          })
+          .strict()
+          .refine((v) => v.until !== undefined || v.days !== undefined),
+        input,
+      );
       if (!i) return invalid;
-      return attempt(async () => snoozeProposal(ctx, i.proposalId, { days: i.days }));
+      return attempt(async () =>
+        snoozeProposal(
+          ctx,
+          i.proposalId,
+          i.until !== undefined ? { until: i.until } : { days: i.days },
+        ),
+      );
     },
   },
   {
