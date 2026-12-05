@@ -111,6 +111,15 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         at: p.scheduledFor,
       })),
     },
+    // Proposals handed to teammates (ADR-228), for settings managers; people are not named.
+    handedOn: overview.workload
+      ? {
+          people: overview.workload.people.length,
+          proposals: overview.workload.people.reduce((n, p) => n + p.count, 0),
+          overdue: overview.workload.people.reduce((n, p) => n + p.overdue, 0),
+          toNoOne: overview.workload.unassigned,
+        }
+      : null,
     problems: overview.agents
       .filter((a) => a.enabled && (a.health.length || a.branchHealth.length))
       .map((a) => ({

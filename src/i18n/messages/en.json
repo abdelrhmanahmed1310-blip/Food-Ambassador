@@ -8928,7 +8928,14 @@
     "viewSave": "Save view",
     "viewDelete": "Remove {name}",
     "viewSaved": "View saved.",
-    "viewDeleted": "View removed."
+    "viewDeleted": "View removed.",
+    "workloadTitle": "Who has what",
+    "workloadUnassigned": "Open proposals handed to no one: {count}",
+    "workloadPerson": "Person",
+    "workloadHanded": "Handed to them",
+    "workloadOverdue": "Past reminder time",
+    "workloadOldest": "Oldest",
+    "workloadYou": "You"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

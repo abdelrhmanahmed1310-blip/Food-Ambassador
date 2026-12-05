@@ -6398,6 +6398,24 @@ filters (ADR-222) daily set the same ones each time.
   `20270308090000_agent_inbox_views`), tenant-isolated with row-level
   security like the other agent tables; removed with the user.
 
+### ADR-228 AgaaS: who has what — Accepted (built)
+
+Decision (2026-12-05, with the product owner): with proposals handed to
+teammates (ADR-224, ADR-226), a settings manager could not see whether the
+load was even or someone was falling behind.
+
+- **What:** the Agents overview shows settings managers a "Who has what"
+  card: for each teammate holding open proposals, how many were handed to
+  them, how many are past their agent's reminder hours (ADR-217) and how long
+  the oldest has waited, the busiest first; and how many open proposals are
+  handed to no one. Snoozed proposals (ADR-221) are left out.
+- **Briefing:** for settings managers, `handedOn` counts the people, the
+  proposals handed to them, those past their reminder time, and those handed
+  to no one. People are not named there (ADR-192); names appear only on the
+  overview page, in the app.
+- **Who:** settings managers only; anyone else sees nothing new. Counted
+  across the organization, as settings managers see it. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
