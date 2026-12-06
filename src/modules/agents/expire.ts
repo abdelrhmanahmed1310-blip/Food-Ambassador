@@ -14,12 +14,14 @@ export async function expireStaleProposals(now = new Date()) {
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", agentProposals: { some: { status: "OPEN" } } },
-      select: { id: true, disabledFeatures: true },
+      select: { id: true, disabledFeatures: true, agentRemindersPausedUntil: true },
     }),
   );
   let expired = 0;
   for (const o of orgs) {
     if (!featureOn(o, "agents.center")) continue;
+    // Paused with the reminders, e.g. through a holiday closure (ADR-236).
+    if (o.agentRemindersPausedUntil && o.agentRemindersPausedUntil > now) continue;
     expired += await withTenantTx(o.id, async (tx) => {
       const agents = await tx.agent.findMany({
         where: { organizationId: o.id },

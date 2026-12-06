@@ -6528,6 +6528,23 @@ could not tell whether a proposal had already been chased.
   leaves it as it was. The stage is the proposal's own, up to the stage the
   notice reached.
 
+### ADR-236 AgaaS: pausing reminders and closing for a while — Accepted (built)
+
+Decision (2026-12-06, with the product owner): during a holiday closure,
+proposals keep aging; reminders (ADR-217, ADR-232) nag people who are away
+and stale proposals (ADR-218) get closed undecided.
+
+- **What:** settings managers can pause, on the Agents page, both the
+  proposal reminders and the closing of stale proposals until the start of a
+  chosen day in the organization's time zone — after today and at most 60
+  days ahead — or resume them now. Migration
+  `20270310090000_agent_reminders_pause` (one column on organizations);
+  audited as `agent.reminders_paused` / `agent.reminders_resumed`.
+- **Not paused:** proposals, agent runs, health alerts and agent actions
+  (the kill switch, ADR-145, is separate). After the pause, reminders and
+  closing pick up at the next hourly run.
+- **MCP:** `get_agent_settings` returns `remindersPausedUntil`.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

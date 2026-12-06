@@ -15,6 +15,7 @@ import {
   setActionsPausedAction,
   setWeekStartAction,
   setNotifyHoursAction,
+  setRemindersPauseAction,
   setNoteTemplatesAction,
 } from "./actions";
 import { WEEK_STARTS } from "@/modules/agents/digest-rules";
@@ -111,6 +112,42 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
             />
             <p className="text-muted w-full text-xs">{t("notifyHoursHint")}</p>
           </ActionForm>
+          {controls.remindersPausedUntil && controls.remindersPausedUntil > new Date() ? (
+            <ActionForm
+              action={setRemindersPauseAction.bind(null, orgSlug, true)}
+              submitLabel={t("remindersResume")}
+              pendingLabel={t("saving")}
+              submitVariant="secondary"
+              className="mt-4 flex flex-wrap items-end gap-2"
+            >
+              <p className="text-sm" data-testid="reminders-paused">
+                {t("remindersPausedUntil", {
+                  until: format.dateTime(controls.remindersPausedUntil, {
+                    dateStyle: "medium",
+                    timeZone: ctx.timeZone,
+                  }),
+                })}
+              </p>
+            </ActionForm>
+          ) : (
+            <ActionForm
+              action={setRemindersPauseAction.bind(null, orgSlug, false)}
+              submitLabel={t("remindersPause")}
+              pendingLabel={t("saving")}
+              submitVariant="secondary"
+              className="mt-4 flex flex-wrap items-end gap-2"
+            >
+              <label className="text-sm">
+                <span className="mb-1 block font-medium">{t("remindersPauseUntil")}</span>
+                <input
+                  type="date"
+                  name="until"
+                  className="border-border bg-surface rounded-md border px-3 py-2"
+                />
+              </label>
+              <p className="text-muted w-full text-xs">{t("remindersPauseHint")}</p>
+            </ActionForm>
+          )}
           <ActionForm
             action={setNoteTemplatesAction.bind(null, orgSlug)}
             submitLabel={t("save")}

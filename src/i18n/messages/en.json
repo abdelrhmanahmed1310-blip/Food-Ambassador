@@ -8944,7 +8944,14 @@
     "perfWithinHours": "Decided in time",
     "snoozeUntil": "Or until",
     "reminded": "Reminded {when}",
-    "remindedTwice": "Reminded twice, last {when}"
+    "remindedTwice": "Reminded twice, last {when}",
+    "remindersPause": "Pause reminders",
+    "remindersPauseUntil": "Pause reminders and closing until",
+    "remindersPauseHint": "For a holiday closure: no proposal reminders and no closing of stale proposals until the start of that day (at most 60 days ahead). Proposals, runs and agent actions carry on.",
+    "remindersPausedUntil": "Reminders and closing are paused until {until}.",
+    "remindersResume": "Resume now",
+    "remindersPaused": "Reminders paused.",
+    "remindersResumed": "Reminders resumed."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

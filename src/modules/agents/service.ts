@@ -18,6 +18,7 @@ import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
 import { addDays, businessDate } from "@/modules/inventory/rules";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
 import { addRecipePrice, bulkReplaceIngredient } from "@/modules/recipes/menu";
 import { recordUsage, usageLeft, withinLimit } from "@/modules/usage/service";
 import { canRunDailyClose, runDailyClose } from "./daily-close";
@@ -2183,9 +2184,12 @@ export async function agentControls(ctx: TenantContext) {
         agentNoteTemplates: true,
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
+        agentRemindersPausedUntil: true,
       },
     });
     return {
+      // Reminders and closing paused until then (ADR-236); null when not paused.
+      remindersPausedUntil: org.agentRemindersPausedUntil,
       // When agent notices go out (ADR-225); both null: any time.
       notifyHours: { from: org.agentNotifyFromHour, until: org.agentNotifyUntilHour },
       pausedAt: org.agentActionsPausedAt,
@@ -2260,6 +2264,50 @@ export async function setAgentNotifyHours(ctx: TenantContext, raw: unknown) {
       changes: { from, until },
     });
   });
+}
+
+/** A pause of reminders and closing may reach at most this many days ahead (ADR-236). */
+export const REMINDERS_PAUSE_MAX_DAYS = 60;
+
+/**
+ * Pause agent reminders (ADR-217, ADR-232) and the closing of stale proposals
+ * (ADR-218) until the start of a chosen day in the organization's time zone,
+ * e.g. through a holiday closure; empty resumes them now (DECISIONS.md
+ * ADR-236). Proposals, runs and agent actions are not paused.
+ */
+export async function setAgentRemindersPause(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .object({
+      until: z.union([
+        z.literal(""),
+        z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "invalidDate" }),
+      ]),
+    })
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { until } = parsed.data;
+  const today = businessDate(ctx.timeZone);
+  if (until && (until <= today || until > addDays(today, REMINDERS_PAUSE_MAX_DAYS)))
+    throw businessRuleViolation(
+      "PAUSE_DATE_OUT_OF_RANGE",
+      `Choose a day after today, at most ${REMINDERS_PAUSE_MAX_DAYS} days ahead`,
+      { field: "until" },
+    );
+  const pausedUntil = until ? zonedInstant(until, "00:00", ctx.timeZone) : null;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentRemindersPausedUntil: pausedUntil },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: pausedUntil ? "agent.reminders_paused" : "agent.reminders_resumed",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { until: until || null },
+    });
+  });
+  return { pausedUntil };
 }
 
 /** The built-in quick notes in English, used when the organization has none (ADR-198). */

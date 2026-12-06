@@ -16,6 +16,7 @@ import {
   setAgentActionsPaused,
   setAgentWeekStart,
   setAgentNotifyHours,
+  setAgentRemindersPause,
   setAgentNoteTemplates,
   stopScheduledAction,
   addProposalComment,
@@ -541,6 +542,20 @@ export async function setNotifyHoursAction(orgSlug: string, previous: S, formDat
       until: String(formData.get("notifyUntil") ?? ""),
     });
     return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Pause reminders and closing until a day, or resume them (ADR-236). */
+export async function setRemindersPauseAction(
+  orgSlug: string,
+  resume: boolean,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentRemindersPause(ctx, { until: resume ? "" : String(formData.get("until") ?? "") });
+    return { message: t(resume ? "remindersResumed" : "remindersPaused") };
   });
 }
 
