@@ -6545,6 +6545,21 @@ and stale proposals (ADR-218) get closed undecided.
   closing pick up at the next hourly run.
 - **MCP:** `get_agent_settings` returns `remindersPausedUntil`.
 
+### ADR-237 AgaaS: personal opt-outs show only notices still sent — Accepted (built)
+
+Decision (2026-12-06, with the product owner): people can already turn off
+any notification kind for themselves on the Notifications page (ADR-087),
+including "Agent proposals waiting (daily)" and "Agent proposal handed to
+you", and sending respects it — also for hand-on notices held to the notice
+hours (ADR-225). But the list still offered the per-agent reminder that
+ADR-232 replaced, which nothing sends any more.
+
+- Kinds no longer sent (`RETIRED_KINDS`; today the per-agent reminder) are
+  left out of the preferences list and of saving, and still kept so earlier
+  notices display as before.
+- A test now proves that a personal opt-out stops the daily reminder for
+  that person only. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
