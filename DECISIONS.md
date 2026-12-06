@@ -6611,6 +6611,20 @@ the agents proposed, and what happened to it, need the inbox as a file.
 - **Within access:** only the proposals the person could decide, as on the
   page. No migration.
 
+### ADR-241 AgaaS: the runs and inbox files over MCP — Accepted (built)
+
+Decision (2026-12-06, with the product owner): customers' own agents doing
+audits need the same files as the CSV exports on the Agents pages (ADR-238,
+ADR-240).
+
+- **What:** a read tool, `export_agent_records`, returns `what: "runs"` or
+  `what: "inbox"` as CSV text (no byte-order mark, one row per line) with a
+  file name and row count. Runs take a branch or "ORG"; the inbox takes its
+  status, snoozed, agent, kind, branch and "mine" filters.
+- **Same rows and access** as the page exports: only what the person may
+  see, counted for their branches; at most 1,000 rows, newest first.
+  `mcp:read` scope. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
