@@ -8942,7 +8942,9 @@
     "escalateBackupNone": "مديرو الإعدادات فقط",
     "escalateBackupHint": "يتلقى أيضًا التذكير الثاني عند ضعف الساعات، ما دام يستطيع البت في تلك الاقتراحات.",
     "perfWithinHours": "بُتّ فيه في الوقت",
-    "snoozeUntil": "أو حتى"
+    "snoozeUntil": "أو حتى",
+    "reminded": "ذُكِّر به {when}",
+    "remindedTwice": "ذُكِّر به مرتين، آخرها {when}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

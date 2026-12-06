@@ -6512,6 +6512,22 @@ many to fill until refreshed.
   connection (they overlapped, which pg deprecates).
 - No migration.
 
+### ADR-235 AgaaS: reminder history per proposal — Accepted (built)
+
+Decision (2026-12-06, with the product owner): a decider opening the inbox
+could not tell whether a proposal had already been chased.
+
+- **What:** each proposal remembers when a reminder (ADR-232) last brought it
+  to people and at which stage (`last_reminded_at`, `last_reminder_stage`;
+  migration `20270309090000_agent_proposal_reminded`, with a check that both
+  or neither are set and the stage is 1 or 2). The inbox shows "Reminded …"
+  or "Reminded twice, last …" on open proposals; `list_agent_proposals`
+  returns `lastRemindedAt` and `lastReminderStage`.
+- **When it moves:** only when a notice that included the proposal's agent
+  was actually written; an hourly run that sends nothing new (deduplicated)
+  leaves it as it was. The stage is the proposal's own, up to the stage the
+  notice reached.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

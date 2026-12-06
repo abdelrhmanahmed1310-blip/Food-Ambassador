@@ -472,6 +472,17 @@ export default async function AgentInboxPage({
                     >
                       {t(`proposalStatus.${p.status}`)}
                     </Badge>{" "}
+                    {p.status === "OPEN" && p.lastRemindedAt ? (
+                      <span className="text-muted ms-1 text-xs" data-testid="reminded">
+                        {t(p.lastReminderStage === 2 ? "remindedTwice" : "reminded", {
+                          when: format.dateTime(p.lastRemindedAt, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: ctx.timeZone,
+                          }),
+                        })}{" "}
+                      </span>
+                    ) : null}
                     {p.assignedToUserId ? (
                       <Badge tone={p.assignedToUserId === ctx.userId ? "warning" : "neutral"}>
                         {p.assignedToUserId === ctx.userId
