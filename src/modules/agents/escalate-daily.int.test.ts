@@ -102,3 +102,28 @@ describe("one combined reminder (ADR-232)", () => {
     });
   });
 });
+
+describe("reminder history per proposal (ADR-235)", () => {
+  it("records when each proposal was last brought to people, and at which stage", async () => {
+    const rows = await getDb().agentProposal.findMany({
+      where: { organizationId: ctx.organizationId },
+      select: { title: true, lastRemindedAt: true, lastReminderStage: true },
+      orderBy: { title: "asc" },
+    });
+    expect(rows.map((r) => [r.title, r.lastReminderStage, r.lastRemindedAt?.getTime()])).toEqual([
+      ["FOOD_SAFETY 30h", 1, now.getTime()],
+      ["MENU_MARGIN 30h", 1, now.getTime()],
+      ["MENU_MARGIN 50h", 2, now.getTime()],
+    ]);
+  });
+
+  it("isn't moved on by a run that sends nothing new", async () => {
+    // A second later: the same day, so the same notice (an hour could cross midnight).
+    const later = new Date(now.getTime() + 1_000);
+    await escalateWaitingProposals(later);
+    const row = await getDb().agentProposal.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, title: "FOOD_SAFETY 30h" },
+    });
+    expect(row.lastRemindedAt?.getTime()).toBe(now.getTime());
+  });
+});

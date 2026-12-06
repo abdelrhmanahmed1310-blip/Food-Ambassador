@@ -368,6 +368,9 @@ const agentTools: McpTool[] = [
             createdAt: p.createdAt,
             scheduledFor: p.scheduledFor,
             snoozedUntil: p.snoozedUntil,
+            // Last brought to people by a reminder, and at which stage (ADR-235).
+            lastRemindedAt: p.lastRemindedAt,
+            lastReminderStage: p.lastReminderStage,
             // Handed to (ADR-224): "you", a teammate's name, or null.
             assignedTo: p.assignedToUserId
               ? p.assignedToUserId === ctx.userId

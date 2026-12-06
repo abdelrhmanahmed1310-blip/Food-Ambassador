@@ -142,12 +142,14 @@ export async function escalateWaitingProposals(now = new Date()) {
       // One notice per person (ADR-232). Another the same day only when an agent or a
       // stage becomes due that the earlier notice didn't include.
       let written = 0;
+      // The agents (and up to which stage) a written notice included (ADR-235).
+      const reminded = new Map<AgentKindCode, 1 | 2>();
       for (const [userId, mine] of told) {
         const items = [...mine]
           .map(([agent, v]) => ({ agent, ...v }))
           .sort((a, b) => a.agent.localeCompare(b.agent));
         const signature = items.map((i) => `${i.agent}:${i.stage}`).join(",");
-        written += await notifyInTx(tx, o.id, [userId], {
+        const n = await notifyInTx(tx, o.id, [userId], {
           kind: "AGENT_PROPOSALS_WAITING_DAILY",
           params: {
             total: items.reduce((n, i) => n + i.count, 0),
@@ -160,6 +162,24 @@ export async function escalateWaitingProposals(now = new Date()) {
           link: "/agents/inbox",
           dedupeKey: `agent-waiting:${day}:${signature}`,
         });
+        written += n;
+        if (n > 0)
+          for (const it of items)
+            reminded.set(it.agent, Math.max(it.stage, reminded.get(it.agent) ?? 1) as 1 | 2);
+      }
+      // Each proposal a notice included remembers when, and at which stage (ADR-235).
+      for (const stage of [1, 2] as const) {
+        const ids = waiting
+          .filter((p) => {
+            const told = reminded.get(p.agent.kind as AgentKindCode);
+            return told !== undefined && Math.min(p.stage, told) === stage;
+          })
+          .map((p) => p.id);
+        if (ids.length)
+          await tx.agentProposal.updateMany({
+            where: { organizationId: o.id, id: { in: ids } },
+            data: { lastRemindedAt: now, lastReminderStage: stage },
+          });
       }
       return written;
     });
