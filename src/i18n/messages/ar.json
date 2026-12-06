@@ -8951,7 +8951,9 @@
     "remindersPausedUntil": "التذكيرات والإغلاق متوقفة حتى {until}.",
     "remindersResume": "الاستئناف الآن",
     "remindersPaused": "أُوقفت التذكيرات مؤقتًا.",
-    "remindersResumed": "استؤنفت التذكيرات."
+    "remindersResumed": "استؤنفت التذكيرات.",
+    "bulkSnooze": "تأجيل",
+    "bulkSnoozed": "{count, plural, one {أُجِّل اقتراح واحد.} other {أُجِّلت # اقتراحات.}}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

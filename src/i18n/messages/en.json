@@ -8951,7 +8951,9 @@
     "remindersPausedUntil": "Reminders and closing are paused until {until}.",
     "remindersResume": "Resume now",
     "remindersPaused": "Reminders paused.",
-    "remindersResumed": "Reminders resumed."
+    "remindersResumed": "Reminders resumed.",
+    "bulkSnooze": "Snooze",
+    "bulkSnoozed": "{count, plural, one {# proposal snoozed.} other {# proposals snoozed.}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

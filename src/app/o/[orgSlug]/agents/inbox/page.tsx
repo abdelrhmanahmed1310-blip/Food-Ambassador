@@ -212,6 +212,16 @@ export default async function AgentInboxPage({
           {Number(sp.failed) > 0 ? ` ${t("bulkFailed", { count: Number(sp.failed) })}` : null}
         </p>
       ) : null}
+      {typeof sp.snoozedMany === "string" ? (
+        <p
+          role="status"
+          className="border-success/40 bg-success-surface text-success mb-4 rounded-md border px-3 py-2 text-sm"
+          data-testid="bulk-outcome"
+        >
+          {t("bulkSnoozed", { count: Number(sp.snoozedMany) || 0 })}
+          {Number(sp.failed) > 0 ? ` ${t("bulkFailed", { count: Number(sp.failed) })}` : null}
+        </p>
+      ) : null}
       {typeof sp.handed === "string" ? (
         <p
           role="status"
@@ -402,8 +412,27 @@ export default async function AgentInboxPage({
                         ...(teammatesOf(k).length
                           ? [{ value: "HAND_ON", label: t("bulkHandOn") }]
                           : []),
+                        { value: "SNOOZE", label: t("bulkSnooze") },
                       ]}
                     />
+                    <SelectField
+                      name="snoozeDays"
+                      label={t("snoozeFor")}
+                      options={SNOOZE_DAYS.map((d) => ({
+                        value: String(d),
+                        label: t("snoozeDays", { count: d }),
+                      }))}
+                    />
+                    <label className="text-sm">
+                      <span className="mb-1 block font-medium">{t("snoozeUntil")}</span>
+                      <input
+                        type="date"
+                        name="snoozeUntil"
+                        min={addDays(today, 1)}
+                        max={addDays(today, SNOOZE_MAX_DAYS)}
+                        className="border-border bg-surface rounded-md border px-3 py-2"
+                      />
+                    </label>
                     {teammatesOf(k).length ? (
                       <SelectField
                         name="assignee"

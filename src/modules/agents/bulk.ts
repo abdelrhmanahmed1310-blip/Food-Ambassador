@@ -10,6 +10,7 @@ import {
   validationFailed,
 } from "@/server/errors";
 import { assignProposal } from "./assign";
+import { snoozeProposal } from "./snooze";
 import { canSeeAgents, decideProposal, stopScheduledAction } from "./service";
 
 /** At most this many proposals in one go (ADR-219). */
@@ -140,4 +141,46 @@ export async function assignProposals(ctx: TenantContext, raw: unknown) {
     }
   }
   return { handed, failed };
+}
+
+/**
+ * Snooze several open proposals together, for 1, 3 or 7 days or until a day
+ * (DECISIONS.md ADR-239). Each is snoozed by itself, exactly as Snooze in the
+ * inbox (ADR-221, ADR-231) — the same checks and audit — so one the person
+ * couldn't decide, or that is no longer open, is reported and the others are
+ * still snoozed. A wrong day count or date refuses the whole batch first.
+ */
+export async function snoozeProposals(ctx: TenantContext, raw: unknown) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const r = raw as { ids?: unknown; days?: unknown; until?: unknown } | null;
+  const parsed = bulkSchema.safeParse({
+    ids: Array.isArray(r?.ids) ? [...new Set(r.ids)] : r?.ids,
+  });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { ids } = parsed.data;
+  const found = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: ids } },
+      select: { id: true, title: true },
+    }),
+  );
+  if (found.length !== ids.length) throw notFound("Proposal");
+  const title = new Map(found.map((p) => [p.id, p.title]));
+  const how = typeof r?.until === "string" && r.until ? { until: r.until } : { days: r?.days };
+  const snoozed: string[] = [];
+  const failed: Array<{ id: string; title: string; code: string; message: string }> = [];
+  for (const id of ids) {
+    try {
+      await snoozeProposal(ctx, id, how);
+      snoozed.push(id);
+    } catch (e) {
+      if (!(e instanceof AppError)) throw e;
+      // A wrong day count or date is wrong for all of them: stop at the first.
+      const wholeBatch =
+        e.code === "VALIDATION_FAILED" || e.details?.rule === "SNOOZE_DATE_OUT_OF_RANGE";
+      if (wholeBatch && snoozed.length === 0 && failed.length === 0) throw e;
+      failed.push({ id, title: title.get(id) ?? "", code: e.code, message: e.message });
+    }
+  }
+  return { snoozed, failed };
 }
