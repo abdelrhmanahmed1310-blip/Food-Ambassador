@@ -110,9 +110,9 @@ describe("handing a proposal to a teammate (ADR-224)", () => {
 
     // Past its 24 hours: only the teammate is reminded, not every decider.
     await escalateWaitingProposals();
-    expect(await notices(jedA.userId, "AGENT_PROPOSALS_WAITING")).toHaveLength(1);
-    expect(await notices(jedB.userId, "AGENT_PROPOSALS_WAITING")).toHaveLength(0);
-    expect(await notices(ctx.userId, "AGENT_PROPOSALS_WAITING")).toHaveLength(0);
+    expect(await notices(jedA.userId, "AGENT_PROPOSALS_WAITING_DAILY")).toHaveLength(1);
+    expect(await notices(jedB.userId, "AGENT_PROPOSALS_WAITING_DAILY")).toHaveLength(0);
+    expect(await notices(ctx.userId, "AGENT_PROPOSALS_WAITING_DAILY")).toHaveLength(0);
 
     const activity = await agentActivity(jedA, {});
     expect(

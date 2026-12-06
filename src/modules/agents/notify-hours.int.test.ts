@@ -89,12 +89,12 @@ describe("agent notice hours (ADR-225)", () => {
   it("hold reminders and health alerts back until the hours start", async () => {
     await escalateWaitingProposals(at("03:00"));
     await alertAgentHealth(at("03:00"));
-    expect(await count("AGENT_PROPOSALS_WAITING")).toBe(0);
+    expect(await count("AGENT_PROPOSALS_WAITING_DAILY")).toBe(0);
     expect(await count("AGENT_HEALTH")).toBe(0);
 
     await escalateWaitingProposals(at("09:00"));
     await alertAgentHealth(at("09:00"));
-    expect(await count("AGENT_PROPOSALS_WAITING")).toBeGreaterThan(0);
+    expect(await count("AGENT_PROPOSALS_WAITING_DAILY")).toBeGreaterThan(0);
     expect(await count("AGENT_HEALTH")).toBeGreaterThan(0);
   });
 

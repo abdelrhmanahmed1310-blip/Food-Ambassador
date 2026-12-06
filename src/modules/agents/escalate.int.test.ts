@@ -66,7 +66,7 @@ afterAll(async () => {
 
 const notices = (userId: string) =>
   getDb().notification.findMany({
-    where: { organizationId: ctx.organizationId, kind: "AGENT_PROPOSALS_WAITING", userId },
+    where: { organizationId: ctx.organizationId, kind: "AGENT_PROPOSALS_WAITING_DAILY", userId },
     select: { params: true, link: true },
     orderBy: { createdAt: "asc" },
   });
@@ -76,24 +76,20 @@ describe("proposals left waiting (ADR-217)", () => {
     await escalateWaitingProposals(now);
     await escalateWaitingProposals(now);
 
+    // One notice a day per person, listing each agent (ADR-232).
     const jed = await notices(jedManager);
     expect(jed).toEqual([
       {
-        params: { agent: "FOOD_SAFETY", count: 2, hours: 24, stage: 1 },
+        params: { total: 2, agents: 1, hours: 24, undecided: 0, byAgent: "FOOD_SAFETY:1:2" },
         link: "/agents/inbox",
       },
     ]);
     // The Riyadh manager can't decide a Jeddah proposal.
     expect(await notices(ruhManager)).toEqual([]);
-    // The owner can decide them and manages settings: both notices.
-    const owner = (await notices(ctx.userId)).map((n) => n.params);
-    expect(owner).toEqual(
-      expect.arrayContaining([
-        { agent: "FOOD_SAFETY", count: 2, hours: 24, stage: 1 },
-        { agent: "FOOD_SAFETY", count: 1, hours: 48, stage: 2 },
-      ]),
-    );
-    expect(owner).toHaveLength(2);
+    // The owner can decide them and manages settings: both stages in one notice.
+    expect((await notices(ctx.userId)).map((n) => n.params)).toEqual([
+      { total: 2, agents: 1, hours: 48, undecided: 1, byAgent: "FOOD_SAFETY:2:2" },
+    ]);
   });
 
   it("reminds again the next day, and never when the hours are 0", async () => {
@@ -109,6 +105,6 @@ describe("proposals left waiting (ADR-217)", () => {
     });
     await escalateWaitingProposals(new Date(now.getTime() + 2 * 86_400_000));
     expect(await notices(jedManager)).toHaveLength(2);
-    expect(await notices(ctx.userId)).toHaveLength(4);
+    expect(await notices(ctx.userId)).toHaveLength(2);
   });
 });

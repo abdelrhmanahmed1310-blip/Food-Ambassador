@@ -93,7 +93,7 @@ describe("snoozing proposals (ADR-221)", () => {
     await expireStaleProposals(now);
     expect(
       await getDb().notification.count({
-        where: { organizationId: ctx.organizationId, kind: "AGENT_PROPOSALS_WAITING" },
+        where: { organizationId: ctx.organizationId, kind: "AGENT_PROPOSALS_WAITING_DAILY" },
       }),
     ).toBe(0);
     expect((await getDb().agentProposal.findUniqueOrThrow({ where: { id: ids.Old } })).status).toBe(

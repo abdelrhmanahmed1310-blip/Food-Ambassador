@@ -6463,6 +6463,24 @@ end on a known day (a supplier back from holiday, a delivery booked for the
 - Everything else as ADR-221: out of the inbox, no reminders, not closed as
   stale, waits afresh after; audited, in the activity. No migration.
 
+### ADR-232 AgaaS: one combined reminder a day — Accepted (built)
+
+Decision (2026-12-06, with the product owner): amends ADR-217. With several
+agents on, a person could get one reminder per agent and stage each day.
+
+- **What:** each person now gets one in-app notice a day ("Agent proposals
+  waiting (daily)", `AGENT_PROPOSALS_WAITING_DAILY`), linking to the inbox:
+  how many proposals wait for them, from how many agents, the longest wait,
+  and how many are past twice the hours. The per-agent breakdown is kept in
+  the notice (`byAgent`, "KIND:stage:count") for apps reading it.
+- **Who is told** is unchanged: the deciders after an agent's hours (or the
+  teammate it was handed to, ADR-224), settings managers and the agent's
+  backup (ADR-229) after twice that, within the notice hours (ADR-225).
+- **How often:** once a day per person; a second notice the same day only
+  when an agent or a stage becomes due that the first didn't include.
+- Earlier per-agent reminders (`AGENT_PROPOSALS_WAITING`) stay as they were
+  in people's notifications. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
