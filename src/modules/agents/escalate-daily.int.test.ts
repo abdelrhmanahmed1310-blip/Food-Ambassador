@@ -4,6 +4,10 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { createTenant } from "../../../test/support/factories";
 import { escalateWaitingProposals } from "./escalate";
+import {
+  notificationPreferences,
+  saveNotificationPreferences,
+} from "@/modules/notifications/service";
 import { updateAgent } from "./service";
 
 /** One combined reminder a day per person (ADR-232). */
@@ -125,5 +129,22 @@ describe("reminder history per proposal (ADR-235)", () => {
       where: { organizationId: ctx.organizationId, title: "FOOD_SAFETY 30h" },
     });
     expect(row.lastRemindedAt?.getTime()).toBe(now.getTime());
+  });
+});
+
+describe("a personal opt-out (ADR-237)", () => {
+  it("lists only kinds still sent, and stops the daily reminder for that person", async () => {
+    const prefs = await notificationPreferences(ctx);
+    const kinds = prefs.map((p) => p.kind);
+    expect(kinds).toContain("AGENT_PROPOSALS_WAITING_DAILY");
+    expect(kinds).not.toContain("AGENT_PROPOSALS_WAITING");
+
+    await saveNotificationPreferences(ctx, {
+      on: kinds.filter((k) => k !== "AGENT_PROPOSALS_WAITING_DAILY"),
+    });
+    const before = (await notices()).length;
+    // The next day: due again, but switched off for this person.
+    await escalateWaitingProposals(new Date(now.getTime() + 86_400_000));
+    expect(await notices()).toHaveLength(before);
   });
 });

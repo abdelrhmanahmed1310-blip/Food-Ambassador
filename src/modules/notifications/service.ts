@@ -45,6 +45,14 @@ export const NOTIFICATION_KINDS = [
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
+/**
+ * Kinds no longer sent, kept so earlier notices still read well, but left out
+ * of people's preferences so nobody switches off something that does nothing
+ * (ADR-237): the per-agent reminder, replaced by the daily one (ADR-232).
+ */
+export const RETIRED_KINDS: ReadonlySet<NotificationKind> = new Set(["AGENT_PROPOSALS_WAITING"]);
+const PREFERENCE_KINDS = NOTIFICATION_KINDS.filter((k) => !RETIRED_KINDS.has(k));
+
 export interface NewNotification {
   kind: NotificationKind;
   /** Values for the message (document numbers, counts); never secrets or personal data. */
@@ -217,7 +225,7 @@ export async function notificationPreferences(ctx: TenantContext) {
       where: { organizationId: ctx.organizationId, userId: ctx.userId },
     });
     const off = new Set(rows.filter((r) => !r.inApp).map((r) => r.kind));
-    return NOTIFICATION_KINDS.map((kind) => ({ kind, inApp: !off.has(kind) }));
+    return PREFERENCE_KINDS.map((kind) => ({ kind, inApp: !off.has(kind) }));
   });
 }
 
@@ -231,7 +239,7 @@ export async function saveNotificationPreferences(ctx: TenantContext, rawInput: 
   if (!parsed.success) throw validationFailed(parsed.error);
   const on = new Set(parsed.data.on);
   await withTenantTx(ctx.organizationId, async (tx) => {
-    for (const kind of NOTIFICATION_KINDS) {
+    for (const kind of PREFERENCE_KINDS) {
       const key = { organizationId: ctx.organizationId, userId: ctx.userId, kind };
       if (on.has(kind))
         await tx.notificationPreference.deleteMany({ where: key }); // default is on
