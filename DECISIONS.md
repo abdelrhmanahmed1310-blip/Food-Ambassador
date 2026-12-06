@@ -6481,6 +6481,21 @@ agents on, a person could get one reminder per agent and stage each day.
 - Earlier per-agent reminders (`AGENT_PROPOSALS_WAITING`) stay as they were
   in people's notifications. No migration.
 
+### ADR-233 AgaaS: reminder settings in one readable view over MCP — Accepted (built)
+
+Decision (2026-12-06, with the product owner): the reminder rules built in
+ADR-217 to ADR-232 are spread over several settings; customers' own agents
+could not easily explain why someone was or wasn't reminded.
+
+- **What:** `get_agent_settings` now gives each agent a `reminders` block:
+  hours before the deciders are reminded and before the second reminder,
+  days before open proposals are closed undecided (0 = never), and the
+  backup for the second reminder by name (or null). It also returns the
+  organization's `noticeHours` (from/until, local; null = any time).
+- **Read only:** settings are still changed with `update_agent_settings`
+  (and the notice hours on the Agents page), as before. Settings managers
+  only, as the tool already was. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

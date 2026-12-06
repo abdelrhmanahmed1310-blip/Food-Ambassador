@@ -10,6 +10,7 @@ import {
 } from "../../../test/support/factories";
 import { escalateWaitingProposals } from "./escalate";
 import { updateAgent } from "./service";
+import { agentSettingsView } from "./settings-io";
 
 /** A named backup for the second reminder (ADR-229). */
 
@@ -96,5 +97,18 @@ describe("a backup for the second reminder (ADR-229)", () => {
     await save(ruh.userId);
     await escalateWaitingProposals(new Date(now.getTime() + 86_400_000));
     expect(await stages(ruh.userId)).toEqual([]);
+  });
+});
+
+describe("reminder settings, readably (ADR-233)", () => {
+  it("shows the hours, closing days and backup by name", async () => {
+    await save(backup.userId);
+    const view = (await agentSettingsView(ctx)).find((a) => a.agent === "FOOD_SAFETY")!;
+    expect(view.reminders).toEqual({
+      remindAfterHours: 24,
+      secondReminderAfterHours: 48,
+      closeUndecidedAfterDays: 0,
+      backup: "Test backup-jed",
+    });
   });
 });

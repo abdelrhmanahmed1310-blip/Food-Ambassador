@@ -2,7 +2,13 @@ import "server-only";
 import { z } from "zod";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
-import { AGENT_KINDS, AUTONOMY_FOR, settingsSchema, type AgentKindCode } from "./rules";
+import {
+  AGENT_KINDS,
+  AUTONOMY_FOR,
+  settingsSchema,
+  type AgentKindCode,
+  readSettings,
+} from "./rules";
 import { agentFormOptions, listAgents, updateAgent } from "./service";
 
 /**
@@ -25,6 +31,7 @@ export async function agentSettingsView(ctx: TenantContext) {
   const brCode = new Map(options.branches.map((b) => [b.id, b.code]));
   const cnName = new Map(options.deliveryConnectors.map((c) => [c.id, c.name]));
   const spCode = new Map(options.suppliers.map((s) => [s.id, s.code]));
+  const memberName = new Map(options.members.map((m) => [m.id, m.name]));
   return agents.map((a) => {
     const {
       warehouseIds,
@@ -50,6 +57,18 @@ export async function agentSettingsView(ctx: TenantContext) {
       runHour: a.runHour,
       runDays: a.runDays,
       extraRunHours: a.extraRunHours,
+      // Reminders and closing, readably (ADR-217, ADR-218, ADR-229, ADR-233).
+      reminders: (() => {
+        const r = readSettings(a.kind, a.settings);
+        return {
+          remindAfterHours: r.escalateAfterHours,
+          secondReminderAfterHours: r.escalateAfterHours * 2,
+          closeUndecidedAfterDays: r.expireAfterDays,
+          backup: r.escalateBackupUserId
+            ? (memberName.get(r.escalateBackupUserId) ?? "a former member")
+            : null,
+        };
+      })(),
       settings: {
         ...rest,
         ...(warehouseIds ? { warehouses: warehouseIds.flatMap((id) => whCode.get(id) ?? []) } : {}),
