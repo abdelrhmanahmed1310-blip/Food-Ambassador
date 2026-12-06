@@ -61,6 +61,8 @@ A market goes live on the POS only after its e-invoicing work (POS4) passes.
 
 ## Remaining (as of 2026-12-06)
 
+Short checklist for development and deployment: docs/NEXT_STEPS.md.
+
 Every milestone above is built, merged and covered by the full checks. What
 is left needs outside access, a decision, or a go-live step — not more code
 first.
