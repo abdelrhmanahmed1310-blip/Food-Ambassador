@@ -38,24 +38,58 @@ M4 Recipes ─► POS1 Core ─► POS2 Floor & kitchen ─► POS4 Tax e-invoic
 
 A market goes live on the POS only after its e-invoicing work (POS4) passes.
 
-| #    | Milestone                   | Depends on                       | Status                                                                                                                       |
-| ---- | --------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| M0   | Repository & architecture   | —                                | **Complete**                                                                                                                 |
-| M1   | Application foundation      | M0                               | **Complete**                                                                                                                 |
-| M2   | Inventory MVP               | M1                               | **Complete**                                                                                                                 |
-| M3   | Procurement & receiving     | M2                               | **Complete**                                                                                                                 |
-| M4   | Recipes & food cost         | M2 (M3 for purchase-based costs) | **Complete**                                                                                                                 |
-| M5   | Nutrition & allergens       | M4                               | Complete (live lookup, label layouts open)                                                                                   |
-| M6   | Food safety & traceability  | M2, M3, M4                       | **Complete**                                                                                                                 |
-| M7   | Sales & financial workflows | M3, M4                           | Complete                                                                                                                     |
-| M8   | Analytics & pilot readiness | M2–M7                            | Complete (go-live items open)                                                                                                |
-| M9   | Central kitchen & B2B       | M4, M6                           | Complete                                                                                                                     |
-| M10  | Integrations                | M7                               | Framework complete (connectors open)                                                                                         |
-| POS1 | Core                        | M4                               | ✅ Complete — POS1a menu, POS1b selling, POS1c cashier app, POS1d store app projects (publishing: Q-19)                      |
-| POS2 | Floor & kitchen             | POS1                             | ✅ Complete — POS2a floor and tables, POS2b kitchen display                                                                  |
-| POS3 | Payments                    | POS1, Q-15 (Saudi: decided)      | POS3a ✅; POS3b pay by QR with Moyasar built (Moyasar validation pending); terminal ECR per acquirer when known              |
-| POS4 | Tax & e-invoicing           | POS1, Q-17 (Saudi Arabia)        | Built — POS4a simplified (reported) and POS4b standard B2B (cleared) documents; validation against the ZATCA sandbox pending |
-| POS5 | Customer channels           | POS1–POS4                        | POS5a–POS5d done (native delivery adapters pending specs; online prepayment pending Moyasar)                                 |
+| #       | Milestone                    | Depends on                       | Status                                                                                                                       |
+| ------- | ---------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| M0      | Repository & architecture    | —                                | **Complete**                                                                                                                 |
+| M1      | Application foundation       | M0                               | **Complete**                                                                                                                 |
+| M2      | Inventory MVP                | M1                               | **Complete**                                                                                                                 |
+| M3      | Procurement & receiving      | M2                               | **Complete**                                                                                                                 |
+| M4      | Recipes & food cost          | M2 (M3 for purchase-based costs) | **Complete**                                                                                                                 |
+| M5      | Nutrition & allergens        | M4                               | Complete (live lookup, label layouts open)                                                                                   |
+| M6      | Food safety & traceability   | M2, M3, M4                       | **Complete**                                                                                                                 |
+| M7      | Sales & financial workflows  | M3, M4                           | Complete                                                                                                                     |
+| M8      | Analytics & pilot readiness  | M2–M7                            | Complete (go-live items open)                                                                                                |
+| M9      | Central kitchen & B2B        | M4, M6                           | Complete                                                                                                                     |
+| M10     | Integrations                 | M7                               | Framework complete (connectors open)                                                                                         |
+| POS1    | Core                         | M4                               | ✅ Complete — POS1a menu, POS1b selling, POS1c cashier app, POS1d store app projects (publishing: Q-19)                      |
+| POS2    | Floor & kitchen              | POS1                             | ✅ Complete — POS2a floor and tables, POS2b kitchen display                                                                  |
+| POS3    | Payments                     | POS1, Q-15 (Saudi: decided)      | POS3a ✅; POS3b pay by QR with Moyasar built (Moyasar validation pending); terminal ECR per acquirer when known              |
+| POS4    | Tax & e-invoicing            | POS1, Q-17 (Saudi Arabia)        | Built — POS4a simplified (reported) and POS4b standard B2B (cleared) documents; validation against the ZATCA sandbox pending |
+| POS5    | Customer channels            | POS1–POS4                        | POS5a–POS5d done (native delivery adapters pending specs; online prepayment pending Moyasar)                                 |
+| HR1–HR6 | People: HRIS to HR analytics | M1                               | ✅ Complete — WPS / Mudad bank files wait for specifications                                                                 |
+| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — eleven agents and the inbox tools, ADR-140 to ADR-235                                                          |
+
+## Remaining (as of 2026-12-06)
+
+Every milestone above is built, merged and covered by the full checks. What
+is left needs outside access, a decision, or a go-live step — not more code
+first.
+
+**Built, waiting for outside access**
+
+| Item                                                                                                      | What it needs                                             |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| ZATCA e-invoicing validated against the live sandbox (POS4)                                               | Network access to `gw-fatoora.zatca.gov.sa`               |
+| Moyasar QR and online prepayment validated (POS3b, POS5e)                                                 | Network access to `api.moyasar.com` and a Moyasar account |
+| Email: invitations, password reset, agent reminders by email, purchase orders by email, scheduled reports | Email provider (Q-10)                                     |
+| SMS / WhatsApp campaigns and purchase orders by WhatsApp                                                  | A messaging provider and account                          |
+| AI assistant, Ask your agents, agent explanations and investigations                                      | An organization's Claude key tested live                  |
+| Live USDA nutrition lookup                                                                                | A USDA key                                                |
+| WPS / Mudad payroll bank files (HR4)                                                                      | Specifications or sample files                            |
+| Native delivery-platform adapters (POS5c)                                                                 | Each platform's partner specification                     |
+| Card terminal integration (POS3)                                                                          | The acquirer                                              |
+| Store app publishing (POS1d)                                                                              | Store accounts (Q-19)                                     |
+| Market label layouts (M5)                                                                                 | Which markets' layouts are needed                         |
+
+**Before go-live**
+
+- Penetration test (docs/SECURITY_REVIEW.md); password reset needs the email provider.
+- A scheduled job runner on the host (paid Render worker or cron, or `pnpm jobs:run` elsewhere): agent runs, reminders and health alerts depend on it.
+
+**Waiting on a decision:** the features in "Parked for a later decision" below.
+
+**Known gaps inside built modules** are listed per phase under "Not yet" in
+IMPLEMENTATION_STATUS.md.
 
 ---
 
@@ -435,10 +469,32 @@ website, self-order kiosk, and delivery-platform order intake (Q-18).
 | ✅  | Product categories (Q-13 default, ADR-025)                             | M3c       | done       |
 | ✅  | Par levels + suggested order quantities                                | M3c       | done       |
 | ✅  | Supplier item price history                                            | M3c       | done       |
-| P2  | Stock count templates                                                  | M3        | —          |
-| P2  | Margin alerts, price simulator, bulk ingredient replace                | M4        | recipes    |
+| P2  | Stock count templates (see Parked for a later decision)                | M3        | decision   |
+| ✅  | Margin alerts, price simulator, bulk ingredient replace                | M4b       | done       |
 | ✅  | Credit notes for short/rejected deliveries (ADR-039)                   | M7c       | done       |
 | P3  | Installable PWA with offline counting; native apps                     | backlog   | —          |
+
+## Parked for a later decision
+
+Features from the Supy and Foodics capability reviews (2026-10-29) that are
+not built, or only partly built, checked against the code on 2026-11-29.
+None is planned yet: each waits for a decision on whether it is wanted and,
+where named, which provider. Connectors are added only after testing them
+with a real account (ADR-048).
+
+| Feature                                 | Today                                                                | Decision needed                                             |
+| --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Saved count templates                   | Count sheets are generated from balances each time                   | Wanted? Which lists (by shelf, by category, by frequency)   |
+| Quick spot checks                       | Only full count sheets                                               | Wanted? Spot checks with or without approval                |
+| Theoretical vs actual usage report      | Losses and count differences are reported, not compared with recipes | Wanted? Per product, per branch, which period               |
+| Import purchase-order lines from a file | Lines are added one by one or from reorder suggestions               | Wanted? File format (Excel or CSV)                          |
+| Menu groups per device                  | Every till sees the branch's whole menu                              | Wanted? Groups per register or per kiosk                    |
+| Email purchase orders to suppliers      | Orders and requests for quotation are PDFs; no email is sent         | Email provider (Q-10), then test it with the account        |
+| Send purchase orders by WhatsApp        | No WhatsApp provider connected                                       | WhatsApp provider and account                               |
+| Read supplier invoices from photos      | Invoices are typed in                                                | OCR or document-reading provider, cost per page, languages  |
+| Live Foodics connector                  | Sales come from imports or this platform's own till                  | Wanted, given the own point of sale? Foodics partner access |
+| Xero connector                          | Generic accounting CSV export and journal                            | Accounting system(s) customers use (Q-06), then an account  |
+| App marketplace                         | Partners connect through the REST API, OAuth and MCP; no listing     | Wanted? Who may list apps and who approves them             |
 
 ## Top risks
 
@@ -454,11 +510,13 @@ website, self-order kiosk, and delivery-platform order intake (Q-18).
 
 ## HR (ADR-079)
 
-| Phase | Scope                                                                                                        | Status         |
-| ----- | ------------------------------------------------------------------------------------------------------------ | -------------- |
-| HR1   | HRIS: employees, departments, reporting line, documents with expiry, HR overview, capability map             | ✅ Built       |
-| HR2   | Time and attendance (shifts, rosters, clock-in), leave with approvals (HR automation), onboarding checklists | Planned        |
-| HR3   | Recruitment (vacancies, applicants), workforce planning (positions and headcount per branch)                 | Planned        |
-| HR4   | Payroll: salary, allowances, deductions, GOSI / social insurance, WPS, end of service                        | Waits for Q-20 |
-| HR5   | Performance, engagement, learning (training and food-handler certificates)                                   | Planned        |
-| HR6   | HR analytics: turnover, attendance, labour cost against sales                                                | Planned        |
+| Phase | Scope                                                                                                        | Status    |
+| ----- | ------------------------------------------------------------------------------------------------------------ | --------- |
+| HR1   | HRIS: employees, departments, reporting line, documents with expiry, HR overview, capability map             | ✅ Built  |
+| HR2   | Time and attendance (shifts, rosters, clock-in), leave with approvals (HR automation), onboarding checklists | ✅ Built  |
+| HR3   | Recruitment (vacancies, applicants), workforce planning (positions and headcount per branch)                 | ✅ Built  |
+| HR4   | Payroll: salary, allowances, deductions, GOSI / social insurance, WPS, end of service                        | ✅ Built¹ |
+| HR5   | Performance, engagement, learning (training and food-handler certificates)                                   | ✅ Built  |
+| HR6   | HR analytics: turnover, attendance, labour cost against sales                                                | ✅ Built  |
+
+¹ Payroll uses rules the organization enters (Q-20); WPS / Mudad bank files wait for specifications or sample files.
