@@ -27,12 +27,15 @@ export async function escalateWaitingProposals(now = new Date()) {
         disabledFeatures: true,
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
+        agentRemindersPausedUntil: true,
       },
     }),
   );
   let sent = 0;
   for (const o of orgs) {
     if (!featureOn(o, "agents.center")) continue;
+    // Paused, e.g. through a holiday closure (ADR-236).
+    if (o.agentRemindersPausedUntil && o.agentRemindersPausedUntil > now) continue;
     const { date: day, hour } = localDateHour(now, o.timeZone);
     // Outside the organization's notice hours (ADR-225): the next run within them sends.
     if (!inNotifyHours(hour, { from: o.agentNotifyFromHour, until: o.agentNotifyUntilHour }))

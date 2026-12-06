@@ -8944,7 +8944,14 @@
     "perfWithinHours": "بُتّ فيه في الوقت",
     "snoozeUntil": "أو حتى",
     "reminded": "ذُكِّر به {when}",
-    "remindedTwice": "ذُكِّر به مرتين، آخرها {when}"
+    "remindedTwice": "ذُكِّر به مرتين، آخرها {when}",
+    "remindersPause": "إيقاف التذكيرات مؤقتًا",
+    "remindersPauseUntil": "إيقاف التذكيرات والإغلاق حتى",
+    "remindersPauseHint": "لفترة إغلاق في عطلة: لا تذكيرات بالاقتراحات ولا إغلاق للاقتراحات القديمة حتى بداية ذلك اليوم (60 يومًا كحد أقصى). تستمر الاقتراحات والتشغيلات وإجراءات الوكلاء.",
+    "remindersPausedUntil": "التذكيرات والإغلاق متوقفة حتى {until}.",
+    "remindersResume": "الاستئناف الآن",
+    "remindersPaused": "أُوقفت التذكيرات مؤقتًا.",
+    "remindersResumed": "استؤنفت التذكيرات."
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
