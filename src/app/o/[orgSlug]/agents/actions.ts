@@ -25,7 +25,12 @@ import {
 import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
-import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import {
+  assignProposals,
+  decideProposals,
+  snoozeProposals,
+  stopScheduledActions,
+} from "@/modules/agents/bulk";
 import { snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
 import { deleteInboxView, saveInboxView } from "@/modules/agents/inbox-views";
@@ -263,6 +268,23 @@ export async function decideProposalsAction(orgSlug: string, previous: S, formDa
     if (state.ok)
       redirect(
         `/o/${orgSlug}/agents/inbox?handed=${handed.handed}&failed=${handed.failed}${inboxFilters(formData)}`,
+      );
+    return state;
+  }
+  // Snoozing them for a while instead (ADR-239).
+  if (decision === "SNOOZE") {
+    const until = String(formData.get("snoozeUntil") ?? "");
+    let snoozed = { snoozed: 0, failed: 0 };
+    const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+      const r = await snoozeProposals(ctx, {
+        ids,
+        ...(until ? { until } : { days: formData.get("snoozeDays") ?? "" }),
+      });
+      snoozed = { snoozed: r.snoozed.length, failed: r.failed.length };
+    });
+    if (state.ok)
+      redirect(
+        `/o/${orgSlug}/agents/inbox?snoozedMany=${snoozed.snoozed}&failed=${snoozed.failed}${inboxFilters(formData)}`,
       );
     return state;
   }

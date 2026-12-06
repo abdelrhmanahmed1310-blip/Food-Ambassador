@@ -24,7 +24,12 @@ import {
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
-import { assignProposals, decideProposals, stopScheduledActions } from "@/modules/agents/bulk";
+import {
+  assignProposals,
+  decideProposals,
+  snoozeProposals,
+  stopScheduledActions,
+} from "@/modules/agents/bulk";
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
 import { listInboxViews } from "@/modules/agents/inbox-views";
@@ -456,6 +461,49 @@ const agentTools: McpTool[] = [
       return attempt(async () => ({
         views: (await listInboxViews(ctx)).map((v) => ({ name: v.name, filters: v.filters })),
       }));
+    },
+  },
+  {
+    name: "snooze_agent_proposals",
+    title: "Snooze several agent proposals",
+    description:
+      "As this person, snooze up to 50 open agent proposals together, for days (1, 3 or 7) or until a day (until, YYYY-MM-DD, up to 30 days ahead), exactly as snooze_agent_proposal for each (ADR-239): the same checks and audit. One that can't be snoozed (not open, not this person's to decide) is listed in failed and the others are still snoozed; a wrong day count or date refuses the whole batch.",
+    inputSchema: strict(
+      {
+        proposalIds: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 1,
+          maxItems: 50,
+          description: "The proposals' IDs.",
+        },
+        days: { type: "integer", enum: [...SNOOZE_DAYS], description: "Days to snooze them." },
+        until: { type: "string", description: "Or snooze until this day, YYYY-MM-DD." },
+      },
+      ["proposalIds"],
+    ),
+    scope: "mcp:decide",
+    readOnly: false,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            proposalIds: z.array(uuid).min(1).max(50),
+            days: z.number().int().optional(),
+            until: z.string().optional(),
+          })
+          .strict()
+          .refine((v) => v.days !== undefined || v.until !== undefined),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () =>
+        snoozeProposals(ctx, {
+          ids: i.proposalIds,
+          ...(i.until !== undefined ? { until: i.until } : { days: i.days }),
+        }),
+      );
     },
   },
   {

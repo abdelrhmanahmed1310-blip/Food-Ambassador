@@ -6580,6 +6580,23 @@ run page and the activity (ADR-214, ADR-215).
   whole organization see the full counts as before.
 - No migration.
 
+### ADR-239 AgaaS: snoozing several proposals together — Accepted (built)
+
+Decision (2026-12-06, with the product owner): follows ADR-219 and ADR-221.
+A person putting a batch of proposals aside (a supplier away for a week) had
+to snooze each one.
+
+- **What:** "Decide several at once" (ADR-219) gains "Snooze", for 1, 3 or 7
+  days or until a chosen day (ADR-231), on the ticked proposals of that kind.
+  Same over MCP: `snooze_agent_proposals`, up to 50, any kinds.
+- **Each on its own:** every proposal goes through Snooze (ADR-221) — the
+  same checks and audit. One that can't be snoozed (not open, not the
+  person's to decide) is reported and the others are still snoozed. A wrong
+  day count or a date out of range refuses the whole batch before anything
+  changes.
+- **Afterwards:** the inbox shows how many were snoozed and how many could
+  not be; filters are kept (ADR-222). No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
