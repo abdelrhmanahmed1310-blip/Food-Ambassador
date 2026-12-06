@@ -268,8 +268,10 @@ const agentTools: McpTool[] = [
             summary: r.summary,
             // The branch of a run at a branch's own hour; null: organization-wide (ADR-208).
             branch: r.branch?.code ?? null,
-            findings: Array.isArray(r.findings) ? r.findings.length : 0,
-            proposals: r._count.proposals,
+            // Counted for this person's branches (ADR-214, ADR-238).
+            findings: r.counts.findings,
+            proposals: r.counts.proposals,
+            partial: r.counts.partial,
           }));
       });
     },

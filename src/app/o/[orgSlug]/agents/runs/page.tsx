@@ -26,7 +26,26 @@ export default async function AgentRunsPage({
   const field = "border-border bg-surface rounded-md border px-3 py-2";
   return (
     <>
-      <PageHeader title={t("runsTitle")} description={t("runsIntro")} />
+      <PageHeader
+        title={t("runsTitle")}
+        description={t("runsIntro")}
+        actions={
+          <>
+            <a
+              href={`/o/${orgSlug}/agents/runs/export${branch ? `?branch=${branch}` : ""}`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceCsv")}
+            </a>
+            <a
+              href={`/o/${orgSlug}/agents/runs/export?${branch ? `branch=${branch}&` : ""}format=xlsx`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceXlsx")}
+            </a>
+          </>
+        }
+      />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3" data-testid="runs-filter">
         <label className="text-sm">
           <span className="mb-1 block font-medium">{t("activityBranch")}</span>
@@ -94,10 +113,8 @@ export default async function AgentRunsPage({
                     {t(`status.${r.status}`)}
                   </Badge>
                 </Td>
-                <Td className="tabular-nums">
-                  {Array.isArray(r.findings) ? r.findings.length : 0}
-                </Td>
-                <Td className="tabular-nums">{r._count.proposals}</Td>
+                <Td className="tabular-nums">{r.counts.findings}</Td>
+                <Td className="tabular-nums">{r.counts.proposals}</Td>
                 <Td className="text-muted text-xs">
                   {t("workDetail", { calls: r.toolCalls, ms: r.durationMs ?? 0 })}
                 </Td>
