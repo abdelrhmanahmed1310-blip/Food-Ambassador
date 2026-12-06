@@ -435,10 +435,32 @@ website, self-order kiosk, and delivery-platform order intake (Q-18).
 | ✅  | Product categories (Q-13 default, ADR-025)                             | M3c       | done       |
 | ✅  | Par levels + suggested order quantities                                | M3c       | done       |
 | ✅  | Supplier item price history                                            | M3c       | done       |
-| P2  | Stock count templates                                                  | M3        | —          |
-| P2  | Margin alerts, price simulator, bulk ingredient replace                | M4        | recipes    |
+| P2  | Stock count templates (see Parked for a later decision)                | M3        | decision   |
+| ✅  | Margin alerts, price simulator, bulk ingredient replace                | M4b       | done       |
 | ✅  | Credit notes for short/rejected deliveries (ADR-039)                   | M7c       | done       |
 | P3  | Installable PWA with offline counting; native apps                     | backlog   | —          |
+
+## Parked for a later decision
+
+Features from the Supy and Foodics capability reviews (2026-10-29) that are
+not built, or only partly built, checked against the code on 2026-11-29.
+None is planned yet: each waits for a decision on whether it is wanted and,
+where named, which provider. Connectors are added only after testing them
+with a real account (ADR-048).
+
+| Feature                                 | Today                                                                | Decision needed                                             |
+| --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Saved count templates                   | Count sheets are generated from balances each time                   | Wanted? Which lists (by shelf, by category, by frequency)   |
+| Quick spot checks                       | Only full count sheets                                               | Wanted? Spot checks with or without approval                |
+| Theoretical vs actual usage report      | Losses and count differences are reported, not compared with recipes | Wanted? Per product, per branch, which period               |
+| Import purchase-order lines from a file | Lines are added one by one or from reorder suggestions               | Wanted? File format (Excel or CSV)                          |
+| Menu groups per device                  | Every till sees the branch's whole menu                              | Wanted? Groups per register or per kiosk                    |
+| Email purchase orders to suppliers      | Orders and requests for quotation are PDFs; no email is sent         | Email provider (Q-10), then test it with the account        |
+| Send purchase orders by WhatsApp        | No WhatsApp provider connected                                       | WhatsApp provider and account                               |
+| Read supplier invoices from photos      | Invoices are typed in                                                | OCR or document-reading provider, cost per page, languages  |
+| Live Foodics connector                  | Sales come from imports or this platform's own till                  | Wanted, given the own point of sale? Foodics partner access |
+| Xero connector                          | Generic accounting CSV export and journal                            | Accounting system(s) customers use (Q-06), then an account  |
+| App marketplace                         | Partners connect through the REST API, OAuth and MCP; no listing     | Wanted? Who may list apps and who approves them             |
 
 ## Top risks
 
