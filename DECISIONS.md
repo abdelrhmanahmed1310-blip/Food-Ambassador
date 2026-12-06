@@ -6597,6 +6597,20 @@ to snooze each one.
 - **Afterwards:** the inbox shows how many were snoozed and how many could
   not be; filters are kept (ADR-222). No migration.
 
+### ADR-240 AgaaS: the inbox as a file — Accepted (built)
+
+Decision (2026-12-06, with the product owner): reviews and audits of what
+the agents proposed, and what happened to it, need the inbox as a file.
+
+- **What:** "CSV" and "Excel" on the Agents inbox, for the view on screen —
+  its status tab, the snoozed list (ADR-221) and the filters (ADR-222) —
+  newest first, at most 1,000: made at, agent, kind, title, status, branch,
+  hours waiting (open ones), handed to (ADR-224), snoozed until, last
+  reminded and at which stage (ADR-235), decided at and rejection reason.
+  Route `/agents/inbox/export` (`?format=xlsx`).
+- **Within access:** only the proposals the person could decide, as on the
+  page. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -171,7 +171,27 @@ export default async function AgentInboxPage({
   const today = businessDate(ctx.timeZone, now);
   return (
     <>
-      <PageHeader title={t("inboxTitle")} description={t("inboxIntro")} />
+      <PageHeader
+        title={t("inboxTitle")}
+        description={t("inboxIntro")}
+        actions={
+          <>
+            {/* The view as a file (ADR-240): this status, snoozed list and filters. */}
+            <a
+              href={`${base}/agents/inbox/export?status=${data.status}${data.snoozed ? "&snoozed=1" : ""}${fq ? `&${fq}` : ""}`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceCsv")}
+            </a>
+            <a
+              href={`${base}/agents/inbox/export?status=${data.status}${data.snoozed ? "&snoozed=1" : ""}${fq ? `&${fq}` : ""}&format=xlsx`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceXlsx")}
+            </a>
+          </>
+        }
+      />
       {paused.length ? (
         <Card title={t("pausedTitle")}>
           <ul className="divide-border divide-y text-sm" data-testid="paused-lines">

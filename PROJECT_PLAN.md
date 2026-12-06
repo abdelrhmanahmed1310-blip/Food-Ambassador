@@ -57,7 +57,7 @@ A market goes live on the POS only after its e-invoicing work (POS4) passes.
 | POS4    | Tax & e-invoicing            | POS1, Q-17 (Saudi Arabia)        | Built — POS4a simplified (reported) and POS4b standard B2B (cleared) documents; validation against the ZATCA sandbox pending |
 | POS5    | Customer channels            | POS1–POS4                        | POS5a–POS5d done (native delivery adapters pending specs; online prepayment pending Moyasar)                                 |
 | HR1–HR6 | People: HRIS to HR analytics | M1                               | ✅ Complete — WPS / Mudad bank files wait for specifications                                                                 |
-| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — eleven agents and the inbox tools, ADR-140 to ADR-239                                                          |
+| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — eleven agents and the inbox tools, ADR-140 to ADR-240                                                          |
 
 ## Remaining (as of 2026-12-06)
 
