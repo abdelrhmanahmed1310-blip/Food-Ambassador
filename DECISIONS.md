@@ -6560,6 +6560,26 @@ ADR-232 replaced, which nothing sends any more.
 - A test now proves that a personal opt-out stops the daily reminder for
   that person only. No migration.
 
+### ADR-238 AgaaS: the Runs page as a file, counted for a person's branches — Accepted (built)
+
+Decision (2026-12-06, with the product owner): audits need the agents' run
+history as a file; and the Runs page (and `list_agent_runs` over MCP) still
+counted an organization-wide run's findings and proposals across every
+branch for a branch manager, and returned its summary unfiltered, unlike the
+run page and the activity (ADR-214, ADR-215).
+
+- **Export:** "CSV" and "Excel" on the Runs page, keeping its branch
+  filter: start and finish time, agent, branch (for a branch's own run),
+  trigger, status, findings by severity, proposals, whether only the
+  person's branches are counted, and the error of a failed run; newest
+  first, at most 1,000 runs. Route `/agents/runs/export` (`?format=xlsx`).
+- **Counted for the person's branches:** the runs list now counts findings
+  and proposals, and filters the summary's figures, for the branches the
+  person works in, on the page, in the export and in `list_agent_runs`
+  (which also returns `partial`). Settings managers and people with the
+  whole organization see the full counts as before.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

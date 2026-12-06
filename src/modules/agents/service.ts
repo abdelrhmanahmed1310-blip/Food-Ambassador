@@ -939,7 +939,7 @@ export async function dueAgents(
 export async function listRuns(
   ctx: TenantContext,
   /** branch: one branch's own runs, or "ORG" for organization-wide runs (ADR-210). */
-  opts: { limit?: number; branch?: string } = {},
+  opts: { limit?: number; branch?: string; maxLimit?: number } = {},
 ) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
@@ -949,25 +949,64 @@ export async function listRuns(
       : opts.branch && /^[0-9a-f-]{36}$/i.test(opts.branch)
         ? { branchId: opts.branch }
         : {};
-  return withTenantTx(ctx.organizationId, async (tx) =>
-    tx.agentRun.findMany({
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    const runs = await tx.agentRun.findMany({
       where: {
         organizationId: ctx.organizationId,
         agent: { kind: { in: [...kinds] } },
         ...branch,
         // Only the branches this person works in (ADR-212).
-        AND: [runReachWhere(await reachBranchIdsInTx(tx, ctx))],
+        AND: [runReachWhere(reach)],
       },
       orderBy: { startedAt: "desc" },
-      take: Math.min(opts.limit ?? 50, 200),
+      take: Math.min(opts.limit ?? 50, opts.maxLimit ?? 200),
       include: {
         agent: { select: { kind: true, autonomy: true } },
         // The branch a run was for, when it ran at the branch's own hour (ADR-208).
         branch: { select: { code: true, name: true } },
-        _count: { select: { proposals: true } },
+        proposals: { select: { branchId: true, warehouseId: true } },
       },
-    }),
-  );
+    });
+    const warehouseBranch = await warehouseBranchesInTx(tx, ctx.organizationId, [
+      ...new Set(
+        runs.flatMap((r) => r.proposals.flatMap((p) => (p.warehouseId ? [p.warehouseId] : []))),
+      ),
+    ]);
+    // Findings by severity and proposals, counted for the person's branches (ADR-214, ADR-238).
+    return runs.map(({ proposals, ...r }) => {
+      const mine = runForReach(
+        {
+          findings: Array.isArray(r.findings)
+            ? (r.findings as Array<{ severity?: string; branchId?: string }>)
+            : [],
+          summary:
+            r.summary && typeof r.summary === "object" && !Array.isArray(r.summary)
+              ? (r.summary as Record<string, unknown>)
+              : {},
+          proposals: proposals.map((p) => ({
+            branchId:
+              p.branchId ?? (p.warehouseId ? (warehouseBranch.get(p.warehouseId) ?? null) : null),
+          })),
+        },
+        reach,
+      );
+      const by = (sev: string) => mine.findings.filter((f) => f.severity === sev).length;
+      return {
+        ...r,
+        // The summary's figures for the person's branches only (ADR-214).
+        summary: mine.summary as Prisma.JsonValue,
+        counts: {
+          findings: mine.findings.length,
+          critical: by("CRITICAL"),
+          warning: by("WARNING"),
+          info: by("INFO"),
+          proposals: mine.proposals.length,
+          partial: mine.partial,
+        },
+      };
+    });
+  });
 }
 
 export async function getRun(ctx: TenantContext, runId: string) {
