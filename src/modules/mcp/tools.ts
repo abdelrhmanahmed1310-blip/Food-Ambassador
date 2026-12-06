@@ -698,7 +698,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_settings",
     title: "Agent settings",
     description:
-      "For a settings manager: each agent's settings as on the Agents page — on or off, autonomy (and which levels it offers), run hour (0–23, the organization's time zone) and weekdays (1 = Monday … 7 = Sunday), and its own settings: the warehouses or branches it covers (by code; empty means all), thresholds, and the limits it acts within (order amounts, actions per run, price rise percent, hold hours).",
+      "For a settings manager: each agent's settings as on the Agents page — on or off, autonomy (and which levels it offers), run hour (0–23, the organization's time zone) and weekdays (1 = Monday … 7 = Sunday), and its own settings: the warehouses or branches it covers (by code; empty means all), thresholds, and the limits it acts within (order amounts, actions per run, price rise percent, hold hours). Each agent also has a readable reminders block (ADR-233): hours before the deciders are reminded and before the second reminder, days before open proposals are closed undecided (0 = never), and its backup for the second reminder by name; noticeHours gives the organization's hours for agent notices (from/until, local; null = any time). Use these to explain why someone was or wasn't reminded.",
     inputSchema: strict({
       agent: { type: "string", enum: [...AGENT_KINDS], description: "Only this agent." },
     }),
@@ -709,6 +709,8 @@ const agentTools: McpTool[] = [
       const i = parse(z.object({ agent: kind.optional() }), input);
       if (!i) return invalid;
       return attempt(async () => ({
+        // When agent notices may go out (ADR-225).
+        noticeHours: (await agentControls(ctx)).notifyHours,
         agents: (await agentSettingsView(ctx)).filter((a) => !i.agent || a.agent === i.agent),
       }));
     },
