@@ -10,7 +10,7 @@ import { zonedInstant } from "@/modules/pos/pickup-rules";
 import { startOnboardingInTx } from "@/modules/rosters/onboarding";
 import { optionalText, requiredText, uuidSchema } from "@/modules/shared/schemas";
 import type { TenantContext } from "@/modules/tenancy/context";
-import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
+import { inSequence, withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import {
   businessRuleViolation,
   conflict,
@@ -191,7 +191,9 @@ const LIVE_OPENING = ["PENDING_APPROVAL", "OPEN"] as const;
 
 async function planRowsInTx(tx: Tx, ctx: TenantContext, branchIds: string[] | null) {
   const where = branchIds ? { branchId: { in: branchIds } } : {};
-  const [positions, employees, openings] = await Promise.all([
+  // One after another on the transaction's connection; with workforcePlan's
+  // single snapshot they agree with each other even during a hire.
+  const [positions, employees, openings] = await inSequence([
     tx.workforcePosition.findMany({
       where: { organizationId: ctx.organizationId, ...where },
       select: { branchId: true, jobTitle: true, plannedHeadcount: true },
@@ -222,25 +224,30 @@ export async function workforcePlan(ctx: TenantContext) {
   })();
   if (hrIds && hrIds.length === 0 && !canViewRecruitment(ctx)) throw forbidden();
   const ids = hrIds ?? null;
-  return withTenantTx(ctx.organizationId, async (tx) => {
-    const branches = await tx.branch.findMany({
-      where: {
-        organizationId: ctx.organizationId,
-        archivedAt: null,
-        ...(ids ? { id: { in: ids } } : {}),
-      },
-      select: { id: true, code: true, name: true },
-      orderBy: { code: "asc" },
-    });
-    const rows = await planRowsInTx(tx, ctx, ids);
-    return {
-      branches,
-      rows,
-      can: {
-        plan: branches.filter((b) => hasPermission(ctx.grants, "hr.manage", { branchId: b.id })),
-      },
-    };
-  });
+  // People and openings from one snapshot, so a hire saved meanwhile is seen whole or not at all.
+  return withTenantTx(
+    ctx.organizationId,
+    async (tx) => {
+      const branches = await tx.branch.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          archivedAt: null,
+          ...(ids ? { id: { in: ids } } : {}),
+        },
+        select: { id: true, code: true, name: true },
+        orderBy: { code: "asc" },
+      });
+      const rows = await planRowsInTx(tx, ctx, ids);
+      return {
+        branches,
+        rows,
+        can: {
+          plan: branches.filter((b) => hasPermission(ctx.grants, "hr.manage", { branchId: b.id })),
+        },
+      };
+    },
+    { repeatableRead: true },
+  );
 }
 
 // ─── Openings ───

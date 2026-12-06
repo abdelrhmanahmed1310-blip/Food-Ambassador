@@ -6496,6 +6496,22 @@ could not easily explain why someone was or wasn't reminded.
   (and the notice hours on the Agents page), as before. Settings managers
   only, as the tool already was. No migration.
 
+### ADR-234 The workforce plan is read from one snapshot — Accepted (built)
+
+Decision (2026-12-06): found while fixing the recruitment browser test. The
+workforce plan (HR3) reads positions, people in post and live openings in
+separate queries; at the default isolation each query sees what was
+committed before it, so a plan opened at the instant a hire was saved could
+see the opening filled but not yet the new employee, and show one place too
+many to fill until refreshed.
+
+- `withTenantTx` takes `{ repeatableRead: true }`: the whole transaction
+  reads one snapshot. A read-only transaction at this level never fails for
+  it. The workforce plan uses it; other reads are unchanged.
+- The plan's three queries now run one after another on the transaction's
+  connection (they overlapped, which pg deprecates).
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

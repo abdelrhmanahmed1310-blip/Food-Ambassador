@@ -13,17 +13,28 @@ const TX_OPTIONS = { maxWait: 5_000, timeout: 15_000 } as const;
  * transaction and the role is switched to `fa_tenant`, whose policies hide
  * and reject every row of other organizations. Application code still filters
  * by organizationId explicitly; RLS is the safety net if a filter is missed.
+ *
+ * `repeatableRead` runs the whole transaction on one snapshot, for reads that
+ * combine several queries and must not see a write landing between them; a
+ * read-only transaction at this level never fails for it.
  */
 export async function withTenantTx<T>(
   organizationId: string,
   fn: (tx: Tx) => Promise<T>,
+  options: { repeatableRead?: boolean } = {},
 ): Promise<T> {
   if (!isUuid(organizationId)) throw new Error("withTenantTx requires a valid organization id");
-  return getDb().$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT set_config('app.organization_id', ${organizationId}, true)`;
-    await tx.$executeRawUnsafe("SET LOCAL ROLE fa_tenant");
-    return fn(tx);
-  }, TX_OPTIONS);
+  return getDb().$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT set_config('app.organization_id', ${organizationId}, true)`;
+      await tx.$executeRawUnsafe("SET LOCAL ROLE fa_tenant");
+      return fn(tx);
+    },
+    {
+      ...TX_OPTIONS,
+      ...(options.repeatableRead ? { isolationLevel: "RepeatableRead" as const } : {}),
+    },
+  );
 }
 
 /**
