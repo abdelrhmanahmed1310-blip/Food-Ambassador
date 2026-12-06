@@ -1403,6 +1403,8 @@ export async function listProposals(
     kind?: string;
     branch?: string;
     mine?: boolean;
+    /** How many to return, newest first (100; the export takes up to 1,000, ADR-240). */
+    limit?: number;
   } = {},
   now = new Date(),
 ) {
@@ -1448,7 +1450,7 @@ export async function listProposals(
         ? await tx.agentProposal.findMany({
             where: { organizationId: ctx.organizationId, status, AND: [{ OR: or }, ...extra] },
             orderBy: { createdAt: "desc" },
-            take: 100,
+            take: Math.min(Math.max(raw.limit ?? 100, 1), 1000),
             include: {
               agent: { select: { kind: true } },
               // Notes people left on it (ADR-194), oldest first.
