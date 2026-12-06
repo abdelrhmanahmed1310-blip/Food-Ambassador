@@ -6449,6 +6449,20 @@ showed only the median hours to a decision (ADR-150).
   (`decided_within_reminder_percent`), and `get_agent_performance` over MCP
   (`decisionsTimed`, `decidedWithinHours`). No migration.
 
+### ADR-231 AgaaS: snoozing a proposal until a date — Accepted (built)
+
+Decision (2026-12-05, with the product owner): amends ADR-221. Some waits
+end on a known day (a supplier back from holiday, a delivery booked for the
+15th), which 1, 3 or 7 days don't fit.
+
+- **What:** besides 1, 3 or 7 days, a proposal can be snoozed until a chosen
+  day ("Or until" in the inbox): it comes back at the start of that day in
+  the organization's time zone. Only a day after today and at most 30 days
+  ahead; a chosen day wins over the day count. Same over MCP:
+  `snooze_agent_proposal` takes `until` (YYYY-MM-DD) instead of `days`.
+- Everything else as ADR-221: out of the inbox, no reminders, not closed as
+  stale, waits afresh after; audited, in the activity. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -338,7 +338,13 @@ export async function snoozeProposalAction(
 ) {
   const t = await getTranslations("agents");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
-    const r = await snoozeProposal(ctx, proposalId, { days: formData.get("days") ?? "" });
+    // A chosen day wins over the day count (ADR-231).
+    const until = String(formData.get("until") ?? "");
+    const r = await snoozeProposal(
+      ctx,
+      proposalId,
+      until ? { until } : { days: formData.get("days") ?? "" },
+    );
     return { message: t(r.snoozedUntil ? "snoozedDone" : "wokenDone") };
   });
 }

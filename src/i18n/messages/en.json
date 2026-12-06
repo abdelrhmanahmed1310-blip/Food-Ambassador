@@ -8939,7 +8939,8 @@
     "escalateBackup": "Backup for reminders",
     "escalateBackupNone": "Settings managers only",
     "escalateBackupHint": "Also gets the second reminder, at twice the hours, while they could decide those proposals.",
-    "perfWithinHours": "Decided in time"
+    "perfWithinHours": "Decided in time",
+    "snoozeUntil": "Or until"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

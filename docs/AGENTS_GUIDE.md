@@ -118,7 +118,8 @@ Notes per agent:
       default): proposals left undecided that long are closed, and the
       agent proposes them afresh if still needed (ADR-218).
 - [ ] A proposal that is right but can't be decided yet is snoozed for 1, 3
-      or 7 days rather than left waiting (ADR-221).
+      or 7 days, or until a known day, rather than left waiting (ADR-221,
+      ADR-231).
 
 ## Letting agents act
 
