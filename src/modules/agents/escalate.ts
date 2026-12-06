@@ -13,8 +13,9 @@ import { mayDecide, warehouseBranchesInTx } from "./service";
  * Proposals left waiting (DECISIONS.md ADR-217), hourly: for each agent, the
  * open proposals that have waited longer than its `escalateAfterHours` are
  * brought to the people who could decide them, and after twice that to the
- * settings managers. One in-app notice per agent, stage and day, with the
- * count; nothing is decided or changed.
+ * settings managers (and the agent's backup, ADR-229). Each person gets one
+ * in-app notice a day listing every agent's count (ADR-232); nothing is
+ * decided or changed.
  */
 export async function escalateWaitingProposals(now = new Date()) {
   const orgs = await withSystemTx((tx) =>
@@ -84,7 +85,33 @@ export async function escalateWaitingProposals(now = new Date()) {
         o.id,
         waiting.flatMap((p) => (p.warehouseId ? [p.warehouseId] : [])),
       );
-      let written = 0;
+      // What each person is told about (ADR-232), per agent: how many wait, the
+      // highest stage, and how many of them are past twice the hours.
+      const told = new Map<
+        string,
+        Map<AgentKindCode, { stage: 1 | 2; count: number; hours: number; undecided: number }>
+      >();
+      const tell = (
+        users: readonly string[],
+        kind: AgentKindCode,
+        stage: 1 | 2,
+        count: number,
+        hours: number,
+      ) => {
+        for (const u of users) {
+          const mine = told.get(u) ?? new Map();
+          const before = mine.get(kind);
+          mine.set(kind, {
+            stage: Math.max(stage, before?.stage ?? 1) as 1 | 2,
+            count: Math.max(count, before?.count ?? 0),
+            hours: Math.max(hours, before?.hours ?? 0),
+            undecided: stage === 2 ? count : (before?.undecided ?? 0),
+          });
+          told.set(u, mine);
+        }
+      };
+      const canDecide = (m: (typeof members)[number], p: (typeof waiting)[number]) =>
+        mayDecide(m.grants, p, whBranch);
       for (const kind of new Set(waiting.map((p) => p.agent.kind as AgentKindCode)))
         for (const stage of [1, 2] as const) {
           // Stage 1 counts everything past its hours; stage 2 only what waited twice as long.
@@ -92,8 +119,6 @@ export async function escalateWaitingProposals(now = new Date()) {
           if (these.length === 0) continue;
           // A proposal handed to a teammate who can still decide it reminds only
           // them (ADR-224); the others remind everyone who could decide them.
-          const canDecide = (m: (typeof members)[number], p: (typeof these)[number]) =>
-            mayDecide(m.grants, p, whBranch);
           const deciders = members
             .filter((m) =>
               these.some((p) => {
@@ -112,13 +137,30 @@ export async function escalateWaitingProposals(now = new Date()) {
             backup && these.some((p) => canDecide(backup, p))
               ? [...new Set([...managers, backup.userId])]
               : managers;
-          written += await notifyInTx(tx, o.id, stage === 1 ? deciders : second, {
-            kind: "AGENT_PROPOSALS_WAITING",
-            params: { agent: kind, count: these.length, hours: these[0].hours * stage, stage },
-            link: "/agents/inbox",
-            dedupeKey: `agent-waiting:${kind}:${stage}:${day}`,
-          });
+          tell(stage === 1 ? deciders : second, kind, stage, these.length, these[0].hours * stage);
         }
+      // One notice per person (ADR-232). Another the same day only when an agent or a
+      // stage becomes due that the earlier notice didn't include.
+      let written = 0;
+      for (const [userId, mine] of told) {
+        const items = [...mine]
+          .map(([agent, v]) => ({ agent, ...v }))
+          .sort((a, b) => a.agent.localeCompare(b.agent));
+        const signature = items.map((i) => `${i.agent}:${i.stage}`).join(",");
+        written += await notifyInTx(tx, o.id, [userId], {
+          kind: "AGENT_PROPOSALS_WAITING_DAILY",
+          params: {
+            total: items.reduce((n, i) => n + i.count, 0),
+            agents: items.length,
+            hours: Math.max(...items.map((i) => i.hours)),
+            undecided: items.reduce((n, i) => n + i.undecided, 0),
+            // Per agent, "KIND:stage:count", for apps and tests reading the notice.
+            byAgent: items.map((i) => `${i.agent}:${i.stage}:${i.count}`).join(","),
+          },
+          link: "/agents/inbox",
+          dedupeKey: `agent-waiting:${day}:${signature}`,
+        });
+      }
       return written;
     });
   }

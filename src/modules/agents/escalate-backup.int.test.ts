@@ -70,11 +70,12 @@ afterAll(async () => {
 const stages = async (userId: string) =>
   (
     await getDb().notification.findMany({
-      where: { organizationId: ctx.organizationId, userId, kind: "AGENT_PROPOSALS_WAITING" },
+      where: { organizationId: ctx.organizationId, userId, kind: "AGENT_PROPOSALS_WAITING_DAILY" },
       select: { params: true },
     })
   )
-    .map((n) => (n.params as { stage: number }).stage)
+    // The highest stage each daily notice told them about (ADR-232).
+    .map((n) => Number((n.params as { byAgent: string }).byAgent.split(":")[1]))
     .sort();
 
 describe("a backup for the second reminder (ADR-229)", () => {
@@ -86,9 +87,9 @@ describe("a backup for the second reminder (ADR-229)", () => {
 
   it("gets the second reminder alongside settings managers", async () => {
     await escalateWaitingProposals(now);
-    // The backup could decide it: the first reminder as a decider, the second as backup.
-    expect(await stages(backup.userId)).toEqual([1, 2]);
-    expect(await stages(ctx.userId)).toEqual([1, 2]);
+    // The backup could decide it: told as a decider and as backup, in one notice at stage 2.
+    expect(await stages(backup.userId)).toEqual([2]);
+    expect(await stages(ctx.userId)).toEqual([2]);
   });
 
   it("is left out while they couldn't decide those proposals", async () => {
