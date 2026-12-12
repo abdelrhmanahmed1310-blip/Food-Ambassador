@@ -449,7 +449,13 @@
     "referenceSourceUnknown": "Unknown source: use USDA_FDC, OPEN_FOOD_FACTS, WIKIDATA or MANUAL.",
     "referenceIdInvalid": "This ID does not fit the source (USDA: digits; Open Food Facts: 6–14 digit barcode; Wikidata: Q followed by digits).",
     "referenceNotFound": "Not in the library, and it could not be fetched from its source.",
-    "referenceNeedsPermission": "Linking to the library needs the nutrition management permission."
+    "referenceNeedsPermission": "Linking to the library needs the nutrition management permission.",
+    "csvInvalidChoice": "“{value}” is not allowed. Use one of: {allowed}.",
+    "csvInvalidChoiceSummary": "Values not allowed. Use one of: {allowed}.",
+    "csvChoiceRequired": "Required. Use one of: {allowed}.",
+    "csvChoiceRequiredSummary": "Empty. Use one of: {allowed}.",
+    "csvUnknownUnit": "Unit “{value}” does not exist here. Units include: {allowed}.",
+    "csvUnknownUnitSummary": "Unit codes that do not exist here. Units include: {allowed}."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1478,7 +1484,7 @@
   "import": {
     "title": "Import",
     "productsTitle": "Import products",
-    "productsHint": "Columns: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage, and optionally reference_source and reference_id to link each product to a library food (e.g. USDA_FDC and its FDC ID). Existing SKUs are not changed.",
+    "productsHint": "Columns: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage, and optionally reference_source and reference_id to link each product to a library food (e.g. USDA_FDC and its FDC ID). Existing SKUs are not changed. Allowed values — type: RAW_MATERIAL, SEMI_FINISHED, FINISHED_GOOD, PACKAGING or CONSUMABLE; lot_tracking: NONE, LOT or LOT_AND_EXPIRY; storage: AMBIENT, CHILLED or FROZEN. Everyday wording such as “Raw material”, “Yes”/“No” or “Fridge” also works.",
     "openingTitle": "Import opening balances",
     "openingHint": "Columns: warehouse_code, location_code, sku, lot_code, expires_on (YYYY-MM-DD), quantity, unit, unit_cost. One opening-balance document is posted per warehouse.",
     "file": "CSV file (UTF-8, max 900 KB)",
@@ -1494,7 +1500,12 @@
     "categoriesTitle": "Bulk upload categories",
     "categoriesHint": "CSV with columns code, name, name_ar, parent_code. A new code adds a category; an existing code updates its names and parent (empty parent_code = main category). A parent can be an existing category or another row in the file.",
     "categoriesDone": "{created, plural, one {# category} other {# categories}} added, {updated} updated.",
-    "linkedToLibrary": "{count, plural, one {# linked to the library.} other {# linked to the library.}}"
+    "linkedToLibrary": "{count, plural, one {# linked to the library.} other {# linked to the library.}}",
+    "summaryTitle": "What to fix",
+    "summaryRows": "{count, plural, one {# row} other {# rows}}, first on row {first}",
+    "summaryFound": "Found: {values}",
+    "rowHint": "Row 1 is the first line under the header (line 2 in Excel).",
+    "tableLimited": "The table shows the first {shown} of {count} problems."
   },
   "inventory": {
     "overviewTitle": "Inventory",

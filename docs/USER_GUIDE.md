@@ -1,0 +1,285 @@
+# Food Ambassador — User Guide
+
+As of 2026-12-07. For everyone who uses Food Ambassador at work: branch and
+kitchen staff, warehouse, purchasing, finance, HR, managers and owners. You
+see only the menus and branches your role allows; if something below is
+missing for you, ask your administrator.
+
+## 1. Getting started
+
+1. **Accept your invitation.** Open the link in your invitation, create your
+   password (or sign in if you already have an account) and you join the
+   organization with the role you were given.
+2. **Sign in** at the sign-in page with your email and password. After 5
+   wrong attempts in a minute, wait a minute and try again.
+3. **Turn on two-step sign-in** (recommended, required by some
+   organizations): Account → Security → set up with an authenticator app.
+   Keep the backup codes somewhere safe; each works once.
+4. **Choose your language:** English or Arabic from the language switcher.
+   Arabic shows right to left. Your choice is remembered.
+5. **Find your way around:**
+   - The side menu (a drawer on phones) lists the areas you may use:
+     Inventory, Purchasing, Kitchen, Food safety, POS, Finance, HR, Agents,
+     Reports, Settings.
+   - The organization switcher at the top changes organization if you
+     belong to more than one.
+   - The user menu holds Account, the language and Sign out.
+
+## 2. Your day at a glance
+
+| Screen          | What it shows                                                                             | Use it to                              |
+| --------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- |
+| Overview        | Counts and shortcuts for your organization                                                | Jump to the areas you use most         |
+| Needs attention | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing |
+| Notifications   | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to       |
+| Search          | Products, suppliers, orders, employees and more                                           | Find a record by name or number        |
+| Scan            | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor      |
+| My              | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee            |
+
+You can switch off notifications you don't want in your notification
+settings; ones that need your decision stay on.
+
+## 3. Stock
+
+All stock changes are recorded as documents, so every quantity can be traced.
+If you make a mistake, **reverse** the document; you cannot delete it.
+
+**Receive goods** — see Purchasing below: receive against the purchase order.
+
+**Opening balances** (once, when starting): Inventory → Opening → new, or
+import a CSV. Enter lots and expiry dates.
+
+**Move stock between warehouses**
+
+1. Inventory → Shipments → New.
+2. Choose the warehouse it leaves and the one it goes to, add products and
+   quantities (and lots).
+3. Dispatch it. The receiving warehouse confirms what arrived.
+
+**Write off or adjust**
+
+1. Inventory → Adjustments → New.
+2. Choose the warehouse, products, quantities and a **reason** (expired,
+   damaged, spillage…). Reasons feed the waste report.
+
+**Count stock**
+
+1. Inventory → Stock counts → start a count for a warehouse (or a location).
+2. Print or open the count sheet and enter what you count.
+3. Submit. Differences are posted and appear in the waste and differences
+   report.
+
+**Expiry and quarantine**
+
+- Lots with the nearest expiry are used first.
+- Put a suspect lot in quarantine from its stock line; it cannot be used
+  until someone with the right access releases it.
+- Stock and Stock value show quantities and value per warehouse; open a line
+  to see its movements.
+
+## 4. Purchasing
+
+1. **Ask for goods** (optional): Purchasing → Requisitions → New. A buyer
+   turns it into an order.
+2. **Create a purchase order:** Purchasing → Purchase orders → New, or from
+   Reorder, which suggests quantities from reorder levels. Choose supplier,
+   delivery warehouse, products, quantities and prices.
+3. **Approval:** orders above your organization's limit wait for an
+   approver; they are notified.
+4. **Send** the order to the supplier (PDF).
+5. **Receive:** Purchasing → Goods receipts → receive against the order.
+   - Enter what actually arrived, with lot numbers and expiry dates.
+   - Reject damaged or wrong items with a reason.
+   - You can receive more than ordered only within the allowed tolerance.
+6. **Suppliers:** Purchasing → Suppliers holds contacts, payment terms,
+   supplier items with prices and the supplier performance view.
+
+## 5. Recipes, production, nutrition and labels
+
+**Recipes** (Kitchen → Recipes)
+
+- Add ingredients with quantities, yield, waste and portions; sub-recipes
+  can be used as ingredients.
+- The cost is calculated from current ingredient prices. Food cost shows
+  each dish against its target.
+- To change a recipe, create a **new version**; older sales keep the old
+  version's cost.
+- Price simulator: try a new selling price. Replace ingredient: swap one
+  product across recipes.
+
+**Production** (central kitchen): create a production order, record what
+was used and what was produced. The produced lots can be traced back to
+their ingredients.
+
+**Nutrition and allergens**
+
+- Each product's allergens are marked contains, may contain, free, or **not
+  established**. Never treat "not established" as free.
+- Recipe nutrition and allergens roll up from the ingredients.
+- Allergen matrix: all dishes and their allergens on one page.
+- Ingredient library: standard foods to take nutrition values from.
+
+**Labels:** create the label from the recipe, have it **approved** by
+someone with nutrition approval, then print it. When a recipe changes, the
+label must be redone.
+
+## 6. Food safety
+
+- **Records:** enter temperature readings and other checks at each
+  monitoring point (Food safety → Records). Out-of-range values are flagged.
+- **Checklists:** open today's checklist (opening, closing, cleaning), tick
+  each item, add a note or photo where something fails.
+- **Non-conformances:** raise one for any failure; record the cause and the
+  corrective action, then close it.
+- **Equipment:** register probes and fridges and record calibration; a failed
+  check takes the equipment out of service.
+- **HACCP plans, audits, documents and complaints** each have their own page.
+- **Traceability:** open a lot to see where it came from and where it went.
+- **Recalls:** start a recall from a lot; the system lists every affected
+  stock line, order and customer, and tracks the recall to closure.
+
+## 7. Point of sale
+
+**Start of shift**
+
+1. Open the till and enter the opening cash float.
+
+**Taking orders**
+
+1. Choose dine-in (pick the table on the floor plan), takeaway or delivery.
+2. Add items, modifiers and combos; apply discounts or promotions your role
+   allows.
+3. Send to the kitchen: the order appears on the kitchen screen.
+4. Take payment: cash, card, gift card or a mix; split the bill if needed.
+   Loyalty points and customer details can be added.
+5. In Saudi Arabia, every receipt carries a ZATCA QR code automatically.
+
+**Kitchen screen:** orders arrive by station; mark each item or order as
+done when ready.
+
+**Online, kiosk and delivery orders** arrive in the same flow. Delivery
+platforms' orders are accepted from POS → Delivery. Own deliveries are
+assigned to drivers in Dispatch; drivers use the Rider page.
+
+**Closing the till**
+
+1. Count the cash and enter it.
+2. The system compares it with what was expected and records any difference.
+3. Close the shift. A till left open may be flagged the next morning.
+
+**Customers:** POS → Customers holds customer records, consent, segments,
+campaigns and feedback. Only contact customers who consented.
+
+## 8. Finance
+
+- **Supplier invoices:** enter the invoice and link it to the order and
+  receipt. Quantities and prices are matched; a difference above tolerance
+  holds the invoice until someone resolves it.
+- **Supplier balances:** what you owe each supplier and how overdue it is;
+  record payments here.
+- **Sales invoices and receivables** for business customers.
+- **Settlements:** card and delivery-platform payouts against sales.
+- **VAT summary:** output and input VAT for the period, for your return.
+- **Exports:** the journal and accounting export for your accounting system.
+
+## 9. People (HR and "My")
+
+**As an employee** (the My menu)
+
+- Roster: your shifts for the coming weeks.
+- Attendance: clock in and out, and see your history.
+- Leave: request leave and see your balance and approvals.
+- Payslips: view and download.
+- Training, performance reviews, onboarding tasks, interviews and surveys
+  assigned to you.
+
+**As a manager or HR**
+
+- Employees, departments and the org chart; documents with expiry dates.
+- Rosters: plan shifts and publish the week; staff are notified.
+- Attendance and leave: approve requests and corrections.
+- Payroll: run payroll for the period from salaries, attendance and leave.
+- Recruitment, learning, performance cycles, engagement surveys and
+  recognition each have their own page.
+
+## 10. Agents
+
+Agents are assistants that check your organization's records every day,
+report what they find and propose actions. A person decides unless an
+agent has been allowed to act within set limits.
+
+**Inbox** (Agents → Inbox)
+
+1. Open a proposal to see what the agent found and what it suggests.
+2. **Approve** to carry it out (for example a draft purchase order or a
+   transfer), or **Reject** with a reason. Rejecting the same thing twice as
+   "not needed" pauses it for 30 days.
+3. **Assign** a proposal to a teammate, or several at once.
+4. **Snooze** it until a date when you can't decide yet.
+5. Save filters as views; export the list as CSV or Excel.
+
+**Other agent pages**
+
+- Overview and Week: what the agents found today and this week.
+- Runs: each agent run and its findings; exportable.
+- Activity: what agents and people did.
+- Performance: how often each agent's proposals were accepted.
+- Ask: ask questions about your agents (needs the organization's AI key).
+
+**Reminders:** you get one combined daily reminder of proposals waiting for
+you, within your organization's notice hours; overdue ones go to a named
+backup. An action on hold can be stopped by anyone who could decide it.
+
+## 11. Reports and exports
+
+| Report                  | Where     | Answers                                    |
+| ----------------------- | --------- | ------------------------------------------ |
+| Food cost by branch     | Reports   | Actual food cost % against target          |
+| Waste and differences   | Reports   | Write-offs and count differences by reason |
+| Stock value             | Inventory | Value per warehouse and product            |
+| Sales                   | Sales     | Sales and cost of sales                    |
+| VAT summary             | Finance   | VAT for the period                         |
+| HR analytics, workforce | HR        | Headcount, attendance, labour              |
+
+Most lists have an export button: CSV or Excel.
+
+## 12. For owners and administrators
+
+| Task                                        | Where                                   |
+| ------------------------------------------- | --------------------------------------- |
+| Organization name, currency, time zone      | Settings → Organization                 |
+| Switch areas on or off                      | Settings → Modules                      |
+| Invite people, change their roles and scope | Settings → Members                      |
+| Change role permissions, add custom roles   | Settings → Roles & permissions          |
+| Branches, warehouses and storage locations  | Branches, Warehouses                    |
+| VAT and ZATCA e-invoicing                   | Settings → VAT, Settings → ZATCA        |
+| Purchasing approval limit and tolerances    | Settings → Purchasing                   |
+| Approval rules                              | Settings → Approvals                    |
+| Payments (online, QR)                       | Settings → Payments                     |
+| Integrations, API keys                      | Settings → Integrations, Settings → API |
+| AI assistant key                            | Settings → Assistant                    |
+| Usage caps                                  | Settings → Usage & limits               |
+| Who changed what                            | Settings → Audit log                    |
+
+Tips:
+
+- Give branch staff their role **at branch scope** so they see only their
+  branch; check it on their login.
+- There is always at least one owner; transfer ownership before leaving.
+- When someone leaves, remove their membership the same day.
+
+## 13. Troubleshooting
+
+| Problem                            | Try                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A menu or button is missing        | Your role or the module doesn't include it; ask your administrator                                      |
+| "Not found" on a record you expect | It belongs to a branch you don't have access to                                                         |
+| Can't sign in                      | Check email and password; wait a minute after 5 tries; use a backup code if you lost your phone         |
+| Can't delete a stock document      | Reverse it instead                                                                                      |
+| An invoice is on hold              | The price or quantity differs from the order or receipt beyond tolerance; resolve the difference        |
+| A label can't be printed           | It needs approval, or the recipe changed since it was approved                                          |
+| A product import is rejected       | Read "What to fix" above the table: each line names the column, the values found and the allowed values |
+| An agent says it cannot judge      | It needs data or a setting (target, price) your organization hasn't entered                             |
+
+When asking for help, give the time, the page and what you clicked; your
+administrator can find the exact request from that.

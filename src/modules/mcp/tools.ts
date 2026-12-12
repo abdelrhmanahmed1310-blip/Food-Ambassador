@@ -33,6 +33,8 @@ import {
 import { SNOOZE_DAYS, snoozeProposal } from "@/modules/agents/snooze";
 import { assignProposal } from "@/modules/agents/assign";
 import { listInboxViews } from "@/modules/agents/inbox-views";
+import { inboxCsv } from "@/modules/agents/inbox-export";
+import { agentRunsCsv } from "@/modules/agents/runs-export";
 import { agentPerformance } from "@/modules/agents/performance";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -445,6 +447,74 @@ const agentTools: McpTool[] = [
           note: i.note || undefined,
         });
         return { decision: i.decision, ...r };
+      });
+    },
+  },
+  {
+    name: "export_agent_records",
+    title: "Export agent records",
+    description:
+      'As this person, the same files as the CSV exports on the Agents pages (ADR-241), as CSV text for audits: what = "runs" (ADR-238: start/finish, agent, branch, trigger, status, findings by severity, proposals, only_your_branches, error; newest first, at most 1,000; branchId or "ORG" to narrow) or what = "inbox" (ADR-240: made at, agent, kind, title, status, branch, waiting hours, handed to, snoozed until, last reminded, decided at, rejection reason; with the inbox\'s status, snoozed, agent, kind, branchId and mine filters). Only what this person may see, counted for their branches.',
+    inputSchema: strict(
+      {
+        what: { type: "string", enum: ["runs", "inbox"], description: "Which file." },
+        status: {
+          type: "string",
+          enum: ["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"],
+          description: "Inbox only: which proposals (OPEN).",
+        },
+        snoozed: { type: "boolean", description: "Inbox only, with OPEN: the snoozed ones." },
+        agent: { type: "string", enum: [...AGENT_KINDS], description: "Inbox only: one agent." },
+        kind: { type: "string", enum: [...PROPOSAL_KINDS], description: "Inbox only: one kind." },
+        mine: { type: "boolean", description: "Inbox only: handed to this person." },
+        branchId: {
+          type: "string",
+          description:
+            'A branch the person works in; for runs also "ORG" (organization-wide runs).',
+        },
+      },
+      ["what"],
+    ),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            what: z.enum(["runs", "inbox"]),
+            status: z
+              .enum(["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"])
+              .optional(),
+            snoozed: z.boolean().optional(),
+            agent: kind.optional(),
+            kind: z.enum(PROPOSAL_KINDS).optional(),
+            mine: z.boolean().optional(),
+            branchId: z.union([uuid, z.literal("ORG")]).optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(async () => {
+        const file =
+          i.what === "runs"
+            ? await agentRunsCsv(ctx, { branch: i.branchId })
+            : await inboxCsv(ctx, {
+                status: i.status,
+                snoozed: i.snoozed,
+                agent: i.agent,
+                kind: i.kind,
+                mine: i.mine,
+                branch: i.branchId === "ORG" ? undefined : i.branchId,
+              });
+        // Plain text for an agent to read: no byte-order mark, one row per line.
+        const csv = file.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+        return {
+          filename: i.what === "runs" ? "agent-runs.csv" : "agent-inbox.csv",
+          rows: Math.max(csv.trim().split("\n").length - 1, 0),
+          csv,
+        };
       });
     },
   },

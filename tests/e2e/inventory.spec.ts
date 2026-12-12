@@ -164,18 +164,27 @@ test("CSV import validates every row, then imports; stock exports as CSV", async
     name: "products.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
-      "sku,name_en,name_ar,type,base_unit\nRICE,Rice,أرز,RAW_MATERIAL,kg\nOIL,Oil,,RAW_MATERIAL,gallon\n",
+      "sku,name_en,name_ar,type,base_unit\nRICE,Rice,أرز,RAW_MATERIAL,kg\nOIL,Oil,,RAW_MATERIAL,gallon\nVINEGAR,Vinegar,,RAW_MATERIAL,gallon\n",
     ),
   });
   await products.getByRole("button", { name: "Validate and import" }).click();
-  await expect(products.getByRole("alert")).toContainText("Nothing was imported: 1 problem found.");
-  await expect(products.getByRole("cell", { name: "Unknown unit code." })).toBeVisible();
+  await expect(products.getByRole("alert")).toContainText(
+    "Nothing was imported: 2 problems found.",
+  );
+  await expect(
+    products
+      .getByRole("cell", { name: /Unit “gallon” does not exist here\. Units include: .*kg/ })
+      .first(),
+  ).toBeVisible();
+  // ADR-242: the same problem is summarised once, with the values found.
+  await expect(products.getByRole("heading", { name: "What to fix" })).toBeVisible();
+  await expect(products.getByText("Found: “gallon” (2)")).toBeVisible();
 
   await products.getByLabel("CSV file").setInputFiles({
     name: "products.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
-      "sku,name_en,name_ar,type,base_unit\nRICE,Rice,أرز,RAW_MATERIAL,kg\nOIL,Oil,,RAW_MATERIAL,l\n",
+      "sku,name_en,name_ar,type,base_unit\nRICE,Rice,أرز,RAW_MATERIAL,kg\nOIL,Oil,,Raw material,l\n",
     ),
   });
   await products.getByRole("button", { name: "Validate and import" }).click();

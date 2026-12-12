@@ -21,7 +21,7 @@ import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
 import { photoFrom } from "@/server/actions/photo";
 import { tenantMutation } from "@/server/actions/tenant";
-import { translateRowErrors } from "@/server/actions/import-errors";
+import { summarizeRowErrors, translateRowErrors } from "@/server/actions/import-errors";
 
 export async function createProductAction(
   orgSlug: string,
@@ -143,7 +143,11 @@ async function importAction(
       return {
         ok: false,
         formError: t("import.rejected", { count: result.errors.length }),
-        data: { errors: JSON.stringify(await translateRowErrors(result.errors)) },
+        data: {
+          errors: JSON.stringify(await translateRowErrors(result.errors)),
+          summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+          total: String(result.errors.length),
+        },
       };
     }
     return {
@@ -187,7 +191,11 @@ export async function importCategoriesAction(
       return {
         ok: false,
         formError: t("import.rejected", { count: result.errors.length }),
-        data: { errors: JSON.stringify(await translateRowErrors(result.errors)) },
+        data: {
+          errors: JSON.stringify(await translateRowErrors(result.errors)),
+          summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+          total: String(result.errors.length),
+        },
       };
     return {
       message: t("import.categoriesDone", { created: result.created, updated: result.updated }),
