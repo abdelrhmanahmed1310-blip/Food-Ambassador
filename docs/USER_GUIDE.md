@@ -224,6 +224,8 @@ agent has been allowed to act within set limits.
 - Runs: each agent run and its findings; exportable.
 - Activity: what agents and people did.
 - Performance: how often each agent's proposals were accepted.
+- Setup check (owners and admins): what each agent still needs before it
+  can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).
 
 **Reminders:** you get one combined daily reminder of proposals waiting for

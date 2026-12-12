@@ -6648,6 +6648,36 @@ said neither what was wrong nor what to use.
   line 2 in Excel). The page hint lists the allowed values.
 - Same all-or-nothing import. No migration.
 
+### ADR-243 AgaaS: a setup check per agent — Accepted (built)
+
+Decision (2026-12-12, with the product owner): customers switch agents on
+before the data is there, and learn only from a run that the agent "cannot
+judge" or found nothing. A setup check says it first.
+
+- **Where:** Agents → Setup check, for settings managers (the counts are
+  organization-wide), and `get_agent_setup` over MCP (`mcp:read`).
+- **What:** per agent, on or off, Ready or Needs setup, and checks, each
+  with done / missing / optional, a count where counted and a link to the
+  page that fixes it:
+  - access: a switched-on agent's run-as person (as health alerts check,
+    ADR-183); for an agent that is off, the person looking, who would switch
+    it on;
+  - the data it judges from, as each agent reads it: reorder levels and
+    priced items from approved suppliers (replenishment), tills (daily
+    close), purchase orders (invoice matching), monitoring points and lots
+    with expiry dates (food safety, waste & expiry), active dishes and food
+    cost targets, organization-wide or per dish (menu & margin), published
+    rosters and salaries (labour vs sales), products with two priced
+    approved suppliers (supplier prices), customers who agreed to offers
+    (win-back), payout statements (delivery payouts), approved labels
+    (allergen labels);
+  - its own settings where nothing happens without them: labour targets,
+    the win-back message; the agreed commission is optional;
+  - the organization's Claude key, optional (explanations).
+- **Ready** = every required check passes; a ready agent that is off links
+  to its preview (ADR-185). Counts only; nothing is changed or stored. No
+  migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -59,7 +59,11 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/agents/performance`, label: t("agentsPerformance") },
     );
   if (hasPermission(ctx.grants, "org.settings.manage"))
-    main.items.push({ href: `${base}/agents`, label: t("agentsSettings") });
+    main.items.push(
+      // What each agent still needs (ADR-243).
+      { href: `${base}/agents/setup`, label: t("agentsSetup") },
+      { href: `${base}/agents`, label: t("agentsSettings") },
+    );
   // The food consultant (ADR-131).
   if (holdsAnyGrant(ctx.grants, "consultant.use"))
     main.items.push({ href: `${base}/consultant`, label: t("consultant"), icon: "consultant" });

@@ -285,7 +285,8 @@
     "agentsPerformance": "Performance",
     "agentsOverview": "Overview",
     "agentsActivity": "Activity",
-    "agentsAsk": "Ask"
+    "agentsAsk": "Ask",
+    "agentsSetup": "Setup check"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -8964,7 +8965,95 @@
     "remindersPaused": "Reminders paused.",
     "remindersResumed": "Reminders resumed.",
     "bulkSnooze": "Snooze",
-    "bulkSnoozed": "{count, plural, one {# proposal snoozed.} other {# proposals snoozed.}}"
+    "bulkSnoozed": "{count, plural, one {# proposal snoozed.} other {# proposals snoozed.}}",
+    "setupTitle": "Setup check",
+    "setupIntro": "What each agent still needs before it can do its work: data, settings and access. {ready} of {total} are ready.",
+    "setupReady": "Ready",
+    "setupNotReady": "Needs setup",
+    "setupOk": "done",
+    "setupMissing": "missing",
+    "setupOptional": "optional",
+    "setupOpen": "Open",
+    "setupPreview": "Preview with the saved settings",
+    "setupChecks": {
+      "ACCESS": {
+        "label": "Access to do its work",
+        "fix": "The person it runs as no longer has the access it needs. Switch it on again as someone who has.",
+        "fixOff": "You don't have the access this agent needs; switch it on as someone who does."
+      },
+      "REORDER_LEVELS": {
+        "label": "Reorder levels",
+        "fix": "Set a minimum and maximum for the products you reorder."
+      },
+      "SUPPLIER_PRICES": {
+        "label": "Supplier items with prices",
+        "fix": "Add supplier items with prices from approved suppliers."
+      },
+      "REGISTERS": {
+        "label": "Tills (registers)",
+        "fix": "Add the branch tills it checks at close."
+      },
+      "PURCHASE_ORDERS": {
+        "label": "Purchase orders",
+        "fix": "It matches invoices against purchase orders and receipts; none yet."
+      },
+      "CHECKPOINTS": {
+        "label": "Monitoring points",
+        "fix": "Add the fridges, freezers and other points where checks are recorded."
+      },
+      "LOTS_WITH_EXPIRY": {
+        "label": "Stock lots with expiry dates",
+        "fix": "Receive or enter stock with lots and expiry dates."
+      },
+      "ACTIVE_RECIPES": {
+        "label": "Active dishes",
+        "fix": "Add dish recipes with an active version."
+      },
+      "FOOD_COST_TARGETS": {
+        "label": "Food cost targets",
+        "fix": "Set a food cost target for the organization or per dish."
+      },
+      "LABOUR_TARGETS": {
+        "label": "Labour targets",
+        "fix": "Enter a labour cost % or a sales per labour hour range in its settings."
+      },
+      "PUBLISHED_ROSTERS": {
+        "label": "Published rosters",
+        "fix": "Publish rosters so it can compare planned hours."
+      },
+      "SALARIES": {
+        "label": "Salaries",
+        "fix": "Enter employees' salaries so labour cost can be counted."
+      },
+      "TWO_SUPPLIERS": {
+        "label": "Products with two priced suppliers",
+        "fix": "Price at least two approved suppliers for your key products."
+      },
+      "WIN_BACK_MESSAGE": {
+        "label": "Win-back message",
+        "fix": "Write the message the campaign will carry in its settings."
+      },
+      "CONSENTED_CUSTOMERS": {
+        "label": "Customers who agreed to offers",
+        "fix": "Record customers' consent to offers at the till or on their record."
+      },
+      "PAYOUT_STATEMENTS": {
+        "label": "Delivery payout statements",
+        "fix": "Import the platforms' payout statements."
+      },
+      "AGREED_COMMISSION": {
+        "label": "Agreed commission",
+        "fix": "Enter the agreed commission in its settings to check overcharges."
+      },
+      "APPROVED_LABELS": {
+        "label": "Approved labels",
+        "fix": "Approve recipe labels; it checks them against the recipe data."
+      },
+      "ASSISTANT": {
+        "label": "Explanations by Claude",
+        "fix": "Connect and test the organization's Claude key to have runs explained."
+      }
+    }
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
