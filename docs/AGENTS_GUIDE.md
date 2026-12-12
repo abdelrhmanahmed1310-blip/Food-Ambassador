@@ -28,6 +28,8 @@ manager switches it on.
 
 ## Before switching any agent on
 
+- [ ] Agents → Setup check shows the agent Ready: every required check
+      done, each missing one linked to the page that fixes it (ADR-243).
 - [ ] The modules the pilot uses are on (Settings → Modules), including
       Agents.
 - [ ] The person who will run each agent holds the access in the table

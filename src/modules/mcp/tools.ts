@@ -36,6 +36,7 @@ import { listInboxViews } from "@/modules/agents/inbox-views";
 import { inboxCsv } from "@/modules/agents/inbox-export";
 import { agentRunsCsv } from "@/modules/agents/runs-export";
 import { agentPerformance } from "@/modules/agents/performance";
+import { agentReadiness } from "@/modules/agents/readiness";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { agentTrustSteps, changeAgentTrust } from "@/modules/agents/trust";
@@ -516,6 +517,19 @@ const agentTools: McpTool[] = [
           csv,
         };
       });
+    },
+  },
+  {
+    name: "get_agent_setup",
+    title: "Agent setup check",
+    description:
+      "For settings managers: what each agent still needs before it can do its work (ADR-243) — its access, the organization's data (reorder levels, priced supplier items, tills, monitoring points, lots with expiry dates, dishes and food cost targets, rosters, salaries, consenting customers, payout statements, approved labels) and its own settings. Per agent: kind, enabled, ready, and checks with key, ok, required, count where counted, and link (a page under /o/{org}/ where it is fixed). Counts only; nothing is changed.",
+    inputSchema: strict({}),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx) {
+      return attempt(async () => ({ agents: await agentReadiness(ctx) }));
     },
   },
   {
