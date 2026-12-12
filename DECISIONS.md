@@ -6625,6 +6625,28 @@ ADR-240).
   see, counted for their branches; at most 1,000 rows, newest first.
   `mcp:read` scope. No migration.
 
+### ADR-242 Product import: everyday values and errors that say what to fix — Accepted (built)
+
+Decision (2026-12-12, with the product owner): a customer's product file
+was rejected with 796 "Select a valid option." lines, one per cell, which
+said neither what was wrong nor what to use.
+
+- **Everyday wording is read:** `type`, `lot_tracking` and `storage` match
+  after trimming, upper-casing and turning spaces, hyphens, "+" and "&"
+  into underscores, plus a fixed list of common words ("Raw material",
+  "Finished goods", "Yes"/"No", "Lot & expiry", "Fridge", "Freezer", a few
+  Arabic ones). "Yes" means LOT; expiry tracking needs LOT_AND_EXPIRY or
+  wording that names expiry. Anything else is still an error, never a
+  guess.
+- **Errors name the value and the allowed codes:** "“Palace” is not
+  allowed. Use one of: …"; an unknown unit lists the organization's unit
+  codes; an empty type says it is required.
+- **A summary groups the problems:** one line per column and kind with the
+  row count, the first row and the values found, above the row table
+  (which still shows the first 200). Row numbers are explained (row 1 =
+  line 2 in Excel). The page hint lists the allowed values.
+- Same all-or-nothing import. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

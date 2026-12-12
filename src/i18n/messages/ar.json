@@ -449,7 +449,13 @@
     "referenceSourceUnknown": "مصدر غير معروف: استخدم USDA_FDC أو OPEN_FOOD_FACTS أو WIKIDATA أو MANUAL.",
     "referenceIdInvalid": "هذا الرقم لا يناسب المصدر (USDA: أرقام؛ Open Food Facts: باركود من 6 إلى 14 رقمًا؛ Wikidata: الحرف Q ثم أرقام).",
     "referenceNotFound": "غير موجود في المكتبة، وتعذّر جلبه من مصدره.",
-    "referenceNeedsPermission": "يتطلب الربط بالمكتبة صلاحية إدارة القيم الغذائية."
+    "referenceNeedsPermission": "يتطلب الربط بالمكتبة صلاحية إدارة القيم الغذائية.",
+    "csvInvalidChoice": "القيمة “{value}” غير مسموح بها. استخدم إحدى القيم: {allowed}.",
+    "csvInvalidChoiceSummary": "قيم غير مسموح بها. استخدم إحدى القيم: {allowed}.",
+    "csvChoiceRequired": "مطلوب. استخدم إحدى القيم: {allowed}.",
+    "csvChoiceRequiredSummary": "فارغ. استخدم إحدى القيم: {allowed}.",
+    "csvUnknownUnit": "الوحدة “{value}” غير موجودة هنا. من الوحدات المتاحة: {allowed}.",
+    "csvUnknownUnitSummary": "رموز وحدات غير موجودة هنا. من الوحدات المتاحة: {allowed}."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1478,7 +1484,7 @@
   "import": {
     "title": "الاستيراد",
     "productsTitle": "استيراد المنتجات",
-    "productsHint": "الأعمدة: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage، واختياريًا reference_source و reference_id لربط كل منتج بغذاء من المكتبة (مثل USDA_FDC ورقمه). لا تُعدَّل المنتجات الموجودة.",
+    "productsHint": "الأعمدة: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage، واختياريًا reference_source و reference_id لربط كل منتج بغذاء من المكتبة (مثل USDA_FDC ورقمه). لا تُعدَّل المنتجات الموجودة. القيم المسموح بها — type: RAW_MATERIAL أو SEMI_FINISHED أو FINISHED_GOOD أو PACKAGING أو CONSUMABLE؛ lot_tracking: NONE أو LOT أو LOT_AND_EXPIRY؛ storage: AMBIENT أو CHILLED أو FROZEN. تُقبل أيضًا صيغ مألوفة مثل “Raw material” و“Yes”/“No” و“مبرد”.",
     "openingTitle": "استيراد الأرصدة الافتتاحية",
     "openingHint": "الأعمدة: warehouse_code, location_code, sku, lot_code, expires_on (YYYY-MM-DD), quantity, unit, unit_cost. يُرحَّل مستند رصيد افتتاحي واحد لكل مستودع.",
     "file": "ملف CSV (UTF-8، بحد أقصى 900 كيلوبايت)",
@@ -1494,7 +1500,12 @@
     "categoriesTitle": "رفع الفئات دفعة واحدة",
     "categoriesHint": "ملف CSV بالأعمدة code وname وname_ar وparent_code. الرمز الجديد يضيف فئة، والرمز الموجود يحدّث اسميها وفئتها الأم (parent_code الفارغ = فئة رئيسية). يمكن أن تكون الفئة الأم فئة موجودة أو صفاً آخر في الملف.",
     "categoriesDone": "أُضيفت {created} فئة، وحُدّثت {updated}.",
-    "linkedToLibrary": "{count, plural, one {رُبط منتج واحد بالمكتبة.} other {رُبط # منتجًا بالمكتبة.}}"
+    "linkedToLibrary": "{count, plural, one {رُبط منتج واحد بالمكتبة.} other {رُبط # منتجًا بالمكتبة.}}",
+    "summaryTitle": "ما يجب تصحيحه",
+    "summaryRows": "{count, plural, one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}، أولها الصف {first}",
+    "summaryFound": "الموجود: {values}",
+    "rowHint": "الصف 1 هو أول سطر تحت العناوين (السطر 2 في Excel).",
+    "tableLimited": "يعرض الجدول أول {shown} من {count} مشكلة."
   },
   "inventory": {
     "overviewTitle": "المخزون",

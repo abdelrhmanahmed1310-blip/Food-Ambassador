@@ -270,15 +270,16 @@ Tips:
 
 ## 13. Troubleshooting
 
-| Problem                            | Try                                                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
-| A menu or button is missing        | Your role or the module doesn't include it; ask your administrator                               |
-| "Not found" on a record you expect | It belongs to a branch you don't have access to                                                  |
-| Can't sign in                      | Check email and password; wait a minute after 5 tries; use a backup code if you lost your phone  |
-| Can't delete a stock document      | Reverse it instead                                                                               |
-| An invoice is on hold              | The price or quantity differs from the order or receipt beyond tolerance; resolve the difference |
-| A label can't be printed           | It needs approval, or the recipe changed since it was approved                                   |
-| An agent says it cannot judge      | It needs data or a setting (target, price) your organization hasn't entered                      |
+| Problem                            | Try                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A menu or button is missing        | Your role or the module doesn't include it; ask your administrator                                      |
+| "Not found" on a record you expect | It belongs to a branch you don't have access to                                                         |
+| Can't sign in                      | Check email and password; wait a minute after 5 tries; use a backup code if you lost your phone         |
+| Can't delete a stock document      | Reverse it instead                                                                                      |
+| An invoice is on hold              | The price or quantity differs from the order or receipt beyond tolerance; resolve the difference        |
+| A label can't be printed           | It needs approval, or the recipe changed since it was approved                                          |
+| A product import is rejected       | Read "What to fix" above the table: each line names the column, the values found and the allowed values |
+| An agent says it cannot judge      | It needs data or a setting (target, price) your organization hasn't entered                             |
 
 When asking for help, give the time, the page and what you clicked; your
 administrator can find the exact request from that.

@@ -1016,6 +1016,14 @@ export function ImportForm({
   const errors: Array<{ row: number; column: string; message: string }> = state.data?.errors
     ? JSON.parse(state.data.errors)
     : [];
+  const summary: Array<{
+    column: string;
+    rows: number;
+    firstRow: number;
+    message: string;
+    found: string;
+  }> = state.data?.summary ? JSON.parse(state.data.summary) : [];
+  const total = Number(state.data?.total ?? errors.length);
   return (
     <section className="border-border bg-surface space-y-3 rounded-lg border p-4 sm:p-6">
       <h2 className="text-base font-semibold">{title}</h2>
@@ -1059,6 +1067,33 @@ export function ImportForm({
           {state.data?.documents ? (
             <span className="ltr-value font-mono">{state.data.documents}</span>
           ) : null}
+        </p>
+      ) : null}
+      {summary.length > 0 ? (
+        <div className="border-border space-y-2 rounded-md border p-3">
+          <h3 className="text-sm font-semibold">{t("import.summaryTitle")}</h3>
+          <ul className="space-y-2 text-sm">
+            {summary.map((g) => (
+              <li key={`${g.column}-${g.message}`}>
+                <span className="ltr-value font-mono text-xs">{g.column || "—"}</span>{" "}
+                <span className="text-muted">
+                  · {t("import.summaryRows", { count: g.rows, first: g.firstRow })}
+                </span>
+                <div>{g.message}</div>
+                {g.found ? (
+                  <div className="text-muted text-xs">
+                    {t("import.summaryFound", { values: g.found })}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted text-xs">{t("import.rowHint")}</p>
+        </div>
+      ) : null}
+      {total > errors.length && errors.length > 0 ? (
+        <p className="text-muted text-xs">
+          {t("import.tableLimited", { shown: errors.length, count: total })}
         </p>
       ) : null}
       {errors.length > 0 ? (
