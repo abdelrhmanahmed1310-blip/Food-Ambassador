@@ -6643,7 +6643,8 @@ said neither what was wrong nor what to use.
   codes; an empty type says it is required.
 - **A summary groups the problems:** one line per column and kind with the
   row count, the first row and the values found, above the row table
-  (which still shows the first 200). Row numbers are explained (row 1 =
+  (which still shows the first 200); shown only when it groups more than
+  one problem, so a single error is not repeated. Row numbers are explained (row 1 =
   line 2 in Excel). The page hint lists the allowed values.
 - Same all-or-nothing import. No migration.
 

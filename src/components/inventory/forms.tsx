@@ -1069,7 +1069,7 @@ export function ImportForm({
           ) : null}
         </p>
       ) : null}
-      {summary.length > 0 ? (
+      {summary.length > 0 && summary.length < total ? (
         <div className="border-border space-y-2 rounded-md border p-3">
           <h3 className="text-sm font-semibold">{t("import.summaryTitle")}</h3>
           <ul className="space-y-2 text-sm">
