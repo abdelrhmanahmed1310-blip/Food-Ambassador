@@ -185,6 +185,8 @@ describe("MCP server (ADR-143)", () => {
       agent: "MENU_MARGIN",
       status: "SUCCEEDED",
       findings: [expect.objectContaining({ code: "ABOVE_TARGET" })],
+      // The agent's first run: nothing to compare (ADR-260).
+      sinceLastRun: { previousRunId: null, newIndexes: [], stillIndexes: [], resolved: [] },
     });
     expect(JSON.stringify(runView.result?.structuredContent)).not.toContain(ctx.userId);
     const list = await call(readKey, "list_agent_proposals");

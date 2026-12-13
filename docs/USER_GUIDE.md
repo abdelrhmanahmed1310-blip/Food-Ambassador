@@ -231,7 +231,7 @@ unless an agent has been allowed to act within set limits.
 **Other agent pages**
 
 - Overview and Week: what the agents found today and this week.
-- Runs: each agent run and its findings; exportable.
+- Runs: each agent run and its findings; exportable. A run marks findings that are new since the previous run and lists those that are gone.
 - Activity: what agents and people did.
 - Performance: how often each agent's proposals were accepted, what
   happened after approval, and what the agents found or saved each month

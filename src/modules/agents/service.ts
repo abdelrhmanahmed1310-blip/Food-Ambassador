@@ -23,6 +23,7 @@ import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { reachBranchIdsInTx, runReachWhere } from "./reach";
 import { runForReach } from "./reach-rules";
 import { isRetryable } from "./retry-rules";
+import { compareFindings } from "./run-compare-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -1150,6 +1151,38 @@ export async function getRun(ctx: TenantContext, runId: string) {
           explainedAt: forBranches?.explanation ? forBranches.createdAt : null,
         }
       : { explanation: readExplanation(run.explanation) }),
+  };
+}
+
+/**
+ * What changed since the previous successful run of the same agent, for the
+ * same branch or the whole organization (ADR-260): findings new in this run,
+ * still there, and gone since. Both runs as this person sees them (ADR-214).
+ */
+export async function compareWithPreviousRun(ctx: TenantContext, runId: string) {
+  const run = await getRun(ctx, runId);
+  const prev = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentRun.findFirst({
+      where: {
+        organizationId: ctx.organizationId,
+        agentId: run.agentId,
+        branchId: run.branchId,
+        status: "SUCCEEDED",
+        startedAt: { lt: run.startedAt },
+      },
+      orderBy: { startedAt: "desc" },
+      select: { id: true },
+    }),
+  );
+  if (!prev || run.status !== "SUCCEEDED")
+    return { previous: null, added: [], still: [], resolved: [] };
+  const before = await getRun(ctx, prev.id);
+  const r = compareFindings(run.findings, before.findings);
+  return {
+    previous: { id: before.id, startedAt: before.startedAt, businessDate: before.businessDate },
+    added: r.added,
+    still: r.still,
+    resolved: r.resolved,
   };
 }
 

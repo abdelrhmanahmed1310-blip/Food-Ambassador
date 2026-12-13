@@ -8520,6 +8520,12 @@
       "FAILED": "Failed"
     },
     "allRuns": "All runs",
+    "sincePrevious": "Since the previous run",
+    "sincePreviousSummary": "{added, plural, =0 {Nothing new} one {# new finding} other {# new findings}}, {still, plural, =0 {none still there} one {# still there} other {# still there}}, {resolved, plural, =0 {none gone} one {# gone} other {# gone}}.",
+    "previousRun": "Previous run",
+    "noPreviousRun": "This is the agent's first successful run here, so there is nothing to compare.",
+    "resolvedFindings": "Gone since the previous run",
+    "newFinding": "New",
     "failed": "The run failed: {error}",
     "day": "Day checked",
     "figures": "The day per branch",

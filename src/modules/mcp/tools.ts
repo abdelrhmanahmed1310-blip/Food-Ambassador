@@ -6,6 +6,7 @@ import {
   explainAgentRun,
   followUpFromInvestigation,
   getRun,
+  compareWithPreviousRun,
   followUpFromOutside,
   proposalTemplates,
   investigateAgentFinding,
@@ -290,7 +291,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_run",
     title: "Agent run",
     description:
-      "One agent run in full: its findings (index, severity, code, parameters, and Claude's latest investigation of each when there is one), counts, the proposals it made, and Claude's English and Arabic explanation when written.",
+      "One agent run in full: its findings (index, severity, code, parameters, and Claude's latest investigation of each when there is one), counts, the proposals it made, and Claude's English and Arabic explanation when written. Also sinceLastRun (ADR-260): the previous successful run of the agent for the same branch or the whole organization (previousRunId, null when there is none) and the indexes of this run's findings that are new (newIndexes) or still there (stillIndexes), with the findings gone since (resolved: severity, code, parameters).",
     inputSchema: strict({ runId: { type: "string", description: "The run's ID." } }, ["runId"]),
     scope: "mcp:read",
     readOnly: true,
@@ -298,9 +299,22 @@ const agentTools: McpTool[] = [
     async run(ctx, input) {
       const i = parse(z.object({ runId: uuid }), input);
       if (!i) return invalid;
-      return attempt(async () =>
-        runView(await getRun(ctx, i.runId), await runInvestigations(ctx, i.runId)),
-      );
+      return attempt(async () => {
+        const c = await compareWithPreviousRun(ctx, i.runId);
+        return {
+          ...runView(await getRun(ctx, i.runId), await runInvestigations(ctx, i.runId)),
+          sinceLastRun: {
+            previousRunId: c.previous?.id ?? null,
+            newIndexes: c.previous ? c.added.map((f) => f.index) : [],
+            stillIndexes: c.still.map((f) => f.index),
+            resolved: c.resolved.map((f) => ({
+              severity: f.severity,
+              code: f.code,
+              params: f.params,
+            })),
+          },
+        };
+      });
     },
   },
   {

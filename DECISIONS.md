@@ -7000,6 +7000,26 @@ first time.
   a unit test checks it lists exactly the kinds someone may decide.
 - No migration.
 
+### ADR-260 AgaaS: what changed since the previous run — Accepted (built)
+
+Decision (2026-12-14, with the product owner): people reading a run every
+day want to know what is new, not re-read what they saw yesterday.
+
+- **The previous run** is the last successful run of the same agent for
+  the same scope — the same branch for a branch's own run (ADR-208), the
+  whole organization otherwise. Failed runs are skipped.
+- **The same finding** has the same code, branch and link; its figures may
+  differ. Repeated identical findings are matched one for one.
+- **On the run page:** new findings carry a "New" badge, and a "Since the
+  previous run" card counts new, still there and gone, links to the
+  previous run and lists the findings gone since. The first run says there
+  is nothing to compare.
+- **Both runs as the person sees them** (ADR-214): a branch manager
+  compares only their branches' findings.
+- **Over MCP,** `get_agent_run` adds `sinceLastRun` (previous run, indexes
+  of new and still-there findings, the findings gone).
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
