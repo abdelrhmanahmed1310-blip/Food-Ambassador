@@ -1480,7 +1480,20 @@
     "topLevel": "— فئة رئيسية —",
     "subcategories": "الفئات الفرعية",
     "underParent": "ضمن {parent}",
-    "barcodeOnCreateHint": "يُمسح في نقطة البيع والكشك واستلام البضائع. يمكن إضافة باركودات أخرى من صفحة المنتج."
+    "barcodeOnCreateHint": "يُمسح في نقطة البيع والكشك واستلام البضائع. يمكن إضافة باركودات أخرى من صفحة المنتج.",
+    "anyGap": "كل البيانات",
+    "gaps": {
+      "NO_CATEGORY": "بلا فئة",
+      "NO_SUPPLIER_PRICE": "بلا سعر مورد",
+      "NO_ALLERGENS": "بلا بيان لمسببات الحساسية"
+    },
+    "select": "تحديد",
+    "selectProduct": "تحديد {sku}",
+    "bulkCategory": "فئة المنتجات المحددة",
+    "bulkCategoryPick": "اختر فئة",
+    "bulkCategoryHint": "حدّد المنتجات في القائمة أدناه ثم احفظ. حتى 200 في المرة.",
+    "bulkCategorySubmit": "تعيين الفئة للمحدد",
+    "bulkCategoryDone": "{count, plural, one {نُقل منتج واحد} two {نُقل منتجان} few {نُقلت # منتجات} many {نُقل # منتجًا} other {نُقل # منتج}} إلى الفئة."
   },
   "import": {
     "title": "الاستيراد",

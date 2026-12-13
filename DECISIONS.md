@@ -6832,6 +6832,24 @@ Decision (2026-12-14, with the product owner): a data-fix proposal
   note naming what was kept and archived.
 - No migration.
 
+### ADR-251 Catalog gaps in a list, and categories set in bulk — Accepted (built)
+
+Decision (2026-12-14, with the product owner): the master data quality
+agent (ADR-246) reports how many products lack something; fixing them one
+product page at a time is slow.
+
+- **Products list by gap:** a "Gap" filter on the products list — no
+  category; bought (raw material, packaging, consumable) with no priced
+  item from an approved supplier; raw material with no allergen
+  statement — the same tests as the agent. The agent's findings link
+  straight to the filtered list.
+- **Category in bulk:** whoever keeps the catalog ticks products in the list
+  and sets one category for them, up to 200 at a time; only active
+  products of the organization, a usable category (not archived, this
+  organization's), one audit event per product changed.
+- Allergen statements and supplier prices stay per product (each needs its
+  own source or supplier). No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

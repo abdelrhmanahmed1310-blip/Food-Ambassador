@@ -1480,7 +1480,20 @@
     "topLevel": "— Main category —",
     "subcategories": "Subcategories",
     "underParent": "under {parent}",
-    "barcodeOnCreateHint": "Scanned at the till, kiosk and goods receipt. More barcodes can be added on the product page."
+    "barcodeOnCreateHint": "Scanned at the till, kiosk and goods receipt. More barcodes can be added on the product page.",
+    "anyGap": "Any data",
+    "gaps": {
+      "NO_CATEGORY": "No category",
+      "NO_SUPPLIER_PRICE": "No supplier price",
+      "NO_ALLERGENS": "No allergen statement"
+    },
+    "select": "Select",
+    "selectProduct": "Select {sku}",
+    "bulkCategory": "Category for the selected",
+    "bulkCategoryPick": "Choose a category",
+    "bulkCategoryHint": "Tick products in the list below, then save. Up to 200 at a time.",
+    "bulkCategorySubmit": "Set category for the selected",
+    "bulkCategoryDone": "{count, plural, one {# product} other {# products}} moved to the category."
   },
   "import": {
     "title": "Import",
