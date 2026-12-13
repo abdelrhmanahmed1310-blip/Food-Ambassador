@@ -6932,6 +6932,22 @@ everything but the sending is built now.
   organization). A failed email is logged; the in-app notice stands.
 - Migration: `notification_preferences.email` (false by default).
 
+### ADR-256 AgaaS: a time budget for each agent run — Accepted (built)
+
+Decision (2026-12-14, with the product owner): one slow run (a very large
+catalog, a slow query) must not hold the job runner for everyone.
+
+- **Five minutes** per run. Runs already count their steps (each query or
+  service call); past the budget, the next step stops the run, which is
+  recorded as failed: "The run took longer than 5 minutes and was
+  stopped". Health alerts (ADR-183) count it like any failure; it is not
+  retried automatically (a retry would most likely run out of time again).
+- **Nothing half-done:** a run that has already written something (the
+  replenishment agent in draft mode creating purchase orders) is let
+  finish, so no draft is left without its proposal. Other agents write only
+  after their work, when the run is saved.
+- Previews (ADR-185) have no budget. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

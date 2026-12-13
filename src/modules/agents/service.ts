@@ -481,8 +481,17 @@ export async function runAgent(
   });
   const kind = agent.kind as AgentKindCode;
   let calls = 0;
-  const count = () => {
+  // A run stops at its next step once past its time budget (ADR-256), so one slow run
+  // never holds the job runner; a run that has already written something is let finish.
+  let wrote = false;
+  const count = (afterWrite = false) => {
     calls += 1;
+    if (afterWrite) wrote = true;
+    else if (!wrote && Date.now() - started > runTimeBudgetMs)
+      throw businessRuleViolation(
+        "AGENT_RUN_TOO_LONG",
+        `The run took longer than ${Math.round(runTimeBudgetMs / 60_000)} minutes and was stopped`,
+      );
   };
   const finish = (data: Prisma.AgentRunUpdateInput) =>
     withTenantTx(organizationId, async (tx) => {
@@ -680,6 +689,14 @@ export async function runAgent(
   }
 }
 
+/** How long an agent run may take before it is stopped at its next step (ADR-256). */
+export const RUN_TIME_BUDGET_MS = 5 * 60_000;
+let runTimeBudgetMs = RUN_TIME_BUDGET_MS;
+/** For tests: a shorter budget (null: back to the default). */
+export function setRunTimeBudgetForTests(ms: number | null) {
+  runTimeBudgetMs = ms ?? RUN_TIME_BUDGET_MS;
+}
+
 type KindResult = {
   summary: Record<string, unknown>;
   findings: Finding[];
@@ -693,7 +710,7 @@ async function runKind(
   ctx: TenantContext,
   settings: unknown,
   autonomy: string,
-  count: () => void,
+  count: (afterWrite?: boolean) => void,
   date?: string,
 ): Promise<KindResult> {
   switch (kind) {
