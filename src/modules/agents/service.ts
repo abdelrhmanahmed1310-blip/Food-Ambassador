@@ -1,4 +1,5 @@
 import "server-only";
+import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
 import { z } from "zod";
@@ -105,6 +106,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   DELIVERY_PAYOUTS: canRunDeliveryPayouts,
   ALLERGEN_LABELS: canRunAllergenLabels,
   MASTER_DATA: canRunMasterData,
+  PEOPLE_COMPLIANCE: canRunPeopleCompliance,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -738,6 +740,8 @@ async function runKind(
       return runMenuMargin(ctx, readSettings("MENU_MARGIN", settings), count);
     case "MASTER_DATA":
       return runMasterData(ctx, readSettings("MASTER_DATA", settings), count);
+    case "PEOPLE_COMPLIANCE":
+      return runPeopleCompliance(ctx, readSettings("PEOPLE_COMPLIANCE", settings), count);
   }
 }
 

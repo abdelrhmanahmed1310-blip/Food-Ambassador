@@ -36,7 +36,8 @@ export interface NewProposal {
     | "HOLD_TILL"
     | "PAYOUT_CLAIM"
     | "RELABEL"
-    | "DATA_FIX";
+    | "DATA_FIX"
+    | "FOLLOW_UP";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

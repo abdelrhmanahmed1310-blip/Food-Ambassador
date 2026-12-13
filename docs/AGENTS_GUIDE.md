@@ -64,6 +64,7 @@ the customer, then switch it on.
 | 10  | Delivery payouts    | Payments manage                                               | Imported delivery payout statements and delivery orders         | Days of statements to check, minimum claim, agreed commission and fees (%), general or per platform |
 | 11  | Allergen labels     | Nutrition view and recipes view (nutrition manage to approve) | Recipe labels, versions, allergen and nutrition declarations    | Whether to report dishes with allergens not established                                             |
 | 12  | Master data quality | Catalog manage                                                | Products, supplier items, units, allergen statements            | Whether to report missing allergen statements and propose likely duplicates                         |
+| 13  | People compliance   | HR view (training view for trainings)                         | Employees, documents with expiry dates, required trainings      | Days ahead to report; whether to check trainings                                                    |
 
 Notes per agent:
 

@@ -150,6 +150,7 @@ describe("agent performance (ADR-150)", () => {
       "DELIVERY_PAYOUTS",
       "ALLERGEN_LABELS",
       "MASTER_DATA",
+      "PEOPLE_COMPLIANCE",
     ]);
   });
 

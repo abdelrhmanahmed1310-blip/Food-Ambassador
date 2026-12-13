@@ -6870,6 +6870,27 @@ agents are worth, from the records and without invented figures.
   bought or sold, so any total would be invented.
 - Read only. No migration.
 
+### ADR-253 AgaaS: the people compliance agent — Accepted (built)
+
+Decision (2026-12-14, with the product owner): expired iqamas, work permits
+and health certificates are a legal and food-safety risk that HR should
+not find out about late. A thirteenth agent watches them.
+
+- **Runs as** someone with `hr.view`; propose only; it changes no record.
+- **Reports:** employee documents (employees active or on leave) whose
+  expiry date has passed, and those expiring within its days (30 by
+  default, 1 to 90); and, when that person also sees training (setting, on
+  by default), required trainings expired, expiring or overdue, from the
+  training compliance matrix. Findings name employee numbers only.
+- **Proposes** one follow-up per employee (FOLLOW_UP, at most 20 a run,
+  most urgent first), with the next steps in English and Arabic ("Renew
+  the iqama (expired 2026-12-01). Book the required training …"), keyed to
+  the employee so only one is open at a time; decided by whoever could run
+  the agent or manages settings, as other follow-ups (ADR-149).
+- Probation ends are not checked: the employee record has no probation
+  date. Setup check (ADR-243): needs employees; documents with expiry
+  dates optional. Migration: the PEOPLE_COMPLIANCE agent kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

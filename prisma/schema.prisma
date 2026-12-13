@@ -9286,6 +9286,8 @@ enum AgentKind {
   ALLERGEN_LABELS
   /// Finds gaps in product master data and likely duplicates; proposes a data fix (ADR-246).
   MASTER_DATA
+  /// Finds employee documents and required trainings expired or expiring; proposes follow-ups to HR (ADR-253).
+  PEOPLE_COMPLIANCE
 }
 
 enum AgentAutonomy {

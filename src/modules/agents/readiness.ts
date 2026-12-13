@@ -57,6 +57,8 @@ export async function agentReadiness(ctx: TenantContext) {
       payouts,
       approvedLabels,
       products,
+      employees,
+      employeeDocuments,
     ] = await Promise.all([
       tx.reorderRule.count({ where: { organizationId: org } }),
       tx.supplierProduct.count({ where: pricedSource }),
@@ -73,6 +75,14 @@ export async function agentReadiness(ctx: TenantContext) {
       tx.deliveryPayout.count({ where: { organizationId: org } }),
       tx.recipeLabel.count({ where: { organizationId: org, status: "APPROVED" } }),
       tx.product.count({ where: { organizationId: org, archivedAt: null } }),
+      tx.employee.count({ where: { organizationId: org, status: { not: "TERMINATED" } } }),
+      tx.employeeDocument.count({
+        where: {
+          organizationId: org,
+          expiresOn: { not: null },
+          employee: { status: { not: "TERMINATED" } },
+        },
+      }),
     ]);
     return {
       agents,
@@ -96,6 +106,8 @@ export async function agentReadiness(ctx: TenantContext) {
         payouts,
         approvedLabels,
         products,
+        employees,
+        employeeDocuments,
       },
     };
   });

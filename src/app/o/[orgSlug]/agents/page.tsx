@@ -342,6 +342,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   reportUnknown: t("reportUnknown"),
                   checkAllergens: t("checkAllergens"),
                   proposeDuplicates: t("proposeDuplicates"),
+                  withinDays: t("withinDays"),
+                  includeTraining: t("includeTraining"),
                   connectorRatesTitle: t("connectorRatesTitle"),
                   branchRunHour: t("branchRunHour"),
                   branchRunHourNone: t("branchRunHourNone"),
