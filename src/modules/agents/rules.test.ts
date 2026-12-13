@@ -90,6 +90,8 @@ describe("daily close checks (ADR-140)", () => {
       escalateBackupUserId: "",
       warehouseIds: [],
       basis: "MIN_MAX",
+      // Forecasts off by more than half are reported (ADR-254).
+      forecastErrorPercent: 50,
       // Acting within limits is off until amounts are set (ADR-145).
       maxOrderAmount: "0",
       maxDailyAmount: "0",
