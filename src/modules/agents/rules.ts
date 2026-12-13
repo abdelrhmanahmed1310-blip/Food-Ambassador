@@ -159,6 +159,8 @@ export const replenishmentSettings = z.object({
   /** Empty: every warehouse with reorder rules the agent may order for. */
   warehouseIds: z.array(uuid).max(200).default([]),
   basis: z.enum(["MIN_MAX", "FORECAST"]).default("MIN_MAX"),
+  /** Report products whose forecast error over the last 14 days is above this %; 0: off (ADR-254). */
+  forecastErrorPercent: z.coerce.number().int().min(0).max(500).default(50),
   /** Act within limits (ADR-145): submit a draft order up to this total… */
   maxOrderAmount: limitAmount,
   /** …and at most this much a day in all. */

@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  accuracyExamples,
+  forecastAccuracy,
+  RELIABLE_BELOW_PERCENT,
+  type ForecastLine,
+} from "./forecast-accuracy-rules";
 import { PAUSE_LOOKBACK_MS, PAUSING_REASONS, pausedUntil, type Rejection } from "./pause-rules";
 import { Decimal } from "@/lib/decimal";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
@@ -132,10 +138,19 @@ export async function runReplenishment(
   // Products people dropped as not needed or already done, paused per warehouse (ADR-156).
   const pausedKeys = await pausedProducts(ctx);
   let pausedLines = 0;
+  // How the forecasts held up, from the plan's own back-test (ADR-254).
+  const forecastLines: ForecastLine[] = [];
   for (const wh of warehouses) {
     const plan = await reorderPlan(ctx, wh.id);
     count();
     if (!plan.canManage) continue;
+    for (const l of plan.lines)
+      forecastLines.push({
+        warehouse: wh.code,
+        sku: l.rule.product.sku,
+        wape: l.forecast.wape,
+        shortHistory: l.forecast.reason === "SHORT_HISTORY",
+      });
     const quantity = (l: (typeof plan.lines)[number]) =>
       settings.basis === "FORECAST"
         ? (l.forecast.order?.purchaseUnits ?? null)
@@ -211,6 +226,40 @@ export async function runReplenishment(
         });
       }
     }
+  }
+  if (settings.forecastErrorPercent > 0) {
+    const acc = forecastAccuracy(forecastLines, settings.forecastErrorPercent);
+    if (acc.unreliable.length)
+      findings.push({
+        // Ordering by an unreliable forecast is the risk; on min/max it is only a note.
+        severity: settings.basis === "FORECAST" ? "WARNING" : "INFO",
+        code: "FORECAST_UNRELIABLE",
+        params: {
+          count: acc.unreliable.length,
+          percent: settings.forecastErrorPercent,
+          examples: accuracyExamples(acc.unreliable),
+          basis: settings.basis,
+        },
+        link: "purchasing/forecast",
+      });
+    if (settings.basis === "MIN_MAX" && acc.reliable.length)
+      findings.push({
+        severity: "INFO",
+        code: "FORECAST_RELIABLE",
+        params: {
+          count: acc.reliable.length,
+          percent: RELIABLE_BELOW_PERCENT,
+          examples: accuracyExamples(acc.reliable),
+        },
+        link: "purchasing/forecast",
+      });
+    if (settings.basis === "FORECAST" && acc.shortHistory)
+      findings.push({
+        severity: "INFO",
+        code: "FORECAST_SHORT_HISTORY",
+        params: { count: acc.shortHistory },
+        link: "purchasing/forecast",
+      });
   }
   if (pausedLines)
     findings.push({

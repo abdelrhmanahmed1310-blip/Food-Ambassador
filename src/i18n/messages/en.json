@@ -8578,7 +8578,10 @@
       "DOCUMENTS_EXPIRED": "{count, plural, one {# employee document has} other {# employee documents have}} expired, for example for {examples}.",
       "DOCUMENTS_EXPIRING": "{count, plural, one {# employee document expires} other {# employee documents expire}} within {days} days, for example for {examples}.",
       "TRAINING_LAPSED": "Required trainings: {expired} expired and {overdue} overdue, for example for {examples}.",
-      "TRAINING_EXPIRING": "{count, plural, one {# required training expires} other {# required trainings expire}} soon, for example for {examples}."
+      "TRAINING_EXPIRING": "{count, plural, one {# required training expires} other {# required trainings expire}} soon, for example for {examples}.",
+      "FORECAST_UNRELIABLE": "{count, plural, one {# product's demand forecast was} other {# products' demand forecasts were}} off by more than {percent}% over the last 14 days{basis, select, FORECAST {: order these by min/max levels} other {}}, for example {examples}.",
+      "FORECAST_RELIABLE": "{count, plural, one {# product's forecast was} other {# products' forecasts were}} within {percent}% over the last 14 days and could be ordered by forecast, for example {examples}.",
+      "FORECAST_SHORT_HISTORY": "{count, plural, one {# product has} other {# products have}} too little history for a forecast yet."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9186,7 +9189,8 @@
       "CAMPAIGNS_DRAFTED": "{count, plural, one {# win-back campaign drafted} other {# win-back campaigns drafted}}"
     },
     "withinDays": "Report documents and trainings expiring within (days)",
-    "includeTraining": "Also check required trainings"
+    "includeTraining": "Also check required trainings",
+    "forecastErrorPercent": "Report forecasts off by more than (%) — 0 switches this off"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

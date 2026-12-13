@@ -75,6 +75,7 @@ export function AgentForm({
     minClaimAmount?: string;
     agreedCommissionPercent?: number | null;
     reportUnknown?: boolean;
+    forecastErrorPercent?: number;
     checkAllergens?: boolean;
     proposeDuplicates?: boolean;
     withinDays?: number;
@@ -173,6 +174,7 @@ export function AgentForm({
     | "minClaimAmount"
     | "agreedCommissionPercent"
     | "reportUnknown"
+    | "forecastErrorPercent"
     | "checkAllergens"
     | "proposeDuplicates"
     | "withinDays"
@@ -284,12 +286,21 @@ export function AgentForm({
           </details>
         ) : null}
         {kind === "REPLENISHMENT" ? (
-          <SelectField
-            name="basis"
-            label={labels.basis}
-            options={options.bases}
-            defaultValue={defaults.basis}
-          />
+          <>
+            <SelectField
+              name="basis"
+              label={labels.basis}
+              options={options.bases}
+              defaultValue={defaults.basis}
+            />
+            <TextField
+              name="forecastErrorPercent"
+              label={labels.forecastErrorPercent}
+              defaultValue={String(defaults.forecastErrorPercent ?? 50)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
         ) : null}
         {kind === "INVOICE_MATCHING" ? (
           <>

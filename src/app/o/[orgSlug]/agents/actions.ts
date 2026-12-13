@@ -71,6 +71,7 @@ export async function saveAgentAction(
     REPLENISHMENT: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),
       basis: v("basis") || "MIN_MAX",
+      forecastErrorPercent: v("forecastErrorPercent") || "50",
       maxOrderAmount: v("maxOrderAmount") || "0",
       maxDailyAmount: v("maxDailyAmount") || "0",
       // A per-order amount per supplier; empty uses the general one (ADR-171).

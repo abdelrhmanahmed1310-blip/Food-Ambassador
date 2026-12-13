@@ -6891,6 +6891,24 @@ not find out about late. A thirteenth agent watches them.
   date. Setup check (ADR-243): needs employees; documents with expiry
   dates optional. Migration: the PEOPLE_COMPLIANCE agent kind.
 
+### ADR-254 AgaaS: how the demand forecasts held up — Accepted (built)
+
+Decision (2026-12-14, with the product owner): ordering by forecast
+(ADR-120) is only as good as the forecast; the replenishment agent should
+say where it is not, and where it would be.
+
+- **From the plan's own back-test**, not stored forecasts: each product's
+  one-day-ahead forecasts over the last 14 days against what was used
+  (WAPE, absolute errors over actual demand), as the reorder plan already
+  computes it to pick a method. Nothing new is stored or guessed.
+- **Reports** in every replenishment run, per warehouse and product:
+  forecasts off by more than its limit (50% by default, 0 switches the
+  check off) — a warning when the agent orders by forecast ("order these by
+  min/max levels"), a note when on min/max; on min/max, products whose
+  forecasts held within 20%, which could be ordered by forecast; on
+  forecast, products with too little history (fewer than 28 days).
+- Findings only; it changes no reorder rule or basis. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
