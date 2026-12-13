@@ -621,6 +621,26 @@ export default async function AgentInboxPage({
                       </Link>
                     </p>
                   ) : null}
+                  {p.kind === "DATA_FIX" ? (
+                    <div className="space-y-1" data-testid="data-fix">
+                      <p>{t("dataFixDuplicates")}</p>
+                      <ul className="list-disc ps-5">
+                        {(
+                          ((p.detail as { products?: unknown }).products as
+                            Array<{ id: string; sku: string; name: string }> | undefined) ?? []
+                        ).map((x) => (
+                          <li key={x.id}>
+                            <Link
+                              href={`${base}/catalog/products/${x.id}`}
+                              className="text-primary hover:underline"
+                            >
+                              <span className="ltr-value font-mono text-xs">{x.sku}</span> {x.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                   {p.kind === "PAYOUT_CLAIM" && p.entityId ? (
                     <div className="space-y-2" data-testid="payout-claim">
                       <p>

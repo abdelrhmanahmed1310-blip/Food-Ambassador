@@ -35,7 +35,8 @@ export interface NewProposal {
     | "WIN_BACK_CAMPAIGN"
     | "HOLD_TILL"
     | "PAYOUT_CLAIM"
-    | "RELABEL";
+    | "RELABEL"
+    | "DATA_FIX";
   title: string;
   detail: Record<string, unknown>;
   warehouseId?: string;

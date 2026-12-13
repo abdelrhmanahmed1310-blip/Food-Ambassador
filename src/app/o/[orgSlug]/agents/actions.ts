@@ -111,6 +111,10 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    MASTER_DATA: () => ({
+      checkAllergens: formData.get("checkAllergens") === "on",
+      proposeDuplicates: formData.get("proposeDuplicates") === "on",
+    }),
     ALLERGEN_LABELS: () => ({
       reportUnknown: formData.get("reportUnknown") === "on",
       maxActionsPerRun: v("maxActionsPerRun") || "0",

@@ -8355,6 +8355,10 @@
       "ALLERGEN_LABELS": {
         "name": "Allergen labels agent",
         "does": "Each day it checks approved recipe labels against their current data: a new active version, or changed ingredients or allergen declarations. A label missing an allergen the data now shows is critical. It proposes making a new label, which waits for a second person's review, and can report dishes whose allergens are not established."
+      },
+      "MASTER_DATA": {
+        "name": "Master data quality agent",
+        "does": "Checks the product catalog after imports and edits: bought products without a supplier price, supplier units that can't be converted, raw materials without an allergen statement, products without a category, and likely duplicates, which it proposes for a person to merge, archive or keep. It changes no product."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8401,6 +8405,9 @@
       "ALLERGEN_LABELS": {
         "SUGGEST": "Propose new labels (a second person reviews them)",
         "ACT": "Act within limits: make new labels itself (a second person still reviews them), up to the number per run below"
+      },
+      "MASTER_DATA": {
+        "SUGGEST": "Report gaps and propose a look at likely duplicates"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8449,7 +8456,8 @@
       "WIN_BACK_CAMPAIGN": "Win-back campaign",
       "HOLD_TILL": "Hold the till left open",
       "PAYOUT_CLAIM": "Claim on a delivery payout",
-      "RELABEL": "New label for an out-of-date one"
+      "RELABEL": "New label for an out-of-date one",
+      "DATA_FIX": "Data fix: likely duplicates"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8538,7 +8546,12 @@
       "WIN_BACK_MESSAGE_MISSING": "No win-back message is set; enter one in the agent's settings to get a campaign proposed.",
       "PAYOUT_OWED": "{platform} payout {reference} ({from} – {to}): {items, plural, one {# item} other {# items}} owed, {amount} {currency}.",
       "LABEL_OUT_OF_DATE": "Label {label} of {recipe} is out of date ({reason, select, VERSION {new active version} other {data changed}}); now shown but not on the label: {added}; on the label but no longer shown: {removed}.",
-      "ALLERGENS_NOT_ESTABLISHED": "{count, plural, one {# dish has} other {# dishes have}} allergens not established, for example {examples}."
+      "ALLERGENS_NOT_ESTABLISHED": "{count, plural, one {# dish has} other {# dishes have}} allergens not established, for example {examples}.",
+      "PRODUCTS_NO_SUPPLIER_PRICE": "{count, plural, one {# bought product has} other {# bought products have}} no priced item from an approved supplier, for example {examples}.",
+      "UNIT_NOT_CONVERTIBLE": "{count, plural, one {# supplier item is} other {# supplier items are}} in a unit that can't be converted to the product's base unit, for example {examples}. Add a product conversion.",
+      "PRODUCTS_NO_ALLERGENS": "{count, plural, one {# raw material has} other {# raw materials have}} no allergen statement, for example {examples}.",
+      "PRODUCTS_NO_CATEGORY": "{count, plural, one {# product has} other {# products have}} no category, for example {examples}.",
+      "LIKELY_DUPLICATES": "{count, plural, one {# group of products looks} other {# groups of products look}} like the same product, for example {examples}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9052,6 +9065,10 @@
       "ASSISTANT": {
         "label": "Explanations by Claude",
         "fix": "Connect and test the organization's Claude key to have runs explained."
+      },
+      "PRODUCTS": {
+        "label": "Products",
+        "fix": "Add or import products into the catalog."
       }
     },
     "needsSetup": "Needs setup before it can do its work: {missing}.",
@@ -9100,7 +9117,10 @@
       "INVOICE_POSTED": "Invoice {ref} was posted.",
       "INVOICE_CANCELLED": "Invoice {ref} was cancelled.",
       "DOCUMENT_GONE": "The document it made no longer exists."
-    }
+    },
+    "checkAllergens": "Report raw materials with no allergen statement",
+    "proposeDuplicates": "Propose a look at likely duplicate products",
+    "dataFixDuplicates": "These products look like the same one. Merge, archive or keep them, then approve when done (approving changes nothing by itself)."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

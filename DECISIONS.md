@@ -6720,6 +6720,36 @@ the order arrived, the shipment was received, the label approved.
   90 days ended up; `list_agent_proposals` over MCP carries `outcome`.
 - No migration.
 
+### ADR-246 AgaaS: the master data quality agent — Accepted (built)
+
+Decision (2026-12-13, with the product owner): after imports (ADR-242) and
+everyday edits, gaps in the product catalog quietly stop the other agents
+and reports (no price, units that don't convert, no allergen statement).
+A twelfth agent finds them.
+
+- **Runs as** someone who keeps the catalog (`catalog.manage`). Propose
+  only: it changes no product.
+- **Reports** (findings, each with a count, examples and a link):
+  - bought products (raw materials, packaging, consumables) with no priced
+    item from an approved supplier;
+  - supplier items whose unit can't be converted to the product's base
+    unit (the same rule as everywhere: same unit, a product conversion, or
+    the same dimension with fixed sizes; never guessed) — saving a supplier
+    item already refuses this, so it finds older data or conversions
+    removed since;
+  - raw materials with no allergen statement at all (setting, on by
+    default);
+  - products without a category.
+- **Proposes** a look at each group of likely duplicates (DATA_FIX, at most
+  20 a run): active products whose English names, or else Arabic names,
+  are the same once case, punctuation, extra spaces, Arabic diacritics and
+  a plural "s" are ignored; nothing fuzzier. Whoever keeps the catalog
+  merges, archives or keeps them by hand and approves when done; approving
+  changes nothing. Keyed to the group's first product, so the usual pauses
+  apply (ADR-155). Setting to switch it off.
+- Setup check (ADR-243): needs products. Migration: the MASTER_DATA kind
+  and DATA_FIX in the proposal kind check.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

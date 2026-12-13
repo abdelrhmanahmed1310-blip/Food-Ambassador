@@ -1,4 +1,5 @@
 import "server-only";
+import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
@@ -103,6 +104,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   WIN_BACK: canRunWinBack,
   DELIVERY_PAYOUTS: canRunDeliveryPayouts,
   ALLERGEN_LABELS: canRunAllergenLabels,
+  MASTER_DATA: canRunMasterData,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -298,6 +300,9 @@ export function mayDecide(
     // Whoever makes labels (ADR-206).
     case "RELABEL":
       return hasPermission(grants, "nutrition.manage") && hasPermission(grants, "recipes.view");
+    // Whoever keeps the catalog (ADR-246).
+    case "DATA_FIX":
+      return hasPermission(grants, "catalog.manage");
     // Whoever manages payments (ADR-205).
     case "PAYOUT_CLAIM":
       return hasPermission(grants, "payments.manage");
@@ -699,6 +704,8 @@ async function runKind(
       return runSupplierPrices(ctx, readSettings("SUPPLIER_PRICES", settings), count);
     case "MENU_MARGIN":
       return runMenuMargin(ctx, readSettings("MENU_MARGIN", settings), count);
+    case "MASTER_DATA":
+      return runMasterData(ctx, readSettings("MASTER_DATA", settings), count);
   }
 }
 
@@ -1323,6 +1330,8 @@ export async function visibleProposalsInTx(
     or.push({ kind: "RELABEL" });
   // Payout claims, for those who manage payments (ADR-205).
   if (hasPermission(ctx.grants, "payments.manage")) or.push({ kind: "PAYOUT_CLAIM" });
+  // Data fixes, for whoever keeps the catalog (ADR-246).
+  if (hasPermission(ctx.grants, "catalog.manage")) or.push({ kind: "DATA_FIX" });
   // Win-back campaigns, for those who manage customers (ADR-182).
   if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
   // Supplier switches, for those who manage suppliers (ADR-181).

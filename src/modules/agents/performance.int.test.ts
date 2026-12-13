@@ -149,6 +149,7 @@ describe("agent performance (ADR-150)", () => {
       "WIN_BACK",
       "DELIVERY_PAYOUTS",
       "ALLERGEN_LABELS",
+      "MASTER_DATA",
     ]);
   });
 
