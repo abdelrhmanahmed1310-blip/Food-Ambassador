@@ -9293,6 +9293,8 @@ enum AgentKind {
   MASTER_DATA
   /// Finds employee documents and required trainings expired or expiring; proposes follow-ups to HR (ADR-253).
   PEOPLE_COMPLIANCE
+  /// Compares utility expenses with sales per branch; proposes follow-ups to review energy use (ADR-262).
+  UTILITIES
 }
 
 enum AgentAutonomy {

@@ -35,7 +35,8 @@ export function AgentForm({
     | "DELIVERY_PAYOUTS"
     | "ALLERGEN_LABELS"
     | "MASTER_DATA"
-    | "PEOPLE_COMPLIANCE";
+    | "PEOPLE_COMPLIANCE"
+    | "UTILITIES";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -80,6 +81,8 @@ export function AgentForm({
     proposeDuplicates?: boolean;
     withinDays?: number;
     includeTraining?: boolean;
+    maxSharePercent?: number;
+    risePercent?: number;
     connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
@@ -179,6 +182,8 @@ export function AgentForm({
     | "proposeDuplicates"
     | "withinDays"
     | "includeTraining"
+    | "maxSharePercent"
+    | "risePercent"
     | "connectorRatesTitle"
     | "branchRunHour"
     | "branchRunHourNone"
@@ -344,6 +349,24 @@ export function AgentForm({
             label={labels.reportUnknown}
             defaultChecked={defaults.reportUnknown ?? true}
           />
+        ) : null}
+        {kind === "UTILITIES" ? (
+          <>
+            <TextField
+              name="maxSharePercent"
+              label={labels.maxSharePercent}
+              defaultValue={String(defaults.maxSharePercent ?? 6)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="risePercent"
+              label={labels.risePercent}
+              defaultValue={String(defaults.risePercent ?? 20)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
         ) : null}
         {kind === "PEOPLE_COMPLIANCE" ? (
           <>

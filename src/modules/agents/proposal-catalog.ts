@@ -122,11 +122,12 @@ export const PROPOSAL_CATALOG = {
       "ALLERGEN_LABELS",
       "MASTER_DATA",
       "PEOPLE_COMPLIANCE",
+      "UTILITIES",
     ],
     decidedBy:
       "Whoever could do the agent's own work, or a settings manager (org.settings.manage).",
     onApprove:
-      "Records that a person takes the next step on; the app changes nothing else. Made by the people compliance agent, by Claude investigations, and by outside agents with propose_follow_up.",
+      "Records that a person takes the next step on; the app changes nothing else. Made by the people compliance and utilities agents, by Claude investigations, and by outside agents with propose_follow_up.",
     mayActAlone: false,
   },
 } as const satisfies Record<string, ProposalKindInfo>;

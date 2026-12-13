@@ -1,5 +1,6 @@
 import "server-only";
 import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance";
+import { canRunUtilities, runUtilities } from "./utilities";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
 import {
@@ -114,6 +115,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   ALLERGEN_LABELS: canRunAllergenLabels,
   MASTER_DATA: canRunMasterData,
   PEOPLE_COMPLIANCE: canRunPeopleCompliance,
+  UTILITIES: canRunUtilities,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -766,6 +768,8 @@ async function runKind(
       return runMasterData(ctx, readSettings("MASTER_DATA", settings), count);
     case "PEOPLE_COMPLIANCE":
       return runPeopleCompliance(ctx, readSettings("PEOPLE_COMPLIANCE", settings), count);
+    case "UTILITIES":
+      return runUtilities(ctx, readSettings("UTILITIES", settings), count);
   }
 }
 

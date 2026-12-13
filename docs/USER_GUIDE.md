@@ -204,10 +204,10 @@ campaigns and feedback. Only contact customers who consented.
 
 ## 10. Agents
 
-Thirteen agents check your organization's records every day — stock,
+Fourteen agents check your organization's records every day — stock,
 purchasing, invoices, food safety, menu prices, waste, labour, suppliers,
-customers, delivery payouts, labels, the product catalog and employees'
-papers — report what they find and propose actions. A person decides
+customers, delivery payouts, labels, the product catalog, employees'
+papers and utility bills — report what they find and propose actions. A person decides
 unless an agent has been allowed to act within set limits.
 
 **Inbox** (Agents → Inbox)

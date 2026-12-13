@@ -115,6 +115,7 @@ describe("agent settings (ADR-140)", () => {
       ["ALLERGEN_LABELS", false],
       ["MASTER_DATA", false],
       ["PEOPLE_COMPLIANCE", false],
+      ["UTILITIES", false],
     ]);
     await replenishment("SUGGEST");
     const on = (await listAgents(ctx)).find((a) => a.kind === "REPLENISHMENT")!;

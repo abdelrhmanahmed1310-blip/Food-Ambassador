@@ -65,6 +65,7 @@ the customer, then switch it on.
 | 11  | Allergen labels     | Nutrition view and recipes view (nutrition manage to approve) | Recipe labels, versions, allergen and nutrition declarations    | Whether to report dishes with allergens not established                                             |
 | 12  | Master data quality | Catalog manage                                                | Products, supplier items, units, allergen statements            | Whether to report missing allergen statements and propose likely duplicates                         |
 | 13  | People compliance   | HR view (training view for trainings)                         | Employees, documents with expiry dates, required trainings      | Days ahead to report; whether to check trainings                                                    |
+| 14  | Energy & utilities  | Expenses view and POS view                                    | Utility bills as expenses (Utilities group), POS sales          | Share of sales and rise limits (%); utilities budgets are used when entered                         |
 
 Notes per agent:
 

@@ -7043,6 +7043,31 @@ on the way.
   summary ("monthly targets reached so far: 1 of 2") and over MCP in
   `get_agent_value` as `targets`.
 
+### ADR-262 AgaaS: the energy & utilities agent — Accepted (built)
+
+Decision (2026-12-14, with the product owner): after food and labour,
+energy is a restaurant's largest cost it can still influence; customers
+already record utility bills as expenses (ADR-109) and budget them
+(ADR-110).
+
+- **What it reads:** for the organization's last full month, per branch
+  the person sees expenses for, posted expenses in categories of the
+  UTILITIES group (net of tax) and POS net sales of paid orders, in the
+  branch's company currency, plus the three months before and the month's
+  UTILITIES budget line.
+- **What it reports** (`UTILITIES_*` findings): a share of sales above
+  its limit (default 6 %); a rise of at least its percent (default 20 %)
+  above the average of the earlier months with bills — at least two —
+  beyond the growth in sales; more than the budget; sales with no bills
+  recorded; no Utilities category at all.
+- **What it proposes:** one follow-up per branch (`FOLLOW_UP`, step CHECK,
+  in English and Arabic, with the figures and what to check), keyed to the
+  branch so it is not proposed again while open. Suggest only: energy use
+  is changed by people on site. It changes no record.
+- **Runs as** someone with expenses view and POS view. Setup check: utility
+  bills recorded and tills. Migration `20270316090000_utilities_agent`
+  adds the kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

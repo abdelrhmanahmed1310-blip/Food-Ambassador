@@ -8386,6 +8386,10 @@
       "PEOPLE_COMPLIANCE": {
         "name": "People compliance agent",
         "does": "Watches employees' documents with expiry dates (iqama, work permits, health certificates…) and required trainings: expired, expiring soon or overdue. Proposes one follow-up per employee for HR to renew or book. It changes no record."
+      },
+      "UTILITIES": {
+        "name": "Energy & utilities agent",
+        "does": "Each month it compares every branch's utility bills (electricity, water, gas…, recorded as expenses) with its sales: a share of sales above your limit, a rise the sales don't explain, more than the utilities budget, or sales with no bills recorded. It proposes one follow-up per branch to review energy use. It changes no record."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8438,6 +8442,9 @@
       },
       "PEOPLE_COMPLIANCE": {
         "SUGGEST": "Report and propose follow-ups for HR"
+      },
+      "UTILITIES": {
+        "SUGGEST": "Report and propose a review per branch"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8594,7 +8601,12 @@
       "TRAINING_EXPIRING": "{count, plural, one {# required training expires} other {# required trainings expire}} soon, for example for {examples}.",
       "FORECAST_UNRELIABLE": "{count, plural, one {# product's demand forecast was} other {# products' demand forecasts were}} off by more than {percent}% over the last 14 days{basis, select, FORECAST {: order these by min/max levels} other {}}, for example {examples}.",
       "FORECAST_RELIABLE": "{count, plural, one {# product's forecast was} other {# products' forecasts were}} within {percent}% over the last 14 days and could be ordered by forecast, for example {examples}.",
-      "FORECAST_SHORT_HISTORY": "{count, plural, one {# product has} other {# products have}} too little history for a forecast yet."
+      "FORECAST_SHORT_HISTORY": "{count, plural, one {# product has} other {# products have}} too little history for a forecast yet.",
+      "UTILITIES_SHARE_HIGH": "{branch}: utilities were {share}% of sales in {month} ({utilities} of {sales} {currency}), above the {max}% limit.",
+      "UTILITIES_RISE": "{branch}: utilities in {month} were {rise}% above the months before ({utilities} against an average of {average} {currency}), while sales changed {salesChange}%.",
+      "UTILITIES_OVER_BUDGET": "{branch}: utilities in {month} were {utilities} {currency}, above the budget of {budget} {currency}.",
+      "UTILITIES_NOT_RECORDED": "{count, plural, one {# branch had} other {# branches had}} sales in {month} but no utility bills recorded, for example {examples}.",
+      "UTILITIES_NO_CATEGORY": "No expense category is in the Utilities group, so utility bills can't be found. Add one (e.g. Electricity) in Finance → Expenses."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9120,6 +9132,10 @@
       "DOCUMENTS_WITH_EXPIRY": {
         "label": "Documents with expiry dates",
         "fix": "Record employees' documents with their expiry dates."
+      },
+      "UTILITY_EXPENSES": {
+        "label": "Utility bills recorded",
+        "fix": "Record utility bills as expenses in a category of the Utilities group."
       }
     },
     "needsSetup": "Needs setup before it can do its work: {missing}.",
@@ -9214,7 +9230,9 @@
     "retentionMonths": "{months} months",
     "retentionHint": "Runs, findings and decided proposals older than this are removed each night; anything still open is kept, and the audit log is kept in full. Performance and value reports reach back only as far as the history kept.",
     "valueByBranch": "By branch",
-    "valueOrganization": "Organization-wide"
+    "valueOrganization": "Organization-wide",
+    "maxSharePercent": "Report utilities above this share of sales (%)",
+    "risePercent": "Report a rise above the months before of more than (%)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

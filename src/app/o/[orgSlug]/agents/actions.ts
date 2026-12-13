@@ -116,6 +116,10 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    UTILITIES: () => ({
+      maxSharePercent: v("maxSharePercent") || "6",
+      risePercent: v("risePercent") || "20",
+    }),
     PEOPLE_COMPLIANCE: () => ({
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
