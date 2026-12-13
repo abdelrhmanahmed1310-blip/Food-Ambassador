@@ -17,7 +17,8 @@ import {
  */
 export async function outcomesInTx(
   tx: Tx,
-  ctx: TenantContext,
+  // Only the organization and its time zone: the job runner reads as the organization (ADR-249).
+  ctx: Pick<TenantContext, "organizationId" | "timeZone">,
   proposals: ReadonlyArray<ProposalForOutcome & { id: string }>,
 ): Promise<Map<string, Outcome>> {
   const org = ctx.organizationId;

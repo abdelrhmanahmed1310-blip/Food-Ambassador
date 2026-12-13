@@ -6792,6 +6792,28 @@ catalog is clean.
 - Read from the existing checks and the run's stored summary; nothing new
   stored. No migration.
 
+### ADR-249 AgaaS: reminders when an approved proposal's work is stuck — Accepted (built)
+
+Decision (2026-12-14, with the product owner): with outcomes visible
+(ADR-245), work that stalls after approval should not wait for someone to
+look.
+
+- **Stuck** = the outcome is still in progress this many days after the
+  approval: 7 for drafts, reviews and approvals (order draft or awaiting
+  approval, shipment not dispatched, label in review, recipe draft, till
+  held, campaign draft, invoice draft), 14 for deliveries and
+  investigations (order awaiting delivery or part received, shipment in
+  transit, non-conformance open). A price that starts on a later date or a
+  campaign scheduled is never stuck. Approvals older than 60 days are no
+  longer followed.
+- **Who:** the person who approved it, once per proposal and step (a later
+  step that sticks is told again); settings managers if that person is no
+  longer a member. An in-app notice (AGENT_OUTCOME_STUCK) linking to the
+  document, which people can switch off in their notification settings.
+- **When:** with the hourly agent reminders, within the organization's
+  notice hours and not while reminders are paused (ADR-225, ADR-236).
+- Nothing is changed. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

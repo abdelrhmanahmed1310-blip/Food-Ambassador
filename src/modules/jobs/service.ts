@@ -13,6 +13,7 @@ import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/serv
 import { recordAgentDays } from "@/modules/usage/service";
 import { alertAgentHealth } from "@/modules/agents/health";
 import { escalateWaitingProposals } from "@/modules/agents/escalate";
+import { remindStuckOutcomes } from "@/modules/agents/stuck-outcomes";
 import { expireStaleProposals } from "@/modules/agents/expire";
 import { notifyAssignedLater } from "@/modules/agents/assign";
 import { purgeOldConversations } from "@/modules/assistant/service";
@@ -191,6 +192,8 @@ const HANDLERS = {
   "agents.escalate": async () => ({
     ...(await expireStaleProposals()),
     ...(await escalateWaitingProposals()),
+    // Approved proposals whose document is stuck (ADR-249).
+    ...(await remindStuckOutcomes()),
   }),
   // A hand-on notice held back to the organization's notice hours (ADR-225).
   "agents.notifyAssigned": async (payload) => notifyAssignedLater(payload),

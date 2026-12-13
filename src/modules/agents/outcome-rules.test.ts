@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   outcomeTally,
   proposalOutcome,
+  stuckDays,
   type OutcomeDocs,
   type ProposalForOutcome,
 } from "./outcome-rules";
@@ -118,5 +119,20 @@ describe("proposal outcomes (ADR-245)", () => {
     const done = proposalOutcome(approved("RAISE_NC", { nonConformanceId: "n" }), docs, today);
     const gone = proposalOutcome(approved("RAISE_NC", { nonConformanceId: "x" }), docs, today);
     expect(outcomeTally([done, gone, null])).toEqual({ done: 1, inProgress: 0, stopped: 1 });
+  });
+
+  it("counts an outcome as stuck after its step's days, never while waiting on a date (ADR-249)", () => {
+    const now = new Date("2026-12-20T10:00:00Z");
+    const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000);
+    const draft = { state: "IN_PROGRESS", step: "RECIPE_DRAFT", ref: null, link: null } as const;
+    expect(stuckDays(draft, daysAgo(6), now)).toBeNull();
+    expect(stuckDays(draft, daysAgo(7), now)).toBe(7);
+    const delivery = { ...draft, step: "ORDER_AWAITING_DELIVERY" } as const;
+    expect(stuckDays(delivery, daysAgo(10), now)).toBeNull();
+    expect(stuckDays(delivery, daysAgo(15), now)).toBe(15);
+    expect(stuckDays({ ...draft, step: "PRICE_SCHEDULED" }, daysAgo(30), now)).toBeNull();
+    expect(
+      stuckDays({ ...draft, state: "DONE", step: "RECIPE_ACTIVE" }, daysAgo(30), now),
+    ).toBeNull();
   });
 });
