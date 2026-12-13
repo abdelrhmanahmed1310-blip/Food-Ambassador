@@ -124,6 +124,21 @@ Notes per agent:
 - [ ] A proposal that is right but can't be decided yet is snoozed for 1, 3
       or 7 days, or until a known day, rather than left waiting (ADR-221,
       ADR-231).
+- [ ] After approval, follow what happened: each approved proposal shows its
+      document now (order received, label approved, recipe activated…), and
+      the person who approved it is reminded when it is stuck (ADR-245,
+      ADR-249). People handed a proposal can decide it from the notification
+      (ADR-247).
+- [ ] With the master data quality agent on, work through the catalog gaps
+      from the products list's Gap filter (categories in bulk) and the
+      likely duplicates ("Keep this one, archive the others") (ADR-246,
+      ADR-250, ADR-251).
+- [ ] Each month, look at "What the agents found or saved" on Performance
+      with the owner, by branch where it helps (ADR-252, ADR-258): money only
+      where a proposal records an amount, the rest counted.
+- [ ] Decide how long agent history is kept (Agents page, keep everything by
+      default; 6 to 120 months) and who wants the weekly summary by email
+      once an email provider is connected (ADR-255, ADR-257).
 
 ## Letting agents act
 
