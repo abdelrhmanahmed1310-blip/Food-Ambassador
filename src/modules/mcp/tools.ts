@@ -36,6 +36,7 @@ import { listInboxViews } from "@/modules/agents/inbox-views";
 import { inboxCsv } from "@/modules/agents/inbox-export";
 import { agentRunsCsv } from "@/modules/agents/runs-export";
 import { agentPerformance } from "@/modules/agents/performance";
+import { agentValue } from "@/modules/agents/value-report";
 import { agentReadiness } from "@/modules/agents/readiness";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
@@ -746,6 +747,28 @@ const agentTools: McpTool[] = [
         });
         return { decision: i.decision, ...r };
       });
+    },
+  },
+  {
+    name: "get_agent_value",
+    title: "What the agents found or saved",
+    description:
+      "Month by month (the last 6 by default, at most 24, in the organization's calendar), per agent this person may see and in total: the proposals approved or carried out by agents, as counts per metric and, only where the proposal itself records an amount, money per currency (ADR-252): CREDITS_REQUESTED (credit notes asked from suppliers), PAYOUTS_CLAIMED (owed by delivery platforms), STOCK_SAVED (value of stock moved before expiry); counted only: CHEAPER_SUPPLIERS, PRICES_FIXED, INGREDIENTS_SWAPPED, CAMPAIGNS_DRAFTED. Requested and claimed are not received. Read only.",
+    inputSchema: strict({
+      months: {
+        type: "integer",
+        minimum: 1,
+        maximum: 24,
+        description: "How many months back (6).",
+      },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, args) {
+      const i = parse(z.object({ months: z.number().int().min(1).max(24).optional() }), args);
+      if (!i) return invalid;
+      return attempt(async () => agentValue(ctx, i.months ?? 6));
     },
   },
   {

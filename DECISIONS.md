@@ -6850,6 +6850,26 @@ product page at a time is slow.
 - Allergen statements and supplier prices stay per product (each needs its
   own source or supplier). No migration.
 
+### ADR-252 AgaaS: what the agents found or saved — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want to see what the
+agents are worth, from the records and without invented figures.
+
+- **Month by month** (the organization's calendar, the last 6 on the
+  Performance page, up to 24 over MCP `get_agent_value`), per agent the
+  person may see and in total, the proposals approved by a person or
+  carried out by an agent within its limits.
+- **Valued only where the proposal records an amount:** credit notes
+  requested from suppliers (invoice matching), payouts claimed from
+  delivery platforms, and the value of stock moved before it expired
+  (waste & expiry). Summed per currency, never across currencies, with
+  decimals; "requested" and "claimed" are not "received".
+- **Counted, not valued:** cheaper suppliers made preferred, dish prices
+  back on target, cheaper ingredient swaps, win-back campaigns drafted. They
+  save per unit or per portion and nothing recorded says how many will be
+  bought or sold, so any total would be invented.
+- Read only. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

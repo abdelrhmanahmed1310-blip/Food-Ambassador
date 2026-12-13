@@ -9153,6 +9153,18 @@
       "OPEN_ORDERS": "open purchase orders",
       "RECIPES": "recipes",
       "MENU": "menu items"
+    },
+    "valueTitle": "What the agents found or saved",
+    "valueIntro": "Approved proposals, month by month, from their own records. Money only where the proposal records an amount; requested and claimed are not yet received. The rest are counted, not valued.",
+    "valueNone": "Nothing approved yet that the agents found or saved.",
+    "valueMetrics": {
+      "CREDITS_REQUESTED": "{count, plural, one {# credit note requested} other {# credit notes requested}}",
+      "PAYOUTS_CLAIMED": "{count, plural, one {# payout claim} other {# payout claims}}",
+      "STOCK_SAVED": "{count, plural, one {# transfer of stock before expiry} other {# transfers of stock before expiry}}",
+      "CHEAPER_SUPPLIERS": "{count, plural, one {# cheaper supplier made preferred} other {# cheaper suppliers made preferred}}",
+      "PRICES_FIXED": "{count, plural, one {# dish price back on target} other {# dish prices back on target}}",
+      "INGREDIENTS_SWAPPED": "{count, plural, one {# cheaper ingredient swap} other {# cheaper ingredient swaps}}",
+      "CAMPAIGNS_DRAFTED": "{count, plural, one {# win-back campaign drafted} other {# win-back campaigns drafted}}"
     }
   },
   "oauth": {
