@@ -147,6 +147,41 @@ export default async function AgentWeekPage({
                 ))}
               </ul>
             </div>
+            {now.needsSetup?.length ? (
+              <div data-testid="week-needs-setup">
+                <p className="font-medium">
+                  <Link className="text-primary underline" href={`${base}/agents/setup`}>
+                    {t("weekNowSetup", { count: now.needsSetup.length })}
+                  </Link>
+                </p>
+                <ul className="mt-1 space-y-1">
+                  {now.needsSetup.map((a) => (
+                    <li key={a.agent}>
+                      {t(`kinds.${a.agent}.name`)}:{" "}
+                      {a.missing.map((k) => t(`setupChecks.${k}.label`)).join(", ")}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {now.dataQuality?.total ? (
+              <div data-testid="week-data-gaps">
+                <p className="font-medium">
+                  <Link className="text-primary underline" href={`${base}/agents/runs`}>
+                    {t("weekNowDataGaps", { count: now.dataQuality.total })}
+                  </Link>
+                </p>
+                <p className="text-muted">
+                  {t("weekNowDataGapsDetail", {
+                    price: now.dataQuality.noSupplierPrice,
+                    units: now.dataQuality.unitsNotConvertible,
+                    allergens: now.dataQuality.noAllergens,
+                    category: now.dataQuality.noCategory,
+                    duplicates: now.dataQuality.duplicateGroups,
+                  })}
+                </p>
+              </div>
+            ) : null}
           </div>
         </Card>
         <Card title={t("weekByAgent")}>

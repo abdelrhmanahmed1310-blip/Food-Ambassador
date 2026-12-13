@@ -6772,6 +6772,26 @@ should be able to decide it where they read the notice.
   data fixes (ADR-246) their own: "Done — I've merged, archived or kept
   them". No migration.
 
+### ADR-248 AgaaS: setup and catalog gaps in the briefing and weekly summary — Accepted (built)
+
+Decision (2026-12-13, with the product owner): owners should keep being
+reminded, where they already look each week, until agents can work and the
+catalog is clean.
+
+- **Briefing** (Ask your agents, MCP `agents_briefing`, Agents → Weekly
+  "Right now"): for settings managers, `needsSetup` — switched-on agents
+  that are not ready (ADR-243) with the missing required checks; and, for
+  settings managers and whoever may see the master data agent,
+  `dataQuality` — the gaps counted by its latest successful run (no
+  supplier price, units not convertible, no allergen statement, no
+  category, likely duplicate groups, and their total) with the run's time.
+  Agents that are off are not listed: the setup check covers them.
+- **Weekly summary:** the notice adds how many switched-on agents need
+  setup and the catalog gaps; a week with only those still sends the
+  summary.
+- Read from the existing checks and the run's stored summary; nothing new
+  stored. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

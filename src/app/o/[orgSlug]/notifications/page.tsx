@@ -67,6 +67,9 @@ export default async function NotificationsPage({
       overdue: 0,
       snoozed: 0,
       closed: 0,
+      // Setup and data gaps (ADR-248); older summaries have none.
+      setup: 0,
+      dataGaps: 0,
       ...p,
       outcome: outcome ?? "",
       kind: jobKind ?? "",

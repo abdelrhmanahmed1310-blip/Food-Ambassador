@@ -1,4 +1,7 @@
 import "server-only";
+import { hasPermission } from "@/modules/access/authorize";
+import { agentReadiness } from "./readiness";
+import { dataGaps } from "./master-data-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { withTenantTx } from "@/server/db/transactions";
@@ -75,8 +78,37 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         }),
       )
     : null;
+  // What still keeps agents from their work (ADR-248), for settings managers: switched-on
+  // agents that are not ready (ADR-243), and the catalog gaps from the master data agent's
+  // latest run (ADR-246).
+  const manager = hasPermission(ctx.grants, "org.settings.manage");
+  const setup = manager
+    ? (await agentReadiness(ctx))
+        .filter((a) => a.enabled && !a.ready)
+        .map((a) => ({
+          agent: a.kind,
+          missing: a.checks.filter((c) => c.required && !c.ok).map((c) => c.key),
+        }))
+    : null;
+  const dataQuality =
+    manager || canSeeKind(ctx, "MASTER_DATA")
+      ? await withTenantTx(ctx.organizationId, (tx) =>
+          tx.agentRun.findFirst({
+            where: {
+              organizationId: ctx.organizationId,
+              agent: { kind: "MASTER_DATA" },
+              status: "SUCCEEDED",
+            },
+            orderBy: { startedAt: "desc" },
+            select: { startedAt: true, summary: true },
+          }),
+        )
+      : null;
+  const gaps = dataQuality ? dataGaps(dataQuality.summary) : null;
   return {
     asOf: new Date(now),
+    ...(setup ? { needsSetup: setup } : {}),
+    ...(gaps && dataQuality ? { dataQuality: { at: dataQuality.startedAt, ...gaps } } : {}),
     ...(yourBranches ? { yourBranches: yourBranches.map((b) => b.code) } : {}),
     actionsPaused: Boolean(overview.actionsPausedAt),
     needsYou: {

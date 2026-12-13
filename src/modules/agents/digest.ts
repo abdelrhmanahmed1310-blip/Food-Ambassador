@@ -132,10 +132,15 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       overdue: now.needsYou.overdue,
       snoozed: now.needsYou.snoozed,
       closed: now.needsYou.closedUndecided,
+      // Still keeping agents from their work (ADR-248).
+      setup: now.needsSetup?.length ?? 0,
+      dataGaps: now.dataQuality?.total ?? 0,
     };
     const d =
       digestFor(byKind, kinds, waiting) ??
-      (extra.scheduled || extra.problems ? { ...emptyWeek(), waiting } : null);
+      (extra.scheduled || extra.problems || extra.setup || extra.dataGaps
+        ? { ...emptyWeek(), waiting }
+        : null);
     if (!d) continue;
     notified += await withTenantTx(organizationId, (tx) =>
       notifyInTx(tx, organizationId, [m.userId], {

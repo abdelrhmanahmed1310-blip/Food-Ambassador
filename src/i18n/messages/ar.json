@@ -4787,7 +4787,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} other {نفّذ الوكلاء # إجراءات}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} other {سينفّذ الوكلاء # إجراءات}} خلال {hours} ساعة ما لم يُوقَف}}",
       "USAGE_LIMIT_NEAR": "تجاوز الاستخدام 80% من أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
       "USAGE_LIMIT_REACHED": "بلغ الاستخدام أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
-      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}{overdue, plural, =0 {} one {؛ اقتراح واحد تجاوز وقت التذكير} other {؛ # تجاوزت وقت التذكير}}{snoozed, plural, =0 {} other {؛ # مؤجَّلة}}{closed, plural, =0 {} one {؛ اقتراح واحد أُغلق دون قرار} other {؛ # أُغلقت دون قرار}}",
+      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}{overdue, plural, =0 {} one {؛ اقتراح واحد تجاوز وقت التذكير} other {؛ # تجاوزت وقت التذكير}}{snoozed, plural, =0 {} other {؛ # مؤجَّلة}}{closed, plural, =0 {} one {؛ اقتراح واحد أُغلق دون قرار} other {؛ # أُغلقت دون قرار}}{setup, plural, =0 {} one {؛ وكيل مُشغَّل يحتاج إلى إعداد} other {؛ # وكلاء مُشغَّلون يحتاجون إلى إعداد}}{dataGaps, plural, =0 {} one {؛ نقص واحد في الدليل} other {؛ # نواقص في الدليل}}",
       "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
       "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
@@ -9122,7 +9122,10 @@
     "checkAllergens": "الإبلاغ عن المواد الخام التي ليس لها بيان لمسببات الحساسية",
     "proposeDuplicates": "اقتراح مراجعة المنتجات المكررة على الأرجح",
     "dataFixDuplicates": "تبدو هذه المنتجات كأنها منتج واحد. ادمجها أو أرشفها أو أبقها، ثم اعتمد عند الانتهاء (الاعتماد وحده لا يغيّر شيئًا).",
-    "approveDataFix": "تم — دمجتها أو أرشفتها أو أبقيتها"
+    "approveDataFix": "تم — دمجتها أو أرشفتها أو أبقيتها",
+    "weekNowSetup": "{count, plural, one {وكيل مُشغَّل واحد يحتاج} two {وكيلان مُشغَّلان يحتاجان} few {# وكلاء مُشغَّلين يحتاجون} many {# وكيلًا مُشغَّلًا يحتاجون} other {# وكيل مُشغَّل يحتاجون}} إلى إعداد",
+    "weekNowDataGaps": "{count, plural, one {نقص واحد} two {نقصان} few {# نواقص} many {# نقصًا} other {# نقص}} في دليل المنتجات (آخر تشغيل لوكيل البيانات الأساسية)",
+    "weekNowDataGapsDetail": "بلا سعر مورد {price} · وحدات غير قابلة للتحويل {units} · بلا بيان حساسية {allergens} · بلا فئة {category} · مجموعات مكررة على الأرجح {duplicates}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
