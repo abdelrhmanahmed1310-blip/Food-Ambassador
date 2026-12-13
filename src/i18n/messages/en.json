@@ -4854,7 +4854,14 @@
       "attention_digest": "Daily attention summary",
       "agents_run": "Agent run"
     },
-    "decideInInbox": "Details in the inbox"
+    "decideInInbox": "Details in the inbox",
+    "emailSubjects": {
+      "AGENT_WEEKLY_DIGEST": "{organization}: your agents last week ({from} – {to})"
+    },
+    "emailOpen": "Open the week in Food Ambassador",
+    "emailFooter": "You get this because you chose the weekly agent summary by email. Change it in your notification settings.",
+    "emailColumn": "Also by email",
+    "emailNote": "Email is sent once an email provider is connected; until then you get these in the app."
   },
   "jobs": {
     "title": "Background jobs",
@@ -8375,6 +8382,10 @@
       "MASTER_DATA": {
         "name": "Master data quality agent",
         "does": "Checks the product catalog after imports and edits: bought products without a supplier price, supplier units that can't be converted, raw materials without an allergen statement, products without a category, and likely duplicates, which it proposes for a person to merge, archive or keep. It changes no product."
+      },
+      "PEOPLE_COMPLIANCE": {
+        "name": "People compliance agent",
+        "does": "Watches employees' documents with expiry dates (iqama, work permits, health certificates…) and required trainings: expired, expiring soon or overdue. Proposes one follow-up per employee for HR to renew or book. It changes no record."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8424,6 +8435,9 @@
       },
       "MASTER_DATA": {
         "SUGGEST": "Report gaps and propose a look at likely duplicates"
+      },
+      "PEOPLE_COMPLIANCE": {
+        "SUGGEST": "Report and propose follow-ups for HR"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8567,7 +8581,14 @@
       "UNIT_NOT_CONVERTIBLE": "{count, plural, one {# supplier item is} other {# supplier items are}} in a unit that can't be converted to the product's base unit, for example {examples}. Add a product conversion.",
       "PRODUCTS_NO_ALLERGENS": "{count, plural, one {# raw material has} other {# raw materials have}} no allergen statement, for example {examples}.",
       "PRODUCTS_NO_CATEGORY": "{count, plural, one {# product has} other {# products have}} no category, for example {examples}.",
-      "LIKELY_DUPLICATES": "{count, plural, one {# group of products looks} other {# groups of products look}} like the same product, for example {examples}."
+      "LIKELY_DUPLICATES": "{count, plural, one {# group of products looks} other {# groups of products look}} like the same product, for example {examples}.",
+      "DOCUMENTS_EXPIRED": "{count, plural, one {# employee document has} other {# employee documents have}} expired, for example for {examples}.",
+      "DOCUMENTS_EXPIRING": "{count, plural, one {# employee document expires} other {# employee documents expire}} within {days} days, for example for {examples}.",
+      "TRAINING_LAPSED": "Required trainings: {expired} expired and {overdue} overdue, for example for {examples}.",
+      "TRAINING_EXPIRING": "{count, plural, one {# required training expires} other {# required trainings expire}} soon, for example for {examples}.",
+      "FORECAST_UNRELIABLE": "{count, plural, one {# product's demand forecast was} other {# products' demand forecasts were}} off by more than {percent}% over the last 14 days{basis, select, FORECAST {: order these by min/max levels} other {}}, for example {examples}.",
+      "FORECAST_RELIABLE": "{count, plural, one {# product's forecast was} other {# products' forecasts were}} within {percent}% over the last 14 days and could be ordered by forecast, for example {examples}.",
+      "FORECAST_SHORT_HISTORY": "{count, plural, one {# product has} other {# products have}} too little history for a forecast yet."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9085,6 +9106,14 @@
       "PRODUCTS": {
         "label": "Products",
         "fix": "Add or import products into the catalog."
+      },
+      "EMPLOYEES": {
+        "label": "Employees",
+        "fix": "Add employees in HR."
+      },
+      "DOCUMENTS_WITH_EXPIRY": {
+        "label": "Documents with expiry dates",
+        "fix": "Record employees' documents with their expiry dates."
       }
     },
     "needsSetup": "Needs setup before it can do its work: {missing}.",
@@ -9153,7 +9182,22 @@
       "OPEN_ORDERS": "open purchase orders",
       "RECIPES": "recipes",
       "MENU": "menu items"
-    }
+    },
+    "valueTitle": "What the agents found or saved",
+    "valueIntro": "Approved proposals, month by month, from their own records. Money only where the proposal records an amount; requested and claimed are not yet received. The rest are counted, not valued.",
+    "valueNone": "Nothing approved yet that the agents found or saved.",
+    "valueMetrics": {
+      "CREDITS_REQUESTED": "{count, plural, one {# credit note requested} other {# credit notes requested}}",
+      "PAYOUTS_CLAIMED": "{count, plural, one {# payout claim} other {# payout claims}}",
+      "STOCK_SAVED": "{count, plural, one {# transfer of stock before expiry} other {# transfers of stock before expiry}}",
+      "CHEAPER_SUPPLIERS": "{count, plural, one {# cheaper supplier made preferred} other {# cheaper suppliers made preferred}}",
+      "PRICES_FIXED": "{count, plural, one {# dish price back on target} other {# dish prices back on target}}",
+      "INGREDIENTS_SWAPPED": "{count, plural, one {# cheaper ingredient swap} other {# cheaper ingredient swaps}}",
+      "CAMPAIGNS_DRAFTED": "{count, plural, one {# win-back campaign drafted} other {# win-back campaigns drafted}}"
+    },
+    "withinDays": "Report documents and trainings expiring within (days)",
+    "includeTraining": "Also check required trainings",
+    "forecastErrorPercent": "Report forecasts off by more than (%) — 0 switches this off"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

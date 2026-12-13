@@ -18,6 +18,8 @@ import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { applyLimitAction, changeTrustAction } from "../actions";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { agentOutcomes } from "@/modules/agents/outcomes-report";
+import { agentValue } from "@/modules/agents/value-report";
+import { moneyFormatters } from "@/server/inventory-view";
 
 /** How each agent did, month by month, from what was recorded (ADR-150). */
 export default async function AgentPerformancePage({
@@ -40,6 +42,14 @@ export default async function AgentPerformancePage({
   const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
   // What happened after approval (ADR-245), for settings managers.
   const outcomes = manager ? await agentOutcomes(ctx) : [];
+  // What the agents found or saved, month by month (ADR-252), newest first.
+  const value = (await agentValue(ctx, 6)).months.filter((m) => m.total.length).reverse();
+  const moneyOf = await moneyFormatters();
+  const valueLine = (l: (typeof value)[number]["total"][number]) =>
+    t(`valueMetrics.${l.metric}`, { count: l.count }) +
+    (l.amounts.length
+      ? ` — ${l.amounts.map((a) => moneyOf(a.currency).money(a.amount)).join(" + ")}`
+      : "");
   const followed = outcomes.filter((o) => o.done + o.inProgress + o.stopped > 0);
   const n = (v: number) => format.number(v);
   const tone = { READY: "success", MIXED: "warning", TOO_FEW: "neutral" } as const;
@@ -72,6 +82,27 @@ export default async function AgentPerformancePage({
             percent: READINESS_APPROVAL_PERCENT,
           })}
         </Alert>
+        <Card title={t("valueTitle")}>
+          <div className="space-y-3" data-testid="agent-value">
+            <p className="text-muted text-sm">{t("valueIntro")}</p>
+            {value.length ? (
+              <ul className="space-y-3 text-sm">
+                {value.map((m) => (
+                  <li key={m.month} data-testid={`value-${m.month}`}>
+                    <p className="font-medium">{m.month}</p>
+                    <ul className="ms-4 list-disc">
+                      {m.total.map((l) => (
+                        <li key={l.metric}>{valueLine(l)}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm">{t("valueNone")}</p>
+            )}
+          </div>
+        </Card>
         {manager ? (
           <Card title={t("outcomesTitle")}>
             <div className="space-y-3" data-testid="outcomes">

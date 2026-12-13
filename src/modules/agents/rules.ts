@@ -39,6 +39,7 @@ export const AGENT_KINDS = [
   "DELIVERY_PAYOUTS",
   "ALLERGEN_LABELS",
   "MASTER_DATA",
+  "PEOPLE_COMPLIANCE",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -74,6 +75,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   ALLERGEN_LABELS: ["SUGGEST", "ACT"],
   // Merging or archiving products stays a person's (ADR-246).
   MASTER_DATA: ["SUGGEST"],
+  // Renewing papers stays HR's work (ADR-253).
+  PEOPLE_COMPLIANCE: ["SUGGEST"],
 };
 
 /**
@@ -156,6 +159,8 @@ export const replenishmentSettings = z.object({
   /** Empty: every warehouse with reorder rules the agent may order for. */
   warehouseIds: z.array(uuid).max(200).default([]),
   basis: z.enum(["MIN_MAX", "FORECAST"]).default("MIN_MAX"),
+  /** Report products whose forecast error over the last 14 days is above this %; 0: off (ADR-254). */
+  forecastErrorPercent: z.coerce.number().int().min(0).max(500).default(50),
   /** Act within limits (ADR-145): submit a draft order up to this total… */
   maxOrderAmount: limitAmount,
   /** …and at most this much a day in all. */
@@ -447,6 +452,20 @@ export const masterDataSettings = z.object({
 });
 export type MasterDataSettings = z.infer<typeof masterDataSettings>;
 
+export const peopleComplianceSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Documents and trainings expiring within this many days are reported (ADR-253). */
+  withinDays: z.coerce.number().int().min(1).max(90).default(30),
+  /** Also check required trainings, for a person who sees training. */
+  includeTraining: z
+    .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())
+    .default(true),
+});
+export type PeopleComplianceSettings = z.infer<typeof peopleComplianceSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -475,6 +494,7 @@ const SETTINGS = {
   DELIVERY_PAYOUTS: deliveryPayoutsSettings,
   ALLERGEN_LABELS: allergenLabelsSettings,
   MASTER_DATA: masterDataSettings,
+  PEOPLE_COMPLIANCE: peopleComplianceSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -489,6 +509,7 @@ type SettingsOf = {
   DELIVERY_PAYOUTS: DeliveryPayoutsSettings;
   ALLERGEN_LABELS: AllergenLabelsSettings;
   MASTER_DATA: MasterDataSettings;
+  PEOPLE_COMPLIANCE: PeopleComplianceSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

@@ -71,6 +71,7 @@ export async function saveAgentAction(
     REPLENISHMENT: () => ({
       warehouseIds: formData.getAll("warehouseIds").map(String),
       basis: v("basis") || "MIN_MAX",
+      forecastErrorPercent: v("forecastErrorPercent") || "50",
       maxOrderAmount: v("maxOrderAmount") || "0",
       maxDailyAmount: v("maxDailyAmount") || "0",
       // A per-order amount per supplier; empty uses the general one (ADR-171).
@@ -111,6 +112,10 @@ export async function saveAgentAction(
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.FOOD_SAFETY),
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
+    }),
+    PEOPLE_COMPLIANCE: () => ({
+      withinDays: v("withinDays") || "30",
+      includeTraining: formData.get("includeTraining") === "on",
     }),
     MASTER_DATA: () => ({
       checkAllergens: formData.get("checkAllergens") === "on",

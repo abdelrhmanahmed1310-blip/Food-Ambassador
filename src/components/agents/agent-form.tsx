@@ -34,7 +34,8 @@ export function AgentForm({
     | "WIN_BACK"
     | "DELIVERY_PAYOUTS"
     | "ALLERGEN_LABELS"
-    | "MASTER_DATA";
+    | "MASTER_DATA"
+    | "PEOPLE_COMPLIANCE";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -74,8 +75,11 @@ export function AgentForm({
     minClaimAmount?: string;
     agreedCommissionPercent?: number | null;
     reportUnknown?: boolean;
+    forecastErrorPercent?: number;
     checkAllergens?: boolean;
     proposeDuplicates?: boolean;
+    withinDays?: number;
+    includeTraining?: boolean;
     connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
@@ -170,8 +174,11 @@ export function AgentForm({
     | "minClaimAmount"
     | "agreedCommissionPercent"
     | "reportUnknown"
+    | "forecastErrorPercent"
     | "checkAllergens"
     | "proposeDuplicates"
+    | "withinDays"
+    | "includeTraining"
     | "connectorRatesTitle"
     | "branchRunHour"
     | "branchRunHourNone"
@@ -279,12 +286,21 @@ export function AgentForm({
           </details>
         ) : null}
         {kind === "REPLENISHMENT" ? (
-          <SelectField
-            name="basis"
-            label={labels.basis}
-            options={options.bases}
-            defaultValue={defaults.basis}
-          />
+          <>
+            <SelectField
+              name="basis"
+              label={labels.basis}
+              options={options.bases}
+              defaultValue={defaults.basis}
+            />
+            <TextField
+              name="forecastErrorPercent"
+              label={labels.forecastErrorPercent}
+              defaultValue={String(defaults.forecastErrorPercent ?? 50)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
         ) : null}
         {kind === "INVOICE_MATCHING" ? (
           <>
@@ -328,6 +344,22 @@ export function AgentForm({
             label={labels.reportUnknown}
             defaultChecked={defaults.reportUnknown ?? true}
           />
+        ) : null}
+        {kind === "PEOPLE_COMPLIANCE" ? (
+          <>
+            <TextField
+              name="withinDays"
+              label={labels.withinDays}
+              defaultValue={String(defaults.withinDays ?? 30)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <CheckboxField
+              name="includeTraining"
+              label={labels.includeTraining}
+              defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
         ) : null}
         {kind === "MASTER_DATA" ? (
           <>

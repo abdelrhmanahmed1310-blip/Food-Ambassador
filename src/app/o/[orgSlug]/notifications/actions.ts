@@ -20,7 +20,11 @@ export async function markAllReadAction(orgSlug: string, previous: S, formData: 
 export async function savePreferencesAction(orgSlug: string, previous: S, formData: FormData) {
   const t = await getTranslations("common");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
-    await saveNotificationPreferences(ctx, { on: formList(formData, "on") });
+    await saveNotificationPreferences(ctx, {
+      on: formList(formData, "on"),
+      // Also by email (ADR-255).
+      email: formList(formData, "email"),
+    });
     return { message: t("savedSuccessfully") };
   });
 }

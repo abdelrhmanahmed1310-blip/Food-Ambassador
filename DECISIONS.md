@@ -6850,6 +6850,88 @@ product page at a time is slow.
 - Allergen statements and supplier prices stay per product (each needs its
   own source or supplier). No migration.
 
+### ADR-252 AgaaS: what the agents found or saved — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want to see what the
+agents are worth, from the records and without invented figures.
+
+- **Month by month** (the organization's calendar, the last 6 on the
+  Performance page, up to 24 over MCP `get_agent_value`), per agent the
+  person may see and in total, the proposals approved by a person or
+  carried out by an agent within its limits.
+- **Valued only where the proposal records an amount:** credit notes
+  requested from suppliers (invoice matching), payouts claimed from
+  delivery platforms, and the value of stock moved before it expired
+  (waste & expiry). Summed per currency, never across currencies, with
+  decimals; "requested" and "claimed" are not "received".
+- **Counted, not valued:** cheaper suppliers made preferred, dish prices
+  back on target, cheaper ingredient swaps, win-back campaigns drafted. They
+  save per unit or per portion and nothing recorded says how many will be
+  bought or sold, so any total would be invented.
+- Read only. No migration.
+
+### ADR-253 AgaaS: the people compliance agent — Accepted (built)
+
+Decision (2026-12-14, with the product owner): expired iqamas, work permits
+and health certificates are a legal and food-safety risk that HR should
+not find out about late. A thirteenth agent watches them.
+
+- **Runs as** someone with `hr.view`; propose only; it changes no record.
+- **Reports:** employee documents (employees active or on leave) whose
+  expiry date has passed, and those expiring within its days (30 by
+  default, 1 to 90); and, when that person also sees training (setting, on
+  by default), required trainings expired, expiring or overdue, from the
+  training compliance matrix. Findings name employee numbers only.
+- **Proposes** one follow-up per employee (FOLLOW_UP, at most 20 a run,
+  most urgent first), with the next steps in English and Arabic ("Renew
+  the iqama (expired 2026-12-01). Book the required training …"), keyed to
+  the employee so only one is open at a time; decided by whoever could run
+  the agent or manages settings, as other follow-ups (ADR-149).
+- Probation ends are not checked: the employee record has no probation
+  date. Setup check (ADR-243): needs employees; documents with expiry
+  dates optional. Migration: the PEOPLE_COMPLIANCE agent kind.
+
+### ADR-254 AgaaS: how the demand forecasts held up — Accepted (built)
+
+Decision (2026-12-14, with the product owner): ordering by forecast
+(ADR-120) is only as good as the forecast; the replenishment agent should
+say where it is not, and where it would be.
+
+- **From the plan's own back-test**, not stored forecasts: each product's
+  one-day-ahead forecasts over the last 14 days against what was used
+  (WAPE, absolute errors over actual demand), as the reorder plan already
+  computes it to pick a method. Nothing new is stored or guessed.
+- **Reports** in every replenishment run, per warehouse and product:
+  forecasts off by more than its limit (50% by default, 0 switches the
+  check off) — a warning when the agent orders by forecast ("order these by
+  min/max levels"), a note when on min/max; on min/max, products whose
+  forecasts held within 20%, which could be ordered by forecast; on
+  forecast, products with too little history (fewer than 28 days).
+- Findings only; it changes no reorder rule or basis. No migration.
+
+### ADR-255 AgaaS: the weekly agent summary by email, ready for a provider — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want the weekly agent
+summary in their inbox. No email provider is chosen yet (Q-10), so
+everything but the sending is built now.
+
+- **Opt-in per person:** under Notifications, "Also by email" for the
+  weekly agent summary, off by default and kept apart from the in-app
+  choice (a new `email` flag on notification preferences). Only kinds made
+  for email are offered; the page says email is sent once a provider is
+  connected.
+- **The email:** the same words as the in-app summary, in the person's
+  language (Arabic right to left), with a link to Agents → Weekly for that
+  week; figures only, no proposal titles or names.
+- **Sending:** one small transport (`src/server/email/transport.ts`). None
+  is set, so nothing is sent and the summary stays in the app. Connecting
+  a provider later means setting that transport after testing it with a
+  real account (ADR-048). When one is set, the summary is emailed once a
+  week: with the in-app notice when it is new, or once per run for people
+  who turned the in-app notice off (the job is queued once a week per
+  organization). A failed email is logged; the in-app notice stands.
+- Migration: `notification_preferences.email` (false by default).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
