@@ -6966,6 +6966,21 @@ them for a set time rather than forever.
   Performance and value reports reach back only as far as the history kept.
 - Migration: `organizations.agent_retention_months` (null, or 6 to 120).
 
+### ADR-258 AgaaS: what the agents found or saved, by branch — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners compare branches; a
+branch manager should see their own figures, not the whole organization's.
+
+- **Each month splits by branch:** a proposal's branch is its own, or its
+  warehouse's; proposals for the whole organization (invoice credits,
+  payout claims, supplier switches) are listed on their own as
+  organization-wide. On the Performance page under "By branch" when there
+  is more than one group; over MCP as `byBranch`.
+- **A person who works in some branches** (ADR-212) sees only those
+  branches' proposals, in the totals as well; organization-wide ones are
+  left out for them.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
