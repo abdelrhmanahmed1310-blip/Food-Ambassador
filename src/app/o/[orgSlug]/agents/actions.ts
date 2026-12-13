@@ -16,6 +16,7 @@ import {
   liftProposalPause,
   runAgentNow,
   setAgentActionsPaused,
+  setAgentRetention,
   setAgentWeekStart,
   setAgentNotifyHours,
   setAgentRemindersPause,
@@ -598,6 +599,15 @@ export async function setWeekStartAction(orgSlug: string, previous: S, formData:
   const t = await getTranslations("common");
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await setAgentWeekStart(ctx, String(formData.get("weekStart") ?? ""));
+    return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Months of agent history kept (ADR-257). */
+export async function setRetentionAction(orgSlug: string, previous: S, formData: FormData) {
+  const t = await getTranslations("common");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setAgentRetention(ctx, String(formData.get("retentionMonths") ?? ""));
     return { message: t("savedSuccessfully") };
   });
 }

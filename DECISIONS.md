@@ -6948,6 +6948,24 @@ catalog, a slow query) must not hold the job runner for everyone.
   after their work, when the run is saved.
 - Previews (ADR-185) have no budget. No migration.
 
+### ADR-257 AgaaS: how long agent history is kept — Accepted (built)
+
+Decision (2026-12-14, with the product owner): agent runs, findings and
+proposals accumulate every day; an organization should be able to keep
+them for a set time rather than forever.
+
+- **A setting** on the Agents page for settings managers: keep everything
+  (the default) or 6, 12, 24, 36, 60 or 120 months. Audited.
+- **Each night, as the system,** runs started before the cut-off are
+  removed with their proposals, notes, dropped lines, investigations and
+  branch explanations, but only when every proposal of the run is decided
+  or closed: a run with something still open or scheduled is kept. Batches
+  of 200 runs.
+- **The audit log is kept in full;** one audit event per organization says
+  how many runs and proposals were removed and up to which day.
+  Performance and value reports reach back only as far as the history kept.
+- Migration: `organizations.agent_retention_months` (null, or 6 to 120).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -166,6 +166,8 @@ model Organization {
   agentNotifyUntilHour       Int?               @map("agent_notify_until_hour") @db.SmallInt
   /// Agent reminders and closing of stale proposals paused until then (ADR-236).
   agentRemindersPausedUntil  DateTime?          @map("agent_reminders_paused_until") @db.Timestamptz(3)
+  /// Months of agent history kept (ADR-257), 6 to 120; null keeps everything.
+  agentRetentionMonths       Int?               @map("agent_retention_months") @db.SmallInt
   /// Monthly and daily usage caps set by the organization (ADR-146); {} = none.
   usageLimits                Json               @default("{}") @map("usage_limits")
   /// The plan the organization is billed on (ADR-147), set by the platform operator.

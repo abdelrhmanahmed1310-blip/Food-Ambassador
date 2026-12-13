@@ -6,7 +6,12 @@ import { ActionForm, SelectField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { AUTONOMY_FOR } from "@/modules/agents/rules";
-import { agentControls, agentFormOptions, listAgents } from "@/modules/agents/service";
+import {
+  agentControls,
+  agentFormOptions,
+  listAgents,
+  RETENTION_CHOICES,
+} from "@/modules/agents/service";
 import { agentReadiness } from "@/modules/agents/readiness";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -18,6 +23,7 @@ import {
   setNotifyHoursAction,
   setRemindersPauseAction,
   setNoteTemplatesAction,
+  setRetentionAction,
 } from "./actions";
 import { WEEK_STARTS } from "@/modules/agents/digest-rules";
 
@@ -87,6 +93,27 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
               defaultValue={String(controls.weekStart)}
             />
             <p className="text-muted text-xs">{t("weekStartHint")}</p>
+          </ActionForm>
+          <ActionForm
+            action={setRetentionAction.bind(null, orgSlug)}
+            submitLabel={t("save")}
+            pendingLabel={t("saving")}
+            submitVariant="secondary"
+            className="mt-4 flex flex-wrap items-end gap-2"
+          >
+            <SelectField
+              name="retentionMonths"
+              label={t("retention")}
+              options={[
+                { value: "", label: t("retentionKeepAll") },
+                ...RETENTION_CHOICES.map((m) => ({
+                  value: String(m),
+                  label: t("retentionMonths", { months: m }),
+                })),
+              ]}
+              defaultValue={controls.retentionMonths ? String(controls.retentionMonths) : ""}
+            />
+            <p className="text-muted text-xs">{t("retentionHint")}</p>
           </ActionForm>
           <ActionForm
             action={setNotifyHoursAction.bind(null, orgSlug)}

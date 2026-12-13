@@ -2295,9 +2295,12 @@ export async function agentControls(ctx: TenantContext) {
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
         agentRemindersPausedUntil: true,
+        agentRetentionMonths: true,
       },
     });
     return {
+      // Months of agent history kept (ADR-257); null keeps everything.
+      retentionMonths: org.agentRetentionMonths,
       // Reminders and closing paused until then (ADR-236); null when not paused.
       remindersPausedUntil: org.agentRemindersPausedUntil,
       // When agent notices go out (ADR-225); both null: any time.
@@ -2307,6 +2310,35 @@ export async function agentControls(ctx: TenantContext) {
       // The organization's own quick notes (ADR-198); empty means the built-in ones.
       noteTemplates: org.agentNoteTemplates,
     };
+  });
+}
+
+/** Months of agent history the organization keeps (ADR-257); empty keeps everything. */
+export const RETENTION_CHOICES = [6, 12, 24, 36, 60, 120] as const;
+
+export async function setAgentRetention(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .union([
+      z.literal("").transform(() => null),
+      z.coerce.number().refine((v) => (RETENTION_CHOICES as readonly number[]).includes(v), {
+        error: "invalidOption",
+      }),
+    ])
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const months = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentRetentionMonths: months },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.retention_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { months },
+    });
   });
 }
 
