@@ -35,6 +35,7 @@ import {
   type AssistantModel,
   type Source,
   ASSISTANT_MODES,
+  agentsPrompt,
   consultantPrompt,
   type AssistantModeKey,
 } from "./rules";
@@ -217,6 +218,7 @@ export async function setAssistantEnabled(ctx: TenantContext, enabled: boolean) 
 export const canUseAssistant = (ctx: TenantContext) => holdsAnyGrant(ctx.grants, "assistant.use");
 /** The food consultant has its own right (ADR-131). */
 export const canUseConsultant = (ctx: TenantContext) => holdsAnyGrant(ctx.grants, "consultant.use");
+// Asking about the agents (ADR-189) uses the assistant's right; the tools check what the agents show.
 const canUseMode = (ctx: TenantContext, mode: AssistantModeKey) =>
   mode === "CONSULTANT" ? canUseConsultant(ctx) : canUseAssistant(ctx);
 function assertCanUse(ctx: TenantContext, mode: AssistantModeKey = "BUSINESS") {
@@ -325,11 +327,20 @@ export async function askAssistant(
   // 2. The tool loop, outside any transaction (each tool opens its own).
   const client = assistantClient(decryptSecret(start.settings.apiKeySealed!, key()));
   const model = start.settings.model;
-  // The conversation's mode picks the prompt and the tools (ADR-131).
-  const consultant = (start.conversation.mode as AssistantModeKey) === "CONSULTANT";
-  const promptFor = consultant ? consultantPrompt : systemPrompt;
-  const toolDefinitions = consultant ? CONSULTANT_TOOL_DEFINITIONS : TOOL_DEFINITIONS;
-  const run = consultant ? runConsultantTool : runTool;
+  // The conversation's mode picks the prompt and the tools (ADR-131, ADR-189).
+  const mode = start.conversation.mode as AssistantModeKey;
+  // Loaded on demand: the agents module itself uses the assistant.
+  const agentTools = mode === "AGENTS" ? await import("@/modules/agents/ask-tools") : null;
+  const promptFor =
+    mode === "CONSULTANT" ? consultantPrompt : mode === "AGENTS" ? agentsPrompt : systemPrompt;
+  const toolDefinitions =
+    mode === "CONSULTANT"
+      ? CONSULTANT_TOOL_DEFINITIONS
+      : agentTools
+        ? agentTools.AGENT_ASK_TOOL_DEFINITIONS
+        : TOOL_DEFINITIONS;
+  const run =
+    mode === "CONSULTANT" ? runConsultantTool : agentTools ? agentTools.runAgentAskTool : runTool;
   const messages: BetaMessageParam[] = [];
   for (const h of start.history) {
     const role = h.role === "USER" ? "user" : "assistant";

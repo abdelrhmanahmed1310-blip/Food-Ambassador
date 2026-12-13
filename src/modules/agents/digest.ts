@@ -1,12 +1,21 @@
 import "server-only";
+import { emailTransport } from "@/server/email/transport";
+import { getEnv } from "@/server/env";
+import { logger } from "@/server/logger";
+import { weeklyDigestEmail } from "./digest-email";
 import { featureOn } from "@/modules/features/access";
-import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
+import {
+  emailRecipientsInTx,
+  membersWithGrantsInTx,
+  notifyInTx,
+} from "@/modules/notifications/service";
 import { resolveTenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { addDays } from "@/modules/inventory/rules";
-import { digestFor, emptyWeek, mondayOf, previousWeek, type WeekFigures } from "./digest-rules";
+import { digestFor, emptyWeek, weekStartOf, previousWeek, type WeekFigures } from "./digest-rules";
 import { AGENT_KINDS, type AgentKindCode } from "./rules";
-import { canSeeAgents, canSeeKind, listProposals } from "./service";
+import { agentsBriefing } from "./briefing";
+import { canSeeAgents, canSeeKind } from "./service";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { forbidden } from "@/server/errors";
 
@@ -14,7 +23,9 @@ import { forbidden } from "@/server/errors";
  * The weekly agent digest (DECISIONS.md ADR-153): on Monday morning in the
  * organization's time zone, each member who may see agents gets one in-app
  * notification with last week's runs, critical findings, proposals and what
- * people and agents did with them, and how many proposals wait for them now.
+ * people and agents did with them, and from the briefing (ADR-195) what
+ * needs them now: proposals waiting and the oldest's hours, actions the
+ * agents will take alone, and agents with problems.
  * Only the agents that person may see count; quiet weeks send nothing.
  */
 
@@ -81,17 +92,24 @@ async function weekFiguresInTx(
   return byKind;
 }
 
-export async function weeklyAgentDigest(organizationId: string, monday: string) {
-  const week = previousWeek(monday);
-  if (!week) return { members: 0, notified: 0 };
+/** The digest for the week that ended the day before `date`, when `date` starts the organization's week (ADR-173). */
+export async function weeklyAgentDigest(organizationId: string, date: string) {
   const org = await withSystemTx((tx) =>
     tx.organization.findUnique({
       where: { id: organizationId },
-      select: { slug: true, status: true, timeZone: true, disabledFeatures: true },
+      select: {
+        slug: true,
+        name: true,
+        status: true,
+        timeZone: true,
+        disabledFeatures: true,
+        agentWeekStart: true,
+      },
     }),
   );
-  if (!org || org.status !== "ACTIVE" || !featureOn(org, "agents.center"))
-    return { members: 0, notified: 0 };
+  const week = org ? previousWeek(date, org.agentWeekStart) : null;
+  if (!org || !week || org.status !== "ACTIVE" || !featureOn(org, "agents.center"))
+    return { members: 0, notified: 0, emailed: 0 };
   const tz = org.timeZone;
   const from = week.from;
   const until = addDays(week.to, 1);
@@ -104,40 +122,94 @@ export async function weeklyAgentDigest(organizationId: string, monday: string) 
   });
 
   let notified = 0;
+  let emailed = 0;
   for (const m of members) {
     // The same view the person gets in the app: their agents, their proposals.
     const ctx = await withSystemTx((tx) =>
-      resolveTenantContext(tx, m.userId, org.slug, `agent-digest:${monday}`),
+      resolveTenantContext(tx, m.userId, org.slug, `agent-digest:${date}`),
     );
     if (!ctx) continue;
     const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
     if (kinds.length === 0) continue;
-    const waiting = (await listProposals(ctx, { status: "OPEN" })).items.length;
-    const d = digestFor(byKind, kinds, waiting);
+    // What needs them now, from the briefing (ADR-192, ADR-195).
+    const now = await agentsBriefing(ctx, { days: 7 });
+    const waiting = now.needsYou.waiting;
+    const extra = {
+      oldest: now.needsYou.oldest[0]?.waitingHours ?? 0,
+      scheduled: now.agentWillDo.scheduled,
+      problems: now.problems.length,
+      // The backlog (ADR-223).
+      overdue: now.needsYou.overdue,
+      snoozed: now.needsYou.snoozed,
+      closed: now.needsYou.closedUndecided,
+      // Still keeping agents from their work (ADR-248).
+      setup: now.needsSetup?.length ?? 0,
+      dataGaps: now.dataQuality?.total ?? 0,
+    };
+    const d =
+      digestFor(byKind, kinds, waiting) ??
+      (extra.scheduled || extra.problems || extra.setup || extra.dataGaps
+        ? { ...emptyWeek(), waiting }
+        : null);
     if (!d) continue;
-    notified += await withTenantTx(organizationId, (tx) =>
+    const params = { from: week.from, to: week.to, ...d, ...extra };
+    const link = `/agents/week?week=${week.from}`;
+    const written = await withTenantTx(organizationId, (tx) =>
       notifyInTx(tx, organizationId, [m.userId], {
         kind: "AGENT_WEEKLY_DIGEST",
-        params: { from: week.from, to: week.to, ...d },
-        link: `/agents/week?week=${week.from}`,
+        params,
+        link,
         dedupeKey: `agent-digest:${week.from}`,
       }),
     );
+    notified += written;
+    // By email too, for those who asked, once an email provider is connected (ADR-255).
+    const transport = emailTransport();
+    if (!transport) continue;
+    const [to] = await withTenantTx(organizationId, (tx) =>
+      emailRecipientsInTx(tx, organizationId, [m.userId], "AGENT_WEEKLY_DIGEST"),
+    );
+    if (!to) continue;
+    // Once a week: with the in-app notice when it is new; with in-app off, the job runs once.
+    const inAppOff = await withTenantTx(organizationId, (tx) =>
+      tx.notificationPreference.count({
+        where: { organizationId, userId: m.userId, kind: "AGENT_WEEKLY_DIGEST", inApp: false },
+      }),
+    );
+    if (written === 0 && inAppOff === 0) continue;
+    const mail = weeklyDigestEmail({
+      locale: to.locale,
+      organization: org.name,
+      params,
+      link: `${getEnv().APP_URL.replace(/\/+$/, "")}/o/${org.slug}${link}`,
+    });
+    try {
+      await transport.send({ to: to.email, ...mail });
+      emailed += 1;
+    } catch (error) {
+      // An email that fails is logged; the in-app notice stands.
+      logger.warn("agent digest email failed", { error: String(error) });
+    }
   }
-  return { members: members.length, notified };
+  return { members: members.length, notified, emailed };
 }
 
 /**
  * One week of agent work for the Weekly page (ADR-158): the digest figures
  * per agent the person may see, the runs and the proposals made that week.
  */
-export async function weekOverview(ctx: TenantContext, monday: string) {
+export async function weekOverview(ctx: TenantContext, date: string) {
   if (!canSeeAgents(ctx)) throw forbidden();
-  const from = mondayOf(monday);
-  const until = addDays(from, 7);
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
   const tz = ctx.timeZone;
   return withTenantTx(ctx.organizationId, async (tx) => {
+    // The organization's week (ADR-173) that `date` falls in.
+    const { agentWeekStart } = await tx.organization.findUniqueOrThrow({
+      where: { id: ctx.organizationId },
+      select: { agentWeekStart: true },
+    });
+    const from = weekStartOf(date, agentWeekStart);
+    const until = addDays(from, 7);
     const byKind = await weekFiguresInTx(tx, ctx.organizationId, tz, from, until);
     const inWeek = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT r."id" FROM "agent_runs" r

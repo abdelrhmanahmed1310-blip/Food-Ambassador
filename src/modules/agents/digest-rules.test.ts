@@ -4,6 +4,7 @@ import {
   emptyWeek,
   isoWeekday,
   mondayOf,
+  weekStartOf,
   nextMonday,
   previousWeek,
 } from "./digest-rules";
@@ -45,5 +46,18 @@ describe("weekly agent digest rules", () => {
     });
     expect(digestFor(byKind, ["MENU_MARGIN"], 0)).toBeNull();
     expect(digestFor(byKind, ["MENU_MARGIN"], 1)).toMatchObject({ runs: 0, waiting: 1 });
+  });
+});
+
+describe("weeks starting on another day (ADR-173)", () => {
+  it("finds the week's first day and the week a start day reports on", () => {
+    // 2026-11-29 is a Sunday.
+    expect(weekStartOf("2026-11-29", 7)).toBe("2026-11-29");
+    expect(weekStartOf("2026-12-03", 7)).toBe("2026-11-29");
+    expect(weekStartOf("2026-12-04", 6)).toBe("2026-11-28");
+    expect(weekStartOf("2026-11-28", 6)).toBe("2026-11-28");
+    expect(previousWeek("2026-11-29", 7)).toEqual({ from: "2026-11-22", to: "2026-11-28" });
+    expect(previousWeek("2026-11-30", 7)).toBeNull();
+    expect(previousWeek("2026-11-28", 6)).toEqual({ from: "2026-11-21", to: "2026-11-27" });
   });
 });

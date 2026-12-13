@@ -1,4 +1,7 @@
 import "server-only";
+import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance";
+import { canRunMasterData, runMasterData } from "./master-data";
+import { outcomesInTx } from "./outcomes";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import type { Prisma } from "@/generated/prisma/client";
@@ -7,30 +10,63 @@ import { actorOf, recordAudit } from "@/modules/audit/service";
 import { featureOn } from "@/modules/features/access";
 import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import { cancelOrder, submitOrder } from "@/modules/procurement/orders";
+import { holdShift } from "@/modules/pos/service";
 import { createOrdersFromPlan } from "@/modules/procurement/reorder";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
+import { reachBranchIdsInTx, runReachWhere } from "./reach";
+import { runForReach } from "./reach-rules";
+import { isRetryable } from "./retry-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
 import { addDays, businessDate } from "@/modules/inventory/rules";
-import { addRecipePrice } from "@/modules/recipes/menu";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
+import { addRecipePrice, bulkReplaceIngredient } from "@/modules/recipes/menu";
 import { recordUsage, usageLeft, withinLimit } from "@/modules/usage/service";
 import { canRunDailyClose, runDailyClose } from "./daily-close";
 import { canRunFoodSafety, runFoodSafety } from "./food-safety";
 import { canRunInvoiceMatching, runInvoiceMatching } from "./invoice-matching";
 import { canRunMenuMargin, runMenuMargin } from "./menu-margin";
+import { canRunWasteExpiry, runWasteExpiry } from "./waste-expiry";
+import { canRunLabourSales, runLabourSales } from "./labour";
+import { canRunSupplierPrices, runSupplierPrices } from "./supplier-prices";
+import { canRunWinBack, runWinBack } from "./win-back";
+import { canRunDeliveryPayouts, runDeliveryPayouts } from "./delivery-payouts";
+import { canRunAllergenLabels, runAllergenLabels } from "./allergen-labels";
+import { generateLabel } from "@/modules/nutrition/service";
+import { saveSegment } from "@/modules/crm/segments";
+import { saveCampaign } from "@/modules/crm/campaigns";
+import { setPreferredSupplier } from "@/modules/procurement/suppliers";
+import { addShipmentLineInTx, createShipmentInTx } from "@/modules/inventory/shipments";
+import {
+  branchPlans,
+  branchRunHours,
+  isBranchAgent,
+  mergeResults,
+  scopedSettings,
+  type RunScope,
+} from "./branch-plans";
+import {
+  MAX_EXTRA_RUN_HOURS,
+  dueSlot,
+  mayRunSeveralTimes,
+  runKey,
+  runSlots,
+} from "./schedule-rules";
 import { CATCH_UP_DAYS, daysToCheck } from "./catch-up-rules";
-import { isoWeekday } from "./digest-rules";
-import { explainRun, explainRunNow } from "./explain";
+import { WEEK_STARTS, isoWeekday } from "./digest-rules";
+import { branchKeyOf, explainRun, explainRunForBranches, explainRunNow } from "./explain";
 import { PAUSE_LOOKBACK_MS, PAUSING_REASONS, pausedUntil } from "./pause-rules";
 import { investigateFinding, investigationsOf, type InvestigationResult } from "./investigate";
 import { canUseAssistant } from "@/modules/assistant/service";
 import { readExplanation } from "./explain-rules";
+import { scrubPersonalData } from "@/modules/assistant/rules";
 import { canRunReplenishment, runReplenishment, type NewProposal } from "./replenishment";
 import {
   AGENT_AUTONOMY,
   AGENT_KINDS,
+  PROPOSAL_KINDS,
   actionsWithinLimits,
   AUTONOMY_FOR,
   readSettings,
@@ -63,6 +99,14 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   INVOICE_MATCHING: canRunInvoiceMatching,
   FOOD_SAFETY: canRunFoodSafety,
   MENU_MARGIN: canRunMenuMargin,
+  WASTE_EXPIRY: canRunWasteExpiry,
+  LABOUR_SALES: canRunLabourSales,
+  SUPPLIER_PRICES: canRunSupplierPrices,
+  WIN_BACK: canRunWinBack,
+  DELIVERY_PAYOUTS: canRunDeliveryPayouts,
+  ALLERGEN_LABELS: canRunAllergenLabels,
+  MASTER_DATA: canRunMasterData,
+  PEOPLE_COMPLIANCE: canRunPeopleCompliance,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -123,6 +167,10 @@ const updateSchema = z.object({
     .max(7)
     .default([...ALL_DAYS])
     .transform((d) => [...new Set(d)].sort()),
+  // More hours a day for the agents that may run several times (ADR-191).
+  extraRunHours: z
+    .array(z.coerce.number().int().min(0).max(23, { error: "invalidHour" }))
+    .default([]),
   settings: z.record(z.string(), z.unknown()).default({}),
 });
 
@@ -139,9 +187,35 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
   const settings = settingsSchema(kind).safeParse(parsed.data.settings);
   if (!settings.success) throw validationFailed(settings.error);
   const input = parsed.data;
+  // A backup for the second reminder must be an active member (ADR-229).
+  const backup = settings.data.escalateBackupUserId;
+  if (backup) {
+    const member = await withTenantTx(ctx.organizationId, (tx) =>
+      tx.organizationMembership.findFirst({
+        where: { organizationId: ctx.organizationId, userId: backup, status: "ACTIVE" },
+        select: { id: true },
+      }),
+    );
+    if (!member)
+      throw businessRuleViolation("AGENT_BACKUP_NOT_MEMBER", "Choose an active member", {
+        field: "escalateBackupUserId",
+      });
+  }
   if (!AUTONOMY_FOR[kind].includes(input.autonomy))
     throw businessRuleViolation("AGENT_AUTONOMY_NOT_OFFERED", "This agent only proposes", {
       field: "autonomy",
+    });
+  const extraRunHours = [...new Set(input.extraRunHours)]
+    .filter((h) => h !== input.runHour)
+    .sort((a, b) => a - b);
+  if (extraRunHours.length && !mayRunSeveralTimes(kind))
+    throw businessRuleViolation("AGENT_ONCE_A_DAY", "This agent runs once a day", {
+      field: "extraRunHours",
+    });
+  if (extraRunHours.length > MAX_EXTRA_RUN_HOURS)
+    throw businessRuleViolation("AGENT_TOO_MANY_RUNS", "At most three more hours a day", {
+      field: "extraRunHours",
+      max: MAX_EXTRA_RUN_HOURS,
     });
   if (input.enabled && !canRun(kind, ctx))
     throw businessRuleViolation(
@@ -162,6 +236,7 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         autonomy: input.autonomy,
         runHour: input.runHour,
         runDays: input.runDays,
+        extraRunHours,
         settings: settings.data as Json,
         // Whoever saves it switched on lends it their access from then on.
         ...(input.enabled ? { runAsUserId: ctx.userId } : {}),
@@ -177,6 +252,7 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         autonomy: input.autonomy,
         runHour: input.runHour,
         runDays: input.runDays,
+        extraRunHours,
         ...(turningOn ? { runAs: ctx.userId } : {}),
       },
     });
@@ -199,7 +275,7 @@ interface ProposalScope {
  * ordering for the warehouse, approving invoice exceptions, recording food
  * safety at the branch, or managing recipes.
  */
-function mayDecide(
+export function mayDecide(
   grants: TenantContext["grants"],
   p: ProposalScope,
   warehouseBranch: ReadonlyMap<string, string | null>,
@@ -221,7 +297,40 @@ function mayDecide(
         p.branchId !== null && hasPermission(grants, "foodsafety.record", { branchId: p.branchId })
       );
     case "PRICE_CHANGE":
+    case "RECIPE_CHANGE":
       return hasPermission(grants, "recipes.manage");
+    // Whoever makes labels (ADR-206).
+    case "RELABEL":
+      return hasPermission(grants, "nutrition.manage") && hasPermission(grants, "recipes.view");
+    // Whoever keeps the catalog (ADR-246).
+    case "DATA_FIX":
+      return hasPermission(grants, "catalog.manage");
+    // Whoever manages payments (ADR-205).
+    case "PAYOUT_CLAIM":
+      return hasPermission(grants, "payments.manage");
+    // Whoever manages customers (ADR-182).
+    case "WIN_BACK_CAMPAIGN":
+      return hasPermission(grants, "customers.manage");
+    // Whoever manages suppliers (ADR-181).
+    case "SUPPLIER_SWITCH":
+      return hasPermission(grants, "suppliers.manage");
+    // Whoever manages the branch's POS (ADR-201).
+    case "HOLD_TILL":
+      return p.branchId !== null && hasPermission(grants, "pos.manage", { branchId: p.branchId });
+    // Whoever manages the branch's rosters (ADR-178).
+    case "ROSTER_REVIEW":
+      return (
+        p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
+      );
+    // Whoever may move stock out of the source warehouse (ADR-177).
+    case "TRANSFER":
+      return (
+        p.warehouseId !== null &&
+        hasPermission(grants, "inventory.transfer", {
+          branchId: warehouseBranch.get(p.warehouseId) ?? undefined,
+          warehouseId: p.warehouseId,
+        })
+      );
     case "FOLLOW_UP": {
       // Whoever could do the agent's own work, or manages settings.
       const kind = (p.detail as { agentKind?: AgentKindCode } | undefined)?.agentKind;
@@ -235,7 +344,39 @@ function mayDecide(
   }
 }
 
-async function warehouseBranchesInTx(tx: Tx, organizationId: string, ids: string[]) {
+/**
+ * Of these proposals, the ones still open that this person may decide, for
+ * deciding from a notification (ADR-247). The decision itself goes through
+ * decideProposal, with every check of the inbox.
+ */
+export async function decidableProposals(ctx: TenantContext, ids: readonly string[]) {
+  const out = new Map<string, { id: string; kind: string; title: string; detail: unknown }>();
+  if (ids.length === 0 || !featureOn(ctx, FEATURE)) return out;
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const rows = await tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: [...ids] }, status: "OPEN" },
+      select: {
+        id: true,
+        kind: true,
+        title: true,
+        detail: true,
+        warehouseId: true,
+        branchId: true,
+      },
+    });
+    const whBranch = await warehouseBranchesInTx(
+      tx,
+      ctx.organizationId,
+      rows.flatMap((r) => (r.warehouseId ? [r.warehouseId] : [])),
+    );
+    for (const r of rows)
+      if (mayDecide(ctx.grants, r, whBranch))
+        out.set(r.id, { id: r.id, kind: r.kind, title: r.title, detail: r.detail });
+    return out;
+  });
+}
+
+export async function warehouseBranchesInTx(tx: Tx, organizationId: string, ids: string[]) {
   const whs = ids.length
     ? await tx.warehouse.findMany({
         where: { organizationId, id: { in: ids } },
@@ -314,15 +455,22 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e)).s
 export async function runAgent(
   organizationId: string,
   agentId: string,
-  trigger: "SCHEDULE" | "MANUAL",
+  trigger: "SCHEDULE" | "MANUAL" | "RETRY",
   runAsUserId: string,
-  opts: { startedByUserId?: string; date?: string } = {},
+  opts: { startedByUserId?: string; date?: string; scope?: RunScope } = {},
 ) {
   const started = Date.now();
+  const branchScope = opts.scope && "branchId" in opts.scope ? opts.scope.branchId : null;
   const { agent, run, slug } = await withTenantTx(organizationId, async (tx) => {
     const agent = await tx.agent.findFirstOrThrow({ where: { organizationId, id: agentId } });
     const run = await tx.agentRun.create({
-      data: { organizationId, agentId, trigger, startedByUserId: opts.startedByUserId ?? null },
+      data: {
+        organizationId,
+        agentId,
+        trigger,
+        startedByUserId: opts.startedByUserId ?? null,
+        branchId: branchScope,
+      },
       select: { id: true },
     });
     const org = await tx.organization.findUniqueOrThrow({
@@ -366,38 +514,20 @@ export async function runAgent(
         "AGENT_RUN_AS_NO_ACCESS",
         "The agent's person cannot do its work",
       );
-    const result: {
-      summary: Record<string, unknown>;
-      findings: Finding[];
-      proposals: NewProposal[];
-      businessDate?: string;
-    } =
-      kind === "REPLENISHMENT"
-        ? await runReplenishment(
-            ctx,
-            readSettings("REPLENISHMENT", agent.settings),
-            // Acting within limits starts from drafts, like DRAFT (ADR-145).
-            agent.autonomy === "SUGGEST" ? "SUGGEST" : "DRAFT",
-            count,
-          )
-        : kind === "DAILY_CLOSE"
-          ? {
-              ...(await runDailyClose(
-                ctx,
-                readSettings("DAILY_CLOSE", agent.settings),
-                opts.date ?? null,
-                count,
-              )),
-              proposals: [],
-            }
-          : kind === "INVOICE_MATCHING"
-            ? await runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", agent.settings), count)
-            : kind === "FOOD_SAFETY"
-              ? await runFoodSafety(ctx, readSettings("FOOD_SAFETY", agent.settings), count)
-              : await runMenuMargin(ctx, readSettings("MENU_MARGIN", agent.settings), count);
+    // A scheduled run for one branch at its own hour, or the rest of them (ADR-208).
+    const settings =
+      opts.scope && isBranchAgent(kind)
+        ? scopedSettings(readSettings(kind, agent.settings), opts.scope)
+        : agent.settings;
+    const result = await runKind(kind, ctx, settings, agent.autonomy, count, opts.date);
     const businessDate = result.businessDate;
     const created: NewProposal[] = [];
-    const saved: Array<{ id: string; kind: string; detail: Prisma.JsonValue }> = [];
+    const saved: Array<{
+      id: string;
+      kind: string;
+      detail: Prisma.JsonValue;
+      warehouseId: string | null;
+    }> = [];
     await withTenantTx(organizationId, async (tx) => {
       // Suggestions replace the last run's open ones for the same warehouse (drafts count as on order).
       const suggestWarehouses = result.proposals.flatMap((p) =>
@@ -490,7 +620,7 @@ export async function runAgent(
               entityType: p.entityType ?? null,
               entityId: p.entityId ?? null,
             },
-            select: { id: true, kind: true, detail: true },
+            select: { id: true, kind: true, detail: true, warehouseId: true },
           }),
         );
       await tx.agentRun.update({
@@ -540,8 +670,124 @@ export async function runAgent(
     return { runId: run.id, status: "SUCCEEDED" as const };
   } catch (error) {
     await finish({ status: "FAILED", error: errorText(error) });
-    return { runId: run.id, status: "FAILED" as const, error: errorText(error) };
+    return {
+      runId: run.id,
+      status: "FAILED" as const,
+      error: errorText(error),
+      // Whether trying again later may help (ADR-213).
+      retryable: isRetryable(error),
+    };
   }
+}
+
+type KindResult = {
+  summary: Record<string, unknown>;
+  findings: Finding[];
+  proposals: NewProposal[];
+  businessDate?: string;
+};
+
+/** One agent's own work, as a person, with its settings (shared by runs and previews, ADR-185). */
+async function runKind(
+  kind: AgentKindCode,
+  ctx: TenantContext,
+  settings: unknown,
+  autonomy: string,
+  count: () => void,
+  date?: string,
+): Promise<KindResult> {
+  switch (kind) {
+    case "REPLENISHMENT":
+      return runReplenishment(
+        ctx,
+        readSettings("REPLENISHMENT", settings),
+        // Acting within limits starts from drafts, like DRAFT (ADR-145).
+        autonomy === "SUGGEST" ? "SUGGEST" : "DRAFT",
+        count,
+      );
+    // Branch by branch, with each branch's own settings (ADR-190).
+    case "DAILY_CLOSE": {
+      const plans = branchPlans(readSettings("DAILY_CLOSE", settings));
+      const results: KindResult[] = [];
+      for (const plan of plans) results.push(await runDailyClose(ctx, plan, date ?? null, count));
+      return mergeResults(results);
+    }
+    case "INVOICE_MATCHING":
+      return runInvoiceMatching(ctx, readSettings("INVOICE_MATCHING", settings), count);
+    case "FOOD_SAFETY": {
+      const results: KindResult[] = [];
+      for (const plan of branchPlans(readSettings("FOOD_SAFETY", settings)))
+        results.push(await runFoodSafety(ctx, plan, count));
+      return mergeResults(results);
+    }
+    case "WASTE_EXPIRY":
+      return runWasteExpiry(ctx, readSettings("WASTE_EXPIRY", settings), count);
+    case "LABOUR_SALES": {
+      const results: KindResult[] = [];
+      for (const plan of branchPlans(readSettings("LABOUR_SALES", settings)))
+        results.push(await runLabourSales(ctx, plan, count));
+      return mergeResults(results);
+    }
+    case "WIN_BACK":
+      return runWinBack(ctx, readSettings("WIN_BACK", settings), count);
+    case "DELIVERY_PAYOUTS":
+      return runDeliveryPayouts(ctx, readSettings("DELIVERY_PAYOUTS", settings), count);
+    case "ALLERGEN_LABELS":
+      return runAllergenLabels(ctx, readSettings("ALLERGEN_LABELS", settings), count);
+    case "SUPPLIER_PRICES":
+      return runSupplierPrices(ctx, readSettings("SUPPLIER_PRICES", settings), count);
+    case "MENU_MARGIN":
+      return runMenuMargin(ctx, readSettings("MENU_MARGIN", settings), count);
+    case "MASTER_DATA":
+      return runMasterData(ctx, readSettings("MASTER_DATA", settings), count);
+    case "PEOPLE_COMPLIANCE":
+      return runPeopleCompliance(ctx, readSettings("PEOPLE_COMPLIANCE", settings), count);
+  }
+}
+
+/**
+ * Preview an agent (ADR-185): its work with the settings as typed, as the
+ * person asking, without saving anything — no run, no proposals, no drafts
+ * (always as SUGGEST), no Claude, no usage. Before the inbox's pauses and
+ * the one-open-per-record rule, which only a real run applies.
+ */
+export async function previewAgent(
+  ctx: TenantContext,
+  kind: AgentKindCode,
+  /** Settings as typed; left out, the agent's saved settings. */
+  rawSettings?: unknown,
+) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  if (!featureOn(ctx, FEATURE)) throw forbidden("Agents are switched off");
+  if (!AGENT_KINDS.includes(kind)) throw notFound("Agent");
+  if (!canRun(kind, ctx))
+    throw businessRuleViolation(
+      "AGENT_RUN_AS_NO_ACCESS",
+      "You cannot do this agent's work yourself",
+    );
+  const stored =
+    rawSettings === undefined
+      ? ((
+          await withTenantTx(ctx.organizationId, (tx) =>
+            tx.agent.findFirst({
+              where: { organizationId: ctx.organizationId, kind },
+              select: { settings: true },
+            }),
+          )
+        )?.settings ?? {})
+      : rawSettings;
+  const parsed = settingsSchema(kind).safeParse(stored ?? {});
+  if (!parsed.success) throw validationFailed(parsed.error);
+  let calls = 0;
+  const r = await runKind(kind, ctx, parsed.data, "SUGGEST", () => {
+    calls += 1;
+  });
+  return {
+    summary: r.summary,
+    findings: r.findings,
+    proposals: r.proposals.map((p) => ({ kind: p.kind, title: p.title, detail: p.detail })),
+    reads: calls,
+  };
 }
 
 /**
@@ -553,6 +799,10 @@ export async function runScheduledAgent(
   organizationId: string,
   agentId: string,
   runAsUserId: string,
+  /** One branch at its own hour, or the rest of the branches (ADR-208). */
+  scope?: RunScope,
+  /** RETRY: a failed scheduled run tried once more (ADR-213). */
+  trigger: "SCHEDULE" | "RETRY" = "SCHEDULE",
 ) {
   const agent = await withTenantTx(organizationId, (tx) =>
     tx.agent.findFirstOrThrow({
@@ -561,14 +811,26 @@ export async function runScheduledAgent(
     }),
   );
   if (agent.kind !== "DAILY_CLOSE")
-    return [await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId)];
-  const yesterday = addDays(businessDate(agent.organization.timeZone), -1);
+    return [await runAgent(organizationId, agentId, trigger, runAsUserId, { scope })];
+  // A branch's own run checks the day that ended in its time zone, and catches up
+  // only on its own runs; the organization run only on organization runs.
+  const branchId = scope && "branchId" in scope ? scope.branchId : null;
+  const branchZone = branchId
+    ? await withTenantTx(organizationId, (tx) =>
+        tx.branch.findFirst({
+          where: { organizationId, id: branchId },
+          select: { timeZone: true },
+        }),
+      )
+    : null;
+  const yesterday = addDays(businessDate(branchZone?.timeZone ?? agent.organization.timeZone), -1);
   const recent = await withTenantTx(organizationId, (tx) =>
     tx.agentRun.findMany({
       where: {
         organizationId,
         agentId,
         status: "SUCCEEDED",
+        branchId,
         businessDate: { not: null, gte: new Date(addDays(yesterday, -(CATCH_UP_DAYS + 30))) },
       },
       select: { businessDate: true },
@@ -579,8 +841,41 @@ export async function runScheduledAgent(
   const last = recent[0]?.businessDate?.toISOString().slice(0, 10) ?? null;
   const results = [];
   for (const date of daysToCheck(yesterday, last, checked))
-    results.push(await runAgent(organizationId, agentId, "SCHEDULE", runAsUserId, { date }));
+    results.push(await runAgent(organizationId, agentId, trigger, runAsUserId, { date, scope }));
   return results;
+}
+
+/**
+ * The retry of a failed scheduled run, an hour later (ADR-213): skipped when
+ * the agent is off by then, or when it has run successfully since for the
+ * same scope (a Run now counts for every branch). Runs as the agent's person
+ * at that time.
+ */
+export async function retryScheduledAgent(
+  organizationId: string,
+  agentId: string,
+  failedAt: Date,
+  scope?: RunScope,
+) {
+  const branchId = scope && "branchId" in scope ? scope.branchId : null;
+  const { agent, since } = await withTenantTx(organizationId, async (tx) => ({
+    agent: await tx.agent.findFirst({
+      where: { organizationId, id: agentId },
+      select: { enabled: true, runAsUserId: true },
+    }),
+    since: await tx.agentRun.findFirst({
+      where: {
+        organizationId,
+        agentId,
+        status: "SUCCEEDED",
+        startedAt: { gt: failedAt },
+        OR: [{ branchId }, { branchId: null, trigger: "MANUAL" }],
+      },
+      select: { id: true },
+    }),
+  }));
+  if (!agent?.enabled || !agent.runAsUserId || since) return [];
+  return runScheduledAgent(organizationId, agentId, agent.runAsUserId, scope, "RETRY");
 }
 
 /** Run now from Settings: as the agent's person when on, else as the one asking. */
@@ -603,7 +898,7 @@ export async function runAgentNow(ctx: TenantContext, kind: AgentKindCode) {
   );
 }
 
-/** For the job runner: each organization's switched-on agents that are due today. */
+/** For the job runner: each organization's switched-on agents due now, with the hour they are due for (ADR-191). */
 export async function dueAgents(
   now: Date,
   localDateHour: (at: Date, tz: string) => { date: string; hour: number },
@@ -616,61 +911,222 @@ export async function dueAgents(
         organizationId: true,
         runHour: true,
         runDays: true,
+        extraRunHours: true,
+        kind: true,
+        settings: true,
         runAsUserId: true,
         organization: { select: { timeZone: true, disabledFeatures: true } },
       },
     });
-    return agents.flatMap((a) => {
+    const due: Array<{
+      agentId: string;
+      organizationId: string;
+      runAsUserId: string;
+      date: string;
+      slot: number;
+      dedupeKey: string;
+      scope?: RunScope;
+    }> = [];
+    for (const a of agents) {
+      if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) continue;
+      const kind = a.kind as AgentKindCode;
+      // Branches with their own hour (ADR-208) run apart from the organization run.
+      const own = isBranchAgent(kind) ? branchRunHours(readSettings(kind, a.settings)) : [];
       const local = localDateHour(now, a.organization.timeZone);
-      if (local.hour < a.runHour) return [];
+      // Its main hour and, for some agents, more hours (ADR-191): the latest that has come.
+      const slots = runSlots(a.runHour, mayRunSeveralTimes(kind) ? a.extraRunHours : []);
+      const slot = dueSlot(slots, local.hour);
       // Only on its weekdays (ADR-157).
-      if (!a.runDays.includes(isoWeekday(local.date))) return [];
-      if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) return [];
-      return [
-        {
+      if (slot !== null && a.runDays.includes(isoWeekday(local.date)))
+        due.push({
           agentId: a.id,
           organizationId: a.organizationId,
           runAsUserId: a.runAsUserId!,
           date: local.date,
-        },
-      ];
-    });
+          slot,
+          dedupeKey: runKey(a.id, local.date, slots, slot),
+          ...(own.length ? { scope: { rest: true } as const } : {}),
+        });
+      if (own.length === 0) continue;
+      const zones = new Map(
+        (
+          await tx.branch.findMany({
+            where: { organizationId: a.organizationId, id: { in: own.map((b) => b.branchId) } },
+            select: { id: true, timeZone: true, archivedAt: true },
+          })
+        )
+          .filter((b) => b.archivedAt === null)
+          .map((b) => [b.id, b.timeZone ?? a.organization.timeZone]),
+      );
+      for (const b of own) {
+        const zone = zones.get(b.branchId);
+        if (!zone) continue;
+        const here = localDateHour(now, zone);
+        if (here.hour < b.runHour || !a.runDays.includes(isoWeekday(here.date))) continue;
+        due.push({
+          agentId: a.id,
+          organizationId: a.organizationId,
+          runAsUserId: a.runAsUserId!,
+          date: here.date,
+          slot: b.runHour,
+          dedupeKey: `agents.run:${a.id}:${here.date}:branch:${b.branchId}`,
+          scope: { branchId: b.branchId },
+        });
+      }
+    }
+    return due;
   });
 }
 
 // ─── Reading ───
 
-export async function listRuns(ctx: TenantContext, opts: { limit?: number } = {}) {
+export async function listRuns(
+  ctx: TenantContext,
+  /** branch: one branch's own runs, or "ORG" for organization-wide runs (ADR-210). */
+  opts: { limit?: number; branch?: string; maxLimit?: number } = {},
+) {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
-  return withTenantTx(ctx.organizationId, (tx) =>
-    tx.agentRun.findMany({
-      where: { organizationId: ctx.organizationId, agent: { kind: { in: [...kinds] } } },
+  const branch =
+    opts.branch === "ORG"
+      ? { branchId: null }
+      : opts.branch && /^[0-9a-f-]{36}$/i.test(opts.branch)
+        ? { branchId: opts.branch }
+        : {};
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    const runs = await tx.agentRun.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        agent: { kind: { in: [...kinds] } },
+        ...branch,
+        // Only the branches this person works in (ADR-212).
+        AND: [runReachWhere(reach)],
+      },
       orderBy: { startedAt: "desc" },
-      take: Math.min(opts.limit ?? 50, 200),
+      take: Math.min(opts.limit ?? 50, opts.maxLimit ?? 200),
       include: {
         agent: { select: { kind: true, autonomy: true } },
-        _count: { select: { proposals: true } },
+        // The branch a run was for, when it ran at the branch's own hour (ADR-208).
+        branch: { select: { code: true, name: true } },
+        proposals: { select: { branchId: true, warehouseId: true } },
       },
-    }),
-  );
+    });
+    const warehouseBranch = await warehouseBranchesInTx(tx, ctx.organizationId, [
+      ...new Set(
+        runs.flatMap((r) => r.proposals.flatMap((p) => (p.warehouseId ? [p.warehouseId] : []))),
+      ),
+    ]);
+    // Findings by severity and proposals, counted for the person's branches (ADR-214, ADR-238).
+    return runs.map(({ proposals, ...r }) => {
+      const mine = runForReach(
+        {
+          findings: Array.isArray(r.findings)
+            ? (r.findings as Array<{ severity?: string; branchId?: string }>)
+            : [],
+          summary:
+            r.summary && typeof r.summary === "object" && !Array.isArray(r.summary)
+              ? (r.summary as Record<string, unknown>)
+              : {},
+          proposals: proposals.map((p) => ({
+            branchId:
+              p.branchId ?? (p.warehouseId ? (warehouseBranch.get(p.warehouseId) ?? null) : null),
+          })),
+        },
+        reach,
+      );
+      const by = (sev: string) => mine.findings.filter((f) => f.severity === sev).length;
+      return {
+        ...r,
+        // The summary's figures for the person's branches only (ADR-214).
+        summary: mine.summary as Prisma.JsonValue,
+        counts: {
+          findings: mine.findings.length,
+          critical: by("CRITICAL"),
+          warning: by("WARNING"),
+          info: by("INFO"),
+          proposals: mine.proposals.length,
+          partial: mine.partial,
+        },
+      };
+    });
+  });
 }
 
 export async function getRun(ctx: TenantContext, runId: string) {
-  const run = await withTenantTx(ctx.organizationId, (tx) =>
-    tx.agentRun.findFirst({
-      where: { organizationId: ctx.organizationId, id: runId },
-      include: {
-        agent: { select: { kind: true, autonomy: true } },
-        proposals: { orderBy: { createdAt: "asc" } },
-      },
-    }),
+  const { run, reach, forBranches, warehouseBranch } = await withTenantTx(
+    ctx.organizationId,
+    async (tx) => {
+      const reach = await reachBranchIdsInTx(tx, ctx);
+      const run = await tx.agentRun.findFirst({
+        // Another branch's own run is out of reach (ADR-212).
+        where: { organizationId: ctx.organizationId, id: runId, ...runReachWhere(reach) },
+        include: {
+          agent: { select: { kind: true, autonomy: true } },
+          proposals: { orderBy: { createdAt: "asc" } },
+        },
+      });
+      const whIds = [...new Set((run?.proposals ?? []).flatMap((p) => p.warehouseId ?? []))];
+      const warehouses =
+        reach && whIds.length
+          ? await tx.warehouse.findMany({
+              where: { organizationId: ctx.organizationId, id: { in: whIds } },
+              select: { id: true, branchId: true },
+            })
+          : [];
+      // Claude's explanation for these branches, if one was asked for (ADR-216).
+      const forBranches =
+        run && reach
+          ? await tx.agentRunBranchExplanation.findFirst({
+              where: {
+                organizationId: ctx.organizationId,
+                runId: run.id,
+                branchKey: branchKeyOf(reach),
+              },
+              orderBy: { createdAt: "desc" },
+            })
+          : null;
+      return {
+        run,
+        reach,
+        forBranches,
+        warehouseBranch: new Map(warehouses.map((w) => [w.id, w.branchId])),
+      };
+    },
   );
   if (!run || !canSeeKind(ctx, run.agent.kind as AgentKindCode)) throw notFound("Agent run");
+  // Within an organization run, only this person's branches (ADR-214).
+  const view = runForReach(
+    {
+      findings: run.findings as unknown as Finding[],
+      summary: run.summary as Record<string, unknown>,
+      proposals: run.proposals.map((p) => ({
+        ...p,
+        branchId:
+          p.branchId ?? (p.warehouseId ? (warehouseBranch.get(p.warehouseId) ?? null) : null),
+      })),
+    },
+    reach,
+  );
+  const proposalIds = new Set(view.proposals.map((p) => p.id));
   return {
     ...run,
-    findings: run.findings as unknown as Finding[],
-    explanation: readExplanation(run.explanation),
+    findings: view.findings,
+    summary: view.summary as Prisma.JsonValue,
+    proposals: run.proposals.filter((p) => proposalIds.has(p.id)),
+    /** Something of other branches is left out (ADR-214); the explanation covers them, so it is too. */
+    partial: view.partial,
+    /** The branches the explanation is for, when partial (ADR-216). */
+    reachBranchIds: view.partial ? reach : null,
+    // When partial, the explanation written for these branches, if any (ADR-216).
+    ...(view.partial
+      ? {
+          explanation: readExplanation(forBranches?.explanation ?? null),
+          explanationModel: forBranches?.model ?? null,
+          explanationError: forBranches?.error ?? null,
+          explainedAt: forBranches?.explanation ? forBranches.createdAt : null,
+        }
+      : { explanation: readExplanation(run.explanation) }),
   };
 }
 
@@ -714,6 +1170,7 @@ export async function followUpFromInvestigation(ctx: TenantContext, investigatio
   );
   if (!inv) throw notFound("Investigation");
   const run = await getRun(ctx, inv.runId);
+  if (!run.findings.some((f) => f.index === inv.findingIndex)) throw notFound("Investigation");
   const result = inv.result as InvestigationResult | null;
   if (inv.status !== "OK" || !result)
     throw businessRuleViolation("INVESTIGATION_FAILED", "This investigation has no next step");
@@ -761,6 +1218,81 @@ export async function followUpFromInvestigation(ctx: TenantContext, investigatio
   });
 }
 
+/** At most this many open follow-ups from outside agents per run (ADR-184). */
+export const OUTSIDE_FOLLOW_UPS_PER_RUN = 5;
+
+const outsideFollowUpSchema = z.object({
+  kind: z.enum(["MESSAGE", "CHECK", "CHANGE"], { error: "invalidOption" }),
+  title: z.string().trim().min(1, { error: "required" }).max(200),
+  body: z.string().trim().min(1, { error: "required" }).max(2000),
+  titleAr: z.string().trim().max(200).optional(),
+  bodyAr: z.string().trim().max(2000).optional(),
+  source: z.string().trim().max(80).optional(),
+});
+
+/**
+ * A next step an outside agent suggests on a run (ADR-184), as a follow-up in
+ * the inbox for a person to take on, like an investigation's (ADR-149). Only
+ * on a run the person may see, by someone who could take it on; at most five
+ * open ones from outside per run. The app changes nothing else.
+ */
+export async function followUpFromOutside(ctx: TenantContext, runId: string, raw: unknown) {
+  const parsed = outsideFollowUpSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const v = parsed.data;
+  const run = await getRun(ctx, runId);
+  const kind = run.agent.kind as AgentKindCode;
+  if (!hasPermission(ctx.grants, "org.settings.manage") && !canRun(kind, ctx)) throw forbidden();
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const open = await tx.agentProposal.count({
+      where: {
+        organizationId: ctx.organizationId,
+        runId: run.id,
+        kind: "FOLLOW_UP",
+        status: "OPEN",
+        entityType: "outside_agent",
+      },
+    });
+    if (open >= OUTSIDE_FOLLOW_UPS_PER_RUN)
+      throw businessRuleViolation(
+        "TOO_MANY_FOLLOW_UPS",
+        `At most ${OUTSIDE_FOLLOW_UPS_PER_RUN} open follow-ups from outside agents per run`,
+      );
+    const agent = await tx.agent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, kind },
+      select: { id: true },
+    });
+    const p = await tx.agentProposal.create({
+      data: {
+        organizationId: ctx.organizationId,
+        agentId: agent.id,
+        runId: run.id,
+        kind: "FOLLOW_UP",
+        title: v.title.slice(0, 200),
+        detail: {
+          agentKind: kind,
+          outside: true,
+          source: v.source ?? null,
+          nextStep: {
+            kind: v.kind,
+            title: { en: v.title, ar: v.titleAr || v.title },
+            body: { en: v.body, ar: v.bodyAr || v.body },
+          },
+        } as Json,
+        entityType: "outside_agent",
+      },
+      select: { id: true },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.follow_up_created",
+      entityType: "agent_proposal",
+      entityId: p.id,
+      changes: { run: run.id, kind: v.kind, outside: true },
+    });
+    return p;
+  });
+}
+
 /** Claude investigates one finding of a run the person may see (ADR-148). */
 export async function investigateAgentFinding(
   ctx: TenantContext,
@@ -770,65 +1302,237 @@ export async function investigateAgentFinding(
   const run = await getRun(ctx, runId);
   if (run.status !== "SUCCEEDED")
     throw businessRuleViolation("AGENT_RUN_NOT_SUCCEEDED", "Only a successful run is investigated");
+  if (!canUseAssistant(ctx)) throw forbidden();
+  // Only a finding this person sees (ADR-214).
+  if (!run.findings.some((f) => f.index === findingIndex)) throw notFound("Finding");
   return investigateFinding(ctx, run.id, findingIndex);
 }
 
 /** The latest investigation of each finding, for a run the person may see. */
 export async function runInvestigations(ctx: TenantContext, runId: string) {
-  await getRun(ctx, runId);
-  return investigationsOf(ctx, runId);
+  const run = await getRun(ctx, runId);
+  // Only those of findings this person sees (ADR-214).
+  const shown = new Set(run.findings.map((f) => f.index));
+  const all = await investigationsOf(ctx, runId);
+  return new Map([...all].filter(([index]) => shown.has(index)));
 }
 
 /** Explain a run (again) from its page (ADR-141). */
-export const explainAgentRun = (ctx: TenantContext, runId: string) =>
-  explainRunNow(ctx, runId, (kind) => canSeeKind(ctx, kind));
+export async function explainAgentRun(ctx: TenantContext, runId: string) {
+  const run = await getRun(ctx, runId);
+  // Seen from some branches only, Claude explains what they see of it (ADR-216).
+  if (run.partial && run.reachBranchIds) {
+    const outcome = await explainRunForBranches(
+      ctx,
+      { ...run, summary: run.summary as Record<string, unknown> },
+      run.reachBranchIds,
+    );
+    return outcome;
+  }
+  return explainRunNow(ctx, runId, (kind) => canSeeKind(ctx, kind));
+}
 
-/** Proposals the person may decide: those for warehouses they order for. */
-export async function listProposals(ctx: TenantContext, raw: { status?: string } = {}) {
-  if (!canSeeAgents(ctx)) throw forbidden();
-  const status =
-    (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED"] as const).find(
-      (s) => s === raw.status,
-    ) ?? "OPEN";
+/** Where-clauses for the proposals this person could decide (ADR-142); none: nothing. */
+export async function visibleProposalsInTx(
+  tx: Tx,
+  ctx: TenantContext,
+): Promise<Prisma.AgentProposalWhereInput[]> {
   const purchasing = accessibleScope(ctx.grants, "purchasing.manage");
   const foodSafety = accessibleScope(ctx.grants, "foodsafety.record");
-  return withTenantTx(ctx.organizationId, async (tx) => {
-    // Each person sees the proposals they could decide (ADR-142).
-    const or: Prisma.AgentProposalWhereInput[] = [];
-    if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER"] } });
-    else if (purchasing.branchIds.length || purchasing.warehouseIds.length) {
-      const whs = await tx.warehouse.findMany({
-        where: {
-          organizationId: ctx.organizationId,
-          OR: [{ branchId: { in: purchasing.branchIds } }, { id: { in: purchasing.warehouseIds } }],
-        },
-        select: { id: true },
+  // Each person sees the proposals they could decide (ADR-142).
+  const or: Prisma.AgentProposalWhereInput[] = [];
+  if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER"] } });
+  else if (purchasing.branchIds.length || purchasing.warehouseIds.length) {
+    const whs = await tx.warehouse.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        OR: [{ branchId: { in: purchasing.branchIds } }, { id: { in: purchasing.warehouseIds } }],
+      },
+      select: { id: true },
+    });
+    or.push({
+      kind: { in: ["PURCHASE_ORDER", "REORDER"] },
+      warehouseId: { in: whs.map((w) => w.id) },
+    });
+  }
+  if (hasPermission(ctx.grants, "invoices.manage")) or.push({ kind: "CREDIT_REQUEST" });
+  if (foodSafety.all) or.push({ kind: "RAISE_NC" });
+  else if (foodSafety.branchIds.length)
+    or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
+  if (hasPermission(ctx.grants, "recipes.manage"))
+    or.push({ kind: { in: ["PRICE_CHANGE", "RECIPE_CHANGE"] } });
+  // New labels, for those who make labels (ADR-206).
+  if (hasPermission(ctx.grants, "nutrition.manage") && hasPermission(ctx.grants, "recipes.view"))
+    or.push({ kind: "RELABEL" });
+  // Payout claims, for those who manage payments (ADR-205).
+  if (hasPermission(ctx.grants, "payments.manage")) or.push({ kind: "PAYOUT_CLAIM" });
+  // Data fixes, for whoever keeps the catalog (ADR-246).
+  if (hasPermission(ctx.grants, "catalog.manage")) or.push({ kind: "DATA_FIX" });
+  // Win-back campaigns, for those who manage customers (ADR-182).
+  if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
+  // Supplier switches, for those who manage suppliers (ADR-181).
+  if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
+  // Till holds, for those who manage the branch's POS (ADR-201).
+  const pos = accessibleScope(ctx.grants, "pos.manage");
+  if (pos.all) or.push({ kind: "HOLD_TILL" });
+  else if (pos.branchIds.length) or.push({ kind: "HOLD_TILL", branchId: { in: pos.branchIds } });
+  // Roster reviews, for those who manage the branch's rosters (ADR-178).
+  const rosters = accessibleScope(ctx.grants, "rosters.manage");
+  if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
+  else if (rosters.branchIds.length)
+    or.push({ kind: "ROSTER_REVIEW", branchId: { in: rosters.branchIds } });
+  // Transfers, for those who may move stock out of the source warehouse (ADR-177).
+  const transfer = accessibleScope(ctx.grants, "inventory.transfer");
+  if (transfer.all) or.push({ kind: "TRANSFER" });
+  else if (transfer.branchIds.length || transfer.warehouseIds.length) {
+    const whs = await tx.warehouse.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        OR: [{ branchId: { in: transfer.branchIds } }, { id: { in: transfer.warehouseIds } }],
+      },
+      select: { id: true },
+    });
+    or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
+  }
+  const followKinds = AGENT_KINDS.filter(
+    (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
+  );
+  if (followKinds.length) or.push({ kind: "FOLLOW_UP", agent: { kind: { in: [...followKinds] } } });
+  return or;
+}
+
+/**
+ * The inbox filters the person chose (DECISIONS.md ADR-222), kept only when
+ * valid: an agent kind, a kind of proposal, and a branch among those they
+ * work in (ADR-212). A branch takes the proposals made for it and those for
+ * its warehouses.
+ */
+async function proposalFilterInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  raw: { agent?: string; kind?: string; branch?: string },
+) {
+  const agent = AGENT_KINDS.find((k) => k === raw.agent) ?? null;
+  const kind = PROPOSAL_KINDS.find((k) => k === raw.kind) ?? null;
+  let branch: { id: string; warehouseIds: string[] } | null = null;
+  if (typeof raw.branch === "string" && /^[0-9a-f-]{36}$/i.test(raw.branch)) {
+    const reach = await reachBranchIdsInTx(tx, ctx);
+    if (reach === null || reach.includes(raw.branch)) {
+      const b = await tx.branch.findFirst({
+        where: { organizationId: ctx.organizationId, id: raw.branch },
+        select: { id: true, warehouses: { select: { id: true } } },
       });
-      or.push({
-        kind: { in: ["PURCHASE_ORDER", "REORDER"] },
-        warehouseId: { in: whs.map((w) => w.id) },
-      });
+      if (b) branch = { id: b.id, warehouseIds: b.warehouses.map((w) => w.id) };
     }
-    if (hasPermission(ctx.grants, "invoices.manage")) or.push({ kind: "CREDIT_REQUEST" });
-    if (foodSafety.all) or.push({ kind: "RAISE_NC" });
-    else if (foodSafety.branchIds.length)
-      or.push({ kind: "RAISE_NC", branchId: { in: foodSafety.branchIds } });
-    if (hasPermission(ctx.grants, "recipes.manage")) or.push({ kind: "PRICE_CHANGE" });
-    const followKinds = AGENT_KINDS.filter(
-      (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
-    );
-    if (followKinds.length)
-      or.push({ kind: "FOLLOW_UP", agent: { kind: { in: [...followKinds] } } });
-    return {
+  }
+  return { agent, kind, branch };
+}
+
+function proposalFilterWhere(f: Awaited<ReturnType<typeof proposalFilterInTx>>) {
+  const where: Prisma.AgentProposalWhereInput[] = [];
+  if (f.agent) where.push({ agent: { kind: f.agent } });
+  if (f.kind) where.push({ kind: f.kind });
+  if (f.branch)
+    where.push({
+      OR: [{ branchId: f.branch.id }, { warehouseId: { in: f.branch.warehouseIds } }],
+    });
+  return where;
+}
+
+/** Proposals the person may decide: those for warehouses they order for. */
+export async function listProposals(
+  ctx: TenantContext,
+  raw: {
+    status?: string;
+    snoozed?: boolean;
+    agent?: string;
+    kind?: string;
+    branch?: string;
+    mine?: boolean;
+    /** How many to return, newest first (100; the export takes up to 1,000, ADR-240). */
+    limit?: number;
+  } = {},
+  now = new Date(),
+) {
+  if (!canSeeAgents(ctx)) throw forbidden();
+  const status =
+    (["OPEN", "SCHEDULED", "APPROVED", "REJECTED", "SUPERSEDED", "EXPIRED"] as const).find(
+      (s) => s === raw.status,
+    ) ?? "OPEN";
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const or = await visibleProposalsInTx(tx, ctx);
+    // Open ones snoozed by a person are listed apart (ADR-221).
+    const snoozedWhere: Prisma.AgentProposalWhereInput = { snoozedUntil: { gt: now } };
+    const awakeWhere: Prisma.AgentProposalWhereInput = {
+      OR: [{ snoozedUntil: null }, { snoozedUntil: { lte: now } }],
+    };
+    const snoozed = status === "OPEN" && raw.snoozed === true;
+    // Filters (ADR-222): an agent, a kind of proposal, a branch the person works in.
+    const filter = await proposalFilterInTx(tx, ctx, raw);
+    const narrow = proposalFilterWhere(filter);
+    // Handed to this person (ADR-224).
+    if (raw.mine === true) narrow.push({ assignedToUserId: ctx.userId });
+    const extra = [...narrow, ...(status === "OPEN" ? [snoozed ? snoozedWhere : awakeWhere] : [])];
+    const result = {
       status,
+      snoozed,
+      filter: {
+        agent: filter.agent,
+        kind: filter.kind,
+        branch: filter.branch?.id ?? null,
+        mine: raw.mine === true,
+      },
+      snoozedCount:
+        status === "OPEN" && or.length
+          ? await tx.agentProposal.count({
+              where: {
+                organizationId: ctx.organizationId,
+                status,
+                AND: [{ OR: or }, ...narrow, snoozedWhere],
+              },
+            })
+          : 0,
       items: or.length
         ? await tx.agentProposal.findMany({
-            where: { organizationId: ctx.organizationId, status, OR: or },
+            where: { organizationId: ctx.organizationId, status, AND: [{ OR: or }, ...extra] },
             orderBy: { createdAt: "desc" },
-            take: 100,
-            include: { agent: { select: { kind: true } } },
+            take: Math.min(Math.max(raw.limit ?? 100, 1), 1000),
+            include: {
+              agent: { select: { kind: true } },
+              // Notes people left on it (ADR-194), oldest first.
+              comments: {
+                orderBy: { createdAt: "asc" },
+                take: MAX_COMMENTS,
+                select: {
+                  id: true,
+                  text: true,
+                  createdAt: true,
+                  userId: true,
+                  user: { select: { name: true } },
+                  mentionedUserId: true,
+                  mentioned: { select: { name: true } },
+                },
+              },
+            },
           })
         : [],
+    };
+    // Who each one was handed to (ADR-224), by name.
+    const assigneeIds = [
+      ...new Set(result.items.flatMap((p) => (p.assignedToUserId ? [p.assignedToUserId] : []))),
+    ];
+    const users = assigneeIds.length
+      ? await tx.user.findMany({
+          where: { id: { in: assigneeIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    // What became of the approved ones (ADR-245).
+    const outcomes = await outcomesInTx(tx, ctx, result.items);
+    return {
+      ...result,
+      assignees: Object.fromEntries(users.map((u) => [u.id, u.name])),
+      outcomes: Object.fromEntries(outcomes),
     };
   });
 }
@@ -1020,6 +1724,19 @@ async function applyDecision(
         1000,
       ),
     });
+  } else if (decision === "APPROVE" && p.kind === "RELABEL" && p.entityId) {
+    // A new label waiting for a second person's review (ADR-206). Proposals keyed to
+    // the label carry the recipe in their detail (ADR-209); older ones are keyed to it.
+    const recipeId = typeof detail.recipeId === "string" ? detail.recipeId : (p.entityId as string);
+    const label = await generateLabel(ctx, recipeId);
+    outcome = { labelId: label.id, labelNo: label.labelNo };
+  } else if (decision === "APPROVE" && p.kind === "HOLD_TILL" && p.entityId) {
+    // Hold the till (ADR-201): no new orders until someone counts and closes the shift.
+    const d = detail as { openedOn?: string };
+    const held = await holdShift(ctx, p.entityId, {
+      reason: `Left open since ${String(d.openedOn ?? "")} (agent proposal)`.slice(0, 300),
+    });
+    outcome = { shiftId: held.shiftId, shift: held.number };
   } else if (decision === "APPROVE" && p.kind === "RAISE_NC" && p.branchId) {
     const d = detail as Record<string, string>;
     const text = NC_TEXT[d.reason as keyof typeof NC_TEXT];
@@ -1041,6 +1758,67 @@ async function applyDecision(
       idempotencyKey: `agent-proposal:${p.id}`,
     });
     outcome = { effectiveFrom };
+  } else if (decision === "APPROVE" && p.kind === "WIN_BACK_CAMPAIGN") {
+    // A segment with the agent's conditions and a draft campaign on it (ADR-182).
+    const name = `Win-back ${String(detail.day)} ${p.id.slice(-4)}`;
+    const segment = await saveSegment(ctx, {
+      name,
+      description: "Regulars who stopped coming (agent proposal)",
+      rules: {
+        windowDays: "365",
+        minOrders: String(detail.minOrders),
+        notVisitedForDays: String(detail.lapsedDays),
+        visitedWithinDays: String(detail.lostDays),
+        consentOnly: "true",
+      },
+    });
+    const campaign = await saveCampaign(ctx, {
+      name,
+      channel: String(detail.channel),
+      segmentId: segment.id,
+      subject: String(detail.subject ?? "") || undefined,
+      body: String(detail.message),
+      skipIfMessagedWithinDays: "30",
+    });
+    outcome = { segmentId: segment.id, campaignId: campaign.id };
+  } else if (decision === "APPROVE" && p.kind === "SUPPLIER_SWITCH" && p.entityId) {
+    // The cheaper supplier becomes the product's preferred source (ADR-181).
+    await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
+    outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "TRANSFER" && p.warehouseId) {
+    // A draft shipment with the lot, for a person to dispatch (ADR-177).
+    const shipment = await withTenantTx(ctx.organizationId, async (tx) => {
+      const s = await createShipmentInTx(tx, ctx, {
+        fromWarehouseId: p.warehouseId!,
+        toWarehouseId: String(detail.toWarehouseId),
+        note: `Use before ${String(detail.expiresOn)} (agent proposal)`,
+      });
+      await addShipmentLineInTx(tx, ctx, s.id, {
+        balanceId: String(detail.balanceId),
+        quantity: String(detail.quantity),
+        uomId: String(detail.uomId),
+      });
+      return s;
+    });
+    outcome = { shipmentId: shipment.id, shipment: shipment.number };
+  } else if (decision === "APPROVE" && p.kind === "RECIPE_CHANGE" && p.entityId) {
+    // A new draft with the swap, for a person to check and activate (ADR-165).
+    const r = await bulkReplaceIngredient(ctx, [p.entityId], {
+      fromProductId: String(detail.fromProductId),
+      toProductId: String(detail.toProductId),
+      factor: "1",
+    });
+    const skip = r.skipped[0]?.reason;
+    if (skip)
+      throw businessRuleViolation(
+        `RECIPE_CHANGE_${skip}`,
+        skip === "HAS_DRAFT"
+          ? "The dish has an open draft; activate or discard it first"
+          : skip === "NOT_USED"
+            ? "The dish no longer uses this ingredient"
+            : "The new ingredient cannot be measured in the recipe's units",
+      );
+    outcome = { draftVersionId: r.done[0].versionId };
   }
   await withTenantTx(ctx.organizationId, async (tx) => {
     const done = await tx.agentProposal.updateMany({
@@ -1115,7 +1893,12 @@ async function scheduleActions(
   ctx: TenantContext,
   agent: { id: string; settings: Prisma.JsonValue },
   kind: AgentKindCode,
-  saved: ReadonlyArray<{ id: string; kind: string; detail: Prisma.JsonValue }>,
+  saved: ReadonlyArray<{
+    id: string;
+    kind: string;
+    detail: Prisma.JsonValue;
+    warehouseId: string | null;
+  }>,
 ) {
   const org = ctx.organizationId;
   if (await actionsPaused(org)) return;
@@ -1141,7 +1924,12 @@ async function scheduleActions(
   const picked = actionsWithinLimits(
     kind,
     settings,
-    saved.map((p, index) => ({ index, kind: p.kind, detail: p.detail as Record<string, unknown> })),
+    saved.map((p, index) => ({
+      index,
+      kind: p.kind,
+      detail: p.detail as Record<string, unknown>,
+      warehouseId: p.warehouseId,
+    })),
     { baseCurrency: ctx.baseCurrency, actedToday },
   ).map((i) => saved[i]);
   // The organization's monthly limit on agent actions (ADR-146), counting what is already scheduled.
@@ -1317,10 +2105,144 @@ export async function stopScheduledAction(ctx: TenantContext, proposalId: string
   });
 }
 
+// ─── Comments (ADR-194) ───
+
+/** At most this many notes on one proposal. */
+export const MAX_COMMENTS = 30;
+const commentSchema = z.object({
+  text: z
+    .string()
+    .default("")
+    .transform((v) => v.trim())
+    .refine((v) => v.length >= 1, { error: "required" })
+    .refine((v) => v.length <= 500, { error: "tooLong" }),
+  // A teammate to ask (ADR-196); empty for none.
+  mentionUserId: z
+    .union([z.literal(""), z.uuid()])
+    .optional()
+    .transform((v) => v || null),
+});
+
+/**
+ * Who a note on each of these proposals may name (ADR-196): active members,
+ * other than the person writing, who could decide it themselves.
+ */
+export async function mentionableFor(ctx: TenantContext, proposalIds: readonly string[]) {
+  if (!canSeeAgents(ctx) || proposalIds.length === 0) return new Map<string, Mentionable[]>();
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const proposals = await tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: [...proposalIds] } },
+    });
+    const whBranch = await warehouseBranchesInTx(
+      tx,
+      ctx.organizationId,
+      proposals.flatMap((p) => (p.warehouseId ? [p.warehouseId] : [])),
+    );
+    const members = (await membersWithGrantsInTx(tx, ctx.organizationId)).filter(
+      (m) => m.userId !== ctx.userId,
+    );
+    const users = await tx.user.findMany({
+      where: { id: { in: members.map((m) => m.userId) } },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    const name = new Map(users.map((u) => [u.id, u.name]));
+    return new Map(
+      proposals.map((p) => [
+        p.id,
+        members
+          .filter((m) => mayDecide(m.grants, p, whBranch))
+          .map((m) => ({ userId: m.userId, name: name.get(m.userId) ?? "" }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      ]),
+    );
+  });
+}
+export type Mentionable = { userId: string; name: string };
+
+/**
+ * Leave a short note on an open or scheduled proposal (ADR-194), for whoever
+ * could decide it: "checking with the supplier", "done by hand". It changes
+ * nothing about the proposal. E-mail addresses and phone numbers are removed;
+ * notes are never edited.
+ */
+export async function addProposalComment(ctx: TenantContext, proposalId: string, raw: unknown) {
+  const parsed = commentSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { text } = scrubPersonalData(parsed.data.text);
+  if (!text.trim())
+    throw businessRuleViolation(
+      "COMMENT_EMPTY",
+      "Nothing is left once contact details are removed",
+    );
+  const p = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.findFirst({ where: { organizationId: ctx.organizationId, id: proposalId } }),
+  );
+  if (!p) throw notFound("Proposal");
+  const whBranch = await withTenantTx(ctx.organizationId, (tx) =>
+    warehouseBranchesInTx(tx, ctx.organizationId, p.warehouseId ? [p.warehouseId] : []),
+  );
+  if (!mayDecide(ctx.grants, p, whBranch)) throw notFound("Proposal");
+  if (p.status !== "OPEN" && p.status !== "SCHEDULED")
+    throw businessRuleViolation("PROPOSAL_DECIDED", "This proposal was already decided");
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const count = await tx.agentProposalComment.count({
+      where: { organizationId: ctx.organizationId, proposalId: p.id },
+    });
+    if (count >= MAX_COMMENTS)
+      throw businessRuleViolation(
+        "COMMENTS_FULL",
+        "This proposal has as many notes as it can take",
+        {
+          max: MAX_COMMENTS,
+        },
+      );
+    // A teammate asked to look must be able to decide it too (ADR-196).
+    const mention = parsed.data.mentionUserId;
+    if (mention) {
+      const them = (await membersWithGrantsInTx(tx, ctx.organizationId)).find(
+        (m) => m.userId === mention,
+      );
+      if (!them || mention === ctx.userId || !mayDecide(them.grants, p, whBranch))
+        throw businessRuleViolation(
+          "MENTION_CANNOT_DECIDE",
+          "Only someone else who could decide this proposal can be asked",
+          { field: "mentionUserId" },
+        );
+    }
+    const c = await tx.agentProposalComment.create({
+      data: {
+        organizationId: ctx.organizationId,
+        proposalId: p.id,
+        userId: ctx.userId,
+        text,
+        mentionedUserId: mention,
+      },
+      select: { id: true, text: true, createdAt: true, mentionedUserId: true },
+    });
+    if (mention)
+      await notifyInTx(tx, ctx.organizationId, [mention], {
+        kind: "AGENT_NOTE_MENTION",
+        params: { title: p.title.slice(0, 120) },
+        entityType: "agent_proposal",
+        entityId: p.id,
+        link: `/agents/inbox?status=${p.status}`,
+      });
+    // The audit records that a note was left, never its text.
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.proposal_commented",
+      entityType: "agent_proposal",
+      entityId: p.id,
+      changes: { kind: p.kind, length: text.length, mentioned: Boolean(mention) },
+    });
+    return c;
+  });
+}
+
 /** The kill switch: pause or resume every agent action in the organization. */
 export async function setAgentActionsPaused(ctx: TenantContext, paused: boolean) {
   assertPermission(ctx.grants, "org.settings.manage");
-  await withTenantTx(ctx.organizationId, async (tx) => {
+  return withTenantTx(ctx.organizationId, async (tx) => {
     await tx.organization.update({
       where: { id: ctx.organizationId },
       data: paused
@@ -1340,6 +2262,7 @@ export async function setAgentActionsPaused(ctx: TenantContext, paused: boolean)
       entityId: ctx.organizationId,
       changes: { returnedToInbox: back.count },
     });
+    return { paused, returnedToInbox: back.count };
   });
 }
 
@@ -1348,10 +2271,184 @@ export async function agentControls(ctx: TenantContext) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { agentActionsPausedAt: true },
+      select: {
+        agentActionsPausedAt: true,
+        agentWeekStart: true,
+        agentNoteTemplates: true,
+        agentNotifyFromHour: true,
+        agentNotifyUntilHour: true,
+        agentRemindersPausedUntil: true,
+      },
     });
-    return { pausedAt: org.agentActionsPausedAt };
+    return {
+      // Reminders and closing paused until then (ADR-236); null when not paused.
+      remindersPausedUntil: org.agentRemindersPausedUntil,
+      // When agent notices go out (ADR-225); both null: any time.
+      notifyHours: { from: org.agentNotifyFromHour, until: org.agentNotifyUntilHour },
+      pausedAt: org.agentActionsPausedAt,
+      weekStart: org.agentWeekStart,
+      // The organization's own quick notes (ADR-198); empty means the built-in ones.
+      noteTemplates: org.agentNoteTemplates,
+    };
   });
+}
+
+/**
+ * The first day of the agents' week (ADR-173): the weekly digest goes out
+ * that day for the week just ended, and the Weekly page uses the same weeks.
+ */
+export async function setAgentWeekStart(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .object({
+      weekStart: z.coerce
+        .number()
+        .refine((v) => (WEEK_STARTS as readonly number[]).includes(v), { error: "invalidOption" }),
+    })
+    .safeParse({ weekStart: raw });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { weekStart } = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentWeekStart: weekStart },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.week_start_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { weekStart },
+    });
+  });
+}
+
+/**
+ * The hours agent notices go out (DECISIONS.md ADR-225): reminders, health
+ * alerts and hand-on notices wait for them; both empty means any time.
+ */
+export async function setAgentNotifyHours(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const hour = z.union([
+    z.literal("").transform(() => null),
+    z.coerce.number().int().min(0).max(23),
+  ]);
+  const parsed = z
+    .object({ from: hour, until: hour })
+    .refine((h) => (h.from === null) === (h.until === null), {
+      path: ["until"],
+      error: "required",
+    })
+    .refine((h) => h.from === null || h.from !== h.until, {
+      path: ["until"],
+      error: "invalidOption",
+    })
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { from, until } = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentNotifyFromHour: from, agentNotifyUntilHour: until },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.notify_hours_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { from, until },
+    });
+  });
+}
+
+/** A pause of reminders and closing may reach at most this many days ahead (ADR-236). */
+export const REMINDERS_PAUSE_MAX_DAYS = 60;
+
+/**
+ * Pause agent reminders (ADR-217, ADR-232) and the closing of stale proposals
+ * (ADR-218) until the start of a chosen day in the organization's time zone,
+ * e.g. through a holiday closure; empty resumes them now (DECISIONS.md
+ * ADR-236). Proposals, runs and agent actions are not paused.
+ */
+export async function setAgentRemindersPause(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .object({
+      until: z.union([
+        z.literal(""),
+        z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "invalidDate" }),
+      ]),
+    })
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { until } = parsed.data;
+  const today = businessDate(ctx.timeZone);
+  if (until && (until <= today || until > addDays(today, REMINDERS_PAUSE_MAX_DAYS)))
+    throw businessRuleViolation(
+      "PAUSE_DATE_OUT_OF_RANGE",
+      `Choose a day after today, at most ${REMINDERS_PAUSE_MAX_DAYS} days ahead`,
+      { field: "until" },
+    );
+  const pausedUntil = until ? zonedInstant(until, "00:00", ctx.timeZone) : null;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentRemindersPausedUntil: pausedUntil },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: pausedUntil ? "agent.reminders_paused" : "agent.reminders_resumed",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { until: until || null },
+    });
+  });
+  return { pausedUntil };
+}
+
+/** The built-in quick notes in English, used when the organization has none (ADR-198). */
+export const BUILT_IN_NOTES_EN = [
+  "Checking with the supplier",
+  "Done by hand",
+  "Waiting for the delivery",
+] as const;
+
+/** At most this many quick notes, each at most this long (ADR-198). */
+export const MAX_NOTE_TEMPLATES = 10;
+export const NOTE_TEMPLATE_LENGTH = 80;
+
+/**
+ * The organization's quick-pick notes for agent proposals (ADR-198): one per
+ * line, blank lines dropped, duplicates removed; none restores the built-in
+ * ones. Settings managers only; audited.
+ */
+export async function setAgentNoteTemplates(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const lines = String(raw ?? "")
+    .split(/\r?\n/)
+    .map((l) => scrubPersonalData(l.trim()).text.trim())
+    .filter(Boolean);
+  const templates = [...new Set(lines)];
+  if (templates.length > MAX_NOTE_TEMPLATES)
+    throw businessRuleViolation("NOTE_TEMPLATES_TOO_MANY", "At most ten quick notes", {
+      field: "noteTemplates",
+      max: MAX_NOTE_TEMPLATES,
+    });
+  if (templates.some((t) => t.length > NOTE_TEMPLATE_LENGTH))
+    throw businessRuleViolation("NOTE_TEMPLATE_TOO_LONG", "A quick note is at most 80 characters", {
+      field: "noteTemplates",
+      max: NOTE_TEMPLATE_LENGTH,
+    });
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentNoteTemplates: templates },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.note_templates_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { count: templates.length },
+    });
+  });
+  return templates;
 }
 
 /** Choices for the agent settings: warehouses with reorder rules, and branches. */
@@ -1367,6 +2464,34 @@ export async function agentFormOptions(ctx: TenantContext) {
       where: { organizationId: ctx.organizationId, archivedAt: null },
       select: { id: true, code: true, name: true },
       orderBy: { code: "asc" },
+    }),
+    // Active members, as a backup for the second reminder (ADR-229).
+    members: (
+      await tx.organizationMembership.findMany({
+        where: { organizationId: ctx.organizationId, status: "ACTIVE", user: { status: "ACTIVE" } },
+        select: { user: { select: { id: true, name: true } } },
+      })
+    )
+      .map((m) => m.user)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    // Every active warehouse, for the waste & expiry agent (ADR-177).
+    stockWarehouses: await tx.warehouse.findMany({
+      where: { organizationId: ctx.organizationId, archivedAt: null },
+      select: { id: true, code: true, name: true },
+      orderBy: { code: "asc" },
+    }),
+    // Delivery platforms, for their own agreed rates (ADR-207).
+    deliveryConnectors: await tx.connector.findMany({
+      where: { organizationId: ctx.organizationId, kind: "DELIVERY_ORDERS" },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    // Suppliers the replenishment agent can order from, for their own limits (ADR-171).
+    suppliers: await tx.supplier.findMany({
+      where: { organizationId: ctx.organizationId, products: { some: {} } },
+      select: { id: true, code: true, name: true },
+      orderBy: { code: "asc" },
+      take: 100,
     }),
   }));
 }

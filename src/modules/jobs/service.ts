@@ -1,8 +1,21 @@
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
-import { dueAgents, executeDueActions, runScheduledAgent } from "@/modules/agents/service";
+import {
+  dueAgents,
+  executeDueActions,
+  retryScheduledAgent,
+  runScheduledAgent,
+} from "@/modules/agents/service";
+import { retryJobFor } from "@/modules/agents/retry-rules";
+import type { RunScope } from "@/modules/agents/branch-plans";
 import { generateStatementsFor } from "@/modules/billing/platform";
-import { warnUsageLimits } from "@/modules/billing/service";
+import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/service";
+import { recordAgentDays } from "@/modules/usage/service";
+import { alertAgentHealth } from "@/modules/agents/health";
+import { escalateWaitingProposals } from "@/modules/agents/escalate";
+import { remindStuckOutcomes } from "@/modules/agents/stuck-outcomes";
+import { expireStaleProposals } from "@/modules/agents/expire";
+import { notifyAssignedLater } from "@/modules/agents/assign";
 import { purgeOldConversations } from "@/modules/assistant/service";
 import "server-only";
 import { purgeCandidates } from "@/modules/recruitment/service";
@@ -133,11 +146,30 @@ const HANDLERS = {
   // An agent's daily run (ADR-140): counts only, the run itself is recorded in agent_runs.
   "agents.run": async (payload) => {
     // The daily close may check several skipped days (ADR-159).
-    const runs = await runScheduledAgent(
-      String(payload.organizationId),
-      String(payload.agentId),
-      String(payload.runAsUserId),
-    );
+    const raw = payload.scope as RunScope | undefined;
+    // One branch at its own hour, or the rest (ADR-208).
+    const scope = raw && typeof raw === "object" ? raw : undefined;
+    const organizationId = String(payload.organizationId);
+    const runs =
+      payload.retry === true
+        ? await retryScheduledAgent(
+            organizationId,
+            String(payload.agentId),
+            new Date(String(payload.failedAt)),
+            scope,
+          )
+        : await runScheduledAgent(
+            organizationId,
+            String(payload.agentId),
+            String(payload.runAsUserId),
+            scope,
+          );
+    // A run that failed unexpectedly is tried once more an hour later (ADR-213).
+    const retry = retryJobFor(payload, runs, new Date());
+    if (retry)
+      await withSystemTx((tx) =>
+        enqueueJobInTx(tx, { organizationId, kind: "agents.run", maxAttempts: 1, ...retry }),
+      );
     return {
       succeeded: runs.filter((r) => r.status === "SUCCEEDED").length,
       failed: runs.filter((r) => r.status === "FAILED").length,
@@ -154,6 +186,21 @@ const HANDLERS = {
   "billing.statements": async (payload) => ({
     made: (await generateStatementsFor(String(payload.month), null)).made,
   }),
+  // Agents failing, without access or not running, hourly (ADR-183).
+  "agents.health": async () => alertAgentHealth(),
+  // Stale proposals closed (ADR-218), then those left waiting brought to people (ADR-217).
+  "agents.escalate": async () => ({
+    ...(await expireStaleProposals()),
+    ...(await escalateWaitingProposals()),
+    // Approved proposals whose document is stuck (ADR-249).
+    ...(await remindStuckOutcomes()),
+  }),
+  // A hand-on notice held back to the organization's notice hours (ADR-225).
+  "agents.notifyAssigned": async (payload) => notifyAssignedLater(payload),
+  // One agent-day for each agent switched on, once a day (ADR-179).
+  "usage.agentDays": async (payload) => recordAgentDays(String(payload.organizationId)),
+  // Reminders of statements unpaid after their due date (ADR-167), once a week.
+  "billing.overdue": async () => remindOverdueStatements(),
 } satisfies Record<string, Handler>;
 export type JobKind = keyof typeof HANDLERS;
 export const JOB_KINDS = Object.keys(HANDLERS) as JobKind[];
@@ -183,6 +230,21 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "usage.warn",
       dedupeKey: `usage.warn:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "agents.health",
+      dedupeKey: `agents.health:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "agents.escalate",
+      dedupeKey: `agents.escalate:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "billing.overdue",
+      dedupeKey: `billing.overdue:${now.toISOString().slice(0, 13)}`,
       maxAttempts: 1,
     });
     if (now.getUTCDate() === 1) {
@@ -229,7 +291,8 @@ export async function scheduleRecurringJobs(now = new Date()) {
       kind: "deliveries.purge-contacts",
       dedupeKey: `deliveries.purge-contacts:${now.toISOString().slice(0, 10)}`,
     });
-    // Switched-on agents, once a day from their hour in the organization's time zone (ADR-140).
+    // Switched-on agents from their hour in the organization's time zone (ADR-140), and at
+    // their extra hours for those that run several times a day (ADR-191).
     for (const a of await dueAgents(now, localDateHour))
       added += await enqueueJobInTx(tx, {
         organizationId: a.organizationId,
@@ -238,16 +301,25 @@ export async function scheduleRecurringJobs(now = new Date()) {
           organizationId: a.organizationId,
           agentId: a.agentId,
           runAsUserId: a.runAsUserId,
+          ...(a.scope ? { scope: a.scope } : {}),
         },
-        dedupeKey: `agents.run:${a.agentId}:${a.date}`,
+        dedupeKey: a.dedupeKey,
         maxAttempts: 1,
       });
     const orgs = await tx.organization.findMany({
       where: { status: "ACTIVE" },
-      select: { id: true, timeZone: true },
+      select: { id: true, timeZone: true, agentWeekStart: true },
     });
     for (const o of orgs) {
       const local = localDateHour(now, o.timeZone);
+      // Agent-days are counted once a day, from the first hour (ADR-179).
+      added += await enqueueJobInTx(tx, {
+        organizationId: o.id,
+        kind: "usage.agentDays",
+        payload: { organizationId: o.id },
+        dedupeKey: `usage.agentDays:${o.id}:${local.date}`,
+        maxAttempts: 1,
+      });
       if (local.hour < DIGEST_HOUR) continue;
       added += await enqueueJobInTx(tx, {
         organizationId: o.id,
@@ -255,8 +327,8 @@ export async function scheduleRecurringJobs(now = new Date()) {
         payload: { organizationId: o.id, date: local.date },
         dedupeKey: `attention.digest:${o.id}:${local.date}`,
       });
-      // The weekly agent digest, Mondays (ADR-153).
-      if (isoWeekday(local.date) === 1)
+      // The weekly agent digest, on the first day of the organization's week (ADR-153, ADR-173).
+      if (isoWeekday(local.date) === o.agentWeekStart)
         added += await enqueueJobInTx(tx, {
           organizationId: o.id,
           kind: "agents.digest",

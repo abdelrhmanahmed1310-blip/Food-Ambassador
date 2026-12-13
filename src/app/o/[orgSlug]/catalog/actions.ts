@@ -12,6 +12,7 @@ import {
   removeConversion,
   setProductArchived,
   updateProduct,
+  setProductsCategory,
 } from "@/modules/catalog/service";
 import { createCategory, setCategoryArchived, updateCategory } from "@/modules/catalog/categories";
 import { importCategories } from "@/modules/catalog/category-import";
@@ -21,7 +22,7 @@ import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
 import { photoFrom } from "@/server/actions/photo";
 import { tenantMutation } from "@/server/actions/tenant";
-import { translateRowErrors } from "@/server/actions/import-errors";
+import { summarizeRowErrors, translateRowErrors } from "@/server/actions/import-errors";
 
 export async function createProductAction(
   orgSlug: string,
@@ -46,6 +47,22 @@ export async function updateProductAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await updateProduct(ctx, productId, formValues(formData));
     return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Several products put in one category (ADR-251). */
+export async function setProductsCategoryAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations("catalog");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await setProductsCategory(ctx, {
+      productIds: formData.getAll("productIds").map(String),
+      categoryId: String(formData.get("categoryId") ?? ""),
+    });
+    return { message: t("bulkCategoryDone", { count: r.updated }) };
   });
 }
 
@@ -143,7 +160,11 @@ async function importAction(
       return {
         ok: false,
         formError: t("import.rejected", { count: result.errors.length }),
-        data: { errors: JSON.stringify(await translateRowErrors(result.errors)) },
+        data: {
+          errors: JSON.stringify(await translateRowErrors(result.errors)),
+          summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+          total: String(result.errors.length),
+        },
       };
     }
     return {
@@ -187,7 +208,11 @@ export async function importCategoriesAction(
       return {
         ok: false,
         formError: t("import.rejected", { count: result.errors.length }),
-        data: { errors: JSON.stringify(await translateRowErrors(result.errors)) },
+        data: {
+          errors: JSON.stringify(await translateRowErrors(result.errors)),
+          summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+          total: String(result.errors.length),
+        },
       };
     return {
       message: t("import.categoriesDone", { created: result.created, updated: result.updated }),

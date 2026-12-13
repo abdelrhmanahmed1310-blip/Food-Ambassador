@@ -85,11 +85,18 @@ describe("daily close checks (ADR-140)", () => {
   it("falls back to defaults for stored settings that are not valid", () => {
     expect(readSettings("REPLENISHMENT", { basis: "GUESS" })).toEqual({
       investigateCritical: false,
+      escalateAfterHours: 24,
+      expireAfterDays: 0,
+      escalateBackupUserId: "",
       warehouseIds: [],
       basis: "MIN_MAX",
+      // Forecasts off by more than half are reported (ADR-254).
+      forecastErrorPercent: 50,
       // Acting within limits is off until amounts are set (ADR-145).
       maxOrderAmount: "0",
       maxDailyAmount: "0",
+      supplierLimits: [],
+      warehouseLimits: [],
       holdHours: 4,
     });
     expect(readSettings("DAILY_CLOSE", null).salesDropPercent).toBe(30);

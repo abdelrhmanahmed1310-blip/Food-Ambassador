@@ -81,7 +81,7 @@ export function GuestOrdering({
     [menu.promotions],
   );
   const moment = saleMoment(channel, menu.timeZone, clock);
-  // Only what is on sale now: categories sold in hours appear in their hours (ADR-164).
+  // Only what is on sale now: categories sold in hours appear in their hours (ADR-204).
   const onSale = items.filter((i) =>
     onSaleAt(i.category.sellingHours, clockIn(menu.timeZone, clock)),
   );

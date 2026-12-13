@@ -33,8 +33,26 @@ export const NOTIFICATION_KINDS = [
   "AGENT_WEEKLY_DIGEST",
   "USAGE_LIMIT_NEAR",
   "USAGE_LIMIT_REACHED",
+  "STATEMENT_ISSUED",
+  "STATEMENT_PAYMENT",
+  "STATEMENT_OVERDUE",
+  "STATEMENT_CREDIT",
+  "AGENT_HEALTH",
+  "AGENT_NOTE_MENTION",
+  "AGENT_PROPOSALS_WAITING",
+  "AGENT_PROPOSALS_WAITING_DAILY",
+  "AGENT_PROPOSAL_ASSIGNED",
+  "AGENT_OUTCOME_STUCK",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+/**
+ * Kinds no longer sent, kept so earlier notices still read well, but left out
+ * of people's preferences so nobody switches off something that does nothing
+ * (ADR-237): the per-agent reminder, replaced by the daily one (ADR-232).
+ */
+export const RETIRED_KINDS: ReadonlySet<NotificationKind> = new Set(["AGENT_PROPOSALS_WAITING"]);
+const PREFERENCE_KINDS = NOTIFICATION_KINDS.filter((k) => !RETIRED_KINDS.has(k));
 
 export interface NewNotification {
   kind: NotificationKind;
@@ -202,36 +220,63 @@ export async function markAllNotificationsRead(ctx: TenantContext) {
 
 // ─── Preferences ───
 
+/** Kinds a person may also get by email (ADR-255). */
+export const EMAIL_KINDS: ReadonlySet<NotificationKind> = new Set(["AGENT_WEEKLY_DIGEST"]);
+
 export async function notificationPreferences(ctx: TenantContext) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const rows = await tx.notificationPreference.findMany({
       where: { organizationId: ctx.organizationId, userId: ctx.userId },
     });
-    const off = new Set(rows.filter((r) => !r.inApp).map((r) => r.kind));
-    return NOTIFICATION_KINDS.map((kind) => ({ kind, inApp: !off.has(kind) }));
+    const of = new Map(rows.map((r) => [r.kind, r]));
+    return PREFERENCE_KINDS.map((kind) => ({
+      kind,
+      inApp: of.get(kind)?.inApp ?? true,
+      // Offered only for kinds that can go by email (ADR-255).
+      email: EMAIL_KINDS.has(kind) ? (of.get(kind)?.email ?? false) : null,
+    }));
   });
 }
 
 const preferencesSchema = z.object({
-  /** The kinds kept on; every other kind is turned off. */
+  /** The kinds kept on in the app; every other kind is turned off. */
   on: z.array(z.enum(NOTIFICATION_KINDS, { error: "invalidOption" })).default([]),
+  /** The kinds also wanted by email (ADR-255); only email kinds count. */
+  email: z.array(z.enum(NOTIFICATION_KINDS, { error: "invalidOption" })).default([]),
 });
 
 export async function saveNotificationPreferences(ctx: TenantContext, rawInput: unknown) {
   const parsed = preferencesSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
   const on = new Set(parsed.data.on);
+  const email = new Set(parsed.data.email.filter((k) => EMAIL_KINDS.has(k)));
   await withTenantTx(ctx.organizationId, async (tx) => {
-    for (const kind of NOTIFICATION_KINDS) {
+    for (const kind of PREFERENCE_KINDS) {
       const key = { organizationId: ctx.organizationId, userId: ctx.userId, kind };
-      if (on.has(kind))
-        await tx.notificationPreference.deleteMany({ where: key }); // default is on
+      const choice = { inApp: on.has(kind), email: email.has(kind) };
+      if (choice.inApp && !choice.email)
+        await tx.notificationPreference.deleteMany({ where: key }); // the defaults
       else
         await tx.notificationPreference.upsert({
           where: { organizationId_userId_kind: key },
-          create: { ...key, inApp: false },
-          update: { inApp: false },
+          create: { ...key, ...choice },
+          update: choice,
         });
     }
   });
+}
+
+/** Of these people, those who asked for this kind by email, with their address (ADR-255). */
+export async function emailRecipientsInTx(
+  tx: Tx,
+  organizationId: string,
+  userIds: readonly string[],
+  kind: NotificationKind,
+) {
+  if (!EMAIL_KINDS.has(kind) || userIds.length === 0) return [];
+  const rows = await tx.notificationPreference.findMany({
+    where: { organizationId, userId: { in: [...userIds] }, kind, email: true },
+    select: { user: { select: { id: true, email: true, locale: true } } },
+  });
+  return rows.map((r) => r.user);
 }

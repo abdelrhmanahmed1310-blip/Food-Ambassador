@@ -18,6 +18,7 @@ import {
 import { validateBarcode } from "./barcodes";
 import {
   barcodeSchema,
+  bulkCategorySchema,
   conversionSchema,
   createProductSchema,
   productSchema,
@@ -129,6 +130,36 @@ const productListSelect = {
   category: { select: { id: true, code: true, name: true, nameAr: true } },
 } satisfies Prisma.ProductSelect;
 
+/**
+ * Gaps in product master data (ADR-251), as the master data quality agent
+ * reports them (ADR-246): no category; bought and no priced item from an
+ * approved supplier; a raw material with no allergen statement.
+ */
+export const PRODUCT_GAPS = ["NO_CATEGORY", "NO_SUPPLIER_PRICE", "NO_ALLERGENS"] as const;
+export type ProductGap = (typeof PRODUCT_GAPS)[number];
+
+function gapWhere(gap: ProductGap | undefined): Prisma.ProductWhereInput {
+  switch (gap) {
+    case "NO_CATEGORY":
+      return { categoryId: null };
+    case "NO_SUPPLIER_PRICE":
+      return {
+        type: { in: ["RAW_MATERIAL", "PACKAGING", "CONSUMABLE"] },
+        supplierProducts: {
+          none: {
+            archivedAt: null,
+            lastUnitPrice: { not: null },
+            supplier: { archivedAt: null, status: "APPROVED" },
+          },
+        },
+      };
+    case "NO_ALLERGENS":
+      return { type: "RAW_MATERIAL", allergenDeclarations: { none: { supersededAt: null } } };
+    default:
+      return {};
+  }
+}
+
 export async function listProducts(
   ctx: TenantContext,
   options: {
@@ -137,6 +168,8 @@ export async function listProducts(
     categoryId?: string;
     /** Has a library food for its nutrition (ADR-136), or not. */
     nutrition?: "linked" | "unlinked";
+    /** Only products with this master data gap (ADR-251). */
+    gap?: ProductGap;
     page?: number;
   } = {},
 ) {
@@ -148,6 +181,7 @@ export async function listProducts(
     organizationId: ctx.organizationId,
     // A category includes its subcategories (ADR-134); filled in below.
     ...(options.categoryId ? { categoryId: options.categoryId } : {}),
+    ...gapWhere(options.gap),
     ...(options.nutrition === "linked"
       ? { referenceFoodId: { not: null } }
       : options.nutrition === "unlinked"
@@ -407,6 +441,39 @@ export async function updateProduct(
 }
 
 /** A category may be assigned only if it belongs to this organization and is not archived. */
+/**
+ * Put several products in one category at once (ADR-251): at most 200,
+ * active products of this organization; the category must be usable. One
+ * audit event per product, as when editing one.
+ */
+export async function setProductsCategory(ctx: TenantContext, rawInput: unknown) {
+  assertPermission(ctx.grants, "catalog.manage");
+  const parsed = bulkCategorySchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { productIds, categoryId } = parsed.data;
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    await assertCategoryUsable(tx, ctx, categoryId);
+    const products = await tx.product.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: productIds }, archivedAt: null },
+      select: { id: true, categoryId: true },
+    });
+    const changing = products.filter((p) => p.categoryId !== categoryId);
+    for (const p of changing) {
+      await tx.product.update({
+        where: { organizationId_id: { organizationId: ctx.organizationId, id: p.id } },
+        data: { categoryId, updatedByUserId: ctx.userId },
+      });
+      await recordAudit(tx, actorOf(ctx), {
+        action: "product.updated",
+        entityType: "product",
+        entityId: p.id,
+        changes: { categoryId: { from: p.categoryId, to: categoryId }, via: "bulk" },
+      });
+    }
+    return { updated: changing.length };
+  });
+}
+
 async function assertCategoryUsable(tx: Tx, ctx: TenantContext, categoryId: string | undefined) {
   if (!categoryId) return;
   const category = await tx.productCategory.findFirst({

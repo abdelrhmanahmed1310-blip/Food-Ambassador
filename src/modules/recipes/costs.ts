@@ -12,6 +12,7 @@ import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { conflict, notFound, validationFailed } from "@/server/errors";
 import {
   costVersion,
+  sourceOrder,
   type CostPolicy,
   type CostWorld,
   type ProductInfo,
@@ -149,6 +150,28 @@ async function productCosts(
       ref: s.id,
     };
   return costs;
+}
+
+/**
+ * Each product's cost per base unit under a policy, trying the other sources
+ * in order when the chosen one has none, as recipe lines are costed; products
+ * without any cost are left out.
+ */
+export async function productUnitCostsInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  productIds: string[],
+  policy: CostPolicy,
+) {
+  const costs = await productCosts(tx, ctx, productIds, { asOf: businessDate(ctx.timeZone) });
+  const result = new Map<string, Decimal>();
+  for (const [id, c] of costs) {
+    const found = sourceOrder(policy)
+      .map((p) => c[p])
+      .find((x) => x !== undefined);
+    if (found) result.set(id, found.unitCost);
+  }
+  return result;
 }
 
 /** Load the version, every active sub-recipe version it reaches, and their products' costs. */

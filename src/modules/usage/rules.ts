@@ -13,6 +13,8 @@ export const USAGE_METRICS = [
   "ai.input_tokens",
   "ai.output_tokens",
   "mcp.calls",
+  // One a day for each agent switched on (ADR-179): a plan can charge per agent.
+  "agent.days_on",
 ] as const;
 export type UsageMetric = (typeof USAGE_METRICS)[number];
 

@@ -11,7 +11,7 @@ const cairo = (minutes: number) =>
     hourCycle: "h23",
   }).format(new Date(Date.now() + minutes * 60_000));
 
-test("a menu category sold only during its hours is hidden at the till outside them (ADR-164)", async ({
+test("a menu category sold only during its hours is hidden at the till outside them (ADR-204)", async ({
   browser,
 }) => {
   test.setTimeout(180_000);

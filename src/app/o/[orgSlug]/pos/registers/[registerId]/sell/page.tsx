@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { OfflineSupport } from "@/components/pos/offline-support";
@@ -33,6 +34,24 @@ export default async function SellPage({
           {t("pos.shiftAndCash")}
         </LinkButton>
       </div>
+      {data.shift.heldAt ? (
+        <div
+          role="alert"
+          data-testid="till-held"
+          className="bg-warning-surface space-y-1 rounded-md px-4 py-3 text-sm"
+        >
+          <p className="font-medium">{t("pos.tillHeld")}</p>
+          {data.shift.heldReason ? <p>{data.shift.heldReason}</p> : null}
+          <p>
+            <Link
+              href={`/o/${orgSlug}/pos/registers/${registerId}`}
+              className="text-primary underline"
+            >
+              {t("pos.tillHeldAction")}
+            </Link>
+          </p>
+        </div>
+      ) : null}
       <OfflineSupport />
       <Till orgSlug={orgSlug} data={data} />
     </div>

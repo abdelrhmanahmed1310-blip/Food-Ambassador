@@ -3,7 +3,7 @@
 #
 # In Render: New → Blueprint → connect this repository → Apply. Render creates
 # the database and the web service, generates AUTH_SECRET, runs the migrations
-# before each deploy, then starts the app. No [DEMO] data is loaded (ADR-163):
+# before each deploy, then starts the app. No [DEMO] data is loaded (ADR-203):
 # the first person signs up at /sign-up and creates their own organization.
 
 databases:
@@ -31,7 +31,7 @@ services:
     # deploy), then `next build` with LOW_MEMORY_BUILD=1 (next.config.ts)
     # skips its duplicate TypeScript pass and uses two workers.
     buildCommand: npx --yes pnpm@10.28.0 install --frozen-lockfile --prod=false && npx --yes pnpm@10.28.0 typecheck && LOW_MEMORY_BUILD=1 npx --yes pnpm@10.28.0 build
-    # Migrations only; the [DEMO] seed no longer runs here (ADR-163). The binary
+    # Migrations only; the [DEMO] seed no longer runs here (ADR-203). The binary
     # is called directly — no npm/npx wrapper process, which costs ~80 MB.
     preDeployCommand: ./node_modules/.bin/prisma migrate deploy
     # APP_URL defaults to the address Render gives the service. Next runs under

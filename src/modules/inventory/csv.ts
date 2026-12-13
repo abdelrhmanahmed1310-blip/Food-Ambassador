@@ -5,7 +5,13 @@ import { parseCsvRecords, toCsv } from "@/lib/csv";
 import { assertPermission, hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { findProduct, loadUnits } from "@/modules/catalog/service";
-import { productSchema } from "@/modules/catalog/schemas";
+import {
+  LOT_TRACKING,
+  PRODUCT_TYPES,
+  STORAGE_ZONES,
+  productSchema,
+} from "@/modules/catalog/schemas";
+import { lotTrackingFrom, productTypeFrom, storageFrom } from "@/modules/catalog/import-values";
 import {
   applyUploadedReferencesInTx,
   readReferenceColumns,
@@ -35,6 +41,10 @@ export interface RowError {
   row: number; // 1-based data row (the header is row 0)
   column: string;
   message: string; // translation key under validation.* or rules.*
+  /** The cell as typed, when the message is about its value. */
+  value?: string;
+  /** The values that would have been accepted (ADR-242). */
+  allowed?: readonly string[];
 }
 
 export interface ImportResult {
@@ -165,6 +175,12 @@ export async function importProducts(ctx: TenantContext, text: string): Promise<
     const foodForSku = new Map<string, string>();
     const columnFor = (path: string) =>
       PRODUCT_COLUMNS[path as keyof typeof PRODUCT_COLUMNS] ?? path;
+    const unitCodes = [...units.keys()].sort().slice(0, 25);
+    const choices: Record<string, { cell: string; allowed: readonly string[] }> = {
+      type: { cell: "type", allowed: PRODUCT_TYPES },
+      lotTracking: { cell: "lot_tracking", allowed: LOT_TRACKING },
+      storageRequirement: { cell: "storage", allowed: STORAGE_ZONES },
+    };
 
     records.forEach((r, i) => {
       const row = i + 1;
@@ -173,17 +189,35 @@ export async function importProducts(ctx: TenantContext, text: string): Promise<
         sku: r.sku,
         nameEn: r.name_en,
         nameAr: r.name_ar,
-        type: (r.type ?? "").toUpperCase(),
+        type: productTypeFrom(r.type ?? ""),
         baseUomId: unitId ?? "",
-        lotTracking: r.lot_tracking ? r.lot_tracking.toUpperCase() : undefined,
+        lotTracking: lotTrackingFrom(r.lot_tracking ?? ""),
         shelfLifeDays: r.shelf_life_days,
-        storageRequirement: r.storage ? r.storage.toUpperCase() : undefined,
+        storageRequirement: storageFrom(r.storage ?? ""),
       });
-      if (!unitId) errors.push({ row, column: "base_unit", message: "unknownUnit" });
+      if (!unitId)
+        errors.push({
+          row,
+          column: "base_unit",
+          message: "csvUnknownUnit",
+          value: r.base_unit ?? "",
+          allowed: unitCodes,
+        });
       if (!result.success) {
         for (const issue of result.error.issues) {
-          if (issue.path[0] === "baseUomId" && !unitId) continue;
-          errors.push({ row, column: columnFor(String(issue.path[0])), message: issue.message });
+          const path = String(issue.path[0]);
+          if (path === "baseUomId" && !unitId) continue;
+          const choice = choices[path];
+          if (choice) {
+            const value = (r[choice.cell] ?? "").trim();
+            errors.push({
+              row,
+              column: choice.cell,
+              message: value ? "csvInvalidChoice" : "csvChoiceRequired",
+              value,
+              allowed: choice.allowed,
+            });
+          } else errors.push({ row, column: columnFor(path), message: issue.message });
         }
         return;
       }

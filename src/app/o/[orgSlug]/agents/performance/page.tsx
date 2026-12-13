@@ -4,16 +4,22 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { ActionForm, CheckboxField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { DecisionsChart } from "@/components/agents/decisions-chart";
 import { hasPermission } from "@/modules/access/authorize";
 import { agentPerformance } from "@/modules/agents/performance";
 import {
   READINESS_APPROVAL_PERCENT,
   READINESS_MIN_DECISIONS,
+  withinHoursPercent,
 } from "@/modules/agents/performance-rules";
 import { canSeeAgents } from "@/modules/agents/service";
 import { agentTrustSteps } from "@/modules/agents/trust";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { changeTrustAction } from "../actions";
+import { applyLimitAction, changeTrustAction } from "../actions";
+import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
+import { agentOutcomes } from "@/modules/agents/outcomes-report";
+import { agentValue } from "@/modules/agents/value-report";
+import { moneyFormatters } from "@/server/inventory-view";
 
 /** How each agent did, month by month, from what was recorded (ADR-150). */
 export default async function AgentPerformancePage({
@@ -28,14 +34,47 @@ export default async function AgentPerformancePage({
     agentPerformance(ctx),
   ]);
   // Owners can let an agent act from its record, or take it back (ADR-151).
-  const trust = hasPermission(ctx.grants, "org.settings.manage")
+  const manager = hasPermission(ctx.grants, "org.settings.manage");
+  const trust = manager
     ? await agentTrustSteps(ctx, new Map(agents.map((a) => [a.kind, a.readiness])))
     : [];
+  // Limits suggested from approval history, for settings managers (ADR-176).
+  const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
+  // What happened after approval (ADR-245), for settings managers.
+  const outcomes = manager ? await agentOutcomes(ctx) : [];
+  // What the agents found or saved, month by month (ADR-252), newest first.
+  const value = (await agentValue(ctx, 6)).months.filter((m) => m.total.length).reverse();
+  const moneyOf = await moneyFormatters();
+  const valueLine = (l: (typeof value)[number]["total"][number]) =>
+    t(`valueMetrics.${l.metric}`, { count: l.count }) +
+    (l.amounts.length
+      ? ` — ${l.amounts.map((a) => moneyOf(a.currency).money(a.amount)).join(" + ")}`
+      : "");
+  const followed = outcomes.filter((o) => o.done + o.inProgress + o.stopped > 0);
   const n = (v: number) => format.number(v);
   const tone = { READY: "success", MIXED: "warning", TOO_FEW: "neutral" } as const;
   return (
     <>
-      <PageHeader title={t("performanceTitle")} description={t("performanceIntro")} />
+      <PageHeader
+        title={t("performanceTitle")}
+        description={t("performanceIntro")}
+        actions={
+          <>
+            <a
+              href={`/o/${orgSlug}/agents/performance/export`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceCsv")}
+            </a>
+            <a
+              href={`/o/${orgSlug}/agents/performance/export?format=xlsx`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("performanceXlsx")}
+            </a>
+          </>
+        }
+      />
       <div className="space-y-6">
         <Alert tone="info">
           {t("readinessRule", {
@@ -43,6 +82,58 @@ export default async function AgentPerformancePage({
             percent: READINESS_APPROVAL_PERCENT,
           })}
         </Alert>
+        <Card title={t("valueTitle")}>
+          <div className="space-y-3" data-testid="agent-value">
+            <p className="text-muted text-sm">{t("valueIntro")}</p>
+            {value.length ? (
+              <ul className="space-y-3 text-sm">
+                {value.map((m) => (
+                  <li key={m.month} data-testid={`value-${m.month}`}>
+                    <p className="font-medium">{m.month}</p>
+                    <ul className="ms-4 list-disc">
+                      {m.total.map((l) => (
+                        <li key={l.metric}>{valueLine(l)}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm">{t("valueNone")}</p>
+            )}
+          </div>
+        </Card>
+        {manager ? (
+          <Card title={t("outcomesTitle")}>
+            <div className="space-y-3" data-testid="outcomes">
+              <p className="text-muted text-sm">{t("outcomesIntro")}</p>
+              {followed.length ? (
+                <Table label={t("outcomesTitle")}>
+                  <thead>
+                    <tr>
+                      <Th>{t("agent")}</Th>
+                      <Th>{t("outcomesDone")}</Th>
+                      <Th>{t("outcomesInProgress")}</Th>
+                      <Th>{t("outcomesStopped")}</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {followed.map((o) => (
+                      <tr key={o.kind} data-testid={`outcomes-${o.kind}`}>
+                        <Td>{t(`kinds.${o.kind}.name`)}</Td>
+                        <Td className="tabular-nums">{n(o.done)}</Td>
+                        <Td className="tabular-nums">{n(o.inProgress)}</Td>
+                        <Td className="tabular-nums">{n(o.stopped)}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : (
+                <p className="text-sm">{t("outcomesNone")}</p>
+              )}
+            </div>
+          </Card>
+        ) : null}
         {agents.map((a) => (
           <Card key={a.kind} title={t(`kinds.${a.kind}.name`)}>
             <div className="space-y-3" data-testid={`performance-${a.kind}`}>
@@ -64,6 +155,52 @@ export default async function AgentPerformancePage({
                     .join(" · ")}
                 </p>
               ) : null}
+              {a.rejectionReasons.length ? (
+                <details data-testid={`reason-trend-${a.kind}`}>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    {t("reasonTrend")}
+                  </summary>
+                  <Table label={t("reasonTrend")}>
+                    <thead>
+                      <tr>
+                        <Th>{t("rejectReason")}</Th>
+                        {a.reasonsByMonth.map((m) => (
+                          <Th key={m.month}>
+                            <span className="ltr-value">{m.month}</span>
+                          </Th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {a.rejectionReasons.map((r) => (
+                        <tr key={r.reason}>
+                          <Td>{t(`rejectionReasons.${r.reason}`)}</Td>
+                          {a.reasonsByMonth.map((m) => (
+                            <Td key={m.month} className="tabular-nums">
+                              {n(m.reasons.find((x) => x.reason === r.reason)?.count ?? 0)}
+                            </Td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </details>
+              ) : null}
+              <DecisionsChart
+                months={a.months.map((m) => ({
+                  month: m.month,
+                  approved: m.approved,
+                  rejected: m.rejected,
+                  acted: m.actedByAgent,
+                }))}
+                label={t("decisionsChart")}
+                names={{
+                  approved: t("perfApproved"),
+                  rejected: t("perfRejected"),
+                  acted: t("perfActed"),
+                }}
+                formatNumber={n}
+              />
               <Table label={t(`kinds.${a.kind}.name`)}>
                 <thead>
                   <tr>
@@ -77,6 +214,7 @@ export default async function AgentPerformancePage({
                     <Th>{t("perfStopped")}</Th>
                     <Th>{t("perfFollowUps")}</Th>
                     <Th>{t("perfDecisionHours")}</Th>
+                    <Th>{t("perfWithinHours")}</Th>
                     <Th>{t("perfTokens")}</Th>
                   </tr>
                 </thead>
@@ -103,11 +241,51 @@ export default async function AgentPerformancePage({
                       <Td className="tabular-nums">
                         {m.medianDecisionHours === null ? "—" : n(m.medianDecisionHours)}
                       </Td>
+                      <Td className="tabular-nums">
+                        {(() => {
+                          // Decided within the reminder hours (ADR-230).
+                          const pct = withinHoursPercent(m.decidedWithinHours, m.decisionsTimed);
+                          return pct === null ? "—" : `${pct}%`;
+                        })()}
+                      </Td>
                       <Td className="tabular-nums">{n(m.aiTokens)}</Td>
                     </tr>
                   ))}
                 </tbody>
               </Table>
+              {(() => {
+                const s = suggestions.find((x) => x.agent === a.kind);
+                if (!s) return null;
+                return (
+                  <div
+                    className="border-border space-y-2 border-t pt-3"
+                    data-testid={`limit-suggestion-${a.kind}`}
+                  >
+                    <h3 className="text-sm font-semibold">{t("limitSuggestionTitle")}</h3>
+                    <p className="text-sm">
+                      {t(`limitSuggestion.${s.setting}`, {
+                        suggested: s.suggested,
+                        current: s.current,
+                      })}
+                    </p>
+                    <p className="text-muted text-xs">
+                      {t("limitSuggestionBasis", {
+                        approved: s.approved,
+                        days: s.windowDays,
+                        highest: s.highestApproved,
+                        rejected: s.lowestWrongAmount ?? "—",
+                      })}
+                    </p>
+                    <ActionForm
+                      action={applyLimitAction.bind(null, orgSlug, a.kind)}
+                      submitLabel={t("limitSuggestionApply")}
+                      submitVariant="secondary"
+                    >
+                      <span />
+                    </ActionForm>
+                  </div>
+                );
+              })()}
               {(() => {
                 const tr = trust.find((x) => x.kind === a.kind);
                 if (!tr || (tr.step.step === "NONE" && tr.step.reason === "NOT_OFFERED"))

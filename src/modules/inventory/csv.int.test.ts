@@ -39,12 +39,76 @@ describe("product import", () => {
       expect.arrayContaining([
         { row: 2, column: "sku", message: "skuDuplicateInFile" },
         { row: 3, column: "sku", message: "invalidSku" },
-        { row: 4, column: "base_unit", message: "unknownUnit" },
+        expect.objectContaining({
+          row: 4,
+          column: "base_unit",
+          message: "csvUnknownUnit",
+          value: "litre",
+          allowed: expect.arrayContaining(["kg", "l"]),
+        }),
         { row: 4, column: "name_en", message: "required" },
-        { row: 5, column: "type", message: "invalidOption" },
+        {
+          row: 5,
+          column: "type",
+          message: "csvInvalidChoice",
+          value: "PALACE",
+          allowed: ["RAW_MATERIAL", "SEMI_FINISHED", "FINISHED_GOOD", "PACKAGING", "CONSUMABLE"],
+        },
       ]),
     );
     expect(await getDb().product.count({ where: { organizationId: ctx.organizationId } })).toBe(0);
+  });
+
+  it("accepts everyday wording for type, lot tracking and storage (ADR-242)", async () => {
+    const csv = [
+      "sku,name_en,type,base_unit,lot_tracking,storage",
+      "W-RICE,Rice,Raw material,kg,No,Dry",
+      "W-SAUCE,Sauce,semi-finished,kg,Lot & expiry,Fridge",
+      "W-BOX,Box,Packaging,each,yes,",
+      "W-ICE,Ice cream,Finished goods,kg,lot and expiry,freezer",
+    ].join("\n");
+    const done = await importProducts(ctx, csv);
+    expect(done.errors).toEqual([]);
+    expect(done).toMatchObject({ ok: true, imported: 4 });
+    const rows = await getDb().product.findMany({
+      where: { organizationId: ctx.organizationId, sku: { startsWith: "W-" } },
+      select: { sku: true, type: true, lotTracking: true, storageRequirement: true },
+      orderBy: { sku: "asc" },
+    });
+    expect(rows).toEqual([
+      { sku: "W-BOX", type: "PACKAGING", lotTracking: "LOT", storageRequirement: "AMBIENT" },
+      {
+        sku: "W-ICE",
+        type: "FINISHED_GOOD",
+        lotTracking: "LOT_AND_EXPIRY",
+        storageRequirement: "FROZEN",
+      },
+      { sku: "W-RICE", type: "RAW_MATERIAL", lotTracking: "NONE", storageRequirement: "AMBIENT" },
+      {
+        sku: "W-SAUCE",
+        type: "SEMI_FINISHED",
+        lotTracking: "LOT_AND_EXPIRY",
+        storageRequirement: "CHILLED",
+      },
+    ]);
+    await getDb().product.deleteMany({
+      where: { organizationId: ctx.organizationId, sku: { startsWith: "W-" } },
+    });
+  });
+
+  it("names the value and the allowed codes, and reports an empty type", async () => {
+    const csv = ["sku,name_en,type,base_unit,lot_tracking", "X-1,One,,kg,sometimes"].join("\n");
+    const result = await importProducts(ctx, csv);
+    expect(result.errors).toEqual([
+      expect.objectContaining({ row: 1, column: "type", message: "csvChoiceRequired", value: "" }),
+      {
+        row: 1,
+        column: "lot_tracking",
+        message: "csvInvalidChoice",
+        value: "sometimes",
+        allowed: ["NONE", "LOT", "LOT_AND_EXPIRY"],
+      },
+    ]);
   });
 
   it("imports valid files and rejects existing SKUs on re-import", async () => {

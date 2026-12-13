@@ -1,8 +1,9 @@
 import "server-only";
-import { Decimal } from "@/lib/decimal";
+import { Decimal, roundMoney } from "@/lib/decimal";
 import { hasPermission } from "@/modules/access/authorize";
 import { foodCostReport } from "@/modules/recipes/menu";
 import { foodCostFraction } from "@/modules/recipes/pricing";
+import { cheaperSubstitutes } from "@/modules/recipes/substitutes";
 import type { TenantContext } from "@/modules/tenancy/context";
 import type { NewProposal } from "./replenishment";
 import { targetPrice, type Finding, type MenuMarginSettings } from "./rules";
@@ -17,6 +18,12 @@ import { targetPrice, type Finding, type MenuMarginSettings } from "./rules";
  * Dishes whose cost is incomplete are reported and never priced, and dishes
  * without a price or target are reported, not guessed. Till prices on menu
  * items are separate and not changed.
+ *
+ * For the same dishes it also proposes a recipe change (ADR-165): the
+ * ingredient swap to a product of the same library food, with the same
+ * allergen statements, that lowers the cost the most. Approving makes a new
+ * draft of the recipe with the swap, for a person to check and activate;
+ * the agent never carries a recipe change out itself.
  */
 
 const pct = (fraction: Decimal) => fraction.times(100).toFixed(1);
@@ -84,6 +91,21 @@ export async function runMenuMargin(
       entityId: r.recipe.id,
     });
   }
+  const recipeChanges = settings.proposeRecipeChanges
+    ? await proposeRecipeChanges(
+        ctx,
+        report.rows.filter((x) => x.status === "ABOVE_TARGET"),
+        count,
+      )
+    : { proposals: [], allergensDiffer: 0, drafts: 0 };
+  proposals.push(...recipeChanges.proposals);
+  if (recipeChanges.allergensDiffer)
+    findings.push({
+      severity: "INFO",
+      code: "SUBSTITUTE_ALLERGENS_DIFFER",
+      params: { count: recipeChanges.allergensDiffer },
+      link: "recipes/food-cost",
+    });
   if (incomplete.length)
     findings.push({
       severity: "WARNING",
@@ -108,12 +130,65 @@ export async function runMenuMargin(
   return {
     summary: {
       dishes: report.rows.length,
-      aboveTarget: proposals.length,
+      aboveTarget: proposals.length - recipeChanges.proposals.length,
+      recipeChanges: recipeChanges.proposals.length,
+      draftsOpen: recipeChanges.drafts,
       incomplete: incomplete.length,
     },
     findings,
     proposals,
   };
+}
+
+type Row = Awaited<ReturnType<typeof foodCostReport>>["rows"][number];
+
+/** The best same-food swap for each dish above its target (ADR-165). */
+async function proposeRecipeChanges(ctx: TenantContext, rows: readonly Row[], count: () => void) {
+  const subs = await cheaperSubstitutes(
+    ctx,
+    rows.map((r) => r.version.id),
+  );
+  count();
+  const proposals: NewProposal[] = [];
+  let allergensDiffer = 0;
+  let drafts = 0;
+  for (const r of rows) {
+    const s = subs.get(r.version.id);
+    if (!s) continue;
+    allergensDiffer += s.allergensDiffer;
+    if (!s.best || !r.price?.net || !r.target) continue;
+    // A draft is open: the swap could not be drafted, so it is not proposed now.
+    if (s.hasDraft) {
+      drafts += 1;
+      continue;
+    }
+    const total = new Decimal(s.cost.totalCost);
+    if (!total.gt(0)) continue;
+    const newCost = roundMoney(r.costPerPortion.times(total.minus(s.best.saving)).dividedBy(total));
+    const b = s.best;
+    proposals.push({
+      kind: "RECIPE_CHANGE",
+      title: `${r.recipe.code} · ${b.from.sku} → ${b.to.sku}`,
+      detail: {
+        dish: r.recipe.code,
+        name: r.recipe.name,
+        fromProductId: b.from.id,
+        toProductId: b.to.id,
+        from: { sku: b.from.sku, name: b.from.name },
+        to: { sku: b.to.sku, name: b.to.name },
+        lines: b.lines,
+        costPerPortion: r.costPerPortion.toFixed(2),
+        newCostPerPortion: newCost.toFixed(2),
+        foodCostPercent: pct(foodCostFraction(r.costPerPortion, r.price.net)),
+        newFoodCostPercent: pct(foodCostFraction(newCost, r.price.net)),
+        targetPercent: pct(r.target),
+        currency: ctx.baseCurrency,
+      },
+      entityType: "recipe",
+      entityId: r.recipe.id,
+    });
+  }
+  return { proposals, allergensDiffer, drafts };
 }
 
 /** At most ten dish codes, then how many more. */

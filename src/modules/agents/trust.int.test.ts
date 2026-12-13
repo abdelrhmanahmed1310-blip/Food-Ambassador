@@ -40,7 +40,7 @@ describe("trust from performance (ADR-151)", () => {
     expect(await rule(changeAgentTrust(ctx, "MENU_MARGIN", { direction: "RAISE" }))).toBe(
       "AGENT_NOT_ON",
     );
-    expect(await rule(changeAgentTrust(ctx, "DAILY_CLOSE", { direction: "RAISE" }))).toBe(
+    expect(await rule(changeAgentTrust(ctx, "LABOUR_SALES", { direction: "RAISE" }))).toBe(
       "AGENT_AUTONOMY_NOT_OFFERED",
     );
 

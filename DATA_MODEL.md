@@ -814,9 +814,9 @@ DATABASE).
 
 - **organizations** (agents, ADR-145): `agent_actions_paused_at` / `agent_actions_paused_by_user_id` — the kill switch (CK both or neither).
 - **agent_investigations** (ADR-148): run, `finding_index`, `finding_code`, who asked, `automatic` (ADR-149), `status` OK | FAILED (CK result exactly when OK), `result` JSONB (summary, causes, next step in EN/AR), `error`, `model`, tokens, `tool_calls`. Insert and read only; row-level security.
-- **agents**: kind REPLENISHMENT | DAILY_CLOSE | INVOICE_MATCHING | FOOD_SAFETY | MENU_MARGIN (UQ per organization), `enabled`, `autonomy` SUGGEST | DRAFT | ACT (ADR-145), `run_hour` (CK 0–23), `run_as_user_id` (CK required when enabled), `settings` JSONB, `last_run_at`. `run_days` (ADR-157): ISO weekdays it runs on, 1–7, at least one (CHECK).
+- **agents**: kind REPLENISHMENT | DAILY_CLOSE | INVOICE_MATCHING | FOOD_SAFETY | MENU_MARGIN | WASTE_EXPIRY (ADR-177) | LABOUR_SALES (ADR-178) | SUPPLIER_PRICES (ADR-181) | WIN_BACK (ADR-182) (UQ per organization), `enabled`, `autonomy` SUGGEST | DRAFT | ACT (ADR-145), `run_hour` (CK 0–23), `run_as_user_id` (CK required when enabled), `settings` JSONB, `last_run_at`. `run_days` (ADR-157): ISO weekdays it runs on, 1–7, at least one (CHECK).
 - **agent_runs**: agent, trigger SCHEDULE | MANUAL, status RUNNING | SUCCEEDED | FAILED (CK finished exactly when not running), `business_date`, start and finish, `duration_ms`, `tool_calls`, `summary`, `findings` JSONB, `error`, who started it. Claude's explanation (ADR-141): `explanation` JSONB `{ en, ar }` (CK both text, with `explanation_model` and `explained_at`), input and output tokens, `explanation_error`. Never deleted.
-- **agent_proposals**: agent, run, kind (PURCHASE_ORDER, REORDER, CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, FOLLOW_UP), status OPEN | SCHEDULED | APPROVED | REJECTED | SUPERSEDED (ADR-145: `scheduled_for`, `acted_by_agent`; CK scheduled has a time, only approved can be the agent's doing; decided time set exactly when approved or rejected), title, detail JSONB, warehouse, the record prepared (`entity_type`, `entity_id`), decided by and at, note. Never deleted. Kinds (CHECK): PURCHASE_ORDER, REORDER, CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE (ADR-142); `branch_id` for food safety proposals; index on (organization, agent, entity) for one open proposal per record. `rejection_reason` (ADR-152): NOT_NEEDED, ALREADY_DONE, WRONG_AMOUNT, WRONG_DATA, BAD_TIMING or OTHER, only on a rejected proposal (CHECK). `pause_lifted_at` (ADR-155): when someone let the agent propose the record again; only on a rejected proposal (CHECK).
+- **agent_proposals**: agent, run, kind (PURCHASE_ORDER, REORDER, CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE, RECIPE_CHANGE (ADR-165), TRANSFER (ADR-177), ROSTER_REVIEW (ADR-178), SUPPLIER_SWITCH (ADR-181), WIN_BACK_CAMPAIGN (ADR-182), FOLLOW_UP), status OPEN | SCHEDULED | APPROVED | REJECTED | SUPERSEDED (ADR-145: `scheduled_for`, `acted_by_agent`; CK scheduled has a time, only approved can be the agent's doing; decided time set exactly when approved or rejected), title, detail JSONB, warehouse, the record prepared (`entity_type`, `entity_id`), decided by and at, note. Never deleted. Kinds (CHECK): PURCHASE_ORDER, REORDER, CREDIT_REQUEST, RAISE_NC, PRICE_CHANGE (ADR-142); `branch_id` for food safety proposals; index on (organization, agent, entity) for one open proposal per record. `rejection_reason` (ADR-152): NOT_NEEDED, ALREADY_DONE, WRONG_AMOUNT, WRONG_DATA, BAD_TIMING or OTHER, only on a rejected proposal (CHECK). `pause_lifted_at` (ADR-155): when someone let the agent propose the record again; only on a rejected proposal (CHECK).
 - **agent_line_drops** (ADR-156): a product a person dropped from an agent order suggestion — agent, proposal, warehouse, product, SKU, reason (rejection reasons; OTHER needs a note, CHECK), note, dropped by and at, `pause_lifted_at`. RLS; index on (organization, agent, warehouse, product, dropped at).
 
 **Module switches** (migration `20270127090000_feature_switches`, ADR-137):
@@ -895,7 +895,7 @@ Migration `20270124090000_board_options_extra_photos`:
 - `menu_categories.board_from` and `board_to`: HH:MM, both or neither,
   never equal.
 - `menu_categories.sell_in_hours_only` (migration
-  `20270211090000_menu_category_selling_hours`, ADR-164): boolean, default
+  `20270211090000_menu_category_selling_hours`, ADR-204): boolean, default
   false; CK it is false or both `board_from` and `board_to` are set. When
   true, the category is sold only during those hours.
 
@@ -1744,7 +1744,7 @@ Migration `20270202090000_usage_metering`.
 
 - **usage_daily**: organization, `day` (its own calendar), `metric` (CK
   agent.runs, agent.actions, agent.approvals, ai.input_tokens,
-  ai.output_tokens, mcp.calls), `dimension` (agent kind, model or tool),
+  ai.output_tokens, mcp.calls, agent.days_on — ADR-179), `dimension` (agent kind, model or tool),
   `quantity` (CK ≥ 0). Unique per organization, day, metric and
   dimension; only ever added to. Row-level security.
 - **organizations.usage_limits**: JSONB (CK an object): agent actions a
@@ -1765,6 +1765,50 @@ Migration `20270203090000_billing_plans`.
   exactly when issued), `currency`, `plan` (copy), `lines` JSONB, `total`
   (CK ≥ 0). An issued statement cannot be changed or removed (trigger).
   Row-level security; the organization reads its own.
+
+### Tax and payments on statements (ADR-166)
+
+Migration `20270212090000_billing_tax_payments`.
+
+- **organizations.billing_tax_label / billing_tax_percent**: the tax the
+  platform operator entered (CK both or neither, 0–100 %).
+- **billing_statements**: `subtotal` (the lines; existing statements got
+  their total), `tax_label`, `tax_percent` (copied when the draft is made;
+  CK both or neither), `tax_amount` (CK ≥ 0, 0 without tax), `total`
+  (CK = subtotal + tax), `due_on` (set when issued).
+- **billing_payments**: organization, statement (composite FK), `amount`
+  (CK > 0), `paid_on`, `method` BANK_TRANSFER | CARD | CASH | OTHER,
+  `reference`, `recorded_by` (operator email), void time, operator and
+  reason (CK all or none). Trigger: inserted only against an issued
+  statement; never deleted; only ever changed to void it, once. Written by
+  the platform; row-level security, the organization reads its own.
+
+### Credit notes on statements (ADR-168)
+
+Migration `20270213090000_billing_credit_notes`.
+
+- **billing_credit_notes**: organization, statement (composite FK),
+  `number` (unique, CK CN-YYYY-NNNN), `amount` tax included (CK > 0),
+  `tax_amount` (CK 0 ≤ tax ≤ amount), `reason` (CK not blank),
+  `issued_by` (operator email), `issued_at`. Trigger: only on an issued
+  statement; never changed or removed. Written by the platform; row-level
+  security, the organization reads its own.
+
+### The agents' week (ADR-173)
+
+Migration `20270215090000_agent_week_start`: `organizations.agent_week_start`
+SMALLINT, default 1 (CK 1, 6 or 7 — Monday, Saturday, Sunday).
+
+### Invoices from the platform (ADR-169)
+
+Migration `20270214090000_billing_invoices`.
+
+- **platform_billing_profile**: one row (CK id = 1): `legal_name` (CK not
+  blank), `address` (lines), `vat_number`, `cr_number`, `updated_by`.
+  Platform only (row-level security, no tenant grant).
+- **billing_statements**: `invoice_number` (unique, CK INV-YYYY-NNNNN),
+  `seller` and `buyer` JSONB copied when issued (CK all three or none, and
+  only on issued statements).
 
 ### Global search (F2b, ADR-088)
 

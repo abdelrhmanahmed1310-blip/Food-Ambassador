@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { emptyMonth, monthsBack, rankReasons, summarize, trustStep } from "./performance-rules";
+import {
+  emptyMonth,
+  monthsBack,
+  rankReasons,
+  summarize,
+  trustStep,
+  withinHoursPercent,
+} from "./performance-rules";
 
 /** Agent performance rules (ADR-150). */
 
@@ -55,7 +62,7 @@ describe("trust step (ADR-151)", () => {
       reason: "OFF",
     });
     expect(trustStep("MENU_MARGIN", null, "READY")).toEqual({ step: "NONE", reason: "OFF" });
-    expect(trustStep("DAILY_CLOSE", { enabled: true, autonomy: "SUGGEST" }, "READY")).toEqual({
+    expect(trustStep("LABOUR_SALES", { enabled: true, autonomy: "SUGGEST" }, "READY")).toEqual({
       step: "NONE",
       reason: "NOT_OFFERED",
     });
@@ -90,5 +97,12 @@ describe("rejection reasons (ADR-152)", () => {
       { reason: "NOT_RECORDED", count: 5 },
     ]);
     expect(rankReasons([])).toEqual([]);
+  });
+});
+
+describe("decided within the reminder hours (ADR-230)", () => {
+  it("is a whole percent of the timed decisions, or none", () => {
+    expect(withinHoursPercent(2, 3)).toBe(67);
+    expect(withinHoursPercent(0, 0)).toBeNull();
   });
 });

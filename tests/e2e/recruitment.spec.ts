@@ -93,6 +93,9 @@ test("recruitment: a planned position, an approved opening, a trial shift scored
   await page.goto(applicationUrl);
   await page.getByLabel("Hire date").fill(orgDate(7));
   await page.getByRole("button", { name: "Hire", exact: true }).click();
+  // The application page has the same heading, so wait for the move to the new
+  // employee's page: only then is the hire saved and the plan can be read.
+  await expect(page).toHaveURL(/\/hr\/employees\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: "Sara Haddad" })).toBeVisible();
 
   await page.goto(`/o/${slug}/hr/workforce`);

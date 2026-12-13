@@ -282,7 +282,11 @@
     "agentsSettings": "الوكلاء",
     "usage": "الاستخدام والحدود",
     "agentsWeek": "أسبوعي",
-    "agentsPerformance": "الأداء"
+    "agentsPerformance": "الأداء",
+    "agentsOverview": "نظرة عامة",
+    "agentsActivity": "النشاط",
+    "agentsAsk": "اسأل",
+    "agentsSetup": "فحص الإعداد"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -446,7 +450,13 @@
     "referenceSourceUnknown": "مصدر غير معروف: استخدم USDA_FDC أو OPEN_FOOD_FACTS أو WIKIDATA أو MANUAL.",
     "referenceIdInvalid": "هذا الرقم لا يناسب المصدر (USDA: أرقام؛ Open Food Facts: باركود من 6 إلى 14 رقمًا؛ Wikidata: الحرف Q ثم أرقام).",
     "referenceNotFound": "غير موجود في المكتبة، وتعذّر جلبه من مصدره.",
-    "referenceNeedsPermission": "يتطلب الربط بالمكتبة صلاحية إدارة القيم الغذائية."
+    "referenceNeedsPermission": "يتطلب الربط بالمكتبة صلاحية إدارة القيم الغذائية.",
+    "csvInvalidChoice": "القيمة “{value}” غير مسموح بها. استخدم إحدى القيم: {allowed}.",
+    "csvInvalidChoiceSummary": "قيم غير مسموح بها. استخدم إحدى القيم: {allowed}.",
+    "csvChoiceRequired": "مطلوب. استخدم إحدى القيم: {allowed}.",
+    "csvChoiceRequiredSummary": "فارغ. استخدم إحدى القيم: {allowed}.",
+    "csvUnknownUnit": "الوحدة “{value}” غير موجودة هنا. من الوحدات المتاحة: {allowed}.",
+    "csvUnknownUnitSummary": "رموز وحدات غير موجودة هنا. من الوحدات المتاحة: {allowed}."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1043,6 +1053,15 @@
     "PROPOSAL_NOT_PAUSING": "هذا الرفض لا يوقف الوكيل عن اقتراحه.",
     "PROPOSAL_NO_LINES": "اقتراحات الطلب فقط تحتوي على بنود يمكن إسقاطها.",
     "PROPOSAL_LAST_LINE": "هذا هو البند الوحيد؛ ارفض الاقتراح بدلاً من ذلك.",
+    "AGENT_ONCE_A_DAY": "يعمل هذا الوكيل مرة واحدة يوميًا؛ الساعات الإضافية لوكلاء إعادة التموين وسلامة الغذاء والهدر وانتهاء الصلاحية.",
+    "AGENT_TOO_MANY_RUNS": "ثلاث ساعات إضافية يوميًا على الأكثر.",
+    "COMMENT_EMPTY": "لم يبقَ شيء بعد إزالة عناوين البريد وأرقام الهواتف.",
+    "COMMENTS_FULL": "بلغ هذا الاقتراح الحد الأقصى من الملاحظات.",
+    "MENTION_CANNOT_DECIDE": "لا يمكن الطلب إلا من شخص آخر يستطيع البت في هذا الاقتراح.",
+    "NOTE_TEMPLATES_TOO_MANY": "عشر ملاحظات سريعة على الأكثر.",
+    "NOTE_TEMPLATE_TOO_LONG": "الملاحظة السريعة 80 حرفًا على الأكثر.",
+    "SHIFT_HELD": "هذه الوردية موقوفة: اعددها وأغلقها، أو اطلب من مدير رفع الإيقاف.",
+    "SHIFT_NOT_HELD": "هذه الوردية غير موقوفة.",
     "MENU_ITEM_OUTSIDE_HOURS": "صنف في هذا الطلب ({item}) يُباع فقط بين {from} و{to}."
   },
   "notFound": {
@@ -1461,12 +1480,25 @@
     "topLevel": "— فئة رئيسية —",
     "subcategories": "الفئات الفرعية",
     "underParent": "ضمن {parent}",
-    "barcodeOnCreateHint": "يُمسح في نقطة البيع والكشك واستلام البضائع. يمكن إضافة باركودات أخرى من صفحة المنتج."
+    "barcodeOnCreateHint": "يُمسح في نقطة البيع والكشك واستلام البضائع. يمكن إضافة باركودات أخرى من صفحة المنتج.",
+    "anyGap": "كل البيانات",
+    "gaps": {
+      "NO_CATEGORY": "بلا فئة",
+      "NO_SUPPLIER_PRICE": "بلا سعر مورد",
+      "NO_ALLERGENS": "بلا بيان لمسببات الحساسية"
+    },
+    "select": "تحديد",
+    "selectProduct": "تحديد {sku}",
+    "bulkCategory": "فئة المنتجات المحددة",
+    "bulkCategoryPick": "اختر فئة",
+    "bulkCategoryHint": "حدّد المنتجات في القائمة أدناه ثم احفظ. حتى 200 في المرة.",
+    "bulkCategorySubmit": "تعيين الفئة للمحدد",
+    "bulkCategoryDone": "{count, plural, one {نُقل منتج واحد} two {نُقل منتجان} few {نُقلت # منتجات} many {نُقل # منتجًا} other {نُقل # منتج}} إلى الفئة."
   },
   "import": {
     "title": "الاستيراد",
     "productsTitle": "استيراد المنتجات",
-    "productsHint": "الأعمدة: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage، واختياريًا reference_source و reference_id لربط كل منتج بغذاء من المكتبة (مثل USDA_FDC ورقمه). لا تُعدَّل المنتجات الموجودة.",
+    "productsHint": "الأعمدة: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage، واختياريًا reference_source و reference_id لربط كل منتج بغذاء من المكتبة (مثل USDA_FDC ورقمه). لا تُعدَّل المنتجات الموجودة. القيم المسموح بها — type: RAW_MATERIAL أو SEMI_FINISHED أو FINISHED_GOOD أو PACKAGING أو CONSUMABLE؛ lot_tracking: NONE أو LOT أو LOT_AND_EXPIRY؛ storage: AMBIENT أو CHILLED أو FROZEN. تُقبل أيضًا صيغ مألوفة مثل “Raw material” و“Yes”/“No” و“مبرد”.",
     "openingTitle": "استيراد الأرصدة الافتتاحية",
     "openingHint": "الأعمدة: warehouse_code, location_code, sku, lot_code, expires_on (YYYY-MM-DD), quantity, unit, unit_cost. يُرحَّل مستند رصيد افتتاحي واحد لكل مستودع.",
     "file": "ملف CSV (UTF-8، بحد أقصى 900 كيلوبايت)",
@@ -1482,7 +1514,12 @@
     "categoriesTitle": "رفع الفئات دفعة واحدة",
     "categoriesHint": "ملف CSV بالأعمدة code وname وname_ar وparent_code. الرمز الجديد يضيف فئة، والرمز الموجود يحدّث اسميها وفئتها الأم (parent_code الفارغ = فئة رئيسية). يمكن أن تكون الفئة الأم فئة موجودة أو صفاً آخر في الملف.",
     "categoriesDone": "أُضيفت {created} فئة، وحُدّثت {updated}.",
-    "linkedToLibrary": "{count, plural, one {رُبط منتج واحد بالمكتبة.} other {رُبط # منتجًا بالمكتبة.}}"
+    "linkedToLibrary": "{count, plural, one {رُبط منتج واحد بالمكتبة.} other {رُبط # منتجًا بالمكتبة.}}",
+    "summaryTitle": "ما يجب تصحيحه",
+    "summaryRows": "{count, plural, one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}، أولها الصف {first}",
+    "summaryFound": "الموجود: {values}",
+    "rowHint": "الصف 1 هو أول سطر تحت العناوين (السطر 2 في Excel).",
+    "tableLimited": "يعرض الجدول أول {shown} من {count} مشكلة."
   },
   "inventory": {
     "overviewTitle": "المخزون",
@@ -3852,6 +3889,17 @@
     "scanPlaceholder": "امسح الباركود أو اكتبه",
     "scanAdd": "إضافة",
     "scanNotFound": "لا يوجد صنف معروض للبيع هنا بالباركود {code}.",
+    "shiftHeld": "موقوفة منذ {when}: لا تقبل نقطة البيع طلبات جديدة حتى تُعد الوردية وتُغلق.",
+    "shiftHeldHint": "اعدد النقد وأغلق الوردية كالمعتاد؛ فيرتفع الإيقاف.",
+    "releaseHold": "ارفع الإيقاف",
+    "releasingHold": "جارٍ الرفع…",
+    "tillHeld": "نقطة البيع هذه موقوفة: لا تقبل طلبات جديدة حتى تُعد الوردية وتُغلق.",
+    "tillHeldAction": "اعدد النقد وأغلق الوردية",
+    "holdTitle": "إيقاف نقطة البيع هذه",
+    "holdTill": "أوقف نقطة البيع",
+    "holdingTill": "جارٍ الإيقاف…",
+    "holdReason": "السبب",
+    "holdHint": "لا تقبل نقطة البيع طلبات جديدة حتى تُعد الوردية وتُغلق، أو يُرفع الإيقاف.",
     "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}."
   },
   "zatca": {
@@ -4557,7 +4605,7 @@
     "radiusHint": "من 20 إلى 5000 م.",
     "locationSaved": "تم حفظ الموقع.",
     "devices": "أجهزة البصمة والوجه",
-    "devicesIntro": "يرسل كل جهاز (أو برنامجه) دفعات موقّعة من البصمات إلى عنوانه: {\"punches\": [{\"id\", \"employeeNumber\", \"at\", \"kind\"?}]}. يتم تجاهل التكرار. صيغ الشركات المصنعة تحتاج مواصفاتها.",
+    "devicesIntro": "يرسل كل جهاز (أو برنامجه) دفعات موقّعة من البصمات إلى عنوانه: '{\"punches\": [{\"id\", \"employeeNumber\", \"at\", \"kind\"?}]}'. يتم تجاهل التكرار. صيغ الشركات المصنعة تحتاج مواصفاتها.",
     "addDevice": "إضافة جهاز",
     "deviceName": "اسم الجهاز",
     "saving": "جارٍ الحفظ…",
@@ -4747,12 +4795,22 @@
       "JOB_FAILED": "فشلت مهمة في الخلفية: {kind}",
       "SUPPLIER_APPROVAL_NEEDED": "المورد {code} بانتظار اعتمادك",
       "SUPPLIER_BANK_ACCOUNT_ADDED": "أُضيف حساب بنكي ينتهي بـ {last4} إلى المورد {code} — تحقّق منه قبل الدفع",
-      "AGENT_PROPOSALS": "{count, plural, one {يقترح وكيل أمرًا واحدًا للقرار} other {يقترح الوكلاء # أمور للقرار}}",
-      "AGENT_DAILY_CLOSE": "{count, plural, one {إقفال يوم {date}: ملاحظة واحدة} other {إقفال يوم {date}: # ملاحظات}}",
-      "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} other {نفّذ الوكلاء # إجراءات}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} other {سينفّذ الوكلاء # إجراءات}} خلال {hours} ساعة ما لم يُوقَف}}",
+      "AGENT_PROPOSALS": "{count, plural, one {يقترح وكيل أمرًا واحدًا للقرار} two {يقترح الوكلاء أمرين للقرار} few {يقترح الوكلاء # أمور للقرار} many {يقترح الوكلاء # أمرًا للقرار} other {يقترح الوكلاء # أمر للقرار}}",
+      "AGENT_DAILY_CLOSE": "إقفال يوم {date}: {count, plural, one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}",
+      "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {نفّذ وكيل إجراءً واحدًا} two {نفّذ الوكلاء إجراءين} few {نفّذ الوكلاء # إجراءات} many {نفّذ الوكلاء # إجراءً} other {نفّذ الوكلاء # إجراء}} ضمن حدودهم} other {{count, plural, one {سينفّذ وكيل إجراءً واحدًا} two {سينفّذ الوكلاء إجراءين} few {سينفّذ الوكلاء # إجراءات} many {سينفّذ الوكلاء # إجراءً} other {سينفّذ الوكلاء # إجراء}} خلال {hours} ساعة ما لم يُوقَف}}",
       "USAGE_LIMIT_NEAR": "تجاوز الاستخدام 80% من أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
       "USAGE_LIMIT_REACHED": "بلغ الاستخدام أحد الحدود: {used} من {cap}. راجع الاستخدام والحدود.",
-      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء؛ {waiting} بانتظارك"
+      "AGENT_WEEKLY_DIGEST": "الوكلاء الأسبوع الماضي ({from} – {to}): {runs} تشغيل، {critical} حرجة، {proposals} اقتراح؛ {approved} موافق عليها، {rejected} مرفوضة، {acted} نفذها الوكلاء. الآن: {waiting} بانتظارك{oldest, plural, =0 {} one {، أقدمها منذ ساعة} two {، أقدمها منذ ساعتين} few {، أقدمها منذ # ساعات} other {، أقدمها منذ # ساعة}}؛ {scheduled} سينفذها الوكلاء{problems, plural, =0 {} other {؛ وكلاء بمشكلات: #}}{overdue, plural, =0 {} one {؛ اقتراح واحد تجاوز وقت التذكير} two {؛ اقتراحان تجاوزا وقت التذكير} other {؛ # تجاوزت وقت التذكير}}{snoozed, plural, =0 {} other {؛ # مؤجَّلة}}{closed, plural, =0 {} one {؛ اقتراح واحد أُغلق دون قرار} two {؛ اقتراحان أُغلقا دون قرار} other {؛ # أُغلقت دون قرار}}{setup, plural, =0 {} one {؛ وكيل مُشغَّل يحتاج إلى إعداد} two {؛ وكيلان مُشغَّلان يحتاجان إلى إعداد} few {؛ # وكلاء مُشغَّلين يحتاجون إلى إعداد} many {؛ # وكيلًا مُشغَّلًا يحتاجون إلى إعداد} other {؛ # وكيل مُشغَّل يحتاجون إلى إعداد}}{dataGaps, plural, =0 {} one {؛ نقص واحد في الدليل} two {؛ نقصان في الدليل} few {؛ # نواقص في الدليل} many {؛ # نقصًا في الدليل} other {؛ # نقص في الدليل}}",
+      "STATEMENT_ISSUED": "صدر كشف {month}: {total} {currency}{due, select, none {} other { يستحق في {due}}}",
+      "STATEMENT_PAYMENT": "{voided, select, 1 {أُلغيت دفعة بمبلغ {amount} {currency} على كشف {month}} other {استُلمت دفعة بمبلغ {amount} {currency} عن {month}}}؛ المتبقي {balance} {currency}",
+      "STATEMENT_OVERDUE": "كشف {month} متأخر منذ {due}: المتبقي {balance} {currency}",
+      "STATEMENT_CREDIT": "إشعار دائن {number} بمبلغ {amount} {currency} على كشف {month}؛ المتبقي {balance} {currency}",
+      "AGENT_HEALTH": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}}{scope, select, branch { في الفرع {branch}} other {}}: {issue, select, FAILING {فشلت آخر دورتين له} NO_ACCESS {الشخص الذي يعمل باسمه لم يعد يستطيع أداء عمله — شغّله مجددًا باسم شخص يستطيع} other {لم يعمل في موعده}}",
+      "AGENT_NOTE_MENTION": "طلب منك زميل الاطلاع على اقتراح وكيل: {title}",
+      "AGENT_PROPOSALS_WAITING": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} لديه {count, plural, one {اقتراح واحد} two {اقتراحان} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}} بانتظار القرار منذ أكثر من {hours} ساعة{stage, select, 2 { — ولم يُقرَّر بعد} other {}}.",
+      "AGENT_PROPOSAL_ASSIGNED": "سُلِّم إليك اقتراح من وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} للبت فيه: {title}",
+      "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {اقتراح وكيل واحد ينتظر} two {اقتراحان من الوكلاء ينتظران} few {# اقتراحات من الوكلاء تنتظر} many {# اقتراحًا من الوكلاء تنتظر} other {# اقتراح من الوكلاء تنتظر}} القرار{agents, plural, one {} two { من وكيلين} few { من # وكلاء} many { من # وكيلًا} other { من # وكيل}}، أطولها منذ أكثر من {hours} ساعة{undecided, plural, =0 {} other {؛ # لم يُبتّ فيها بعد ضعف المدة}}.",
+      "AGENT_OUTCOME_STUCK": "اعتُمد “{title}” قبل {days} يومًا ولم يكتمل بعد{ref, select, other { ({ref})} none {}}."
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4772,7 +4830,17 @@
       "AGENT_ACTIONS": "إجراءات ينفّذها الوكلاء ضمن حدودهم",
       "USAGE_LIMIT_NEAR": "اقتراب الاستخدام من حد",
       "USAGE_LIMIT_REACHED": "بلوغ حد الاستخدام",
-      "AGENT_WEEKLY_DIGEST": "ملخص الوكلاء الأسبوعي"
+      "AGENT_WEEKLY_DIGEST": "ملخص الوكلاء الأسبوعي",
+      "STATEMENT_ISSUED": "الكشوف الصادرة",
+      "STATEMENT_PAYMENT": "الدفعات على الكشوف",
+      "STATEMENT_OVERDUE": "الكشوف المتأخرة",
+      "STATEMENT_CREDIT": "الإشعارات الدائنة على الكشوف",
+      "AGENT_HEALTH": "الوكلاء المتعثرون أو المتوقفون",
+      "AGENT_NOTE_MENTION": "طلب الاطلاع على اقتراح وكيل",
+      "AGENT_PROPOSALS_WAITING": "مقترحات الوكلاء المنتظرة",
+      "AGENT_PROPOSAL_ASSIGNED": "اقتراح وكيل سُلِّم إليك",
+      "AGENT_PROPOSALS_WAITING_DAILY": "مقترحات الوكلاء المنتظرة (يوميًا)",
+      "AGENT_OUTCOME_STUCK": "مقترح وكيل معتمد لم يكتمل بعد"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -4785,7 +4853,15 @@
       "attachments_purge": "تنظيف المرفقات",
       "attention_digest": "ملخص ما يحتاج انتباهك اليومي",
       "agents_run": "تشغيل وكيل"
-    }
+    },
+    "decideInInbox": "التفاصيل في صندوق الوارد",
+    "emailSubjects": {
+      "AGENT_WEEKLY_DIGEST": "{organization}: وكلاؤك الأسبوع الماضي ({from} – {to})"
+    },
+    "emailOpen": "افتح الأسبوع في سفير الأكل",
+    "emailFooter": "تصلك هذه الرسالة لأنك اخترت ملخص الوكلاء الأسبوعي بالبريد. غيّر ذلك من إعدادات الإشعارات.",
+    "emailColumn": "بالبريد أيضًا",
+    "emailNote": "يُرسل البريد بعد ربط مزود بريد؛ وحتى ذلك الحين تصلك هذه داخل التطبيق."
   },
   "jobs": {
     "title": "المهام في الخلفية",
@@ -4884,7 +4960,15 @@
     "returnFrom": "مُرتجَع من",
     "returnReason": "السبب",
     "expectedCredit": "المبلغ المتوقع (بدون الضريبة)",
-    "returnNoteText": "يرجى إصدار إشعار دائن للبضائع أعلاه مع ذكر رقم هذا المرتجع."
+    "returnNoteText": "يرجى إصدار إشعار دائن للبضائع أعلاه مع ذكر رقم هذا المرتجع.",
+    "period": "الفترة",
+    "plan": "الخطة",
+    "againstInvoice": "مقابل الفاتورة",
+    "reason": "السبب",
+    "creditNote": "إشعار دائن",
+    "billingInvoiceNote": "استخدام Food Ambassador خلال الفترة كما قيس، بالأسعار الواردة في الخطة.",
+    "creditNotesOnInvoice": "الإشعارات الدائنة على هذه الفاتورة: {numbers}",
+    "creditNoteNote": "يخفّض المستحق على الفاتورة {number}."
   },
   "api": {
     "title": "مفاتيح الواجهة البرمجية",
@@ -6673,7 +6757,9 @@
     "consultantLabel": "مستشار الأغذية",
     "tryAsking": "جرّب أن تسأل",
     "consultantGovernance": "يعمل مستشار الأغذية على Claude (Anthropic) بالمفتاح المحفوظ في إعدادات المساعد. يقرأ فقط الوصفات والتكاليف ومسببات الحساسية والقيم الغذائية التي يحق لك رؤيتها، ولا يرسل أي بيانات عن الضيوف أو الموظفين، وهو دليل لا يغني عن خطة سلامة الغذاء أو اللوائح المحلية أو المختص المؤهل. تُحفظ محادثاتك 90 يومًا ولا يقرؤها أحد سواك.",
-    "consultantQuestionHint": "اسأل بالعربية أو الإنجليزية. لا تكتب بيانات شخصية للضيوف أو الموظفين: تُحذف عناوين البريد وأرقام الهواتف."
+    "consultantQuestionHint": "اسأل بالعربية أو الإنجليزية. لا تكتب بيانات شخصية للضيوف أو الموظفين: تُحذف عناوين البريد وأرقام الهواتف.",
+    "agentsLabel": "الوكلاء",
+    "agentsGovernance": "يعدّ Claude (من Anthropic) الإجابات من سجلات الوكلاء فقط — الدورات والملاحظات والاقتراحات والقرارات التي يحق لك رؤيتها، ويُشار إلى الأشخاص بـ«أنت» أو «شخص». لا يمكنه الموافقة أو الإيقاف أو تغيير أي شيء. محادثاتك خاصة بك وتُحذف بعد 90 يومًا دون استخدام."
   },
   "payroll": {
     "title": "الرواتب",
@@ -8247,7 +8333,7 @@
     "off": "متوقف",
     "runsAs": "يعمل باسم {name}",
     "lastRun": "آخر تشغيل {when}: {status}",
-    "openProposals": "{count, plural, one {مقترح واحد بانتظار القرار} other {# مقترحًا بانتظار القرار}}",
+    "openProposals": "{count, plural, one {مقترح واحد بانتظار القرار} two {مقترحان بانتظار القرار} few {# مقترحات بانتظار القرار} many {# مقترحًا بانتظار القرار} other {# مقترح بانتظار القرار}}",
     "kinds": {
       "REPLENISHMENT": {
         "name": "وكيل إعادة التموين",
@@ -8268,6 +8354,38 @@
       "MENU_MARGIN": {
         "name": "وكيل القائمة والهامش",
         "does": "يقرأ يوميًا تقرير تكلفة الطعام، ولكل طبق تتجاوز تكلفته الهدف يقترح السعر الذي يعيده إلى الهدف. الأطباق ذات التكلفة غير المكتملة يُبلَّغ عنها ولا تُسعَّر. لا تتغير أسعار أصناف القائمة في نقاط البيع."
+      },
+      "WASTE_EXPIRY": {
+        "name": "وكيل الهدر وانتهاء الصلاحية",
+        "does": "يفحص يوميًا الدفعات التي تقترب صلاحيتها من الانتهاء مقابل ما يستهلكه كل مستودع، ويبلّغ عمّا يُرجّح أن يبقى دون استخدام وقيمته، ويقترح إرساله إلى مستودع يستخدم المنتج. ويبلّغ أيضًا عن المنتجات التي شُطبت بما يفوق متوسطها الأسبوعي بكثير."
+      },
+      "LABOUR_SALES": {
+        "name": "وكيل العمالة مقابل المبيعات",
+        "does": "يقارن يوميًا تكلفة العمالة للأسبوع الماضي بصافي المبيعات مقابل هدفك، والتوظيف ساعة بساعة بالمبيعات لكل ساعة عمل مقابل النطاق الذي تحدده، ويقترح مراجعة جدول الأسبوع القادم حيث تبدو الساعات زائدة أو ناقصة الموظفين. لا يغيّر أي وردية؛ والأهداف تحددها أنت."
+      },
+      "SUPPLIER_PRICES": {
+        "name": "وكيل أسعار الموردين",
+        "does": "يفحص يوميًا أسعار البضائع المستلمة مقابل متوسط كل مورّد في 90 يومًا ويبلّغ عن الارتفاعات، ويقترح جعل مورّد معتمد أرخص للمنتج نفسه هو المورّد المفضّل. تُقارن الأسعار لكل وحدة أساسية وبعملة واحدة فقط؛ والقرار للمشتري."
+      },
+      "WIN_BACK": {
+        "name": "وكيل استعادة العملاء",
+        "does": "يجد يوميًا الضيوف الدائمين الذين توقفوا عن الحضور، وكم منهم وافق على تلقي العروض وكم أنفقوا، ويقترح حملة استعادة بالرسالة التي تحددها. الموافقة تُنشئ شريحة ومسودة حملة؛ ويبقى الإطلاق لك وينتظر مزوّد رسائل."
+      },
+      "DELIVERY_PAYOUTS": {
+        "name": "وكيل مستحقات التوصيل",
+        "does": "يراجع يوميًا كشوف مستحقات منصات التوصيل المستوردة مؤخرًا مقابل طلبات التوصيل لديك: طلبات لم تُدفع، وطلبات دُفعت ناقصة، وعمولة أعلى من المتفق عليها، وتحويل بنكي أقل من الكشف. ويقترح مطالبة واحدة لكل كشف مع رسالة جاهزة للإرسال؛ لا يُرسل شيء."
+      },
+      "ALLERGEN_LABELS": {
+        "name": "وكيل ملصقات مسببات الحساسية",
+        "does": "يراجع يوميًا ملصقات الوصفات المعتمدة مقابل بياناتها الحالية: نسخة نشطة جديدة، أو تغيّر المكونات أو بيانات مسببات الحساسية. الملصق الذي ينقصه مسبب حساسية تُظهره البيانات الآن يُعد حرجًا. ويقترح إنشاء ملصق جديد ينتظر مراجعة شخص ثانٍ، ويمكنه الإبلاغ عن الأطباق غير المحددة مسببات حساسيتها."
+      },
+      "MASTER_DATA": {
+        "name": "وكيل جودة البيانات الأساسية",
+        "does": "يفحص دليل المنتجات بعد الاستيراد والتعديل: منتجات مشتراة بلا سعر مورد، ووحدات موردين لا يمكن تحويلها، ومواد خام بلا بيان مسببات حساسية، ومنتجات بلا فئة، ومنتجات مكررة على الأرجح يقترح أن يدمجها شخص أو يؤرشفها أو يبقيها. لا يغيّر أي منتج."
+      },
+      "PEOPLE_COMPLIANCE": {
+        "name": "وكيل امتثال الموظفين",
+        "does": "يراقب مستندات الموظفين ذات تواريخ الانتهاء (الإقامة وتصاريح العمل والشهادات الصحية…) والتدريبات المطلوبة: المنتهية أو التي تنتهي قريبًا أو المتأخرة. يقترح متابعة واحدة لكل موظف لتجددها الموارد البشرية أو تحجزها. لا يغيّر أي سجل."
       }
     },
     "autonomyLabel": "حدود صلاحية الوكيل",
@@ -8278,13 +8396,13 @@
         "ACT": "التنفيذ ضمن حدود: إرسال مسودات الطلبات حتى المبالغ أدناه"
       },
       "DAILY_CLOSE": {
-        "SUGGEST": "الإبلاغ عن الملاحظات",
+        "SUGGEST": "الإبلاغ عن الملاحظات واقتراح إيقاف نقاط البيع المتروكة مفتوحة (أنت توافق)",
         "DRAFT": "الإبلاغ عن الملاحظات",
-        "ACT": "الإبلاغ عن الملاحظات"
+        "ACT": "العمل ضمن الحدود: إيقاف نقاط البيع المتروكة مفتوحة أطول من الساعات أدناه"
       },
       "INVOICE_MATCHING": {
         "SUGGEST": "اقتراح طلبات إشعار دائن (أنت توافق)",
-        "ACT": "اقتراح طلبات إشعار دائن (أنت توافق)"
+        "ACT": "العمل ضمن الحدود: قبول الفواتير مع طلب إشعار دائن حتى المبلغ أدناه"
       },
       "FOOD_SAFETY": {
         "SUGGEST": "اقتراح حالات عدم مطابقة (أنت توافق)",
@@ -8293,6 +8411,33 @@
       "MENU_MARGIN": {
         "SUGGEST": "اقتراح أسعار جديدة (أنت توافق)",
         "ACT": "التنفيذ ضمن حدود: تطبيق أسعار جديدة حتى نسبة الزيادة أدناه"
+      },
+      "WASTE_EXPIRY": {
+        "SUGGEST": "اقتراح التحويلات (أنت توافق؛ وتُنشأ مسودة شحنة)",
+        "ACT": "العمل ضمن الحدود: إنشاء مسودات شحن للتحويلات حتى القيمة أدناه"
+      },
+      "LABOUR_SALES": {
+        "SUGGEST": "اقتراح مراجعات الجدول (يتولاها المدير)"
+      },
+      "SUPPLIER_PRICES": {
+        "SUGGEST": "اقتراح موردين أرخص (يوافق المشتري)",
+        "ACT": "العمل ضمن الحدود: تغيير المورّد المفضّل حين يبلغ التوفير النسبة أدناه"
+      },
+      "WIN_BACK": {
+        "SUGGEST": "اقتراح حملات الاستعادة (أنت توافق؛ وتُنشأ مسودة)"
+      },
+      "DELIVERY_PAYOUTS": {
+        "SUGGEST": "اقتراح مطالبات المستحقات (أنت ترسلها إلى المنصة)"
+      },
+      "ALLERGEN_LABELS": {
+        "SUGGEST": "اقتراح ملصقات جديدة (يراجعها شخص ثانٍ)",
+        "ACT": "العمل ضمن الحدود: إنشاء ملصقات جديدة بنفسه (ويراجعها شخص ثانٍ)، حتى العدد المحدد لكل تشغيل أدناه"
+      },
+      "MASTER_DATA": {
+        "SUGGEST": "الإبلاغ عن النواقص واقتراح مراجعة المنتجات المكررة على الأرجح"
+      },
+      "PEOPLE_COMPLIANCE": {
+        "SUGGEST": "الإبلاغ واقتراح متابعات للموارد البشرية"
       }
     },
     "enabled": "مفعّل (يعمل يوميًا)",
@@ -8324,6 +8469,7 @@
       "APPROVED": "معتمد",
       "REJECTED": "مرفوض",
       "SUPERSEDED": "استُبدل بتشغيل أحدث",
+      "EXPIRED": "أُغلق دون قرار",
       "SCHEDULED": "مجدولة من الوكلاء"
     },
     "proposalKinds": {
@@ -8332,17 +8478,26 @@
       "CREDIT_REQUEST": "طلب إشعار دائن",
       "RAISE_NC": "عدم مطابقة",
       "PRICE_CHANGE": "سعر جديد",
-      "FOLLOW_UP": "متابعة"
+      "RECIPE_CHANGE": "استبدال مكوّن",
+      "FOLLOW_UP": "متابعة",
+      "TRANSFER": "تحويل",
+      "ROSTER_REVIEW": "مراجعة الجدول",
+      "SUPPLIER_SWITCH": "تغيير المورّد",
+      "WIN_BACK_CAMPAIGN": "حملة استعادة",
+      "HOLD_TILL": "إيقاف نقطة بيع تُركت مفتوحة",
+      "PAYOUT_CLAIM": "مطالبة على كشف مستحقات توصيل",
+      "RELABEL": "ملصق جديد بدل ملصق قديم",
+      "DATA_FIX": "تصحيح بيانات: منتجات مكررة على الأرجح"
     },
     "draftOrder": "مسودة الطلب {number}",
-    "linesTotal": "{lines, plural, one {بند واحد} other {# بنود}}، {total} {currency}",
+    "linesTotal": "{lines, plural, one {بند واحد} two {بندان} few {# بنود} many {# بندًا} other {# بند}}، {total} {currency}",
     "approveSubmit": "اعتماد وإرسال للاعتماد",
     "approveDraft": "إنشاء مسودات الطلبات",
     "reject": "رفض",
     "rejectNote": "ملاحظة (مطلوبة عند اختيار «أخرى»)",
     "rejected": "تم الرفض.",
     "approvedSubmitted": "تم الاعتماد: دخل الطلب سلسلة الاعتماد.",
-    "approvedDrafts": "{count, plural, one {أُنشئت مسودة طلب واحدة} other {أُنشئت # مسودات طلبات}} لمراجعتك.",
+    "approvedDrafts": "{count, plural, one {أُنشئت مسودة طلب واحدة} two {أُنشئت مسودتا طلب} few {أُنشئت # مسودات طلبات} many {أُنشئت # مسودة طلب} other {أُنشئت # مسودة طلب}} لمراجعتك.",
     "runsTitle": "تشغيلات الوكلاء",
     "runsIntro": "كل تشغيل لكل وكيل: ما فحصه ووجده واقترحه، وحجم العمل الذي تطلّبه.",
     "noRuns": "لا توجد تشغيلات بعد.",
@@ -8356,7 +8511,8 @@
     "workDetail": "{calls} استدعاءات للخدمات، {ms} مللي ثانية",
     "triggers": {
       "SCHEDULE": "الجدولة",
-      "MANUAL": "تشغيل يدوي"
+      "MANUAL": "تشغيل يدوي",
+      "RETRY": "إعادة محاولة"
     },
     "status": {
       "RUNNING": "قيد التشغيل",
@@ -8385,16 +8541,16 @@
       "CASH_SHORT": "{branch}: عجز في النقد بمقدار {amount} على {register} (الوردية {shift}).",
       "CASH_OVER": "{branch}: زيادة في النقد بمقدار {amount} على {register} (الوردية {shift}).",
       "NO_SALES": "{branch}: لا توجد مبيعات مسجلة لليوم.",
-      "VOIDS": "{branch}: {count, plural, one {إلغاء واحد} other {# إلغاءات}} بقيمة {amount} ({percent}% من المبيعات).",
-      "REFUNDS": "{branch}: {count, plural, one {مرتجع واحد} other {# مرتجعات}} بقيمة {amount}.",
+      "VOIDS": "{branch}: {count, plural, one {إلغاء واحد} two {إلغاءان} few {# إلغاءات} many {# إلغاءً} other {# إلغاء}} بقيمة {amount} ({percent}% من المبيعات).",
+      "REFUNDS": "{branch}: {count, plural, one {مرتجع واحد} two {مرتجعان} few {# مرتجعات} many {# مرتجعًا} other {# مرتجع}} بقيمة {amount}.",
       "SALES_DROP": "{branch}: المبيعات أقل بنسبة {percent}% من نفس اليوم في الأسبوع الماضي.",
-      "SHORTFALLS": "{branch}: {count, plural, one {نقص مخزون واحد} other {# حالات نقص مخزون}} من المبيعات لم تُرحّل بعد.",
+      "SHORTFALLS": "{branch}: {count, plural, one {نقص مخزون واحد} two {حالتا نقص مخزون} few {# حالات نقص مخزون} many {# حالة نقص مخزون} other {# حالة نقص مخزون}} من المبيعات لم تُرحّل بعد.",
       "NO_SUPPLIER": "{warehouse}: {sku} يحتاج إلى طلب لكن ليس له مورد مفضل.",
       "NO_PRICE": "{warehouse}: {sku} يحتاج إلى طلب لكن ليس لمورده سعر معروف.",
       "INVOICE_TOTAL_MISMATCH": "الفاتورة {number} ‏({supplier}): الإجمالي المطبوع {printed} {currency} بينما مجموع البنود {computed} {currency}.",
-      "INVOICE_EXCEPTION": "الفاتورة {number} ‏({supplier}): {lines, plural, one {بند واحد لا يطابق} other {# بنود لا تطابق}} أمر الشراء أو الاستلام؛ فُوتر {amount} {currency} زيادةً عليهما.",
-      "UNINVOICED_RECEIPTS": "{supplier}: {receipts, plural, one {استلام واحد} other {# استلامات}} منذ أكثر من {days} يومًا لم تُفوتر بالكامل.",
-      "ACTIONS_OVERDUE": "{branch}: {count, plural, one {إجراء تصحيحي واحد} other {# إجراءات تصحيحية}} على {nc} تجاوزت موعدها.",
+      "INVOICE_EXCEPTION": "الفاتورة {number} ‏({supplier}): {lines, plural, one {بند واحد لا يطابق} two {بندان لا يطابقان} few {# بنود لا تطابق} many {# بندًا لا تطابق} other {# بند لا تطابق}} أمر الشراء أو الاستلام؛ فُوتر {amount} {currency} زيادةً عليهما.",
+      "UNINVOICED_RECEIPTS": "{supplier}: {receipts, plural, one {استلام واحد} two {استلامان} few {# استلامات} many {# استلامًا} other {# استلام}} منذ أكثر من {days} يومًا لم تُفوتر بالكامل.",
+      "ACTIONS_OVERDUE": "{branch}: {count, plural, one {إجراء تصحيحي واحد} two {إجراءان تصحيحيان} few {# إجراءات تصحيحية} many {# إجراءً تصحيحيًا} other {# إجراء تصحيحي}} على {nc} تجاوزت موعدها.",
       "NC_OPEN": "{branch}: حالة عدم المطابقة {nc} ‏({severity}) مفتوحة منذ {since}.",
       "CALIBRATION_OVERDUE": "{branch}: المعدة {equipment} متأخرة عن المعايرة.",
       "MAINTENANCE_OVERDUE": "{branch}: المعدة {equipment} متأخرة عن الصيانة.",
@@ -8402,11 +8558,37 @@
       "EXPIRING_STOCK": "{branch}: الصنف {sku} دفعة {lot} تنتهي صلاحيته في {date} ‏({warehouses}).",
       "LOW_COMPLIANCE": "{branch}: نتيجة الامتثال لآخر 30 يومًا {score}% أقل من {threshold}%.",
       "ABOVE_TARGET": "{dish}: تكلفة الطعام {percent}% أعلى من الهدف {target}%؛ السعر {newPrice} بدلًا من {price} يعيدها إلى الهدف.",
-      "COST_INCOMPLETE": "{count, plural, one {طبق واحد تكلفته} other {# أطباق تكلفتها}} غير مكتملة ولا يمكن فحصها: {dishes}.",
-      "NO_DISH_PRICE": "{count, plural, one {طبق واحد بلا} other {# أطباق بلا}} سعر بيع: {dishes}.",
-      "NO_TARGET": "{count, plural, one {طبق واحد بلا} other {# أطباق بلا}} هدف لتكلفة الطعام؛ حدّد هدفًا للمؤسسة أو للطبق.",
+      "COST_INCOMPLETE": "{count, plural, one {طبق واحد تكلفته} two {طبقان تكلفتهما} few {# أطباق تكلفتها} many {# طبقًا تكلفتها} other {# طبق تكلفتها}} غير مكتملة ولا يمكن فحصها: {dishes}.",
+      "NO_DISH_PRICE": "{count, plural, one {طبق واحد بلا} two {طبقان بلا} few {# أطباق بلا} many {# طبقًا بلا} other {# طبق بلا}} سعر بيع: {dishes}.",
+      "NO_TARGET": "{count, plural, one {طبق واحد بلا} two {طبقان بلا} few {# أطباق بلا} many {# طبقًا بلا} other {# طبق بلا}} هدف لتكلفة الطعام؛ حدّد هدفًا للمؤسسة أو للطبق.",
+      "SUBSTITUTE_ALLERGENS_DIFFER": "{count, plural, one {لم يُقترح منتج واحد أرخص من الغذاء نفسه} two {لم يُقترح منتجان أرخص من الغذاء نفسه} few {لم تُقترح # منتجات أرخص من الغذاء نفسه} many {لم يُقترح # منتجًا أرخص من الغذاء نفسه} other {لم يُقترح # منتج أرخص من الغذاء نفسه}} لأن بيانات مسببات الحساسية مختلفة.",
       "PAUSED_BY_REJECTIONS": "تم تعليق {count} اقتراح: رفضها المستخدمون مرتين خلال 30 يوماً لأنها غير مطلوبة أو تمت بالفعل.",
-      "PAUSED_LINES": "تم استبعاد {count} منتج: أسقطها المستخدمون مرتين خلال 30 يوماً لأنها غير مطلوبة أو تمت بالفعل."
+      "PAUSED_LINES": "تم استبعاد {count} منتج: أسقطها المستخدمون مرتين خلال 30 يوماً لأنها غير مطلوبة أو تمت بالفعل.",
+      "AT_RISK_EXPIRY": "{warehouse}: الدفعة {lot} من {sku} تنتهي في {date} ({days} أيام)؛ ويُرجّح أن يبقى نحو {quantity} دون استخدام ({value} {currency}).",
+      "WASTE_ABOVE_NORMAL": "{warehouse}: شُطب من {sku} ما قيمته {value} {currency} خلال آخر 7 أيام، مقابل متوسط أسبوعي {average}.",
+      "LABOUR_SHARE_HIGH": "{branch}: كانت العمالة {share}% من المبيعات في الأسبوع الذي يبدأ {week} ({cost} من {sales} {currency})، فوق الهدف {target}%.",
+      "STAFFING_OVER": "{branch}: {day, select, 1 {الاثنين} 2 {الثلاثاء} 3 {الأربعاء} 4 {الخميس} 5 {الجمعة} 6 {السبت} other {الأحد}} {from}:00–{to}:00 كان فيه {staff} موظفين في المتوسط مقابل {sales} {currency} في الساعة — ويكفي نحو {suggested}.",
+      "STAFFING_UNDER": "{branch}: {day, select, 1 {الاثنين} 2 {الثلاثاء} 3 {الأربعاء} 4 {الخميس} 5 {الجمعة} 6 {السبت} other {الأحد}} {from}:00–{to}:00 كان فيه {staff} موظفين في المتوسط مقابل {sales} {currency} في الساعة — ويلزم نحو {suggested}.",
+      "LABOUR_TARGETS_MISSING": "لم يُحدَّد هدف لتكلفة العمالة ولا نطاق للمبيعات لكل ساعة عمل؛ أدخلها في إعدادات الوكيل.",
+      "SUPPLIER_PRICE_RISE": "{supplier} سعّر {sku} بـ {latest} {currency} لكل {unit} (الاستلام {receipt})، أعلى بنسبة {percent}% من متوسطه في 90 يومًا {average}.",
+      "CHEAPER_SUPPLIER": "{sku}: {to} بسعر {toPrice} {currency} لكل {unit} أرخص بنسبة {saving}% من المورّد المفضّل {from} بسعر {fromPrice}.",
+      "LAPSED_REGULARS": "{count, plural, one {ضيف دائم واحد لم يعد} two {ضيفان دائمان لم يعودا} few {# ضيوف دائمين لم يعودوا} many {# ضيفًا دائمًا لم يعودوا} other {# ضيف دائم لم يعودوا}} منذ {lapsedDays}–{lostDays} يومًا ({minOrders}+ طلبات في السنة)؛ وافق {reachable} على العروض؛ وأنفقوا {spend} {currency}.",
+      "WIN_BACK_MESSAGE_MISSING": "لم تُحدَّد رسالة استعادة؛ أدخل واحدة في إعدادات الوكيل ليقترح حملة.",
+      "PAYOUT_OWED": "كشف {platform} رقم {reference} ({from} – {to}): بنود مستحقة: {items}، بمبلغ {amount} {currency}.",
+      "LABEL_OUT_OF_DATE": "الملصق {label} للوصفة {recipe} قديم ({reason, select, VERSION {نسخة نشطة جديدة} other {تغيّرت البيانات}})؛ تظهر الآن وليست على الملصق: {added}؛ على الملصق ولم تعد تظهر: {removed}.",
+      "ALLERGENS_NOT_ESTABLISHED": "أطباق غير محددة مسببات حساسيتها: {count}، مثل {examples}.",
+      "PRODUCTS_NO_SUPPLIER_PRICE": "{count, plural, one {منتج مشترى واحد ليس له} two {منتجان مشتريان ليس لهما} few {# منتجات مشتراة ليس لها} many {# منتجًا مشترى ليس لها} other {# منتج مشترى ليس لها}} صنف مسعّر من مورد معتمد، مثل {examples}.",
+      "UNIT_NOT_CONVERTIBLE": "{count, plural, one {صنف مورد واحد} two {صنفا مورد} few {# أصناف موردين} many {# صنف مورد} other {# صنف مورد}} بوحدة لا يمكن تحويلها إلى الوحدة الأساسية للمنتج، مثل {examples}. أضف تحويلًا للمنتج.",
+      "PRODUCTS_NO_ALLERGENS": "{count, plural, one {مادة خام واحدة ليس لها} two {مادتان خام ليس لهما} few {# مواد خام ليس لها} many {# مادة خام ليس لها} other {# مادة خام ليس لها}} بيان لمسببات الحساسية، مثل {examples}.",
+      "PRODUCTS_NO_CATEGORY": "{count, plural, one {منتج واحد بلا فئة} two {منتجان بلا فئة} few {# منتجات بلا فئة} many {# منتجًا بلا فئة} other {# منتج بلا فئة}}، مثل {examples}.",
+      "LIKELY_DUPLICATES": "{count, plural, one {مجموعة واحدة من المنتجات تبدو} two {مجموعتان من المنتجات تبدوان} few {# مجموعات من المنتجات تبدو} many {# مجموعة من المنتجات تبدو} other {# مجموعة من المنتجات تبدو}} كأنها المنتج نفسه، مثل {examples}.",
+      "DOCUMENTS_EXPIRED": "{count, plural, one {انتهى مستند موظف واحد} two {انتهى مستندان لموظفين} few {انتهت # مستندات لموظفين} many {انتهى # مستندًا لموظفين} other {انتهى # مستند لموظفين}}، مثل {examples}.",
+      "DOCUMENTS_EXPIRING": "{count, plural, one {مستند موظف واحد ينتهي} two {مستندان لموظفين ينتهيان} few {# مستندات لموظفين تنتهي} many {# مستندًا لموظفين تنتهي} other {# مستند لموظفين تنتهي}} خلال {days} يومًا، مثل {examples}.",
+      "TRAINING_LAPSED": "التدريبات المطلوبة: {expired} منتهية و{overdue} متأخرة، مثل {examples}.",
+      "TRAINING_EXPIRING": "{count, plural, one {تدريب مطلوب واحد ينتهي} two {تدريبان مطلوبان ينتهيان} few {# تدريبات مطلوبة تنتهي} many {# تدريبًا مطلوبًا تنتهي} other {# تدريب مطلوب تنتهي}} قريبًا، مثل {examples}.",
+      "FORECAST_UNRELIABLE": "{count, plural, one {تنبؤ الطلب لمنتج واحد أخطأ} two {تنبؤا الطلب لمنتجين أخطآ} few {تنبؤات الطلب لـ# منتجات أخطأت} many {تنبؤات الطلب لـ# منتجًا أخطأت} other {تنبؤات الطلب لـ# منتج أخطأت}} بأكثر من {percent}% خلال آخر 14 يومًا{basis, select, FORECAST {: اطلبها بمستويات الحد الأدنى والأقصى} other {}}، مثل {examples}.",
+      "FORECAST_RELIABLE": "{count, plural, one {تنبؤ منتج واحد كان} two {تنبؤا منتجين كانا} few {تنبؤات # منتجات كانت} many {تنبؤات # منتجًا كانت} other {تنبؤات # منتج كانت}} ضمن {percent}% خلال آخر 14 يومًا ويمكن الطلب بها، مثل {examples}.",
+      "FORECAST_SHORT_HISTORY": "{count, plural, one {منتج واحد ليس له} two {منتجان ليس لهما} few {# منتجات ليس لها} many {# منتجًا ليس لها} other {# منتج ليس لها}} تاريخ كافٍ للتنبؤ بعد."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -8425,7 +8607,13 @@
     "effectiveInDays": "تبدأ الأسعار الجديدة بعد (أيام)",
     "approveCredit": "اقبل الفاتورة واطلب الإشعار الدائن",
     "approveNc": "افتح حالة عدم المطابقة",
-    "approvePrice": "{days, plural, =0 {طبّق السعر الجديد من اليوم} one {طبّق السعر الجديد من الغد} other {طبّق السعر الجديد بعد # أيام}}",
+    "approvePrice": "{days, plural, =0 {طبّق السعر الجديد من اليوم} one {طبّق السعر الجديد من الغد} two {طبّق السعر الجديد بعد يومين} few {طبّق السعر الجديد بعد # أيام} many {طبّق السعر الجديد بعد # يومًا} other {طبّق السعر الجديد بعد # يوم}}",
+    "approveRecipe": "أنشئ مسودة وصفة بهذا الاستبدال",
+    "swapFromTo": "{from} ← {to}",
+    "swapSameFood": "الغذاء المرجعي نفسه وبيانات مسببات الحساسية نفسها. تُراجَع المسودة وتُفعَّل من صفحة الوصفة.",
+    "swapDraftMade": "أُنشئت مسودة الوصفة — راجعها وفعّلها",
+    "proposeRecipeChanges": "اقترح مكوّنات أرخص",
+    "proposeRecipeChangesHint": "للأطباق التي تتجاوز هدفها، اقترح أيضًا استبدال مكوّن بمنتج أرخص من الغذاء المرجعي نفسه وبيانات مسببات الحساسية نفسها. الموافقة تُنشئ مسودة وصفة؛ ولا يغيّر الوكيل أي وصفة بنفسه.",
     "creditInvoice": "الفاتورة {number} (مرجع المورد {reference})",
     "creditTotal": "الإشعار الدائن المطلوب: {total} {currency} قبل الضريبة",
     "creditReasons": {
@@ -8545,7 +8733,471 @@
     "weekNoRuns": "لا عمليات تشغيل هذا الأسبوع.",
     "weekProposals": "الاقتراحات المقدمة",
     "weekNoProposals": "لا اقتراحات هذا الأسبوع.",
-    "weekRunCounts": "{findings} نتيجة، {proposals} اقتراح"
+    "weekRunCounts": "{findings} نتيجة، {proposals} اقتراح",
+    "performanceCsv": "تنزيل (CSV)",
+    "performanceXlsx": "تنزيل (Excel)",
+    "supplierLimitsTitle": "حدود لكل مورّد",
+    "supplierLimitsHint": "مبلغ لكل طلب لمورّد بعينه بدلًا من المبلغ أعلاه. اتركه فارغًا لاستخدام المبلغ أعلاه؛ و0 يعني أن طلبات هذا المورّد تنتظر دائمًا قرار شخص. ويظل الحد اليومي ساريًا.",
+    "reasonTrend": "الأسباب شهرًا بشهر",
+    "weekStart": "يبدأ أسبوع الوكلاء يوم",
+    "weekStartHint": "يُرسل ملخص الوكلاء الأسبوعي في هذا اليوم عن الأسبوع المنتهي، وتستخدم صفحة الأسبوع الأسابيع نفسها.",
+    "warehouseLimitsTitle": "حدود لكل مستودع",
+    "warehouseLimitsHint": "حد أقصى لكل طلب من طلبات المستودع، إضافة إلى المبلغ أعلاه أو مبلغ المورّد: يجب أن يكون الطلب ضمن الاثنين. اتركه فارغًا لعدم وجود حد؛ و0 يعني أن طلبات هذا المستودع تنتظر دائمًا قرار شخص.",
+    "decisionsChart": "القرارات شهرًا بشهر",
+    "limitSuggestionTitle": "حد مقترح",
+    "limitSuggestion": {
+      "maxOrderAmount": "المبلغ لكل طلب: {suggested} (الآن {current})",
+      "maxIncreasePercent": "رفع السعر حتى {suggested} % (الآن {current} %)"
+    },
+    "limitSuggestionBasis": "من {approved} موافقة خلال آخر {days} يومًا: أعلى قيمة مُوافق عليها {highest}؛ وأدنى قيمة رُفضت لأن المبلغ خاطئ {rejected}. الاقتراح هو أعلى قيمة مُوافق عليها دون ذلك الرفض. لا يتغيّر شيء ما لم تستخدمه.",
+    "limitSuggestionApply": "استخدم هذا الحد",
+    "limitSuggestionApplied": "ضُبط الحد على {value}.",
+    "approveTransfer": "أنشئ مسودة شحنة",
+    "transferLine": "{quantity} {unit} من الدفعة {lot} تنتهي في {date}؛ ويُرجّح ألا يُستخدم هنا {surplus} ({value} {currency})",
+    "transferDraftMade": "أُنشئت مسودة الشحنة {number} — أرسلها",
+    "horizonDays": "افحص الدفعات التي تنتهي خلال (أيام)",
+    "usageDays": "متوسط الاستهلاك على مدى (أيام)",
+    "wasteIncreasePercent": "هدر يفوق المتوسط الأسبوعي بنسبة (%)",
+    "minWasteValue": "أبلغ عن الهدر بدءًا من (قيمة)",
+    "stockWarehousesHint": "إذا لم تحدد شيئًا: كل مستودع يمكن لشخص الوكيل رؤية قيم مخزونه.",
+    "approveRosterReview": "سأراجع جدول الأسبوع القادم",
+    "rosterReviewTitle": "{branch}: جدول الأسبوع الذي يبدأ {week}",
+    "rosterBand": "{day, select, 1 {الاثنين} 2 {الثلاثاء} 3 {الأربعاء} 4 {الخميس} 5 {الجمعة} 6 {السبت} other {الأحد}} {from}:00–{to}:00: {direction, select, OVER {موظفون زائدون} other {موظفون ناقصون}} — {staff} في المتوسط، ونحو {suggested} مقابل {sales} {currency} في الساعة",
+    "rosterReviewNote": "من تسجيلات الحضور والمبيعات خلال {weeks, plural, one {الأسبوع الماضي} two {آخر أسبوعين} few {آخر # أسابيع} many {آخر # أسبوعًا} other {آخر # أسبوع}}. توليها لا يغيّر أي وردية؛ عدّل الجدول بنفسك.",
+    "labourTargetPercent": "هدف تكلفة العمالة (% من صافي المبيعات)",
+    "minSalesPerLabourHour": "المبيعات لكل ساعة عمل، على الأقل",
+    "maxSalesPerLabourHour": "المبيعات لكل ساعة عمل، على الأكثر",
+    "labourWeeks": "أسابيع الحضور والمبيعات التي يُنظر فيها",
+    "labourTargetsHint": "لا شيء مُعدّ مسبقًا: الأهداف الفارغة لا تُفحص. تُقاس الساعات من تسجيلات الحضور؛ وتكلفة العمالة بالأجر العادي من الراتب الشهري كما في الجدول.",
+    "overviewTitle": "نظرة عامة على الوكلاء",
+    "overviewIntro": "كل وكيل يمكنك رؤيته: هل هو مفعّل، وآخر دورة له، وما ينتظرك، وسجل هذا الشهر.",
+    "tileWaiting": "بانتظارك",
+    "tileScheduled": "مجدولة من الوكلاء",
+    "tileActions": "إجراءات الوكلاء",
+    "tileActionsPaused": "متوقفة",
+    "tileActionsOn": "مفعّلة",
+    "tileAiTokens": "رموز الذكاء الاصطناعي هذا الشهر",
+    "tileAgentActions": "إجراءات الوكلاء هذا الشهر",
+    "tileAgentDays": "أيام تشغيل الوكلاء هذا الشهر",
+    "ofLimit": "{used} من {limit}",
+    "overviewAgents": "الوكلاء",
+    "overviewStatus": "الحالة",
+    "overviewLastRun": "آخر دورة",
+    "overviewWaiting": "بانتظارك",
+    "overviewMonth": "هذا الشهر",
+    "overviewAgentDays": "أيام التشغيل",
+    "overviewMonthLine": "{runs, plural, one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}} ({failed} فاشلة) · {approved} موافق عليها · {rejected} مرفوضة · {acted} نفذها الوكيل",
+    "overviewNoRun": "لم يعمل بعد",
+    "overviewRuns": "الدورات",
+    "overviewInbox": "الوارد",
+    "overviewSettings": "الإعدادات",
+    "approveSupplierSwitch": "اجعله المورّد المفضّل",
+    "supplierSwitchLine": "{from} بسعر {fromPrice} ← {to} بسعر {toPrice} {currency} لكل {unit} (أقل بنسبة {saving}%)",
+    "supplierSwitchNote": "من آخر سعر لكل مورّد، لكل وحدة أساسية. الموافقة تجعله المفضّل فتطلب خطط إعادة الطلب منه؛ ولا تتغير الطلبات المفتوحة.",
+    "priceRisePercent": "أبلغ عن ارتفاع السعر فوق (%)",
+    "switchSavingPercent": "اقترح مورّدًا أرخص بنسبة لا تقل عن (%)",
+    "priceAgeDays": "قارن الأسعار التي لا يزيد عمرها عن (أيام)",
+    "approveWinBack": "أنشئ الشريحة ومسودة الحملة",
+    "winBackLine": "{count, plural, one {ضيف دائم واحد} two {ضيفان دائمان} few {# ضيوف دائمين} many {# ضيفًا دائمًا} other {# ضيف دائم}} ({minOrders}+ طلبات في السنة) لم يعودوا منذ {lapsedDays}–{lostDays} يومًا؛ وافق {reachable} على العروض",
+    "winBackSpend": "أنفقوا {spend} {currency} في السنة الماضية · {channel}",
+    "winBackNote": "الموافقة تُنشئ شريحة بهذه الشروط ومسودة حملة بهذه الرسالة. تراجعها وتطلقها أنت؛ والإرسال ينتظر مزوّد رسائل.",
+    "winBackDraftMade": "أُنشئت مسودة الحملة — راجعها",
+    "lapsedDays": "يُعدّ منقطعًا بعد (أيام دون زيارة)",
+    "lostDays": "يُعدّ مفقودًا بعد (أيام)",
+    "minOrders": "الضيف الدائم لديه على الأقل (طلبات في السنة)",
+    "channel": "القناة",
+    "winBackMessage": "رسالة الاستعادة ('{name}' للاسم الأول للضيف)",
+    "winBackSubject": "موضوع البريد الإلكتروني",
+    "winBackHint": "لا يكتب الوكيل الرسالة أبدًا: دونها يكتفي بالإبلاغ. لا تُرسل الرسائل إلا للضيوف الذين وافقوا على تلقي العروض.",
+    "health": {
+      "FAILING": "فشلت آخر دورتين",
+      "NO_ACCESS": "فقد شخصه الصلاحية التي يحتاجها",
+      "NOT_RUNNING": "لم يعمل في موعده"
+    },
+    "fromOutsideAgent": "اقترحه وكيل خارجي: {source}",
+    "previewTitle": "معاينة: {agent}",
+    "previewIntro": "ما سيجده الوكيل ويقترحه الآن بإعداداته المحفوظة، بصلاحياتك. لا يُحفظ أو يُقترح أو يُرسل شيء.",
+    "previewBack": "العودة إلى الوكلاء",
+    "previewRefused": "لا يمكنك معاينة هذا الوكيل: تحتاج بنفسك إلى الصلاحية التي يتطلبها عمله.",
+    "previewProposals": "سيقترح",
+    "previewNoProposals": "لا شيء للاقتراح.",
+    "previewNote": "تستبعد الدورة الفعلية أيضًا ما أوقفه الناس أو وافقوا عليه مؤخرًا، وتُبقي اقتراحًا مفتوحًا واحدًا لكل سجل.",
+    "previewLink": "عاين بالإعدادات المحفوظة",
+    "maxTransferValue": "تحويلات بقيمة حتى (0: لا شيء دون موافقة)",
+    "maxCreditAmount": "طلبات إشعار دائن حتى (0: لا شيء دون موافقة)",
+    "actSavingPercent": "غيّر وحدك بدءًا من توفير (%)",
+    "activityTitle": "نشاط الوكلاء",
+    "activityIntro": "كل ما فعله الوكلاء وما فعله الناس به، الأحدث أولًا: الدورات والاقتراحات والإجراءات المنفذة دون موافقة والإيقافات والقرارات.",
+    "activityAll": "الكل",
+    "activityAllAgents": "كل الوكلاء",
+    "activityBranch": "الفرع",
+    "activityEvent": "الحدث",
+    "activityFrom": "من",
+    "activityTo": "إلى",
+    "activityApply": "تطبيق",
+    "activityWhen": "متى",
+    "activityWhat": "ماذا",
+    "activityBy": "بواسطة",
+    "activityTheAgent": "الوكيل",
+    "activityNone": "لا نشاط للوكلاء في هذه الأيام.",
+    "activityTruncated": "تُعرض آخر 500 حدث فقط. ضيّق الأيام أو المرشحات لرؤية البقية.",
+    "activityBranchNote": "لفرع واحد: اقتراحاته وقراراته والدورات التي تعمل له في ساعته الخاصة. تُستبعد دورات المؤسسة كلها والإعدادات.",
+    "activityRunDetail": "ملاحظات: {findings} (حرجة: {critical}) · اقتراحات: {proposals}",
+    "activityDue": "يُنفذ في {due} ما لم يُوقف",
+    "activityReturned": "أُعيد إلى الوارد: {count}",
+    "activityOn": "شُغّل",
+    "activityOff": "أُوقف",
+    "autonomyName": {
+      "SUGGEST": "يقترح",
+      "DRAFT": "يُعد مسودات",
+      "ACT": "يعمل ضمن الحدود"
+    },
+    "activityTypes": {
+      "RUN": "دورة",
+      "RUN_FAILED": "فشلت الدورة",
+      "PROPOSED": "اقتراح",
+      "SCHEDULED": "مجدول للتنفيذ",
+      "APPROVED": "موافق عليه",
+      "REJECTED": "مرفوض",
+      "EXPIRED": "أُغلق دون قرار",
+      "ACTED": "نفّذه الوكيل",
+      "STOPPED": "أُوقف",
+      "SETTINGS_CHANGED": "تغيّرت الإعدادات",
+      "TRUST_RAISED": "سُمح له بالعمل",
+      "TRUST_LOWERED": "عاد إلى الاقتراح",
+      "ACTIONS_PAUSED": "أُوقفت كل الإجراءات",
+      "ACTIONS_RESUMED": "استؤنفت الإجراءات",
+      "COMMENTED": "ملاحظة",
+      "SNOOZED": "أُجِّل",
+      "ASSIGNED": "سُلِّم"
+    },
+    "askTitle": "اسأل وكلاءك",
+    "askHint": "اسأل بالعربية أو الإنجليزية عمّا وجده الوكلاء واقترحوه وفعلوه، وما يحتاجك الآن. يجيب Claude من سجلات الوكلاء.",
+    "askIntro": "تأتي الإجابات فقط من دورات الوكلاء واقتراحاتهم ونشاطهم وأدائهم التي يحق لك رؤيتها. لا يُوافق على شيء ولا يُشغّل ولا يُغيّر من هنا.",
+    "askExample1": "ماذا فعل الوكلاء هذا الأسبوع؟",
+    "askExample2": "ما الاقتراحات التي تنتظرني، وما الذي سينفذه الوكلاء بأنفسهم؟",
+    "askExample3": "لماذا رُفضت اقتراحات وكيل إعادة الطلب الشهر الماضي؟",
+    "askExample4": "هل هناك وكيل يفشل أو لا يعمل؟",
+    "branchOverridesTitle": "استثناءات الفروع",
+    "branchOverridesHint": "أوقف الوكيل لفرع، أو امنح فرعًا حدوده الخاصة. الحقول الفارغة تُبقي الإعدادات أعلاه. ويمكن لفرع أن يعمل في ساعته الخاصة بتوقيته المحلي.",
+    "branchOff": "متوقف لهذا الفرع",
+    "extraRunHours": "شغّله أيضًا في (ثلاث ساعات إضافية على الأكثر)",
+    "extraRunHoursHint": "للمخزون وسلامة الغذاء اللذين يتغيران خلال اليوم. كل دورة تُحسب كغيرها؛ والحدود اليومية والفوترة لكل يوم لا تتغير.",
+    "commentLabel": "ملاحظة للفريق",
+    "commentAdd": "أضف ملاحظة",
+    "commentAdded": "أُضيفت الملاحظة.",
+    "weekNow": "الآن",
+    "weekNowWaiting": "بانتظارك: {count}",
+    "weekNowScheduled": "سينفذها الوكلاء: {count}",
+    "weekNowProblems": "وكلاء بمشكلات: {count}",
+    "weekNowWaitedHours": "منذ {hours} ساعة",
+    "weekNowLastNote": "آخر ملاحظة: {note}",
+    "weekNowAt": "في {when}",
+    "commentMention": "اطلب الاطلاع من",
+    "commentMentionNobody": "لا أحد",
+    "commentAsked": "طُلب من {name}",
+    "noteTemplates": "ملاحظات سريعة على الاقتراحات",
+    "noteTemplatesHint": "واحدة في كل سطر، 10 على الأكثر وكل منها حتى 80 حرفًا. اتركها فارغة لاستخدام الملاحظات المدمجة المعروضة.",
+    "noteDefault1": "أتحقق مع المورّد",
+    "noteDefault2": "نُفّذ يدويًا",
+    "noteDefault3": "بانتظار التوريد",
+    "quickNote": "ملاحظة سريعة",
+    "quickNoteNone": "أكتب ملاحظتي",
+    "overviewShare": "الحصة من حدود هذا الشهر",
+    "shareTokens": "رموز الذكاء الاصطناعي: {percent} %",
+    "shareTokensNoLimit": "رموز الذكاء الاصطناعي: بلا حد",
+    "shareActions": "إجراءات نفذها وحده: {percent} %",
+    "shareActionsNoLimit": "إجراءات نفذها وحده: بلا حد",
+    "approveHoldTill": "أوقف نقطة البيع",
+    "holdTillLine": "{register} في {branch}: وردية مفتوحة منذ {since} ({hours} ساعة)",
+    "holdAfterHours": "أوقف نقاط البيع المفتوحة منذ (ساعات؛ 0: لا شيء دون موافقة)",
+    "lookbackDays": "راجع الكشوف المستوردة خلال آخر (أيام)",
+    "minClaimAmount": "اقترح مطالبة بدءًا من (مبلغ)",
+    "agreedCommissionPercent": "العمولة والرسوم المتفق عليها (% من الإجمالي؛ فارغ: لا تُفحص)",
+    "approvePayoutClaim": "سأرسل هذه المطالبة",
+    "payoutClaimLine": "كشف {platform} رقم {reference} ({from} – {to}): مستحق {total} {currency}",
+    "payoutClaimMessage": "الرسالة المراد إرسالها",
+    "reportUnknown": "أبلغ أيضًا عن الأطباق غير المحددة مسببات حساسيتها",
+    "approveRelabel": "أنشئ ملصقًا جديدًا للمراجعة",
+    "relabelLine": "الملصق {label} قديم؛ مسببات تظهر الآن وليست عليه: {added}",
+    "connectorRatesTitle": "النسبة المتفق عليها لكل منصة",
+    "connectorRatesHint": "عمولة ورسوم المنصة المتفق عليها (% من الإجمالي). الفارغ يستخدم النسبة أعلاه.",
+    "branchRunHour": "يعمل لهذا الفرع في (بتوقيته المحلي)",
+    "branchRunHourNone": "مع بقية الفروع",
+    "runsFor": "لـ",
+    "runsOrgWide": "كل الفروع",
+    "healthBranch": "الفرع {branch}: {issue}",
+    "runPartial": "تشمل هذه الدورة فروعًا خارج فروعك أيضًا. ترى نتائجها وأرقامها واقتراحاتها لفروعك فقط، وشرح Claude هنا مكتوب لفروعك.",
+    "escalateAfterHours": "التذكير بعد (ساعات)",
+    "escalateAfterHoursHint": "إذا انتظرت اقتراحاته هذه المدة، يُذكَّر من يستطيع القرار فيها، ثم مديرو الإعدادات بعد ضعفها. 0: أبدًا.",
+    "expireAfterDays": "الإغلاق بعد (أيام)",
+    "expireAfterDaysHint": "تُغلق الاقتراحات المفتوحة الأقدم من ذلك دون قرار؛ وإن ظلت لازمة يقترحها التشغيل التالي من جديد. 0: أبدًا.",
+    "bulkTitle": "البت في عدة اقتراحات معًا",
+    "bulkIntro": "حدّد اقتراحات من النوع نفسه أدناه، ثم وافق عليها أو ارفضها معًا بسبب وملاحظة واحدة. يُتحقق من كل منها ويُنفَّذ على حدة.",
+    "bulkSubmit": "البت في المحدد",
+    "bulkDecision": "القرار",
+    "bulkDecisionPick": "اختر الموافقة أو الرفض",
+    "bulkApprove": "موافقة",
+    "bulkSelect": "حدّد للبت معًا",
+    "bulkSelectOne": "تحديد {title}",
+    "bulkNoneSelected": "حدّد اقتراحًا واحدًا على الأقل من هذا النوع.",
+    "bulkApproved": "{count, plural, one {تمت الموافقة على اقتراح واحد.} two {تمت الموافقة على اقتراحين.} few {تمت الموافقة على # اقتراحات.} many {تمت الموافقة على # اقتراحًا.} other {تمت الموافقة على # اقتراح.}}",
+    "bulkRejected": "{count, plural, one {رُفض اقتراح واحد.} two {رُفض اقتراحان.} few {رُفضت # اقتراحات.} many {رُفض # اقتراحًا.} other {رُفض # اقتراح.}}",
+    "bulkFailed": "{count, plural, one {تعذّر البت في اقتراح واحد، ولا يزال مدرجًا بحالته.} two {تعذّر البت في اقتراحين، ولا يزالان مدرجين بحالتهما.} few {تعذّر البت في # اقتراحات، ولا تزال مدرجة بحالتها.} many {تعذّر البت في # اقتراحًا، ولا تزال مدرجة بحالتها.} other {تعذّر البت في # اقتراح، ولا تزال مدرجة بحالتها.}}",
+    "bulkStopTitle": "إيقاف عدة إجراءات معًا",
+    "bulkStopIntro": "حدّد الإجراءات المجدولة أدناه لإيقافها معًا. يعود كل منها إلى «بانتظار القرار» ليبت فيه شخص، كما في الإيقاف.",
+    "bulkStopSubmit": "إيقاف المحدد",
+    "bulkStopSelect": "حدّد للإيقاف معًا",
+    "bulkNoneSelectedStop": "حدّد إجراءً مجدولًا واحدًا على الأقل.",
+    "bulkStopped": "{count, plural, one {أُوقف إجراء واحد وعاد إلى بانتظار القرار.} two {أُوقف إجراءان وعادا إلى بانتظار القرار.} few {أُوقفت # إجراءات وعادت إلى بانتظار القرار.} many {أُوقف # إجراءً وعادت إلى بانتظار القرار.} other {أُوقف # إجراء وعادت إلى بانتظار القرار.}}",
+    "bulkStopFailed": "{count, plural, one {تعذّر إيقاف إجراء واحد: نُفّذ أو بُتّ فيه، أو ليس لك إيقافه.} two {تعذّر إيقاف إجراءين: نُفّذا أو بُتّ فيهما، أو ليس لك إيقافهما.} few {تعذّر إيقاف # إجراءات: نُفّذت أو بُتّ فيها، أو ليس لك إيقافها.} many {تعذّر إيقاف # إجراءً: نُفّذت أو بُتّ فيها، أو ليس لك إيقافها.} other {تعذّر إيقاف # إجراء: نُفّذت أو بُتّ فيها، أو ليس لك إيقافها.}}",
+    "snooze": "تأجيل",
+    "snoozeFor": "التأجيل لمدة",
+    "snoozeDays": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "snoozedDone": "أُجِّل. يعود إلى «بانتظار القرار» عند انتهاء المدة.",
+    "wokenDone": "عاد إلى «بانتظار القرار».",
+    "wakeNow": "إعادته الآن",
+    "snoozedUntil": "مؤجَّل حتى {until}",
+    "snoozedShow": "{count, plural, one {اقتراح مؤجَّل واحد} two {اقتراحان مؤجَّلان} few {# اقتراحات مؤجَّلة} many {# اقتراحًا مؤجَّلًا} other {# اقتراح مؤجَّل}}",
+    "snoozedBack": "العودة إلى «بانتظار القرار»",
+    "snoozedEmpty": "لا شيء مؤجَّل.",
+    "activitySnoozedUntil": "حتى {until}",
+    "inboxKind": "النوع",
+    "inboxClearFilters": "مسح عوامل التصفية",
+    "weekNowOverdue": "تجاوزت وقت التذكير: {count}",
+    "weekNowOverdueAgent": "{agent}: {count}، أقدمها منذ {hours} ساعة",
+    "weekNowSnoozed": "مؤجَّلة: {count}",
+    "weekNowClosed": "أُغلقت دون قرار في آخر 7 أيام: {count}",
+    "inboxForMe": "لي",
+    "assignedYou": "لك",
+    "assignedTo": "لدى {name}",
+    "assignLabel": "تسليم إلى",
+    "assignNobody": "لا أحد",
+    "assignSubmit": "تسليم",
+    "assignedDone": "سُلِّم وأُبلغ المستلم.",
+    "unassignedDone": "عاد إلى كل من يستطيع البت فيه.",
+    "activityAssignedYou": "إليك",
+    "activityAssignedTo": "إلى {name}",
+    "activityAssignedNone": "إلى الجميع",
+    "notifyFrom": "إشعارات الوكلاء من",
+    "notifyUntil": "حتى",
+    "notifyAnyTime": "في أي وقت",
+    "notifyHoursHint": "تنتظر التذكيرات وتنبيهات الحالة وإشعارات التسليم هذه الساعات (بتوقيت مؤسستك) وتُرسل عند بدايتها. اترك الاثنين على «في أي وقت» لإرسالها متى نشأت.",
+    "bulkHandOn": "التسليم إلى زميل",
+    "bulkAssigneePick": "اختر زميلًا",
+    "bulkHanded": "{count, plural, one {سُلِّم اقتراح واحد.} two {سُلِّم اقتراحان.} few {سُلِّمت # اقتراحات.} many {سُلِّم # اقتراحًا.} other {سُلِّم # اقتراح.}}",
+    "bulkHandFailed": "{count, plural, one {تعذّر تسليم اقتراح واحد: لا يستطيع الزميل البت فيه أو لم يعد مفتوحًا.} two {تعذّر تسليم اقتراحين: لا يستطيع الزميل البت فيهما أو لم يعودا مفتوحين.} few {تعذّر تسليم # اقتراحات: لا يستطيع الزميل البت فيها أو لم تعد مفتوحة.} many {تعذّر تسليم # اقتراحًا: لا يستطيع الزميل البت فيها أو لم تعد مفتوحة.} other {تعذّر تسليم # اقتراح: لا يستطيع الزميل البت فيها أو لم تعد مفتوحة.}}",
+    "viewsLabel": "العروض المحفوظة:",
+    "viewName": "حفظ عوامل التصفية هذه باسم",
+    "viewSave": "حفظ العرض",
+    "viewDelete": "إزالة {name}",
+    "viewSaved": "حُفظ العرض.",
+    "viewDeleted": "أُزيل العرض.",
+    "workloadTitle": "من لديه ماذا",
+    "workloadUnassigned": "اقتراحات مفتوحة لم تُسلَّم لأحد: {count}",
+    "workloadPerson": "الشخص",
+    "workloadHanded": "سُلِّم إليه",
+    "workloadOverdue": "تجاوز وقت التذكير",
+    "workloadOldest": "الأقدم",
+    "workloadYou": "أنت",
+    "escalateBackup": "البديل للتذكيرات",
+    "escalateBackupNone": "مديرو الإعدادات فقط",
+    "escalateBackupHint": "يتلقى أيضًا التذكير الثاني عند ضعف الساعات، ما دام يستطيع البت في تلك الاقتراحات.",
+    "perfWithinHours": "بُتّ فيه في الوقت",
+    "snoozeUntil": "أو حتى",
+    "reminded": "ذُكِّر به {when}",
+    "remindedTwice": "ذُكِّر به مرتين، آخرها {when}",
+    "remindersPause": "إيقاف التذكيرات مؤقتًا",
+    "remindersPauseUntil": "إيقاف التذكيرات والإغلاق حتى",
+    "remindersPauseHint": "لفترة إغلاق في عطلة: لا تذكيرات بالاقتراحات ولا إغلاق للاقتراحات القديمة حتى بداية ذلك اليوم (60 يومًا كحد أقصى). تستمر الاقتراحات والتشغيلات وإجراءات الوكلاء.",
+    "remindersPausedUntil": "التذكيرات والإغلاق متوقفة حتى {until}.",
+    "remindersResume": "الاستئناف الآن",
+    "remindersPaused": "أُوقفت التذكيرات مؤقتًا.",
+    "remindersResumed": "استؤنفت التذكيرات.",
+    "bulkSnooze": "تأجيل",
+    "bulkSnoozed": "{count, plural, one {أُجِّل اقتراح واحد.} two {أُجِّل اقتراحان.} few {أُجِّلت # اقتراحات.} many {أُجِّل # اقتراحًا.} other {أُجِّل # اقتراح.}}",
+    "setupTitle": "فحص الإعداد",
+    "setupIntro": "ما يحتاجه كل وكيل قبل أن يقوم بعمله: البيانات والإعدادات والصلاحية. {ready} من {total} جاهزة.",
+    "setupReady": "جاهز",
+    "setupNotReady": "يحتاج إلى إعداد",
+    "setupOk": "مكتمل",
+    "setupMissing": "ناقص",
+    "setupOptional": "اختياري",
+    "setupOpen": "فتح",
+    "setupPreview": "معاينة بالإعدادات المحفوظة",
+    "setupChecks": {
+      "ACCESS": {
+        "label": "الصلاحية للقيام بعمله",
+        "fix": "الشخص الذي يعمل الوكيل باسمه لم تعد لديه الصلاحية اللازمة. شغّله مرة أخرى باسم شخص لديه الصلاحية.",
+        "fixOff": "ليست لديك الصلاحية التي يحتاجها هذا الوكيل؛ شغّله باسم شخص لديه الصلاحية."
+      },
+      "REORDER_LEVELS": {
+        "label": "مستويات إعادة الطلب",
+        "fix": "حدّد حدًا أدنى وأقصى للمنتجات التي تعيد طلبها."
+      },
+      "SUPPLIER_PRICES": {
+        "label": "أصناف الموردين بأسعارها",
+        "fix": "أضف أصناف الموردين المعتمدين بأسعارها."
+      },
+      "REGISTERS": {
+        "label": "الصناديق (نقاط البيع)",
+        "fix": "أضف صناديق الفروع التي يفحصها عند الإغلاق."
+      },
+      "PURCHASE_ORDERS": {
+        "label": "أوامر الشراء",
+        "fix": "يطابق الفواتير مع أوامر الشراء والاستلامات؛ لا توجد بعد."
+      },
+      "CHECKPOINTS": {
+        "label": "نقاط المراقبة",
+        "fix": "أضف الثلاجات والمجمدات وغيرها من النقاط التي تُسجَّل فيها الفحوص."
+      },
+      "LOTS_WITH_EXPIRY": {
+        "label": "دفعات مخزون بتواريخ انتهاء",
+        "fix": "استلم المخزون أو أدخله بالدفعات وتواريخ الانتهاء."
+      },
+      "ACTIVE_RECIPES": {
+        "label": "أطباق نشطة",
+        "fix": "أضف وصفات الأطباق بإصدار نشط."
+      },
+      "FOOD_COST_TARGETS": {
+        "label": "أهداف تكلفة الطعام",
+        "fix": "حدّد هدفًا لتكلفة الطعام للمنشأة أو لكل طبق."
+      },
+      "LABOUR_TARGETS": {
+        "label": "أهداف العمالة",
+        "fix": "أدخل نسبة تكلفة العمالة أو نطاق المبيعات لكل ساعة عمل في إعداداته."
+      },
+      "PUBLISHED_ROSTERS": {
+        "label": "جداول مناوبات منشورة",
+        "fix": "انشر جداول المناوبات ليقارن الساعات المخططة."
+      },
+      "SALARIES": {
+        "label": "الرواتب",
+        "fix": "أدخل رواتب الموظفين لاحتساب تكلفة العمالة."
+      },
+      "TWO_SUPPLIERS": {
+        "label": "منتجات لها موردان بسعر",
+        "fix": "سعّر موردَين معتمدَين على الأقل لمنتجاتك الأساسية."
+      },
+      "WIN_BACK_MESSAGE": {
+        "label": "رسالة الاستعادة",
+        "fix": "اكتب في إعداداته الرسالة التي ستحملها الحملة."
+      },
+      "CONSENTED_CUSTOMERS": {
+        "label": "عملاء وافقوا على العروض",
+        "fix": "سجّل موافقة العملاء على العروض عند الصندوق أو في سجلهم."
+      },
+      "PAYOUT_STATEMENTS": {
+        "label": "كشوف مدفوعات التوصيل",
+        "fix": "استورد كشوف مدفوعات المنصات."
+      },
+      "AGREED_COMMISSION": {
+        "label": "العمولة المتفق عليها",
+        "fix": "أدخل العمولة المتفق عليها في إعداداته لفحص الزيادات."
+      },
+      "APPROVED_LABELS": {
+        "label": "ملصقات معتمدة",
+        "fix": "اعتمد ملصقات الوصفات؛ يقارنها ببيانات الوصفة."
+      },
+      "ASSISTANT": {
+        "label": "شرح التشغيلات بواسطة Claude",
+        "fix": "اربط مفتاح Claude الخاص بالمنشأة واختبره لشرح التشغيلات."
+      },
+      "PRODUCTS": {
+        "label": "المنتجات",
+        "fix": "أضف المنتجات إلى الدليل أو استوردها."
+      },
+      "EMPLOYEES": {
+        "label": "الموظفون",
+        "fix": "أضف الموظفين في الموارد البشرية."
+      },
+      "DOCUMENTS_WITH_EXPIRY": {
+        "label": "مستندات بتواريخ انتهاء",
+        "fix": "سجّل مستندات الموظفين بتواريخ انتهائها."
+      }
+    },
+    "needsSetup": "يحتاج إلى إعداد قبل أن يقوم بعمله: {missing}.",
+    "savedNeedsSetup": "تم الحفظ والتشغيل، لكنه ما زال يحتاج إلى: {missing}. حتى ذلك الحين ستفيد تشغيلاته بأنه لا يستطيع الحكم — راجع فحص الإعداد.",
+    "outcome": {
+      "DONE": "تم",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "STOPPED": "متوقف"
+    },
+    "outcomeOpen": "فتح",
+    "outcomesTitle": "ما حدث بعد الاعتماد",
+    "outcomesIntro": "المقترحات المعتمدة في آخر 90 يومًا التي أنشأت مستندًا، حسب حالة المستند الآن.",
+    "outcomesDone": "تم",
+    "outcomesInProgress": "قيد التنفيذ",
+    "outcomesStopped": "متوقف",
+    "outcomesNone": "لا توجد مقترحات معتمدة أنشأت مستندًا في آخر 90 يومًا.",
+    "outcomeStep": {
+      "ORDER_DRAFT": "أمر الشراء {ref} ما زال مسودة.",
+      "ORDER_AWAITING_APPROVAL": "أمر الشراء {ref} بانتظار الاعتماد.",
+      "ORDER_AWAITING_DELIVERY": "أمر الشراء {ref} معتمد بانتظار التوريد.",
+      "ORDER_PART_RECEIVED": "أمر الشراء {ref} مستلم جزئيًا.",
+      "ORDER_RECEIVED": "تم استلام أمر الشراء {ref}.",
+      "ORDER_CANCELLED": "تم إلغاء أمر الشراء {ref}.",
+      "SHIPMENT_NOT_DISPATCHED": "الشحنة {ref} لم تُرسل بعد.",
+      "SHIPMENT_IN_TRANSIT": "الشحنة {ref} في الطريق.",
+      "SHIPMENT_RECEIVED": "تم استلام الشحنة {ref}.",
+      "SHIPMENT_CANCELLED": "تم إلغاء الشحنة {ref}.",
+      "LABEL_IN_REVIEW": "الملصق {ref} بانتظار مراجعة شخص ثانٍ.",
+      "LABEL_APPROVED": "تم اعتماد الملصق {ref}.",
+      "LABEL_REJECTED": "تم رفض الملصق {ref}.",
+      "RECIPE_DRAFT": "تعديل الوصفة مسودة لم تُفعَّل بعد.",
+      "RECIPE_ACTIVE": "تم تفعيل تعديل الوصفة.",
+      "RECIPE_DISCARDED": "لم يُستخدم تعديل الوصفة.",
+      "PRICE_SCHEDULED": "يبدأ السعر الجديد في {ref}.",
+      "PRICE_IN_EFFECT": "السعر الجديد ساري منذ {ref}.",
+      "TILL_HELD": "المناوبة {ref} موقوفة، لم تُعدّ وتُغلق بعد.",
+      "TILL_CLOSED": "تم عدّ المناوبة {ref} وإغلاقها.",
+      "NC_OPEN": "عدم المطابقة {ref} مفتوحة.",
+      "NC_CLOSED": "تم إغلاق عدم المطابقة {ref}.",
+      "CAMPAIGN_DRAFT": "الحملة مسودة لم تُطلق.",
+      "CAMPAIGN_SCHEDULED": "الحملة مجدولة أو قيد الإرسال.",
+      "CAMPAIGN_SENT": "تم إرسال الحملة.",
+      "CAMPAIGN_CANCELLED": "تم إلغاء الحملة.",
+      "SUPPLIER_PREFERRED": "أصبح المورد الأرخص هو المفضّل.",
+      "INVOICE_DRAFT": "الفاتورة {ref} ما زالت مسودة.",
+      "INVOICE_POSTED": "تم ترحيل الفاتورة {ref}.",
+      "INVOICE_CANCELLED": "تم إلغاء الفاتورة {ref}.",
+      "DOCUMENT_GONE": "المستند الذي أنشأه لم يعد موجودًا."
+    },
+    "checkAllergens": "الإبلاغ عن المواد الخام التي ليس لها بيان لمسببات الحساسية",
+    "proposeDuplicates": "اقتراح مراجعة المنتجات المكررة على الأرجح",
+    "dataFixDuplicates": "تبدو هذه المنتجات كأنها منتج واحد. ادمجها أو أرشفها أو أبقها، ثم اعتمد عند الانتهاء (الاعتماد وحده لا يغيّر شيئًا).",
+    "approveDataFix": "تم — دمجتها أو أرشفتها أو أبقيتها",
+    "weekNowSetup": "{count, plural, one {وكيل مُشغَّل واحد يحتاج} two {وكيلان مُشغَّلان يحتاجان} few {# وكلاء مُشغَّلين يحتاجون} many {# وكيلًا مُشغَّلًا يحتاجون} other {# وكيل مُشغَّل يحتاجون}} إلى إعداد",
+    "weekNowDataGaps": "{count, plural, one {نقص واحد} two {نقصان} few {# نواقص} many {# نقصًا} other {# نقص}} في دليل المنتجات (آخر تشغيل لوكيل البيانات الأساسية)",
+    "weekNowDataGapsDetail": "بلا سعر مورد {price} · وحدات غير قابلة للتحويل {units} · بلا بيان حساسية {allergens} · بلا فئة {category} · مجموعات مكررة على الأرجح {duplicates}",
+    "mergeKeep": "الإبقاء على",
+    "mergeSubmit": "أبقِ هذا وأرشف الباقي",
+    "mergeFree": "غير مستخدم — يمكن أرشفته",
+    "mergeArchived": "مؤرشف",
+    "mergeInUse": "ما زال مستخدمًا: {uses}",
+    "mergeDone": "أُبقي على {kept}؛ وأُرشف {archived}. تم اعتماد المقترح.",
+    "mergePartial": "أُرشف {archived}. ما زال مستخدمًا وتُرك كما هو: {inUse}. انقله إلى المنتج الذي تبقيه ثم أعد المحاولة.",
+    "mergeBlocks": {
+      "STOCK": "رصيد في المخزون",
+      "OPEN_ORDERS": "أوامر شراء مفتوحة",
+      "RECIPES": "وصفات",
+      "MENU": "أصناف قائمة الطعام"
+    },
+    "valueTitle": "ما وجده الوكلاء أو وفّروه",
+    "valueIntro": "المقترحات المعتمدة شهرًا بشهر من سجلاتها. المبالغ فقط حيث يسجّل المقترح مبلغًا؛ والمطلوب والمطالَب به لم يُستلم بعد. والباقي يُعدّ ولا يُقيَّم.",
+    "valueNone": "لم يُعتمد بعد شيء وجده الوكلاء أو وفّروه.",
+    "valueMetrics": {
+      "CREDITS_REQUESTED": "{count, plural, one {طلب إشعار دائن واحد} two {طلبا إشعار دائن} few {# طلبات إشعارات دائنة} many {# طلب إشعار دائن} other {# طلب إشعار دائن}}",
+      "PAYOUTS_CLAIMED": "{count, plural, one {مطالبة مستحقات واحدة} two {مطالبتا مستحقات} few {# مطالبات مستحقات} many {# مطالبة مستحقات} other {# مطالبة مستحقات}}",
+      "STOCK_SAVED": "{count, plural, one {تحويل مخزون واحد قبل انتهاء صلاحيته} two {تحويلا مخزون قبل انتهاء صلاحيته} few {# تحويلات مخزون قبل انتهاء صلاحيته} many {# تحويلًا للمخزون قبل انتهاء صلاحيته} other {# تحويل مخزون قبل انتهاء صلاحيته}}",
+      "CHEAPER_SUPPLIERS": "{count, plural, one {مورد أرخص واحد صار مفضّلًا} two {موردان أرخص صارا مفضّلَين} few {# موردين أرخص صاروا مفضّلين} many {# موردًا أرخص صاروا مفضّلين} other {# مورد أرخص صاروا مفضّلين}}",
+      "PRICES_FIXED": "{count, plural, one {سعر طبق واحد عاد إلى الهدف} two {سعرا طبقين عادا إلى الهدف} few {# أسعار أطباق عادت إلى الهدف} many {# سعرًا عادت إلى الهدف} other {# سعر عادت إلى الهدف}}",
+      "INGREDIENTS_SWAPPED": "{count, plural, one {استبدال مكوّن أرخص واحد} two {استبدالا مكوّنين أرخص} few {# استبدالات مكوّنات أرخص} many {# استبدالًا لمكوّنات أرخص} other {# استبدال مكوّنات أرخص}}",
+      "CAMPAIGNS_DRAFTED": "{count, plural, one {مسودة حملة استعادة واحدة} two {مسودتا حملة استعادة} few {# مسودات حملات استعادة} many {# مسودة حملة استعادة} other {# مسودة حملة استعادة}}"
+    },
+    "withinDays": "الإبلاغ عن المستندات والتدريبات التي تنتهي خلال (أيام)",
+    "includeTraining": "فحص التدريبات المطلوبة أيضًا",
+    "forecastErrorPercent": "الإبلاغ عن التنبؤات التي تخطئ بأكثر من (%) — 0 يوقف ذلك"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
@@ -8596,7 +9248,8 @@
       "agent_approvals": "مقترحات وافق عليها أشخاص",
       "ai_input_tokens": "رموز الإدخال للذكاء الاصطناعي",
       "ai_output_tokens": "رموز الإخراج للذكاء الاصطناعي",
-      "mcp_calls": "استدعاءات أدوات MCP"
+      "mcp_calls": "استدعاءات أدوات MCP",
+      "agent_days_on": "أيام تشغيل الوكلاء"
     },
     "noPrices": "كميات فقط: الأسعار والخطط تُتفق خارج التطبيق. الأيام وفق المنطقة الزمنية للمؤسسة.",
     "planTitle": "الخطة والكشوف",
@@ -8609,7 +9262,35 @@
     "statementStatuses": {
       "DRAFT": "مسودة",
       "ISSUED": "صادر"
-    }
+    },
+    "subtotal": "قبل الضريبة",
+    "tax": "الضريبة",
+    "paid": "المدفوع",
+    "balance": "المتبقي",
+    "dueOn": "تاريخ الاستحقاق",
+    "payment": "الدفع",
+    "overdue": "متأخر",
+    "payStatus": {
+      "PAID": "مدفوع",
+      "PART_PAID": "مدفوع جزئيًا",
+      "UNPAID": "غير مدفوع",
+      "CREDITED": "مخصوم بإشعار دائن"
+    },
+    "paymentsTitle": "الدفعات المستلمة",
+    "paymentLine": "{date} · {amount} {currency} · {method}",
+    "methods": {
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "CASH": "نقدًا",
+      "OTHER": "أخرى"
+    },
+    "voided": "ملغاة: {reason}",
+    "credited": "المخصوم بإشعار دائن",
+    "creditNotesTitle": "الإشعارات الدائنة",
+    "creditTax": "منها ضريبة {tax}",
+    "invoice": "الفاتورة",
+    "invoicePdf": "PDF",
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -8652,7 +9333,6 @@
       "ISSUED": "صادر"
     },
     "issue": "إصدار",
-    "issueConfirm": "هل تريد إصدار هذا الكشف؟ لا يمكن تعديله بعد ذلك.",
     "issuedBy": "أصدره {who} في {when}",
     "lines": "بنود الكشف",
     "item": "البند",
@@ -8667,7 +9347,58 @@
       "agent_approvals": "مقترحات وافق عليها أشخاص",
       "ai_input_tokens": "رموز الإدخال للذكاء الاصطناعي",
       "ai_output_tokens": "رموز الإخراج للذكاء الاصطناعي",
-      "mcp_calls": "استدعاءات أدوات MCP"
-    }
+      "mcp_calls": "استدعاءات أدوات MCP",
+      "agent_days_on": "أيام تشغيل الوكلاء"
+    },
+    "issueHint": "لا يمكن تغيير الكشف بعد إصداره. تاريخ الاستحقاق اختياري.",
+    "issued": "صدر الكشف.",
+    "tax": "الضريبة على الكشوف",
+    "taxLabel": "اسم الضريبة (كما يظهر في الكشف)",
+    "taxPercent": "نسبة الضريبة %",
+    "saveTax": "احفظ الضريبة",
+    "taxSaved": "حُفظت الضريبة. تتبعها المسودات عند تحديثها.",
+    "dueOn": "تاريخ الاستحقاق",
+    "subtotalLine": "المجموع قبل الضريبة {amount} {currency}",
+    "noTax": "بلا ضريبة",
+    "totalLine": "الإجمالي {amount} {currency}",
+    "paidLine": "المدفوع {paid}، والمخصوم {credited}، والمتبقي {balance} {currency}",
+    "dueLine": "يستحق في {date}",
+    "overdue": "متأخر",
+    "payStatus": {
+      "PAID": "مدفوع",
+      "PART_PAID": "مدفوع جزئيًا",
+      "UNPAID": "غير مدفوع",
+      "CREDITED": "مخصوم بإشعار دائن"
+    },
+    "methods": {
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "CASH": "نقدًا",
+      "OTHER": "أخرى"
+    },
+    "recordPayment": "سجّل دفعة",
+    "paymentRecorded": "سُجّلت الدفعة.",
+    "paidOn": "تاريخ الدفع",
+    "method": "طريقة الدفع",
+    "reference": "المرجع",
+    "voidPayment": "إلغاء",
+    "voidReason": "سبب الإلغاء",
+    "paymentVoided": "أُلغيت الدفعة.",
+    "voidedBecause": "ملغاة: {reason}",
+    "giveCredit": "أصدر إشعارًا دائنًا",
+    "creditAmount": "المبلغ الدائن (شامل الضريبة)",
+    "creditReason": "السبب",
+    "creditGiven": "صدر الإشعار الدائن {number}.",
+    "sellerTitle": "بيانات البائع في الفواتير",
+    "sellerHint": "بيانات المنصة نفسها، تُطبع على كل فاتورة وإشعار دائن. مطلوبة قبل الإصدار؛ وتحتفظ الفواتير الصادرة بالبيانات التي صدرت بها.",
+    "legalName": "الاسم القانوني",
+    "address": "العنوان (سطر لكل جزء)",
+    "vatNumber": "الرقم الضريبي",
+    "crNumber": "رقم السجل التجاري",
+    "saveSeller": "احفظ بيانات البائع",
+    "sellerSaved": "حُفظت بيانات البائع.",
+    "sellerMissing": "أدخل بيانات البائع قبل إصدار الكشوف.",
+    "invoicePdf": "الفاتورة (PDF)",
+    "creditNotePdf": "PDF"
   }
 }

@@ -12,7 +12,7 @@ import {
   type AgentSummary,
   type MonthFigures,
 } from "./performance-rules";
-import { AGENT_KINDS, type AgentKindCode } from "./rules";
+import { AGENT_KINDS, readSettings, type AgentKindCode } from "./rules";
 import { canSeeAgents, canSeeKind } from "./service";
 
 /**
@@ -29,7 +29,15 @@ export async function agentPerformance(
   ctx: TenantContext,
   monthCount = 6,
 ): Promise<
-  Array<AgentSummary & { rejectionReasons: Array<{ reason: CountedReason; count: number }> }>
+  Array<
+    AgentSummary & {
+      rejectionReasons: Array<{ reason: CountedReason; count: number }>;
+      reasonsByMonth: Array<{
+        month: string;
+        reasons: Array<{ reason: CountedReason; count: number }>;
+      }>;
+    }
+  >
 > {
   if (!canSeeAgents(ctx)) throw forbidden();
   const kinds = AGENT_KINDS.filter((k) => canSeeKind(ctx, k));
@@ -38,6 +46,18 @@ export async function agentPerformance(
   const org = ctx.organizationId;
   const tz = ctx.timeZone;
   const rows = await withTenantTx(org, async (tx) => {
+    // Each agent's reminder hours as set now (ADR-217), to time decisions against (ADR-230).
+    const hours = JSON.stringify(
+      (
+        await tx.agent.findMany({
+          where: { organizationId: org },
+          select: { kind: true, settings: true },
+        })
+      ).map((a) => ({
+        kind: a.kind,
+        hours: readSettings(a.kind as AgentKindCode, a.settings).escalateAfterHours,
+      })),
+    );
     const runs = await tx.$queryRaw<Row[]>`
       SELECT a."kind"::text AS kind,
         to_char(r."started_at" AT TIME ZONE ${tz}, 'YYYY-MM') AS month,
@@ -64,12 +84,20 @@ export async function agentPerformance(
         count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND p."status"::text = 'APPROVED' AND NOT p."acted_by_agent") AS approved,
         count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND p."status"::text = 'REJECTED') AS rejected,
         count(*) FILTER (WHERE p."status"::text = 'SUPERSEDED') AS superseded,
+        count(*) FILTER (WHERE p."status"::text = 'EXPIRED') AS expired,
+        count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND NOT p."acted_by_agent"
+          AND p."status"::text IN ('APPROVED', 'REJECTED') AND h."hours" > 0) AS timed,
+        count(*) FILTER (WHERE p."kind" <> 'FOLLOW_UP' AND NOT p."acted_by_agent"
+          AND p."status"::text IN ('APPROVED', 'REJECTED') AND h."hours" > 0
+          AND p."decided_at" - p."created_at" <= h."hours" * interval '1 hour') AS within_hours,
         count(*) FILTER (WHERE p."status"::text IN ('OPEN', 'SCHEDULED')) AS open,
         count(*) FILTER (WHERE p."acted_by_agent") AS acted,
         count(*) FILTER (WHERE p."kind" = 'FOLLOW_UP' AND p."status"::text = 'APPROVED') AS follow_ups,
         percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM p."decided_at" - p."created_at") / 3600)
           FILTER (WHERE p."decided_at" IS NOT NULL AND NOT p."acted_by_agent" AND p."kind" <> 'FOLLOW_UP') AS median_hours
       FROM "agent_proposals" p JOIN "agents" a ON a."id" = p."agent_id"
+        LEFT JOIN jsonb_to_recordset(${hours}::jsonb) AS h("kind" text, "hours" int)
+          ON h."kind" = a."kind"::text
       WHERE p."organization_id" = ${org}::uuid
         AND (p."created_at" AT TIME ZONE ${tz})::date >= ${from}::date
       GROUP BY 1, 2`;
@@ -94,14 +122,16 @@ export async function agentPerformance(
       GROUP BY 1, 2`;
     // Why people rejected (ADR-152), over the same proposals as the rejected count.
     const reasons = await tx.$queryRaw<
-      Array<{ kind: string; reason: string | null; count: unknown }>
+      Array<{ kind: string; month: string; reason: string | null; count: unknown }>
     >`
-      SELECT a."kind"::text AS kind, p."rejection_reason" AS reason, count(*) AS count
+      SELECT a."kind"::text AS kind,
+        to_char(p."created_at" AT TIME ZONE ${tz}, 'YYYY-MM') AS month,
+        p."rejection_reason" AS reason, count(*) AS count
       FROM "agent_proposals" p JOIN "agents" a ON a."id" = p."agent_id"
       WHERE p."organization_id" = ${org}::uuid AND p."status"::text = 'REJECTED'
         AND p."kind" <> 'FOLLOW_UP'
         AND (p."created_at" AT TIME ZONE ${tz})::date >= ${from}::date
-      GROUP BY 1, 2`;
+      GROUP BY 1, 2, 3`;
     return { runs, findings, proposals, stopped, investigations, reasons };
   });
 
@@ -127,6 +157,9 @@ export async function agentPerformance(
       m.approved += n(r.approved);
       m.rejected += n(r.rejected);
       m.superseded += n(r.superseded);
+      m.expired += n(r.expired);
+      m.decisionsTimed += n(r.timed);
+      m.decidedWithinHours += n(r.within_hours);
       m.open += n(r.open);
       m.actedByAgent += n(r.acted);
       m.followUpsTaken += n(r.follow_ups);
@@ -143,13 +176,17 @@ export async function agentPerformance(
       const m = at(r);
       if (m) m.aiTokens += n(r.tokens);
     }
+    const mine = rows.reasons
+      .filter((r) => r.kind === kind)
+      .map((r) => ({ month: r.month, reason: r.reason, count: n(r.count) }));
     return {
       ...summarize(kind, [...byMonth.values()]),
-      rejectionReasons: rankReasons(
-        rows.reasons
-          .filter((r) => r.kind === kind)
-          .map((r) => ({ reason: r.reason, count: n(r.count) })),
-      ),
+      rejectionReasons: rankReasons(mine),
+      // The same reasons month by month, oldest first (ADR-172).
+      reasonsByMonth: months.map((month) => ({
+        month,
+        reasons: rankReasons(mine.filter((r) => r.month === month)),
+      })),
     };
   });
 }

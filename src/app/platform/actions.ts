@@ -7,9 +7,14 @@ import {
   archivePlan,
   assignPlan,
   generateStatements,
+  giveCreditNote,
   issueStatement,
+  recordPayment,
   requireOperator,
+  saveBillingProfile,
   savePlan,
+  setOrganizationTax,
+  voidPayment,
 } from "@/modules/billing/platform";
 import { USAGE_METRICS } from "@/modules/usage/rules";
 import { formValues, runFormAction } from "@/server/actions/handle";
@@ -78,8 +83,83 @@ export async function generateStatementsAction(month: string, previous: S, formD
 }
 
 export async function issueStatementAction(statementId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
   return runFormAction(previous, formData, async () => {
-    await issueStatement(await requireOperator(), statementId);
+    await issueStatement(await requireOperator(), statementId, {
+      dueOn: String(formData.get("dueOn") ?? ""),
+    });
     revalidatePath("/platform");
+    return { message: t("issued") };
+  });
+}
+
+/** The tax on an organization's statements; both fields empty for none (ADR-166). */
+export async function setTaxAction(organizationId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    await setOrganizationTax(await requireOperator(), organizationId, {
+      label: v.taxLabel ?? "",
+      percent: v.taxPercent ?? "",
+    });
+    revalidatePath("/platform");
+    return { message: t("taxSaved") };
+  });
+}
+
+/** A payment received against an issued statement (ADR-166). */
+export async function recordPaymentAction(statementId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    await recordPayment(await requireOperator(), statementId, {
+      amount: v.amount,
+      paidOn: v.paidOn,
+      method: v.method,
+      reference: v.reference || undefined,
+    });
+    revalidatePath("/platform");
+    return { message: t("paymentRecorded") };
+  });
+}
+
+export async function voidPaymentAction(paymentId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    await voidPayment(await requireOperator(), paymentId, {
+      reason: String(formData.get("reason") ?? ""),
+    });
+    revalidatePath("/platform");
+    return { message: t("paymentVoided") };
+  });
+}
+
+/** A credit note on an issued statement, tax included (ADR-168). */
+export async function giveCreditAction(statementId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    const note = await giveCreditNote(await requireOperator(), statementId, {
+      amount: v.amount,
+      reason: v.reason,
+    });
+    revalidatePath("/platform");
+    return { message: t("creditGiven", { number: note.number }) };
+  });
+}
+
+/** The platform's seller details on invoices (ADR-169). */
+export async function saveSellerAction(previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    const v = formValues(formData);
+    await saveBillingProfile(await requireOperator(), {
+      legalName: v.legalName,
+      address: v.address ?? "",
+      vatNumber: v.vatNumber ?? "",
+      crNumber: v.crNumber ?? "",
+    });
+    revalidatePath("/platform");
+    return { message: t("sellerSaved") };
   });
 }

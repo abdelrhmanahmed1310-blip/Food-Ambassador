@@ -444,3 +444,49 @@ export async function getSupplier(ctx: TenantContext, supplierId: string) {
     return { supplier, products, performance, priceHistory };
   });
 }
+
+/**
+ * Make one supplier the preferred source of a product, and the others not
+ * (ADR-181): reorder planning then orders from it. The supplier must already
+ * supply the product, be approved and not archived.
+ */
+export async function setPreferredSupplier(
+  ctx: TenantContext,
+  productId: string,
+  supplierId: string,
+) {
+  assertPermission(ctx.grants, "suppliers.manage");
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const row = await tx.supplierProduct.findFirst({
+      where: { organizationId: ctx.organizationId, productId, supplierId, archivedAt: null },
+      include: { supplier: { select: { status: true, archivedAt: true, code: true } } },
+    });
+    if (!row) throw notFound("Supplier product");
+    if (row.supplier.archivedAt || row.supplier.status !== "APPROVED")
+      throw businessRuleViolation(
+        "SUPPLIER_NOT_APPROVED",
+        "Only an approved supplier can be preferred",
+      );
+    const before = await tx.supplierProduct.findMany({
+      where: { organizationId: ctx.organizationId, productId, preferred: true },
+      select: { supplierId: true },
+    });
+    await tx.supplierProduct.updateMany({
+      where: {
+        organizationId: ctx.organizationId,
+        productId,
+        preferred: true,
+        NOT: { id: row.id },
+      },
+      data: { preferred: false },
+    });
+    await tx.supplierProduct.update({ where: { id: row.id }, data: { preferred: true } });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "supplier.preferred_set",
+      entityType: "supplier",
+      entityId: supplierId,
+      changes: { productId, previous: before.map((b) => b.supplierId) },
+    });
+    return { productId, supplierId };
+  });
+}

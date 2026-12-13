@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { onSaleAt, sellingHours } from "./hours-rules";
 
-describe("selling hours (ADR-164)", () => {
+describe("selling hours (ADR-204)", () => {
   it("limits only categories that ask for it and have hours", () => {
     expect(sellingHours({ sellInHoursOnly: false, boardFrom: "06:00", boardTo: "11:00" })).toBe(
       null,

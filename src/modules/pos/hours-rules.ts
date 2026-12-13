@@ -1,5 +1,5 @@
 /**
- * Selling hours of a menu category (ADR-164), pure so the server, the till,
+ * Selling hours of a menu category (ADR-204), pure so the server, the till,
  * the check screen and the ordering page decide alike. Hours are HH:MM in the
  * branch's time zone and may run past midnight (as menu board hours, ADR-133).
  */

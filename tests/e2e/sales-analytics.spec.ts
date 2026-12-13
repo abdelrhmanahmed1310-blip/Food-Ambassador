@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { newClient, signUp, uniqueEmail } from "./helpers";
+import { newClient, orgDate, signUp, uniqueEmail } from "./helpers";
 
 test("set a monthly target and see it in sales analytics (ADR-105)", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -21,8 +21,12 @@ test("set a monthly target and see it in sales analytics (ADR-105)", async ({ br
   await expect(page.getByText("No sales in this period.").first()).toBeVisible();
 
   await page.getByRole("link", { name: "Targets" }).click();
-  const now = new Date();
-  const month = now.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+  // The organization's month, not the UTC one: on the last evening of a month the
+  // organization's time zone is already in the next month.
+  const month = new Date(`${orgDate()}T12:00:00Z`).toLocaleString("en-US", {
+    month: "long",
+    timeZone: "UTC",
+  });
   const card = page
     .locator("form")
     .filter({ has: page.getByRole("button", { name: "Save targets" }) });

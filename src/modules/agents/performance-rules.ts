@@ -21,6 +21,11 @@ export interface MonthFigures {
   approved: number;
   rejected: number;
   superseded: number;
+  /** Closed undecided past the agent's days (ADR-218). */
+  expired: number;
+  /** People's decisions on agents with reminders on, and those made within the hours (ADR-230). */
+  decisionsTimed: number;
+  decidedWithinHours: number;
   open: number;
   actedByAgent: number;
   stopped: number;
@@ -39,6 +44,9 @@ export const emptyMonth = (month: string): MonthFigures => ({
   approved: 0,
   rejected: 0,
   superseded: 0,
+  expired: 0,
+  decisionsTimed: 0,
+  decidedWithinHours: 0,
   open: 0,
   actedByAgent: 0,
   stopped: 0,
@@ -87,6 +95,9 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
       approved: a.approved + m.approved,
       rejected: a.rejected + m.rejected,
       superseded: a.superseded + m.superseded,
+      expired: a.expired + m.expired,
+      decisionsTimed: a.decisionsTimed + m.decisionsTimed,
+      decidedWithinHours: a.decidedWithinHours + m.decidedWithinHours,
       open: a.open + m.open,
       actedByAgent: a.actedByAgent + m.actedByAgent,
       stopped: a.stopped + m.stopped,
@@ -100,15 +111,26 @@ export function summarize(kind: AgentKindCode, months: MonthFigures[]): AgentSum
     } as unknown as AgentSummary["totals"],
   );
   const decided = totals.approved + totals.rejected;
-  const approvalPercent = decided === 0 ? null : Math.round((totals.approved / decided) * 100);
+  const approval = approvalPercent(totals.approved, totals.rejected);
   const last = months.at(-1);
   const readiness =
-    decided < READINESS_MIN_DECISIONS || approvalPercent === null
+    decided < READINESS_MIN_DECISIONS || approval === null
       ? "TOO_FEW"
-      : approvalPercent >= READINESS_APPROVAL_PERCENT && (last?.rejected ?? 0) === 0
+      : approval >= READINESS_APPROVAL_PERCENT && (last?.rejected ?? 0) === 0
         ? "READY"
         : "MIXED";
-  return { kind, months, totals, approvalPercent, readiness };
+  return { kind, months, totals, approvalPercent: approval, readiness };
+}
+
+/** Approved ÷ (approved + rejected) by people, whole percent; null when nothing was decided. */
+/** The share of people's decisions made within the reminder hours (ADR-230); null with none timed. */
+export function withinHoursPercent(within: number, timed: number): number | null {
+  return timed === 0 ? null : Math.round((within / timed) * 100);
+}
+
+export function approvalPercent(approved: number, rejected: number): number | null {
+  const decided = approved + rejected;
+  return decided === 0 ? null : Math.round((approved / decided) * 100);
 }
 
 /**

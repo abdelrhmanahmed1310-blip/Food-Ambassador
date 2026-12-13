@@ -239,7 +239,7 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
 
   const pay = (method: "CASH" | "CARD" | null) => {
     const at = new Date();
-    // Items outside their selling hours now are refused by the server too (ADR-164).
+    // Items outside their selling hours now are refused by the server too (ADR-204).
     const late = cart.find(
       (l) => !onSaleAt(l.item.category.sellingHours, clockIn(data.timeZone, at)),
     );
@@ -361,7 +361,7 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
       </p>
     );
 
-  // Only what is on sale now: categories sold in hours appear in their hours (ADR-164).
+  // Only what is on sale now: categories sold in hours appear in their hours (ADR-204).
   const timeNow = clockIn(data.timeZone, clock);
   const onSale = items.filter((i) => onSaleAt(i.category.sellingHours, timeNow));
   const shown = category ? onSale.filter((i) => i.category.id === category) : onSale;

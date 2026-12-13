@@ -16,7 +16,7 @@ import { tenantMutation } from "@/server/actions/tenant";
 type S = ActionState;
 
 /** Where each helper lives: the business assistant (ADR-122) and the food consultant (ADR-131). */
-const PAGE = { BUSINESS: "assistant", CONSULTANT: "consultant" } as const;
+const PAGE = { BUSINESS: "assistant", CONSULTANT: "consultant", AGENTS: "agents/ask" } as const;
 type Mode = keyof typeof PAGE;
 
 export async function askAction(

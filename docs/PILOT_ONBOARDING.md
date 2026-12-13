@@ -58,3 +58,8 @@ it and how to check it. Nothing here creates demo data.
 - [ ] Every user can sign in, and nobody sees another branch's data they
       should not.
 - [ ] Backup and restore drill repeated.
+
+## Agents
+
+- [ ] Once the master data above is in place, follow docs/AGENTS_GUIDE.md to
+      bring the agents into use one at a time.

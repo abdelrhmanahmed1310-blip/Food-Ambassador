@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/mcp/route";
-import { runAgentNow, updateAgent } from "@/modules/agents/service";
+import { setAgentNoteTemplates, runAgentNow, updateAgent } from "@/modules/agents/service";
 import { createApiClient, revokeApiClient } from "@/modules/api/clients";
 import { createProduct, listUnits } from "@/modules/catalog/service";
 import { postOpeningBalance } from "@/modules/inventory/operations";
@@ -148,6 +148,7 @@ describe("MCP server (ADR-143)", () => {
         "stock_levels",
         "list_agent_runs",
         "list_agent_proposals",
+        "get_agent_activity",
       ]),
     );
     expect(read).not.toContain("decide_agent_proposal");
@@ -163,6 +164,10 @@ describe("MCP server (ADR-143)", () => {
       decision: "APPROVE",
     });
     expect(refused.error?.code).toBe(-32602);
+    // The activity timeline (ADR-188), as the key's person.
+    const activity = await call(readKey, "get_agent_activity", { event: "RUN" });
+    expect(activity.result?.isError).toBeFalsy();
+    expect(activity.result?.structuredContent).toMatchObject({ events: expect.any(Array) });
     const bad = await call(readKey, "get_agent_run", { runId: "nope" });
     expect([bad.result?.isError, bad.result?.content[0].text]).toEqual([true, "Invalid input."]);
   });
@@ -187,6 +192,46 @@ describe("MCP server (ADR-143)", () => {
       list.result?.structuredContent as { proposals: Array<{ id: string; kind: string }> }
     ).proposals;
     expect(proposals.map((p) => p.kind)).toEqual(["PRICE_CHANGE"]);
+
+    // A note asking a teammate who could decide it (ADR-194, ADR-196, ADR-197).
+    const ops = await addMember(ctx, "operations_manager", {}, "mcp-ops");
+    const listed = (
+      (await call(readKey, "list_agent_proposals")).result?.structuredContent as {
+        proposals: Array<{ mentionable: Array<{ userId: string }> }>;
+      }
+    ).proposals[0];
+    expect(listed.mentionable.map((m) => m.userId)).toContain(ops.user.id);
+    // The organization's quick notes, built-in until it sets its own (ADR-198, ADR-199).
+    const quick = async () =>
+      (
+        (await call(readKey, "list_agent_proposals")).result?.structuredContent as {
+          quickNotes: string[];
+        }
+      ).quickNotes;
+    expect(await quick()).toEqual([
+      "Checking with the supplier",
+      "Done by hand",
+      "Waiting for the delivery",
+    ]);
+    await setAgentNoteTemplates(ctx, "Price checked with the chef");
+    expect(await quick()).toEqual(["Price checked with the chef"]);
+    const noted = await call(decideKey, "comment_on_agent_proposal", {
+      proposalId: proposals[0].id,
+      text: "Please check the new price",
+      mentionUserId: ops.user.id,
+    });
+    expect(noted.result?.isError).toBeFalsy();
+    expect(
+      await getDb().notification.count({
+        where: { userId: ops.user.id, kind: "AGENT_NOTE_MENTION" },
+      }),
+    ).toBe(1);
+    // A read-only key cannot leave notes.
+    const readOnly = await call(readKey, "comment_on_agent_proposal", {
+      proposalId: proposals[0].id,
+      text: "x",
+    });
+    expect(readOnly.error?.code).toBe(-32602);
 
     // Another organization's key cannot reach it.
     const otherKey = (
@@ -442,6 +487,106 @@ describe("MCP server (ADR-143)", () => {
     expect(last.result?.content[0].text).toBe(
       "This is the only line; reject the suggestion instead",
     );
+
+    // Supplier limits are read and set by supplier code (ADR-171).
+    const limits = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }] },
+    });
+    expect(
+      (limits.result?.structuredContent as { settings: Record<string, unknown> }).settings
+        .supplierLimits,
+    ).toEqual([{ supplier: "MILLS", maxOrderAmount: "300" }]);
+    const stored = await getDb().agent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, kind: "REPLENISHMENT" },
+    });
+    expect(
+      (stored.settings as { supplierLimits: Array<{ supplierId: string }> }).supplierLimits[0],
+    ).toMatchObject({ supplierId: mills });
+    const unknownSupplier = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { supplierLimits: [{ supplier: "NOPE", maxOrderAmount: "1" }] },
+    });
+    expect(unknownSupplier.result?.content[0].text).toBe("Unknown supplier: NOPE");
+    // And warehouse caps by warehouse code (ADR-174).
+    const caps = await call(decideKey, "update_agent_settings", {
+      agent: "REPLENISHMENT",
+      settings: { warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }] },
+    });
+    expect(
+      (caps.result?.structuredContent as { settings: Record<string, unknown> }).settings,
+    ).toMatchObject({
+      warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }],
+      supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }],
+    });
+  });
+
+  it("runs an agent, stops a scheduled action and pauses all actions (ADR-163)", async () => {
+    expect((await call(readKey, "run_agent_now", { agent: "REPLENISHMENT" })).error?.code).toBe(
+      -32602,
+    );
+    const bad = await call(decideKey, "run_agent_now", { agent: "BARISTA" });
+    expect([bad.result?.isError, bad.result?.content[0].text]).toEqual([true, "Invalid input."]);
+    const ran = await call(decideKey, "run_agent_now", { agent: "REPLENISHMENT" });
+    const run = ran.result?.structuredContent as {
+      agent: string;
+      trigger: string;
+      status: string;
+      proposals: Array<{ id: string; status: string }>;
+    };
+    expect(run).toMatchObject({ agent: "REPLENISHMENT", trigger: "MANUAL", status: "SUCCEEDED" });
+    const open = run.proposals.filter((p) => p.status === "OPEN").map((p) => p.id);
+    expect(open.length).toBeGreaterThan(0);
+
+    // As if the agent had scheduled it after a hold (ADR-145).
+    const schedule = (id: string) =>
+      getDb().agentProposal.update({
+        where: { id },
+        data: { status: "SCHEDULED", scheduledFor: new Date(Date.now() + 3_600_000) },
+      });
+    await schedule(open[0]);
+    const listed = await call(readKey, "list_agent_proposals", { status: "SCHEDULED" });
+    const scheduled = listed.result?.structuredContent as {
+      actionsPausedAt: string | null;
+      proposals: Array<{ id: string; scheduledFor: string | null }>;
+    };
+    expect(scheduled.actionsPausedAt).toBeNull();
+    expect(scheduled.proposals.find((p) => p.id === open[0])?.scheduledFor).toBeTruthy();
+
+    const stopped = await call(decideKey, "stop_agent_action", { proposalId: open[0] });
+    expect(stopped.result?.structuredContent).toEqual({ proposalId: open[0], status: "OPEN" });
+    const stopAudit = await getDb().auditEvent.findFirstOrThrow({
+      where: {
+        organizationId: ctx.organizationId,
+        action: "agent.action_stopped",
+        entityId: open[0],
+      },
+    });
+    expect(stopAudit.requestId?.startsWith("mcp:")).toBe(true);
+    const again = await call(decideKey, "stop_agent_action", { proposalId: open[0] });
+    expect(again.result?.content[0].text).toBe("This action is no longer scheduled");
+
+    await schedule(open[0]);
+    const paused = await call(decideKey, "pause_agent_actions", { paused: true });
+    expect(paused.result?.structuredContent).toEqual({ paused: true, returnedToInbox: 1 });
+    expect((await getDb().agentProposal.findUniqueOrThrow({ where: { id: open[0] } })).status).toBe(
+      "OPEN",
+    );
+    const whilePaused = await call(readKey, "list_agent_proposals");
+    expect(
+      (whilePaused.result?.structuredContent as { actionsPausedAt: string | null }).actionsPausedAt,
+    ).toBeTruthy();
+    const resumed = await call(decideKey, "pause_agent_actions", { paused: false });
+    expect(resumed.result?.structuredContent).toEqual({ paused: false, returnedToInbox: 0 });
+    const pauseAudit = await getDb().auditEvent.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, action: "agent.actions_paused" },
+    });
+    expect(pauseAudit.requestId?.startsWith("mcp:")).toBe(true);
+    const noFlag = await call(decideKey, "pause_agent_actions", {});
+    expect([noFlag.result?.isError, noFlag.result?.content[0].text]).toEqual([
+      true,
+      "Invalid input.",
+    ]);
   });
 
   it("refuses missing, wrong-scope, revoked and company keys, and keys whose person left", async () => {

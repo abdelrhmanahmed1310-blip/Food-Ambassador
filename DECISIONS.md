@@ -4521,8 +4521,9 @@ same services and approval chains.
     proposal is the agent's doing, and decided means a decision time.
   - `organizations` gains `agent_actions_paused_at` and `_by_user_id`
     (CHECK: both or neither).
-- **Not yet.** Per-branch or per-supplier limits, acting on credit requests,
-  limits learnt from approval history.
+- **Not yet.** Per-branch or per-supplier limits (per supplier built in
+  ADR-171, per warehouse in ADR-174), acting on credit requests, limits
+  learnt from approval history (suggested, not applied, in ADR-176).
 
 ### ADR-146 AgaaS: usage metering, limits and the monthly statement — Accepted (built)
 
@@ -4598,9 +4599,10 @@ operator.
 - **Limit warnings.** An hourly job (`usage.warn`) tells settings managers
   once per period when a limit passes 80 % (USAGE_LIMIT_NEAR) and when it
   is reached (USAGE_LIMIT_REACHED).
-- **Not yet.** Taxes on statements, payment collection, credit notes on
-  issued statements, plan changes in the middle of a month (the plan at
-  statement time applies to the whole month).
+- **Not yet.** Taxes on statements and payments (built in ADR-166),
+  payment collection by a provider, credit notes on issued statements,
+  plan changes in the middle of a month (the plan at statement time
+  applies to the whole month).
 
 ### ADR-148 AgaaS: Claude investigates agent findings — Accepted (built)
 
@@ -4707,7 +4709,8 @@ organization's calendar), what happened.
   `agent_proposals` (status, `acted_by_agent`, decision times),
   `audit_events` (`agent.action_stopped`), and `agent_investigations`
   (tokens), all filtered by organization.
-- **Not yet.** Charts, comparing branches, exporting the figures.
+- **Not yet.** Charts (built in ADR-175), comparing branches, exporting the
+  figures (built in ADR-170).
 
 ### ADR-151 AgaaS: trust from performance — Accepted (built)
 
@@ -4758,8 +4761,8 @@ a fixed list, so owners see what holds an agent back before letting it act
 - **Performance page.** It shows, per agent, its rejected proposals over the
   same six months by reason: most frequent first, ties in list order.
   Rejections from before this change count as "no reason recorded".
-- **Not yet.** Per-reason trends by month, and reasons feeding the agents'
-  own rules.
+- **Not yet.** Per-reason trends by month (built in ADR-172), and reasons
+  feeding the agents' own rules.
 
 ### ADR-153 AgaaS: weekly agent digest — Accepted (built)
 
@@ -4782,7 +4785,8 @@ before.
 - **Opting out.** Each person can switch it off under notification
   preferences ("Weekly agent summary").
 - **Not sent by email or chat:** no provider is chosen yet (decision D2).
-- **Not yet.** A digest page with per-agent detail, or a choice of day.
+- **Not yet.** A digest page with per-agent detail (built as the Weekly
+  page, ADR-158), or a choice of day (built in ADR-173).
 
 ### ADR-154 AgaaS: performance and trust on MCP — Accepted (built)
 
@@ -4992,7 +4996,899 @@ With this, every action in the Agents inbox is also available over MCP:
 - drop a line;
 - lift a pause.
 
-### ADR-163 Render demo without demo data — Accepted (built)
+### ADR-163 AgaaS: Run now, stopping actions and the kill switch over MCP — Accepted (built)
+
+Decision (2026-11-29): the controls on the Agents page that act on agents,
+not on a single proposal, are also available over MCP. Each tool goes
+through the same service as the page, with the same permission and audit
+(with the MCP request id):
+
+- **`run_agent_now`** (`mcp:decide`, settings managers): runs one agent as
+  Run now does (ADR-140) — as the agent's person when it is on, otherwise
+  as the key's person — and returns the run as `get_agent_run` does. It is
+  counted as an agent run in usage (ADR-146).
+- **`stop_agent_action`** (`mcp:decide`): stops one action an agent
+  scheduled (ADR-145) and returns it to the inbox as an open proposal, for
+  anyone who could decide it.
+- **`pause_agent_actions`** (`mcp:decide`, settings managers): the kill
+  switch. Pausing returns every scheduled action to the inbox and says how
+  many; resuming reschedules nothing. The tool tells the outside agent to
+  pause at once when asked and to confirm before resuming.
+- **`list_agent_proposals`** now also returns when each scheduled action
+  will be carried out (`scheduledFor`) and whether actions are paused
+  (`actionsPausedAt`), so an outside agent can see what is about to happen.
+
+Not over MCP yet: investigating a finding, turning an investigation into
+a follow-up, and explaining a run again, which call Claude and need their
+own metering decision (made in ADR-164).
+
+### ADR-164 AgaaS: investigations, follow-ups and explanations over MCP — Accepted (built)
+
+Decision (2026-11-29): the run page's Claude features are also available
+over MCP, through the same services, permissions and audit. The metering
+decision left open in ADR-163:
+
+- **Same metering as the page.** Claude's tokens are counted as AI tokens
+  (ADR-146) and the organization's monthly AI limit stops them; the call is
+  also counted as an MCP call. No separate MCP allowance: the organization
+  pays for tokens however they are asked for.
+- **`mcp:decide`, not `mcp:read`.** They spend the organization's tokens
+  and write records, so a read-only key cannot call them.
+- **No repeat by accident.** An outside agent may loop where a person would
+  not click twice, so `investigate_agent_finding` returns the finding's
+  latest successful investigation (`reused: true`) without calling Claude,
+  unless `again` is set.
+
+The tools:
+
+- **`investigate_agent_finding`**: a finding by its index in the run
+  (ADR-148), for someone who may use the assistant, with the assistant on.
+- **`follow_up_from_investigation`**: the investigation's next step into
+  the inbox as a FOLLOW_UP (ADR-149); the same investigation gives the same
+  follow-up.
+- **`explain_agent_run`**: writes the run's explanation again (ADR-141);
+  when it could not, it says why.
+- **`get_agent_run`** and **`run_agent_now`** now return each finding's
+  index and its latest investigation, as the run page shows them.
+
+With this, every action on the Agents pages is available over MCP.
+
+### ADR-165 AgaaS: recipe-change proposals from the menu & margin agent — Accepted (built)
+
+Decision (2026-11-29): for a dish above its food cost target, the menu &
+margin agent also proposes a recipe change: swapping one ingredient for a
+cheaper product of the **same generic library food** (ADR-136). This was
+left for later in ADR-142.
+
+- **Where substitutes come from.** Only the organization's own records,
+  never a guess: another active product linked to the same library food,
+  so the same food with the same nutrient profile, from another brand or
+  supplier. No other kind of swap is proposed.
+- **When it is proposed.** All of these must hold:
+  - every allergen statement (ADR-040) is the same as the product it
+    replaces, with no statement counting as UNKNOWN, so the dish's
+    allergen label cannot change;
+  - each of the dish's lines with the product converts into the
+    substitute's base unit;
+  - the substitute has a cost (the same sources and policy as the food
+    cost report), and the lines cost less with it at the same quantity.
+  - Of those, the swap that saves the most for the dish is proposed. Only
+    the dish's own lines are looked at, not those inside sub-recipes.
+  - A cheaper product that was held back only because its allergens
+    differ is reported (INFO `SUBSTITUTE_ALLERGENS_DIFFER`).
+  - A dish with an open draft is not proposed (summary `draftsOpen`),
+    because the swap could not be drafted.
+- **The proposal** (`RECIPE_CHANGE`, one open per dish, beside the
+  `PRICE_CHANGE` for the same dish): the products swapped, the number of
+  lines, the cost per portion and the food cost before and after, and the
+  target. Rejection reasons and pauses work as for other proposals
+  (ADR-152, ADR-155).
+- **Approving** makes a new draft of the recipe with the swap, through
+  bulk ingredient replacement (ADR-032) with the approver's
+  `recipes.manage`. The active recipe does not change: a person checks the
+  draft and activates it on the recipe page. If the dish has a draft by
+  then, or no longer uses the product, the approval is refused and the
+  proposal stays open. It is not proposed again for 30 days after approval.
+- **Never acted on by the agent.** A recipe change affects taste, prep and
+  labels, so it is never carried out within limits (ADR-145); only price
+  rises are.
+- **Switch.** On by default in the agent's settings ("Propose cheaper
+  ingredients"); it can be switched off.
+- **Schema.** `RECIPE_CHANGE` added to the proposal kind check (migration
+  `20270211090000_recipe_change_proposals`).
+
+### ADR-166 AgaaS: tax and payments on statements — Accepted (built)
+
+Decision (2026-11-29): statements (ADR-147) carry the tax the platform
+operator enters, and the operator records the payments received against
+issued statements. No payment provider is chosen and no tax rule is
+preset: like prices, both come from the operator.
+
+- **Tax, per organization.**
+  - The operator enters a label, as it should read on the statement (for
+    example "VAT 15%"), and a percent from 0 to 100. Both empty means no
+    tax. Nothing is preset or guessed from the organization's country,
+    because the platform's own tax position (registration, reverse charge,
+    exports) is the operator's to decide.
+  - When a draft is made, the tax is copied into it: subtotal (the lines),
+    tax on the subtotal rounded half up to the cent, total. Drafts follow a
+    change when refreshed; issued statements keep theirs.
+  - Statements made before this have no tax; their subtotal is their total.
+- **Issuing** can set a due date, on or after the organization's today.
+- **Payments.**
+  - Recorded by the operator against an issued statement only: amount (up
+    to what is still due), date paid (not after the organization's today),
+    method (bank transfer, card, cash, other) and a reference.
+  - A payment recorded by mistake is voided with a reason, once; it stays
+    on record and stops counting. Payments are never removed or changed
+    otherwise (database trigger).
+  - From the payments not voided: paid, still due, and PAID / PART_PAID /
+    UNPAID; overdue when not paid after the due date.
+- **Who sees what.** The operator console shows the tax per organization,
+  the tax line, payments and status. The organization's settings managers
+  see the subtotal, tax, total, payment status, balance, due date and the
+  payments (not who recorded them) under Settings → Usage & limits.
+- **Not yet.** Collecting payment through a provider (card or online;
+  decided 2026-11-29 to stay manual for now), a tax invoice with the
+  platform's seller details (built in ADR-169), payment reminders (built
+  in ADR-167), credit notes on issued statements (built in ADR-168).
+
+### ADR-167 AgaaS: statement notifications and overdue reminders — Accepted (built)
+
+Decision (2026-11-29): the organization's settings managers are told about
+their statements in the app, through the notification service (ADR-087),
+with a link to Settings → Usage & limits. Each can be switched off per
+person like other notifications.
+
+- **STATEMENT_ISSUED** when the operator issues a statement: the month,
+  the total and the due date, if any.
+- **STATEMENT_PAYMENT** when the operator records a payment, or voids one:
+  the amount and what is still due.
+- **STATEMENT_OVERDUE** for an issued statement unpaid after its due date:
+  the day after it passes, then once a week (one notification per week
+  overdue, through the dedupe key) until it is paid. An hourly job
+  (`billing.overdue`) checks, in each organization's time zone.
+- A notification that fails is logged and never undoes the operator's
+  action. Nothing is sent outside the app (no email provider yet, Q-10).
+
+### ADR-168 AgaaS: credit notes on issued statements — Accepted (built)
+
+Decision (2026-11-29): an issued statement stays fixed (ADR-147); to
+reduce what an organization owes, the platform operator gives a credit
+note against it.
+
+- **Amount and reason.** Tax included, at the statement's own tax percent;
+  the tax part (amount × p ÷ (100 + p), rounded half up to the cent) is
+  kept with it. A reason is required.
+- **Never more than is still due** (total − credit notes − payments not
+  voided). So there are no refunds and no credit balances: a statement
+  already paid in full cannot be credited. Refunds wait for payment
+  collection through a provider.
+- **Numbering.** CN-YYYY-NNNN across the platform, one after another
+  within the year (serialized with a lock).
+- **Fixed.** Given only on an issued statement and never changed or
+  removed (database trigger). Written by the platform; row-level security,
+  the organization reads its own.
+- **Effect.** The balance goes down by the credit. A statement cleared by
+  credit notes alone is CREDITED; with any payment, PAID. Overdue
+  reminders (ADR-167) stop when nothing is due.
+- **Who sees what.** The operator console lists the credit notes with who
+  gave them. Settings managers see the number, amount, tax part and reason
+  under Settings → Usage & limits, and are notified (STATEMENT_CREDIT).
+
+### ADR-169 AgaaS: statements issued as invoices with the platform's seller details — Accepted (built)
+
+Decision (2026-11-29, with the product owner): an issued statement is the
+platform's invoice to the organization, as a numbered PDF with the
+platform's own seller details. The platform's invoices are not cleared or
+reported to ZATCA. Payments stay recorded by the operator (no provider for
+now).
+
+- **Seller details** (`platform_billing_profile`, one row, platform only):
+  legal name (required), address lines, VAT and CR numbers, entered by the
+  operator on /platform. Issuing needs them.
+- **On issue** the statement gets:
+  - an invoice number INV-YYYY-NNNNN, one after another within the year
+    across the platform (serialized with a lock);
+  - the seller details as they are then, and the organization as buyer —
+    its default company's e-invoicing seller name, national address, VAT
+    and CR numbers (ADR-082/085) when set, else its name.
+  - Both are copied, so later changes do not alter an issued invoice. A
+    CHECK keeps number, seller and buyer together, and only on issued
+    statements. Statements issued before this have no number and no PDF.
+- **The PDF** (ADR-089 layout, user's language): "Tax invoice" when the
+  seller has a VAT number and the statement carries tax, else "Invoice";
+  date, period, due date, plan, currency; the fee and usage lines; net,
+  the tax by its label, total; and the numbers of credit notes on it.
+- **Credit notes** (ADR-168) get their own PDF: number, date, the invoice
+  it is against, the reason, net, tax and total, with the same seller and
+  buyer.
+- **Who.** The operator from /platform; the organization's settings
+  managers from Settings → Usage & limits (their own only).
+
+### ADR-170 AgaaS: agent performance as CSV and Excel — Accepted (built)
+
+Decision (2026-11-29): the Performance page's figures (ADR-150) can be
+downloaded, for people's own reports and for comparing with other data.
+
+- One row per agent the person may see and month (up to 12 months, 12 by
+  default, `?months=`): runs, failed runs, findings by severity,
+  proposals, approved, rejected, approval percent (approved ÷ decided by
+  people; empty when none), superseded, open, carried out by the agent,
+  stopped, follow-ups taken, median hours to a decision, AI tokens.
+- The same service as the page, so the same rule on who may see which
+  agent; machine-readable English column names like other exports.
+- Excel is made from the same rows (`?format=xlsx`, ADR-089).
+- The approval percent is one shared rule for the page, the readiness hint
+  and the export.
+
+### ADR-171 AgaaS: per-supplier limits for the replenishment agent — Accepted (built)
+
+Decision (2026-11-29): a settings manager can give a supplier its own
+per-order amount for the replenishment agent acting within limits
+(ADR-145), for example a higher one for a trusted staple supplier, or 0 so
+a supplier's orders always wait for a person.
+
+- **Setting** `supplierLimits`: up to 100 suppliers, each once, with a
+  per-order amount in the organization's currency. It replaces
+  `maxOrderAmount` for that supplier's draft orders; suppliers not listed
+  use `maxOrderAmount`. The daily amount (`maxDailyAmount`) still applies
+  to everything together, and nothing in another currency is ever within a
+  limit.
+- **The proposal** now carries the supplier's id, so the limit is matched
+  to the supplier. Draft orders proposed before this use the general
+  amount.
+- **Where.** The Agents page lists, under the limits, each supplier with
+  products set up (up to 100) with an amount field; empty uses the general
+  amount. Over MCP (ADR-160) the setting reads and takes supplier codes:
+  `supplierLimits: [{ supplier: "MILLS", maxOrderAmount: "300" }]`.
+- Same audit and "whoever saves it lends their access" rule as the other
+  settings.
+
+### ADR-172 AgaaS: rejection reasons month by month — Accepted (built)
+
+Decision (2026-11-29): besides the top reasons over the whole period
+(ADR-152), the Performance page shows, per agent, how many of its
+proposals were rejected for each reason in each month, so a change in why
+people say no is visible (for example "wrong amount" falling after a
+setting was fixed).
+
+- Counted from the same rejected proposals as the totals (by the month the
+  proposal was made, in the organization's time zone), with the same
+  ranking; reasons with no rejection in the period are not listed.
+- On the page under "Reasons month by month"; over MCP in
+  `get_agent_performance` as `reasonsByMonth`, oldest month first.
+
+### ADR-173 AgaaS: the agents' week starts on the organization's day — Accepted (built)
+
+Decision (2026-11-29): the agents' week is no longer always Monday to
+Sunday. In Saudi Arabia and much of the GCC the working week starts on
+Sunday, so a settings manager chooses the first day: Monday (the default),
+Saturday or Sunday.
+
+- **Stored** as `organizations.agent_week_start` (ISO weekday 1, 6 or 7;
+  CHECK), set on the Agents page; audited (`agent.week_start_set`).
+- **The weekly digest** (ADR-153) goes out from 06:00 on that day, about
+  the seven days that ended the day before; the dedupe key and the link
+  use that week's first day.
+- **The Weekly page** (ADR-158) shows the organization's weeks: the week a
+  date falls in starts on the chosen day; the default is the last full
+  week.
+- Changing the day takes effect from the next digest; weeks already sent
+  are not resent.
+
+### ADR-174 AgaaS: per-warehouse caps for the replenishment agent — Accepted (built)
+
+Decision (2026-11-29): besides per-supplier amounts (ADR-171), a settings
+manager can cap what the replenishment agent submits by itself for one
+warehouse — for example a small branch store, or 0 so a warehouse's orders
+always wait for a person.
+
+- **Setting** `warehouseLimits`: up to 200 warehouses, each once, with a
+  per-order cap in the organization's currency.
+- **A cap, not a replacement.** An order must be within the supplier's
+  amount (or `maxOrderAmount`) and within its warehouse's cap, so the lower
+  applies; the daily amount still covers everything together. Warehouses
+  not listed have no cap of their own.
+- The proposal's warehouse decides (proposals already carry it).
+- **Where.** On the Agents page under the limits, each warehouse with
+  reorder rules has a field (empty for none). Over MCP (ADR-160) by
+  warehouse code: `warehouseLimits: [{ warehouse: "MAIN", maxOrderAmount: "500" }]`.
+
+### ADR-175 AgaaS: a decisions chart per agent on the Performance page — Accepted (built)
+
+Decision (2026-11-29): above each agent's monthly table, a chart shows
+what happened to its proposals each month: approved by people, rejected,
+and carried out by the agent itself, as stacked bars with the month's
+total on top. Trust grows when the bars shift from people approving to the
+agent acting with few rejections.
+
+- Server-rendered SVG, no chart library or script (like the dashboard's
+  sales chart); months left to right in both languages; hovering a month
+  names its figures; the table below gives the same numbers as text.
+- Colours are the first three slots of a categorical palette checked with
+  the data-visualization validator for colour-blind separation, in light
+  and dark (the dark steps are their own). They are app tokens
+  `--series-1..3`, so other charts reuse them in the same order. Two light
+  steps are below 3:1 against the surface, which the legend and the table
+  cover.
+- No chart when the agent has no decisions in the period.
+
+### ADR-176 AgaaS: limits suggested from approval history — Accepted (built)
+
+Decision (2026-11-29, with the product owner: suggest only, never apply
+alone): the app works out a limit from what people decided and shows it to
+settings managers, who accept it or not.
+
+- **Which limits.** The replenishment agent's per-order amount
+  (`maxOrderAmount`, from purchase-order proposals in the organization's
+  currency) and the menu & margin agent's price-rise percent
+  (`maxIncreasePercent`, from price proposals). Food safety's count per
+  run is not learnt.
+- **The rule** (pure, `limit-rules.ts`), over proposals people decided in
+  the last 90 days (approvals by the agent itself do not count):
+  - the highest value they approved that is below the lowest value they
+    rejected as "wrong amount";
+  - rejections for other reasons (not needed, already done, timing…) say
+    nothing about size and are ignored;
+  - no suggestion with fewer than 10 approvals, when nothing approved is
+    below that rejection, or when it equals the current setting.
+  - Amounts are rounded down to the cent, percents to one decimal.
+- **Where.** On the Performance page under each agent (settings managers):
+  the suggestion, the current value and the figures behind it, with "Use
+  this limit". Over MCP, `get_agent_performance` returns `limitSuggestion`;
+  an outside agent saves it with `update_agent_settings` after the person
+  confirms.
+- **Accepting** saves through the same settings service as the Agents page
+  (validation, audit, lending of access). The agent only acts on it if it
+  is already allowed to act within limits (ADR-151).
+
+### ADR-177 AgaaS: the waste & expiry agent — Accepted (built)
+
+Decision (2026-11-29, with the product owner): a sixth agent looks at the
+cost side of stock: what will likely expire before it is used, and waste
+above normal. It proposes only (autonomy SUGGEST); moving stock between
+branches stays a person's decision.
+
+- **Runs as** someone with `inventory.valuation.view`, over the warehouses
+  they may see stock values for (or those chosen in its settings). Daily,
+  like the others, with the same identity, metering, explanation,
+  investigation, performance and MCP rules.
+- **Stock at risk of expiry.**
+  - Lots (available, not on recall hold, not yet expired) expiring within
+    the horizon (default 7 days).
+  - Average daily usage per warehouse and product over the usage window
+    (default 28 days), counted as stock health counts usage (ADR-106):
+    consumption and customer deliveries, net of reversals.
+  - Likely unused = all usable stock of the product in the warehouse minus
+    usage until the expiry day, at most the lot itself. No usage means the
+    whole lot is at risk.
+  - Reported with quantity, days left and value at the warehouse's moving
+    average cost (ADR-021), largest value first, at most 30.
+  - Expired stock is the food safety agent's (ADR-142), not repeated.
+- **Transfer proposals** (`TRANSFER`): when another active warehouse with
+  the same currency uses the product, the one that could use the most of
+  it before the expiry day — after one day in transit, on top of what it
+  already holds — gets up to the likely unused quantity (and no more than
+  is available in the source bucket). Approving, by whoever may move stock
+  out of the source warehouse (`inventory.transfer`), makes a draft
+  shipment with that lot (ADR-026 shipments); a person dispatches it. If
+  the stock changed meanwhile, the approval is refused.
+- **Waste above normal.** Per warehouse and product, write-offs (net of
+  reversals, at their ledger value) in the last 7 days against the weekly
+  average of the 8 weeks before: reported when above that average by the
+  set percent (default 100 %) and at least the set value (default 0, in
+  the warehouse's currency). A product with no earlier weeks has no normal
+  and is not reported. At most 30, largest first.
+- **Settings:** warehouses, horizon days, usage days, waste increase
+  percent, minimum waste value.
+- **Schema.** Agent kind `WASTE_EXPIRY`; proposal kind `TRANSFER` added to
+  the check (migration `20270216090000_waste_expiry_agent`).
+
+### ADR-178 AgaaS: the labour vs sales agent — Accepted (built)
+
+Decision (2026-11-29, with the product owner): a seventh agent compares
+what labour cost and where people worked with what was sold. It proposes
+only (autonomy SUGGEST); who works when stays a manager's decision, and the
+agent changes no shift.
+
+- **Runs as** someone with `rosters.manage`, `payroll.view` and POS view,
+  over the branches they manage rosters for (or those chosen).
+- **Every target is entered**, none preset: a labour cost target (% of net
+  sales) and a range of sales per labour hour (at least / at most). Empty
+  targets are not checked; with none set it reports that and judges
+  nothing (`LABOUR_TARGETS_MISSING`).
+- **Labour share**, last full roster week (Monday to Sunday, the rosters'
+  week, ADR-128): worked labour cost as the roster shows it (published
+  shifts compared with clock-ins, straight time at monthly pay; shifts of
+  people without a salary record are counted and named as not costed)
+  against POS net sales of paid orders that week. Above the target:
+  `LABOUR_SHARE_HIGH` (WARNING).
+- **Staffing by hour**, over the last N full weeks (default 4): worked
+  minutes per local weekday and hour from clock-in sessions with both
+  punches (a missing punch is never guessed), and POS net sales by the
+  hour they were ordered. Averaged per week; an hour with people at work
+  whose sales per staff-hour are below the minimum is over-staffed, above
+  the maximum under-staffed. Consecutive hours of a weekday in the same
+  direction form one band (at most 20 per branch), with the average staff,
+  average sales an hour and a suggested headcount (sales ÷ the middle of
+  the range). Hours with nobody at work are not judged.
+- **Roster review proposals** (`ROSTER_REVIEW`): one per branch and coming
+  week when there are bands, listing them; never proposed twice for the
+  same branch and week, whatever happened to it. Taking it on, by whoever
+  manages the branch's rosters, records the decision; the manager adjusts
+  the roster.
+- **Settings:** branches, labour target, the sales-per-labour-hour range,
+  weeks to look at.
+- **Schema.** Agent kind `LABOUR_SALES`; proposal kind `ROSTER_REVIEW`
+  added to the check (migration `20270217090000_labour_sales_agent`).
+
+### ADR-179 AgaaS: billing per agent switched on — Accepted (built)
+
+Decision (2026-11-29, with the product owner): plans can charge for each
+agent an organization has switched on, prorated by the days it was on —
+the "billing by agent" of ADR-140. Charging by outcome was already
+possible: plans price proposals approved (`agent.approvals`) and actions
+agents carried out (`agent.actions`).
+
+- **A metered item, not a new kind of price.** `agent.days_on`: once a day
+  per organization (job `usage.agentDays`, from the first hour in its time
+  zone, once per local day), one for each agent switched on, by agent,
+  while the agents module is on. It shows in the usage page, the usage
+  statement CSV and in limits like the other items.
+- **Priced by the operator** like any item (ADR-147): an amount included,
+  a price, per 1 / 1 000 / 1 000 000 units. A monthly fee per agent is
+  entered as a price per agent-day (for example 100 a month ≈ 3.3333 a
+  day); nothing is preset.
+- The item is added to the usage metric check (migration
+  `20270218090000_agent_days`).
+
+### ADR-180 AgaaS: the Agents overview — Accepted (built)
+
+Decision (2026-11-29, with the product owner): one page is the front door
+to the agents, so an owner sees all seven at a glance instead of opening
+each page.
+
+- **Where.** Agents → Overview, the first tab of the Agents group; the
+  main menu's "Agents" opens it.
+- **Tiles:** proposals waiting for this person (as in their inbox),
+  actions scheduled by agents, whether agent actions are paused; for
+  settings managers also this month's AI tokens and agent actions against
+  their limits (ADR-146) and agent-days (ADR-179).
+- **A row per agent the person may see:** on or off and its autonomy, the
+  last run with its status (linked), proposals waiting for this person,
+  this month's runs (and failed), approved, rejected and done by the
+  agent, AI tokens; for settings managers the agent-days this month. Links
+  to runs, inbox and (settings managers) settings.
+- **Read only**, through the same services as the other Agents pages, so
+  the same rules on who sees what apply; nothing is stored.
+
+### ADR-181 AgaaS: the supplier prices agent — Accepted (built)
+
+Decision (2026-11-29): an eighth agent watches what suppliers charge. It
+proposes only (autonomy SUGGEST); choosing a supplier stays a buyer's
+decision.
+
+- **Runs as** someone who manages suppliers across the organization
+  (`suppliers.manage`) and may see the catalog.
+- **Price rises.** For each supplier and product received in the last 7
+  days: the latest posted receipt's price per base unit against the
+  quantity-weighted average of that supplier's receipts of the product in
+  the 90 days before it, in the receipts' currency. Above the set percent
+  (default 10 %): `SUPPLIER_PRICE_RISE` (WARNING), largest first, at most 30. The same rise is reported on each run for the 7 days.
+- **A cheaper supplier.** Among the product's approved, active suppliers
+  with a price no older than the set age (default 90 days), each price
+  turned into a price per base unit through the supplier's purchase unit,
+  compared only in the preferred supplier's currency: the cheapest other
+  one, if it saves at least the set percent (default 5 %), is reported
+  (`CHEAPER_SUPPLIER`) and proposed as preferred (`SUPPLIER_SWITCH`, one
+  open per product; not again for 30 days after an approval).
+- **Approving**, by whoever manages suppliers, makes it the product's only
+  preferred supplier (`setPreferredSupplier`, audited
+  `supplier.preferred_set` with the previous ones). Reorder planning then
+  orders from it; open orders are not changed.
+- **Settings:** price rise percent, switch saving percent, price age days.
+- **Schema.** Agent kind `SUPPLIER_PRICES`; proposal kind
+  `SUPPLIER_SWITCH` added to the check (migration
+  `20270219090000_supplier_prices_agent`).
+
+### ADR-182 AgaaS: the customer win-back agent — Accepted (built)
+
+Decision (2026-11-29): a ninth agent finds regular guests who stopped
+coming and prepares a win-back campaign. It proposes only (autonomy
+SUGGEST); messaging guests stays a person's decision, and it never writes
+the message.
+
+- **Runs as** someone who manages customers (`customers.manage`).
+- **Lapsed regulars** (as segment conditions, ADR-118, so the segment made
+  later holds exactly the guests counted): at least N paid orders (default 3) in the last 365 days, last visit more than the lapsed days (default 45) and no more than the lost days (default 180) ago. Reported
+  (`LAPSED_REGULARS`) with how many, how many agreed to receive offers
+  (ADR-068) and what they spent in the year.
+- **The message is a person's.** The settings hold the channel (SMS,
+  WhatsApp, e-mail with a subject) and the message (`{name}` for the
+  first name, as campaigns allow). Without one it only reports and says
+  so (`WIN_BACK_MESSAGE_MISSING`).
+- **Proposal** (`WIN_BACK_CAMPAIGN`), when a message is set and someone is
+  reachable: not while another is open, nor within 30 days after one was
+  taken on. Approving, by whoever manages customers, saves a segment with
+  these conditions (consenting guests only) and a draft campaign on it
+  with the message, leaving out guests messaged in the last 30 days
+  (ADR-119). Launching stays a person's, and waits for a messaging
+  provider.
+- **Settings:** lapsed and lost days (lost after lapsed), minimum orders,
+  channel, message, subject.
+- **Schema.** Agent kind `WIN_BACK`; proposal kind `WIN_BACK_CAMPAIGN`
+  added to the check (migration `20270220090000_win_back_agent`).
+
+### ADR-183 AgaaS: agent health alerts — Accepted (built)
+
+Decision (2026-11-29, with the product owner): an agent that quietly stops
+working is worse than one that is off, so the app watches the switched-on
+agents and says when one needs a person.
+
+- **Issues** (pure rules, `health-rules.ts`):
+  - **FAILING**: its last two runs failed.
+  - **NO_ACCESS**: the person it runs as (ADR-140) no longer has the access
+    its work needs — left the organization or changed role. It is switched
+    on again as someone who can.
+  - **NOT_RUNNING**: no run since its last scheduled slot (the latest of its
+    weekdays at its hour, ADR-157, in the organization's time zone), once 2
+    hours have passed; not before the agent was last saved.
+- **Where.** On the Agents overview (ADR-180) as a red badge per agent; and
+  an hourly job (`agents.health`) notifies settings managers in the app
+  (`AGENT_HEALTH`), once a day per agent and issue, with a link to the
+  overview. Nothing is sent outside the app.
+- Read-only; no agent is switched off or changed by it.
+
+### ADR-184 AgaaS: outside agents suggest next steps on runs — Accepted (built)
+
+Decision (2026-11-30, with the product owner): customers' own agents can
+not only read and decide over MCP (ADR-143) but also put a next step they
+suggest in front of a person, the way Claude's investigations do (ADR-149).
+
+- **MCP tool `propose_follow_up`** (`mcp:decide`): on one agent run, a
+  next step of kind MESSAGE, CHECK or CHANGE with a title and a body
+  (optionally in Arabic; otherwise the same text is shown in both
+  languages) and the outside agent's name as source.
+- **The same follow-up** (`FOLLOW_UP`) on the run's agent: seen and taken
+  on by the same people (settings managers, or whoever could do that
+  agent's work), shown in the inbox with "Suggested by an outside agent".
+  Taking it on records who did; nothing else changes and nothing is sent.
+- **Rules:** only on a run the key's person may see (else "not found"),
+  by someone who could take it on; at most 5 open follow-ups from outside
+  agents per run, so a looping agent cannot flood the inbox; audited
+  (`agent.follow_up_created`, with the MCP request id).
+
+### ADR-185 AgaaS: preview an agent before switching it on — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a settings manager can see
+what an agent would find and propose with its settings before it runs for
+real, to tune thresholds and targets without filling the inbox.
+
+- **Preview** runs the agent's own work once, as the person asking (who
+  must be able to do that work), with the agent's saved settings — or, in
+  the service, settings as typed, validated like a save. The agent can be
+  off.
+- **Nothing is kept**: no run, no proposal, no draft (always as SUGGEST, so
+  replenishment drafts no orders), no Claude explanation or investigation,
+  no usage counted, no notification.
+- It shows the findings and the proposals by kind and title. A real run
+  also leaves out what people paused (ADR-155) or approved recently, and
+  keeps one open proposal per record, which a preview does not apply.
+- **Where.** "Preview with the saved settings" under each agent on the
+  Agents page opens a read-only page; over MCP, `preview_agent`
+  (`mcp:read`, settings managers) after saving settings with
+  `update_agent_settings`.
+- The per-agent work is one function shared by real runs and previews, so
+  a preview cannot drift from what a run does.
+
+### ADR-186 AgaaS: waste & expiry and supplier prices may act within limits — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-177 and ADR-181,
+which kept these agents to proposals. Like replenishment, food safety and
+menu & margin (ADR-145), they may now earn acting by themselves, within
+limits the customer sets.
+
+- **Waste & expiry** carries out a transfer (makes the draft shipment) when
+  its value is in the organization's currency and no more than the set
+  amount (`maxTransferValue`, default 0: never alone), at most N a run
+  (default 3), after the hold (default 4 hours). Its person must also be
+  allowed to move stock out of the warehouse, or the action goes back to
+  the inbox with the reason.
+- **Supplier prices** makes the cheaper supplier preferred when the saving
+  is at least the acting percent (`actSavingPercent`, default 10 %, set
+  apart from the proposing percent), at most N a run (default 1; 0: never
+  alone), after the hold (default 24 hours).
+- **The same rules as the other acting agents:** raised from the
+  Performance page with its readiness hint and the "I have read this
+  record" confirmation (ADR-151); the hold during which anyone who could
+  decide can stop it; the kill switch; the monthly limit on agent actions
+  (ADR-146); audited and shown as done by the agent.
+
+### ADR-187 AgaaS: invoice matching may accept small differences within limits — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-142, which kept
+accepting supplier differences to people. Like the other acting agents
+(ADR-145, ADR-186), invoice matching may now earn acting by itself.
+
+- **What it does alone:** accepts a mismatched draft invoice with its credit
+  note request (the same exception approval and note a person would give)
+  when the credit is in the organization's currency and no more than the set
+  amount (`maxCreditAmount`, default 0: never alone), at most N a run
+  (default 3), after the hold (default 24 hours). Nothing is sent to the
+  supplier; the invoice is still posted by a person.
+- **Separation of duties holds:** the agent acts as its person, so an
+  invoice that person entered cannot be accepted by the agent either; the
+  action goes back to the inbox with the reason, as for any failed action.
+  Printed totals that do not add up are still never accepted.
+- **The same rules as the other acting agents:** raised from the
+  Performance page with its readiness hint and record confirmation
+  (ADR-151), the hold, the kill switch, the monthly action limit (ADR-146),
+  audited and shown as done by the agent. Labour vs sales, daily close and
+  win-back still only propose.
+
+### ADR-188 AgaaS: agent activity timeline — Accepted (built)
+
+Decision (2026-11-30, with the product owner): one feed, Agents → Activity,
+of everything the agents did and what people did with it, newest first, so
+a manager can answer "what happened with the agents this week" without
+opening the inbox, runs and audit log separately.
+
+- **Built only from existing records:** runs (ran or failed, with findings
+  and proposal counts), proposals (made; scheduled to act, with the time it
+  was due; approved by a person; done by the agent; rejected with the
+  reason), stops of scheduled actions from the audit trail, and — for
+  settings managers only — settings changes, trust raised or lowered and
+  the kill switch. No new table.
+- **Each person sees what they already could:** runs of the agents they
+  may see (as on Runs) and the proposals they could decide (as in the
+  Inbox; the inbox's rules are now one shared function). Another
+  organization sees nothing.
+- **Filters:** agent, branch, event and days (the last 7 by default, at
+  most 92, never the future). A branch keeps its proposals, including those
+  for its warehouses, and leaves out runs and organization-wide events,
+  which belong to no branch; the page says so. At most 500 events are shown,
+  with a note to narrow the filters.
+- **Export:** CSV and Excel of the same rows (ADR-089), and an MCP read
+  tool `get_agent_activity` with the same rules.
+
+### ADR-189 AgaaS: ask your agents — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a manager can ask, in
+English or Arabic, what the agents found, proposed and did and what needs
+them now, on Agents → Ask. Claude answers from the agents' own records.
+
+- **A third assistant mode, AGENTS,** next to the business assistant
+  (ADR-122) and the food consultant (ADR-131): same key and switch, daily
+  question limit, monthly AI limit (ADR-146), personal-data scrubbing,
+  private conversations kept 90 days, and an audit that records the tools
+  read, never the question. It needs the assistant right and an agent the
+  person may see; conversations are listed apart and keep their mode.
+- **Read-only agent tools:** `agents_overview`, `agent_activity` (the
+  ADR-188 timeline), `agent_run`, `agent_proposals` and `agent_performance`,
+  each calling the service behind the matching page as the person asking,
+  so it sees only what they may see. People appear as "you", "a person" or
+  "the agent"; no staff names are sent to the model.
+- **It never acts:** nothing is approved, rejected, stopped, run or changed
+  from a conversation; the answer says where to act (inbox, settings,
+  Performance). Answers link the pages they read.
+- Tested with a scripted stand-in for Claude; live once an organization's
+  key passes the connection test, as for the other assistant modes.
+
+### ADR-190 AgaaS: per-branch agent settings — Accepted (built)
+
+Decision (2026-11-30, with the product owner): the agents that work branch
+by branch — daily close, food safety and labour vs sales — can be switched
+off for a branch or use that branch's own thresholds, instead of one setting
+for the whole organization.
+
+- **Branch exceptions** (`branchOverrides`) per agent: a branch, "off", and
+  any of that agent's thresholds — daily close: cash tolerance, void and
+  sales-drop percents; food safety: compliance score and expiry days;
+  labour vs sales: labour target and sales per labour hour. A blank keeps
+  the organization's value. One entry per branch.
+- **One run, several plans:** the organization's settings for every other
+  branch, then one plan per branch with its own; results are put back
+  together as one run (counts added, lists joined, findings by severity), so
+  the inbox, limits, explanations, preview and billing see one run as
+  before. An exception for a branch outside the agent's chosen branches is
+  ignored.
+- **Access fix found on the way:** the chosen branches and the agent's
+  person's access were combined so that one replaced the other — daily
+  close and food safety ignored the chosen branches when the person had
+  branch-limited access, and labour vs sales could look beyond that access.
+  They are now both applied (and the skipped branches on top).
+- Set on the Agents page ("Branch exceptions") and over MCP
+  (`update_agent_settings`, branches by code). Replenishment and waste &
+  expiry already work per warehouse (ADR-174, ADR-177).
+
+### ADR-191 AgaaS: several runs a day — Accepted (built)
+
+Decision (2026-11-30, with the product owner): replenishment, food safety
+and waste & expiry may run at up to three more local hours besides their
+main hour (for example 06:00, 11:00 and 15:00), on the same weekdays. Stock,
+expiry and food-safety records change during the day; the daily close
+checks a finished day and the other agents look at weeks or months, so they
+keep one run a day (refused with AGENT_ONCE_A_DAY).
+
+- `agents.extra_run_hours` (at most 3, each 0–23, checked in the database
+  too); the main hour is never repeated.
+- The job runner enqueues the latest hour that has come. The first hour of
+  the day keeps the once-a-day job key, so adding hours never runs an agent
+  twice that morning; later hours add the hour to the key. A runner that
+  was down catches up only the latest hour, never a burst.
+- Each run is a normal run: inbox, one open proposal per record, limits,
+  hold and kill switch, explanations and investigations, usage. Billing
+  per agent switched on counts days, not runs (ADR-179), so it is
+  unchanged. The health check covers every hour (ADR-193).
+- Set under "Also run at" on the agent's settings and over MCP
+  (`update_agent_settings` with `extraRunHours`).
+
+### ADR-192 AgaaS: agents briefing — Accepted (built)
+
+Decision (2026-11-30, with the product owner): customers' own agents (MCP)
+and "Ask your agents" (ADR-189) get one ready-made call, `agents_briefing`,
+instead of stitching several tools together.
+
+- **What it holds:** proposals waiting for the person (count and the 10
+  oldest, with hours waited); what the agents will carry out by themselves
+  and when (count and the next 10); switched-on agents with health problems
+  (ADR-183); which agents are on, how far they may go and their last run;
+  and over the last days (7 by default, 1–31) a count per agent of runs,
+  failed runs, proposals, approvals, rejections, actions done alone and
+  stops, with up to 15 notable events (done alone, stopped, rejected,
+  failed, trust and kill-switch changes).
+- **Same rules as the pages:** built from the overview, inbox and activity
+  timeline (ADR-180, ADR-188) as the person asking; people appear as "you",
+  "a person" or "the agent". When the timeline holds more than 500 events
+  the counts say so (`more`).
+- Read only, `mcp:read` scope; listed first among the agent tools.
+
+### ADR-193 AgaaS: health checks every run hour — Accepted (built)
+
+Decision (2026-11-30, with the product owner): amends ADR-191, whose health
+check looked only at the main hour. For an agent with extra run hours, the
+"not running" alert (ADR-183) now looks at the latest of all its hours whose
+two hours of grace have passed: the agent's latest run must have started at
+or after that hour on that day. A run at 06:00 no longer hides a missing
+11:00 run. Agents that run once a day are checked exactly as before (any run
+on the slot's day counts). Alerts stay once a day per agent and issue.
+
+### ADR-194 AgaaS: notes on agent proposals — Accepted (built)
+
+Decision (2026-11-30, with the product owner): people can leave a short
+note on an open or scheduled agent proposal ("checking with the supplier",
+"done by hand") so a team can coordinate before someone decides.
+
+- **Who:** anyone who could decide the proposal (the inbox's rules); others
+  get "not found". Only while it is OPEN or SCHEDULED; a note changes nothing
+  about the proposal or its hold.
+- **What:** 1–500 characters, e-mail addresses and phone numbers removed,
+  at most 30 per proposal; kept as written (the app may only add and read
+  them; no edits or deletes). The audit records that a note was left and its
+  length, never the text.
+- **Where it shows:** under the proposal in the inbox with the author's name
+  and time; as "Note left" in the activity timeline (ADR-188); in the
+  briefing (ADR-192) as the number of notes and the latest; over MCP in
+  `list_agent_proposals` and with the new `comment_on_agent_proposal`
+  (`mcp:decide`). For Claude ("Ask your agents") the text is passed without
+  names.
+
+### ADR-195 AgaaS: weekly summary with the briefing — Accepted (built)
+
+Decision (2026-11-30, with the product owner): the weekly agent summary
+(ADR-153) also says what needs the person now, from the briefing (ADR-192):
+proposals waiting and how long the oldest has waited, actions the agents
+will take by themselves, and agents with problems. It is still sent as the
+in-app notification on the first day of the organization's week; no e-mail
+is sent until an e-mail provider is chosen (Q-10). A week with no agent work
+is still sent when something is scheduled or an agent has a problem.
+
+The Agents → Weekly page gets a "Right now" card with the same: the oldest
+waiting proposals with their latest note (ADR-194), the next actions the
+agents will take and when, and agents with problems, each linking to the
+inbox or the overview.
+
+### ADR-196 AgaaS: ask a teammate in a note — Accepted (built)
+
+Decision (2026-11-30, with the product owner): a note on an agent proposal
+(ADR-194) may name one teammate to look at it, picked from a list in the
+inbox.
+
+- **Who can be asked:** active members, other than the writer, who could
+  decide that proposal themselves (the inbox's rules); anyone else is
+  refused (MENTION_CANNOT_DECIDE), and the database refuses naming oneself.
+- **What they get:** an in-app notification, "A teammate asked you to look
+  at an agent proposal", with the proposal's title and a link to the inbox;
+  they can turn the kind off like any other. No e-mail (Q-10).
+- **Where it shows:** "asked …" next to the note in the inbox; `asked` in the
+  notes of `list_agent_proposals` over MCP (naming someone over MCP: ADR-197). The audit records that someone was asked, not who or the text.
+
+### ADR-197 AgaaS: ask a teammate over MCP — Accepted (built)
+
+Decision (2026-11-30, with the product owner): closes the gap left by
+ADR-196. Over MCP, `list_agent_proposals` gives each open or scheduled
+proposal its `mentionable` list (userId and name of the other people who
+could decide it, as the inbox's picker), and `comment_on_agent_proposal`
+takes an optional `mentionUserId` from that list. The same rules apply:
+anyone else is refused, the person asked gets the in-app notification, and
+the tool asks the calling agent to confirm with its person before naming
+someone. Needs the `mcp:decide` scope like every write.
+
+### ADR-198 AgaaS: quick notes on agent proposals — Accepted (built)
+
+Decision (2026-11-30, with the product owner): notes on proposals (ADR-194)
+get quick-pick texts, so people note faster and in the same words.
+
+- Settings managers set the organization's list on the Agents page: one
+  per line, at most 10 of up to 80 characters (checked in the database
+  too), blanks and duplicates dropped, contact details removed; audited
+  with the count. Empty uses three built-in ones in the person's language:
+  "Checking with the supplier", "Done by hand", "Waiting for the delivery".
+- In the inbox a "Quick note" picker sits next to the text box; a typed note
+  wins over the pick. The note is stored and shown like any other.
+
+### ADR-199 AgaaS: quick notes over MCP — Accepted (built)
+
+Decision (2026-11-30, with the product owner): `list_agent_proposals` also
+returns `quickNotes`, the organization's quick notes (ADR-198), or the
+built-in three in English when it has set none, and
+`comment_on_agent_proposal` asks outside agents to prefer one of them when
+it fits, so notes from customers' own agents read the same as people's.
+
+### ADR-200 AgaaS: each agent's share of the monthly limits — Accepted (built)
+
+Decision (2026-12-01, with the product owner): the Agents overview (ADR-180)
+already showed settings managers the month's AI tokens and agent actions
+against the organization's limits, and each agent's AI tokens. It now also
+shows, per agent, its share of those limits: its AI tokens as a percent of
+the AI token limit, and the actions it carried out by itself as a percent of
+the agent action limit (ADR-146), to one decimal ("<0.1" for a trace, more
+than 100 when over). With no limit it says "no limit". Settings managers
+only, like the usage tiles; computed from the same month figures.
+
+### ADR-201 AgaaS: the daily close agent may hold a till left open — Accepted (built)
+
+Decision (2026-12-01, with the product owner): closing a shift needs a real
+cash count, so no agent closes one. Instead the daily close agent proposes,
+for each shift still open after the day it checked, to **hold the till**, and
+once trusted may do so itself within limits.
+
+- **A hold** (`pos_shifts.held_at`, who and why): the till takes no orders
+  made after the hold (SHIFT_HELD); orders made before it, such as an
+  offline till catching up, are still accepted. Nothing about the cash is
+  assumed. Counting and closing the shift as usual ends the hold; a branch
+  POS manager can also release it from the shift page. Holding and
+  releasing need `pos.manage` at the branch; both are audited. The shift
+  stays fixed in the database apart from closing and the hold.
+- **Proposals** (HOLD_TILL): one per open shift not already held, with the
+  register, branch, the day it opened and hours open; decided by whoever
+  manages that branch's POS.
+- **Acting within limits:** hold by itself a shift open at least
+  `holdAfterHours` (default 0: never alone), at most N a run (default 3),
+  after the hold time (default 1 hour). Same earned trust (ADR-151), kill
+  switch and monthly action limit as the other acting agents; if the
+  agent's person cannot manage that branch's POS, the action returns to the
+  inbox.
+- **At the till:** a held shift shows a banner on the cashier screen saying
+  the till takes no new orders, why, and a link to count and close the
+  shift, so the cashier is not left with only a refused order.
+
+### ADR-202 AgaaS: usage share in the agents briefing — Accepted (built)
+
+Decision (2026-12-01, with the product owner): the agents briefing (ADR-192),
+and so MCP `agents_briefing` and "Ask your agents", also carries `limits`
+for settings managers: this month's AI tokens and agent actions against the
+organization's limits, and per agent with any use its AI tokens, actions
+done alone and their share of each limit, as on the overview (ADR-200).
+Others get `limits: null`, as the overview hides usage from them.
+
+- **By hand:** a branch POS manager can also hold an open shift from its
+  page, with a reason, the same hold as the agent's. Covered end to end by
+  tests/e2e/till-hold.spec.ts (hold, the till's banner, release, selling
+  again).
+
+### ADR-203 Render demo without demo data (numbered ADR-163 on the deploy branch) — Accepted (built)
 
 Decision (2026-11-29): the Render demo (ADR-076) no longer loads the
 `[DEMO]` seed, and its existing demo data is removed by emptying the whole
@@ -5015,7 +5911,7 @@ database.
 - `prisma/seed.ts` stays for local development (`pnpm db:seed`). It still
   refuses `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
 
-### ADR-164 Menu categories sold only during their hours — Accepted (built)
+### ADR-204 Menu categories sold only during their hours (numbered ADR-164 on the deploy branch; the migration comment keeps that number) — Accepted (built)
 
 Decision (2026-11-29): a menu category can be limited to its hours when
 sold, not only on menu boards. Breakfast from 06:00 to 11:00, for example,
@@ -5048,6 +5944,993 @@ ordering page only in that window.
 - **Not yet**: different hours per branch or per weekday; time-based
   prices other than promotions (ADR-067 already gives a percentage off by
   weekday and time window).
+
+### ADR-205 AgaaS: the delivery payouts agent — Accepted (built)
+
+Decision (2026-12-01, with the product owner): a tenth agent, for whoever
+manages payments, checks the delivery-platform payout statements imported
+in the last days (ADR-075, default 60) against the organization's delivery
+orders, and proposes what the platform still owes as one claim per payout.
+
+- **What it claims, from the records only:** accepted orders of the
+  payout's period that no payout paid (at our order total); orders paid
+  short (the difference); commission and fees above an agreed share of
+  gross, when one is set (the excess on the statement's gross); and a bank
+  transfer short of the statement's net, when the amount received was
+  entered. A finding per payout with anything owed; a claim proposal
+  (PAYOUT_CLAIM) from a set amount (default 1).
+- **Propose only.** The claim carries the items and a message ready to send
+  to the platform; approving means a person takes it on and sends it.
+  Nothing is sent and no payout, order or ledger record changes. One open
+  claim per payout.
+- Amounts are in the organization's currency, as payout statements are
+  (one currency per file, ADR-086).
+- The usual agent rules: switched on and run as someone who manages
+  payments, preview, health, activity, briefing, Ask and MCP.
+
+### ADR-206 AgaaS: the allergen labels agent — Accepted (built)
+
+Decision (2026-12-01, with the product owner): an eleventh agent, for whoever
+can read nutrition and recipes, checks each recipe's latest approved label
+(ADR-040) against the data it would be calculated from today.
+
+- **Out of date** when the recipe has another active version, or the
+  fingerprint of its inputs changed (ingredients, sub-recipes, allergen and
+  nutrition declarations or their verification). Each such label is a
+  finding with the allergens the data now shows that the label does not,
+  and the other way round. A label missing an allergen is **critical**;
+  otherwise it is a warning.
+- **Proposal (RELABEL):** make a new label. Approving, by someone who makes
+  labels (`nutrition.manage`), creates one waiting for review by a second
+  person (`labels.approve`), exactly as by hand. Nothing is proposed while a
+  new label already waits for review, or while the data is incomplete for a
+  label (the finding says so). The agent never changes a declaration or
+  approves a label. Propose only.
+- **Optional report** (on by default): active dishes whose allergens are not
+  established, as an information finding with examples.
+- Analysts, who can read nutrition and recipes, see its runs.
+
+### ADR-207 AgaaS: agreed commission per delivery platform — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-205. The delivery
+payouts agent can hold an agreed commission and fees rate per platform
+(`connectorRates`, per delivery connector), used in place of the general
+rate for that platform's payouts; a platform without one uses the general
+rate, and with neither, commission is not checked. Set under "Agreed rate
+per platform" on the agent's settings, and over MCP
+(`update_agent_settings`, platforms by name).
+
+### ADR-208 AgaaS: a branch's own run hour — Accepted (built)
+
+Decision (2026-12-02, with the product owner): branches do not record
+opening hours, so instead of scheduling against them, a branch exception
+(ADR-190) of daily close, food safety or labour vs sales may set its own
+run hour, in the branch's time zone (or the organization's when it has
+none).
+
+- **Scheduling:** the organization run keeps the agent's hour (and extra
+  hours, ADR-191) and leaves out the branches with their own hour; each of
+  those gets its own job at its hour on the agent's weekdays, with its own
+  job key, so nothing runs twice. Run now still covers every branch.
+- **Each run is recorded with its branch** (`agent_runs.branch_id`, null for
+  organization runs). The daily close checks the day that ended in the
+  branch's time zone and catches up (ADR-159) only on that branch's own
+  runs; the organization run only on organization runs.
+- A branch switched off, or outside the agent's chosen branches, gets no
+  run. Set under the branch exceptions on the agent's settings ("Runs for
+  this branch at") and over MCP (`runHour` in a branch exception).
+
+### ADR-209 AgaaS: the allergen labels agent may make new labels within limits — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-206.
+
+- **Acting within limits:** once raised from the Performance page (ADR-151),
+  the agent may make the new label itself, at most N a run
+  (`maxActionsPerRun`, default 0: never alone), after the hold (default 4
+  hours), with the kill switch and the monthly action limit. The label still
+  waits for review by a second person; the agent never approves one. Its
+  person must be able to make labels, or the action goes back to the inbox.
+- **Fix found on the way:** relabel proposals were keyed to the recipe, so
+  the rule that proposes nothing again for 30 days after an approval
+  (ADR-142) held back a new proposal when a recipe changed again soon after
+  a relabel, leaving only the finding. Proposals are now keyed to the
+  out-of-date label (`entityType` `recipe_label`, recipe in the detail):
+  once a new label is approved, a later change gets its own proposal.
+  Proposals made before carry the recipe as their record and still approve;
+  for a recipe with such an open proposal, a second one may appear once.
+
+### ADR-210 AgaaS: branch runs shown on the Runs page and in the activity — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-208.
+
+- **Runs page:** a "For" column shows the branch a run was made for at its
+  own hour, or "All branches" for an organization run. A filter shows all
+  runs, organization runs only, or one branch's own runs (`?branch=`).
+- **Activity (ADR-188):** with a branch chosen, the timeline now includes
+  that branch's own runs, with the branch code on the run line; organization
+  runs and settings changes still belong to no branch and are left out.
+- **MCP:** `list_agent_runs` returns each run's `branch` code, or null.
+- Who sees a run is unchanged: any person who may see the agent's runs.
+
+### ADR-211 AgaaS: health alerts for branch runs — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-183 and ADR-193
+for branches with their own run hour (ADR-208), whose runs the health check
+did not look at.
+
+- **Organization runs:** the agent's failing and not-running checks look
+  only at runs with no branch, at the agent's hours. A branch's own run no
+  longer hides a missing organization run.
+- **Each branch with its own hour:** checked on its own runs, at its hour in
+  its time zone (or the organization's), on the agent's weekdays, with the
+  same two hours of grace: FAILING when its last two runs failed,
+  NOT_RUNNING when nothing ran for it since its slot. A Run now covers every
+  branch (ADR-208), so it counts as each branch's run. Branches switched off,
+  outside the chosen branches or archived are not checked. Access (NO_ACCESS)
+  stays with the agent.
+- **Where:** a badge per branch on the Agents overview ("Branch AAA: …"); the
+  hourly notice to settings managers names the branch, once a day per agent,
+  issue and branch; `agents_briefing` lists the branches by code under the
+  agent's problems.
+- **Fix found on the way:** health notices for the delivery payouts and
+  allergen labels agents (ADR-205, ADR-206) were worded as the win-back
+  agent's; each now names its own agent, in English and Arabic.
+
+### ADR-212 AgaaS: branch managers see their own branches' agent work — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-208 and ADR-211.
+A person whose roles all hold at branch or warehouse level (a branch
+manager, say) now sees the agents' work for their branches only.
+
+- **Their reach:** the branches of their branch-level roles and the branches
+  of their warehouse-level roles. Master-data reads, which every role holds
+  across the organization (ADR-027), don't count. Anyone with a role across
+  the organization, settings managers included, sees everything as before.
+- **Runs:** the organization's runs and their branches' own runs (ADR-208).
+  This applies to the Runs page and its filter, a run's page (another
+  branch's own run is "not found"), the activity timeline and its branch
+  list, and the last run on the overview.
+- **Health (ADR-211):** branch badges on the overview and in the briefing
+  only for their branches. The agent's own issues still show.
+- **Briefing and weekly summary (ADR-192, ADR-195):** built from the above,
+  so they follow it, and the briefing names their branches (`yourBranches`).
+- **Unchanged:** proposals already follow who could decide them, and
+  settings and trust stay with settings managers.
+
+### ADR-213 AgaaS: a failed scheduled run is retried once — Accepted (built)
+
+Decision (2026-12-02, with the product owner): a scheduled run that fails
+for an unexpected reason (a timeout, a lost connection, a conflict with
+another write) is tried once more an hour later, so a short outage doesn't
+cost a day's checks.
+
+- **Which failures:** unexpected errors and conflicts. A refusal a retry
+  can't change, such as the person's access (NO_ACCESS), the feature
+  switched off, or invalid settings or data, is not retried; health alerts
+  (ADR-183) say so.
+- **Once:** a retry that fails is not retried again. Its job key is the
+  failed run's, so it is never queued twice.
+- **Skipped** when the agent is switched off by then, or when it has run
+  successfully since for the same scope (ADR-208). A Run now counts for
+  every branch.
+- **As what:** the same scope (one branch at its own hour, or the rest), as
+  the agent's person at that time. Daily close catches up the unchecked
+  days (ADR-159), so the failed day is checked.
+- **Recorded:** runs get a new trigger, `RETRY` ("Retry" on the Runs page,
+  over MCP and in the activity). Migration `20270302090000_agent_run_retry`.
+  Health: one failure followed by a successful retry is healthy; a failed
+  retry makes two failures in a row, which is FAILING.
+
+### ADR-214 AgaaS: an organization run seen from a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-212. An
+organization-wide run covers every branch. A person whose roles hold at
+branch or warehouse level now sees, on its page, over MCP (`get_agent_run`)
+and in Ask your agents (`agent_run`), only what belongs to their branches.
+
+- **Findings, branch figures and proposals:** those of their branches, and
+  those that belong to no branch. A finding keeps its place in the run
+  (`index`), which investigations are keyed by.
+- **Explanation:** Claude's explanation covers every branch, so it is left
+  out and can't be asked for (`AGENT_RUN_OTHER_BRANCHES`); the page says so.
+  Amended by ADR-216: they can ask for one for their branches.
+  They can still have Claude investigate a finding they see.
+- **Investigations and follow-ups:** only for findings they see.
+- **Unchanged:** the activity timeline's run line still counts the whole
+  run's findings (amended by ADR-215). People with a role across the organization see the whole
+  run as before.
+
+### ADR-215 AgaaS: the activity counts a run from a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-214, which left
+the activity timeline's run line counting the whole run. For a person
+whose roles hold at branch or warehouse level, the run line of an
+organization run now counts only the findings (and critical ones) and the
+proposals of their branches, or of no branch, matching the run's page. The
+same holds for its CSV/Excel, `agent_activity` over MCP and in Ask your
+agents, and the briefing's notable events. People with a role across the
+organization see the whole run's counts as before.
+
+### ADR-216 AgaaS: an explanation of an organization run for a person's branches — Accepted (built)
+
+Decision (2026-12-02, with the product owner): amends ADR-214, which left a
+branch manager without Claude's explanation of an organization run.
+
+- **What:** a person who sees only some branches of a run (ADR-214) can ask
+  Claude to explain it from what they see: their branches' findings, figures
+  and proposals, and those of no branch. Nothing of other branches is sent.
+- **Who and when:** as for any explanation (ADR-141): people who may use the
+  assistant, on a successful run, while the assistant is on and the monthly
+  AI limit allows. Tokens are metered as usual (ADR-146). It is never
+  written automatically after a run; only when asked.
+- **Kept per set of branches:** in `agent_run_branch_explanations` (migration
+  `20270303090000_agent_branch_explanations`), keyed to the sorted branch
+  ids, so people working in the same branches share it; the latest counts.
+  The run's own explanation for the whole organization is untouched.
+- **Where:** the run's page ("Explain"; the page says it is for their
+  branches), `explain_agent_run` and `get_agent_run` over MCP, and Ask your
+  agents. The `AGENT_RUN_OTHER_BRANCHES` refusal of ADR-214 is gone.
+
+### ADR-217 AgaaS: reminders for proposals left waiting — Accepted (built)
+
+Decision (2026-12-02, with the product owner): proposals that nobody decides
+quietly go stale; the inbox only shows them to people who look.
+
+- **Setting:** each agent has "Remind after (hours)", `escalateAfterHours`,
+  0 to 720, default 24. 0 turns reminders off for that agent.
+- **Who is told:** hourly, open proposals that have waited longer than the
+  hours are counted per agent, and the people who could decide at least one
+  of them (the same rule as deciding, per branch or warehouse) get one in-app
+  notice, "Agent proposals left waiting" (`AGENT_PROPOSALS_WAITING`), linking to
+  the inbox. After twice the hours, the people who manage settings get a
+  second notice that they are still undecided.
+- **How often:** at most one notice per agent, stage and day (the
+  organization's day). Only while Agents are switched on for the organization.
+- **Nothing changes:** proposals are not decided, expired or reassigned; the
+  reminder only brings them to people. No migration: the setting lives in the
+  agent's settings and notification kinds are free text.
+
+### ADR-218 AgaaS: stale proposals closed undecided — Accepted (built)
+
+Decision (2026-12-02, with the product owner): follows ADR-217. Advice that
+nobody decided for weeks is out of date, and it crowds the inbox.
+
+- **Setting:** each agent has "Close after (days)", `expireAfterDays`, 0 to
+  365, default 0 (never), so nothing changes until an organization chooses.
+- **What happens:** hourly (with the ADR-217 reminders, in the same job),
+  open proposals older than the days are closed with the new status
+  `EXPIRED` ("Closed undecided") and `expired_at`. Nothing is carried out and
+  no one is recorded as deciding; `decided_at` stays empty, so decision
+  times, approval rates and rejection pauses (ADR-150, ADR-155) are not
+  affected. Scheduled proposals (ADR-145) are never closed this way.
+- **Afterwards:** an expired proposal doesn't block the agent: if the record
+  still needs it, the next run proposes it afresh, with today's figures.
+- **Where it shows:** the inbox ("Closed undecided" filter), the activity as
+  "Closed undecided" by no person, the performance export (`expired`),
+  `list_agent_proposals` and the activity over MCP, and Ask your agents.
+- **Migration** `20270304090000_agent_proposal_expiry`: the `EXPIRED` value,
+  `expired_at`, and checks that an expired proposal has `expired_at` and no
+  `decided_at`.
+
+### ADR-219 AgaaS: deciding several proposals of one kind together — Accepted (built)
+
+Decision (2026-12-02, with the product owner): a buyer or manager facing
+many proposals of the same kind (several follow-ups, a run of
+non-conformances) had to decide each one alone.
+
+- **What:** in the inbox, when two or more open proposals of a kind are
+  waiting, they can be ticked and approved or rejected together, with one
+  reason and note ("Decide several at once"). The same over MCP:
+  `decide_agent_proposals`, up to 50 at a time.
+- **Each on its own:** every proposal goes through the single decision of
+  ADR-140 — the same permission check (ADR-177 and later per kind), the same
+  outcome (orders, labels, holds…), audit and rejection pauses (ADR-155). It
+  is not all-or-nothing: one that can't be decided (already decided, not this
+  person's, the work refused) is reported and the others still go ahead.
+- **Limits:** one kind per batch, so a reason and note fit them all;
+  at most 50. A wrong decision, a rejection without a reason, or "Other"
+  without a note is refused for the whole batch before anything is decided.
+  Open proposals only on the page (scheduled ones are stopped or decided one
+  by one).
+- **Afterwards:** the inbox shows how many were decided and how many could
+  not be. No migration.
+
+### ADR-220 AgaaS: stopping several scheduled actions together — Accepted (built)
+
+Decision (2026-12-03, with the product owner): follows ADR-219. When an agent
+acting within its limits (ADR-145) schedules several actions that a person
+wants to look at first, each had to be stopped alone; the only other way was
+the kill switch for every agent.
+
+- **What:** in the inbox, under "Scheduled by agents", when two or more
+  actions are scheduled they can be ticked and stopped together ("Stop
+  several at once"), of any kind. The same over MCP: `stop_agent_actions`,
+  up to 50 at a time.
+- **Each on its own:** every action goes through Stop as before — the same
+  permission check (whoever could decide it), back to the inbox as an open
+  proposal, audited as `agent.action_stopped`, counted as stopped on the
+  Performance page. One that can't be stopped (already carried out or
+  decided, not this person's) is reported and the others are still stopped.
+- **Not the kill switch:** agents keep acting within their limits; only the
+  ticked actions wait for a person. No migration.
+
+### ADR-221 AgaaS: snoozing a proposal — Accepted (built)
+
+Decision (2026-12-03, with the product owner): some proposals can't be
+decided yet (the supplier is on holiday, the manager is waiting for a
+delivery) but are still right. Leaving them waiting triggers reminders
+(ADR-217) and may close them as stale (ADR-218).
+
+- **What:** whoever could decide an open proposal can snooze it for 1, 3 or
+  7 days, or wake it early ("Wake now"). Same over MCP:
+  `snooze_agent_proposal` (days 0 wakes it); `list_agent_proposals` leaves
+  snoozed ones out unless asked (`snoozed: true`) and returns `snoozedUntil`.
+- **While snoozed:** out of the inbox's Waiting list (a "snoozed proposals"
+  link lists them), the briefing and the overview; no reminders; not closed
+  as stale. It can still be decided. Scheduled actions can't be snoozed
+  (stop them instead).
+- **Afterwards:** it comes back to Waiting by itself, and its reminder hours
+  and closing days count from the end of the snooze, not from when it was
+  made.
+- **Record:** `snoozed_until` and `snoozed_by_user_id` on the proposal
+  (migration `20270305090000_agent_proposal_snooze`); audited as
+  `agent.proposal_snoozed` / `agent.proposal_woken`; snoozes show in the
+  activity as "Snoozed" with the date.
+
+### ADR-222 AgaaS: inbox filters by agent, kind and branch — Accepted (built)
+
+Decision (2026-12-04, with the product owner): a manager with many
+proposals from several agents and branches had one long list.
+
+- **What:** the inbox can be narrowed to one agent, one kind of proposal and
+  one branch, together or apart, on every status tab (and the snoozed list,
+  ADR-221). A branch takes the proposals made for it and those for its
+  warehouses. The same over MCP: `list_agent_proposals` takes `agent`,
+  `kind` and `branchId` and returns the filters it applied.
+- **Within access:** only branches the person works in (ADR-212) are offered
+  or accepted; an invalid or unreachable filter is ignored, never widened.
+  Filters only narrow what the person could decide already.
+- **Kept:** in the link, on the status tabs, and after deciding several
+  together (ADR-219) or stopping several (ADR-220), so bulk work stays on
+  the same slice. "Clear filters" goes back to the whole list.
+- No migration.
+
+### ADR-223 AgaaS: the backlog in the briefing and weekly summary — Accepted (built)
+
+Decision (2026-12-04, with the product owner): ADR-217, ADR-218 and ADR-221
+let proposals be reminded, closed and snoozed, but a manager could not see
+the size of the backlog at a glance.
+
+- **What:** the agents briefing (ADR-192; Weekly page "Right now", MCP
+  `agents_briefing`, Ask your agents) now says, for what the person could
+  decide: how many waiting proposals are past their agent's reminder hours,
+  per agent with the oldest's hours (longest-waiting first); how many are
+  snoozed; and how many were closed undecided over the days asked for, per
+  agent.
+- **Weekly summary:** the in-app summary (ADR-153, ADR-195) adds the same
+  three counts when not zero. Older summaries show as before.
+- **Counted as the rules count:** an agent with reminders off (0 hours) has
+  nothing overdue; a woken snooze waits afresh from its end (ADR-221).
+- No migration.
+
+### ADR-224 AgaaS: handing a proposal to a teammate — Accepted (built)
+
+Decision (2026-12-04, with the product owner): with several people able to
+decide the same proposal, nobody owned it; reminders (ADR-217) went to all
+of them.
+
+- **What:** whoever could decide an open proposal can hand it to a teammate
+  who could also decide it ("Hand to" in the inbox), or back to no one. Same
+  over MCP: `assign_agent_proposal` (`userId` empty takes it back);
+  `list_agent_proposals` returns `assignedTo` ("you", a name or null) and
+  takes `mine: true`.
+- **For the teammate:** an in-app notice ("Agent proposal handed to you"),
+  a "For you" badge, and the inbox filter "For me" (ADR-222). The briefing
+  counts `forYou`.
+- **Reminders:** a handed-on proposal reminds only that teammate at its
+  agent's hours, while they can still decide it; if they can't any more, it
+  reminds every decider as before. Settings managers still get the second
+  reminder at twice the hours.
+- **Not a lock:** anyone who could decide it still may; the decision is the
+  same as before. Handing to someone who couldn't decide it is refused.
+- **Record:** `assigned_to_user_id`, `assigned_by_user_id`, `assigned_at`
+  (migration `20270306090000_agent_proposal_assignee`); audited as
+  `agent.proposal_assigned`; shown in the activity as "Handed on".
+
+### ADR-225 AgaaS: agent notices only in working hours — Accepted (built)
+
+Decision (2026-12-04, with the product owner): reminders (ADR-217), health
+alerts (ADR-183, ADR-211) and hand-on notices (ADR-224) went out whenever the
+hourly job ran, including overnight.
+
+- **Setting:** on the Agents page, settings managers choose the hours agent
+  notices go out, from one local hour until another in the organization's
+  time zone (22 until 6 wraps past midnight). "Any time" for both, the
+  default, keeps today's behaviour. Migration
+  `20270307090000_agent_notify_hours` (two small columns on organizations, a
+  check that both or neither are set and that they differ); audited as
+  `agent.notify_hours_set`.
+- **Reminders and health alerts:** the hourly jobs skip the organization
+  outside the hours; the first run within them sends what is due (still once
+  a day per agent, issue and stage).
+- **Hand-on notices:** handed on outside the hours, the notice waits as a job
+  (`agents.notifyAssigned`) until they start, and is sent only if the
+  proposal is still open and still with that person.
+- **Not held:** the proposals, decisions and agent runs themselves; the
+  weekly summary (ADR-153) and the inbox. Agents still act within their
+  limits at their own hours (ADR-145).
+
+### ADR-226 AgaaS: handing several proposals on together — Accepted (built)
+
+Decision (2026-12-04, with the product owner): follows ADR-219 and ADR-224.
+A manager sharing out a morning's proposals had to hand each one on alone.
+
+- **What:** in "Decide several at once" (ADR-219), the decision can also be
+  "Hand on to a teammate": the ticked proposals of that kind go to the chosen
+  teammate together. Only teammates who could decide every open proposal of
+  that kind shown are offered. Same over MCP: `assign_agent_proposals`, up
+  to 50 at a time, of any kinds (`userId` empty hands them back to no one).
+- **Each on its own:** every proposal goes through Hand on (ADR-224) — the
+  same checks, notice (within the notice hours, ADR-225) and audit. One the
+  teammate couldn't decide, or that is no longer open, is reported and the
+  others still go to them. A teammate id that isn't valid refuses the whole
+  batch before anything changes.
+- **Afterwards:** the inbox shows how many were handed on and how many could
+  not be; filters are kept (ADR-222). No migration.
+
+### ADR-227 AgaaS: saved inbox views — Accepted (built)
+
+Decision (2026-12-04, with the product owner): people who use the inbox
+filters (ADR-222) daily set the same ones each time.
+
+- **What:** with filters in force, a person can save them under a name
+  ("Save these filters as"); saved views show above the status tabs and open
+  the inbox with those filters in one click. Saving under an existing name
+  replaces it; views can be removed. At most 20 per person, at least one
+  filter each, names up to 40 characters.
+- **Per person:** views belong to the person who saved them and are not
+  shared. They keep only filters; what a view shows is worked out when it is
+  opened, within the person's access then (a branch they no longer work in
+  is ignored, ADR-222).
+- **MCP:** `list_inbox_views` returns the names and filters, to pass to
+  `list_agent_proposals`.
+- **Record:** table `agent_inbox_views` (migration
+  `20270308090000_agent_inbox_views`), tenant-isolated with row-level
+  security like the other agent tables; removed with the user.
+
+### ADR-228 AgaaS: who has what — Accepted (built)
+
+Decision (2026-12-05, with the product owner): with proposals handed to
+teammates (ADR-224, ADR-226), a settings manager could not see whether the
+load was even or someone was falling behind.
+
+- **What:** the Agents overview shows settings managers a "Who has what"
+  card: for each teammate holding open proposals, how many were handed to
+  them, how many are past their agent's reminder hours (ADR-217) and how long
+  the oldest has waited, the busiest first; and how many open proposals are
+  handed to no one. Snoozed proposals (ADR-221) are left out.
+- **Briefing:** for settings managers, `handedOn` counts the people, the
+  proposals handed to them, those past their reminder time, and those handed
+  to no one. People are not named there (ADR-192); names appear only on the
+  overview page, in the app.
+- **Who:** settings managers only; anyone else sees nothing new. Counted
+  across the organization, as settings managers see it. No migration.
+
+### ADR-229 AgaaS: a named backup for the second reminder — Accepted (built)
+
+Decision (2026-12-05, with the product owner): amends ADR-217. The second
+reminder, at twice an agent's hours, went only to settings managers, who in
+some teams are not the right second line.
+
+- **Setting:** each agent may name a "Backup for reminders"
+  (`escalateBackupUserId`), chosen from the organization's active members;
+  empty (the default) keeps settings managers only. Saving a backup who is
+  not an active member is refused. Set on the agent's settings, and over MCP
+  (`update_agent_settings`).
+- **Who is told:** at twice the hours, settings managers and the backup, as
+  long as the backup could decide at least one of those proposals; otherwise
+  only settings managers, so nobody is told about proposals they couldn't
+  act on. Once a day per agent, within the notice hours (ADR-225), as before.
+- No migration: the setting lives in the agent's settings.
+
+### ADR-230 AgaaS: decisions made within the reminder hours — Accepted (built)
+
+Decision (2026-12-05, with the product owner): reminders (ADR-217) and the
+other inbox tools exist to get proposals decided sooner; the Performance page
+showed only the median hours to a decision (ADR-150).
+
+- **What:** per agent and month, the share of people's decisions (approved
+  or rejected by a person; not follow-ups, not actions done by the agent)
+  made within the agent's reminder hours: "Decided in time". Closed
+  undecided (ADR-218) stays its own count next to it.
+- **Timed against the hours as set now:** changing an agent's hours re-times
+  its past months too; an agent with reminders off (0) has no figure ("—").
+- **Where:** the Performance page, the CSV/Excel export
+  (`decided_within_reminder_percent`), and `get_agent_performance` over MCP
+  (`decisionsTimed`, `decidedWithinHours`). No migration.
+
+### ADR-231 AgaaS: snoozing a proposal until a date — Accepted (built)
+
+Decision (2026-12-05, with the product owner): amends ADR-221. Some waits
+end on a known day (a supplier back from holiday, a delivery booked for the
+15th), which 1, 3 or 7 days don't fit.
+
+- **What:** besides 1, 3 or 7 days, a proposal can be snoozed until a chosen
+  day ("Or until" in the inbox): it comes back at the start of that day in
+  the organization's time zone. Only a day after today and at most 30 days
+  ahead; a chosen day wins over the day count. Same over MCP:
+  `snooze_agent_proposal` takes `until` (YYYY-MM-DD) instead of `days`.
+- Everything else as ADR-221: out of the inbox, no reminders, not closed as
+  stale, waits afresh after; audited, in the activity. No migration.
+
+### ADR-232 AgaaS: one combined reminder a day — Accepted (built)
+
+Decision (2026-12-06, with the product owner): amends ADR-217. With several
+agents on, a person could get one reminder per agent and stage each day.
+
+- **What:** each person now gets one in-app notice a day ("Agent proposals
+  waiting (daily)", `AGENT_PROPOSALS_WAITING_DAILY`), linking to the inbox:
+  how many proposals wait for them, from how many agents, the longest wait,
+  and how many are past twice the hours. The per-agent breakdown is kept in
+  the notice (`byAgent`, "KIND:stage:count") for apps reading it.
+- **Who is told** is unchanged: the deciders after an agent's hours (or the
+  teammate it was handed to, ADR-224), settings managers and the agent's
+  backup (ADR-229) after twice that, within the notice hours (ADR-225).
+- **How often:** once a day per person; a second notice the same day only
+  when an agent or a stage becomes due that the first didn't include.
+- Earlier per-agent reminders (`AGENT_PROPOSALS_WAITING`) stay as they were
+  in people's notifications. No migration.
+
+### ADR-233 AgaaS: reminder settings in one readable view over MCP — Accepted (built)
+
+Decision (2026-12-06, with the product owner): the reminder rules built in
+ADR-217 to ADR-232 are spread over several settings; customers' own agents
+could not easily explain why someone was or wasn't reminded.
+
+- **What:** `get_agent_settings` now gives each agent a `reminders` block:
+  hours before the deciders are reminded and before the second reminder,
+  days before open proposals are closed undecided (0 = never), and the
+  backup for the second reminder by name (or null). It also returns the
+  organization's `noticeHours` (from/until, local; null = any time).
+- **Read only:** settings are still changed with `update_agent_settings`
+  (and the notice hours on the Agents page), as before. Settings managers
+  only, as the tool already was. No migration.
+
+### ADR-234 The workforce plan is read from one snapshot — Accepted (built)
+
+Decision (2026-12-06): found while fixing the recruitment browser test. The
+workforce plan (HR3) reads positions, people in post and live openings in
+separate queries; at the default isolation each query sees what was
+committed before it, so a plan opened at the instant a hire was saved could
+see the opening filled but not yet the new employee, and show one place too
+many to fill until refreshed.
+
+- `withTenantTx` takes `{ repeatableRead: true }`: the whole transaction
+  reads one snapshot. A read-only transaction at this level never fails for
+  it. The workforce plan uses it; other reads are unchanged.
+- The plan's three queries now run one after another on the transaction's
+  connection (they overlapped, which pg deprecates).
+- No migration.
+
+### ADR-235 AgaaS: reminder history per proposal — Accepted (built)
+
+Decision (2026-12-06, with the product owner): a decider opening the inbox
+could not tell whether a proposal had already been chased.
+
+- **What:** each proposal remembers when a reminder (ADR-232) last brought it
+  to people and at which stage (`last_reminded_at`, `last_reminder_stage`;
+  migration `20270309090000_agent_proposal_reminded`, with a check that both
+  or neither are set and the stage is 1 or 2). The inbox shows "Reminded …"
+  or "Reminded twice, last …" on open proposals; `list_agent_proposals`
+  returns `lastRemindedAt` and `lastReminderStage`.
+- **When it moves:** only when a notice that included the proposal's agent
+  was actually written; an hourly run that sends nothing new (deduplicated)
+  leaves it as it was. The stage is the proposal's own, up to the stage the
+  notice reached.
+
+### ADR-236 AgaaS: pausing reminders and closing for a while — Accepted (built)
+
+Decision (2026-12-06, with the product owner): during a holiday closure,
+proposals keep aging; reminders (ADR-217, ADR-232) nag people who are away
+and stale proposals (ADR-218) get closed undecided.
+
+- **What:** settings managers can pause, on the Agents page, both the
+  proposal reminders and the closing of stale proposals until the start of a
+  chosen day in the organization's time zone — after today and at most 60
+  days ahead — or resume them now. Migration
+  `20270310090000_agent_reminders_pause` (one column on organizations);
+  audited as `agent.reminders_paused` / `agent.reminders_resumed`.
+- **Not paused:** proposals, agent runs, health alerts and agent actions
+  (the kill switch, ADR-145, is separate). After the pause, reminders and
+  closing pick up at the next hourly run.
+- **MCP:** `get_agent_settings` returns `remindersPausedUntil`.
+
+### ADR-237 AgaaS: personal opt-outs show only notices still sent — Accepted (built)
+
+Decision (2026-12-06, with the product owner): people can already turn off
+any notification kind for themselves on the Notifications page (ADR-087),
+including "Agent proposals waiting (daily)" and "Agent proposal handed to
+you", and sending respects it — also for hand-on notices held to the notice
+hours (ADR-225). But the list still offered the per-agent reminder that
+ADR-232 replaced, which nothing sends any more.
+
+- Kinds no longer sent (`RETIRED_KINDS`; today the per-agent reminder) are
+  left out of the preferences list and of saving, and still kept so earlier
+  notices display as before.
+- A test now proves that a personal opt-out stops the daily reminder for
+  that person only. No migration.
+
+### ADR-238 AgaaS: the Runs page as a file, counted for a person's branches — Accepted (built)
+
+Decision (2026-12-06, with the product owner): audits need the agents' run
+history as a file; and the Runs page (and `list_agent_runs` over MCP) still
+counted an organization-wide run's findings and proposals across every
+branch for a branch manager, and returned its summary unfiltered, unlike the
+run page and the activity (ADR-214, ADR-215).
+
+- **Export:** "CSV" and "Excel" on the Runs page, keeping its branch
+  filter: start and finish time, agent, branch (for a branch's own run),
+  trigger, status, findings by severity, proposals, whether only the
+  person's branches are counted, and the error of a failed run; newest
+  first, at most 1,000 runs. Route `/agents/runs/export` (`?format=xlsx`).
+- **Counted for the person's branches:** the runs list now counts findings
+  and proposals, and filters the summary's figures, for the branches the
+  person works in, on the page, in the export and in `list_agent_runs`
+  (which also returns `partial`). Settings managers and people with the
+  whole organization see the full counts as before.
+- No migration.
+
+### ADR-239 AgaaS: snoozing several proposals together — Accepted (built)
+
+Decision (2026-12-06, with the product owner): follows ADR-219 and ADR-221.
+A person putting a batch of proposals aside (a supplier away for a week) had
+to snooze each one.
+
+- **What:** "Decide several at once" (ADR-219) gains "Snooze", for 1, 3 or 7
+  days or until a chosen day (ADR-231), on the ticked proposals of that kind.
+  Same over MCP: `snooze_agent_proposals`, up to 50, any kinds.
+- **Each on its own:** every proposal goes through Snooze (ADR-221) — the
+  same checks and audit. One that can't be snoozed (not open, not the
+  person's to decide) is reported and the others are still snoozed. A wrong
+  day count or a date out of range refuses the whole batch before anything
+  changes.
+- **Afterwards:** the inbox shows how many were snoozed and how many could
+  not be; filters are kept (ADR-222). No migration.
+
+### ADR-240 AgaaS: the inbox as a file — Accepted (built)
+
+Decision (2026-12-06, with the product owner): reviews and audits of what
+the agents proposed, and what happened to it, need the inbox as a file.
+
+- **What:** "CSV" and "Excel" on the Agents inbox, for the view on screen —
+  its status tab, the snoozed list (ADR-221) and the filters (ADR-222) —
+  newest first, at most 1,000: made at, agent, kind, title, status, branch,
+  hours waiting (open ones), handed to (ADR-224), snoozed until, last
+  reminded and at which stage (ADR-235), decided at and rejection reason.
+  Route `/agents/inbox/export` (`?format=xlsx`).
+- **Within access:** only the proposals the person could decide, as on the
+  page. No migration.
+
+### ADR-241 AgaaS: the runs and inbox files over MCP — Accepted (built)
+
+Decision (2026-12-06, with the product owner): customers' own agents doing
+audits need the same files as the CSV exports on the Agents pages (ADR-238,
+ADR-240).
+
+- **What:** a read tool, `export_agent_records`, returns `what: "runs"` or
+  `what: "inbox"` as CSV text (no byte-order mark, one row per line) with a
+  file name and row count. Runs take a branch or "ORG"; the inbox takes its
+  status, snoozed, agent, kind, branch and "mine" filters.
+- **Same rows and access** as the page exports: only what the person may
+  see, counted for their branches; at most 1,000 rows, newest first.
+  `mcp:read` scope. No migration.
+
+### ADR-242 Product import: everyday values and errors that say what to fix — Accepted (built)
+
+Decision (2026-12-12, with the product owner): a customer's product file
+was rejected with 796 "Select a valid option." lines, one per cell, which
+said neither what was wrong nor what to use.
+
+- **Everyday wording is read:** `type`, `lot_tracking` and `storage` match
+  after trimming, upper-casing and turning spaces, hyphens, "+" and "&"
+  into underscores, plus a fixed list of common words ("Raw material",
+  "Finished goods", "Yes"/"No", "Lot & expiry", "Fridge", "Freezer", a few
+  Arabic ones). "Yes" means LOT; expiry tracking needs LOT_AND_EXPIRY or
+  wording that names expiry. Anything else is still an error, never a
+  guess.
+- **Errors name the value and the allowed codes:** "“Palace” is not
+  allowed. Use one of: …"; an unknown unit lists the organization's unit
+  codes; an empty type says it is required.
+- **A summary groups the problems:** one line per column and kind with the
+  row count, the first row and the values found, above the row table
+  (which still shows the first 200); shown only when it groups more than
+  one problem, so a single error is not repeated. Row numbers are explained (row 1 =
+  line 2 in Excel). The page hint lists the allowed values.
+- Same all-or-nothing import. No migration.
+
+### ADR-243 AgaaS: a setup check per agent — Accepted (built)
+
+Decision (2026-12-12, with the product owner): customers switch agents on
+before the data is there, and learn only from a run that the agent "cannot
+judge" or found nothing. A setup check says it first.
+
+- **Where:** Agents → Setup check, for settings managers (the counts are
+  organization-wide), and `get_agent_setup` over MCP (`mcp:read`).
+- **What:** per agent, on or off, Ready or Needs setup, and checks, each
+  with done / missing / optional, a count where counted and a link to the
+  page that fixes it:
+  - access: a switched-on agent's run-as person (as health alerts check,
+    ADR-183); for an agent that is off, the person looking, who would switch
+    it on;
+  - the data it judges from, as each agent reads it: reorder levels and
+    priced items from approved suppliers (replenishment), tills (daily
+    close), purchase orders (invoice matching), monitoring points and lots
+    with expiry dates (food safety, waste & expiry), active dishes and food
+    cost targets, organization-wide or per dish (menu & margin), published
+    rosters and salaries (labour vs sales), products with two priced
+    approved suppliers (supplier prices), customers who agreed to offers
+    (win-back), payout statements (delivery payouts), approved labels
+    (allergen labels);
+  - its own settings where nothing happens without them: labour targets,
+    the win-back message; the agreed commission is optional;
+  - the organization's Claude key, optional (explanations).
+- **Ready** = every required check passes; a ready agent that is off links
+  to its preview (ADR-185). Counts only; nothing is changed or stored. No
+  migration.
+
+### ADR-244 AgaaS: the setup check where agents are switched on — Accepted (built)
+
+Decision (2026-12-13, with the product owner): the setup check (ADR-243)
+is only useful if it is seen where people act, not only on its own tab.
+
+- **Overview:** for settings managers, an agent that is not ready shows a
+  "Needs setup" badge linking to the setup check.
+- **Agent settings:** each card that is not ready says what it still needs
+  (the missing required checks) with a link to the setup check, before
+  anyone switches it on.
+- **On save:** switching an agent on, or saving it while on, when it is not
+  ready still saves (people may switch it on and add the data after), but
+  the message names what it still needs and that its runs will report it
+  cannot judge until then. Nothing is blocked.
+- Same checks as ADR-243; no migration.
+
+### ADR-245 AgaaS: what happened after an approval — Accepted (built)
+
+Decision (2026-12-13, with the product owner): approving a proposal is not
+the end of the work. People and the Performance page should see whether
+the order arrived, the shipment was received, the label approved.
+
+- **The outcome is read, not stored:** approval already keeps what it made
+  or changed (the order, the orders from a reorder, the shipment, the
+  label, the draft recipe version, the held shift, the non-conformance,
+  the campaign, the invoice, the price date). The outcome is that
+  document's state now, loaded in one query per type within the
+  organization.
+- **Three states:** DONE (received, approved, activated, closed, sent,
+  posted, price in effect, supplier preferred), IN_PROGRESS (draft,
+  waiting for approval or delivery, in transit, in review, held, open,
+  price scheduled) and STOPPED (cancelled, rejected, discarded, or the
+  document is gone), with a step saying which, the document's number and a
+  link. Several orders from one proposal: done when all are, stopped when
+  all are, otherwise the least advanced.
+- **No outcome** for rejected proposals and for those that make no
+  document (roster reviews, payout claims, follow-ups).
+- **Where:** each approved proposal in the inbox; on the Performance page
+  for settings managers, per agent, how the proposals approved in the last
+  90 days ended up; `list_agent_proposals` over MCP carries `outcome`.
+- No migration.
+
+### ADR-246 AgaaS: the master data quality agent — Accepted (built)
+
+Decision (2026-12-13, with the product owner): after imports (ADR-242) and
+everyday edits, gaps in the product catalog quietly stop the other agents
+and reports (no price, units that don't convert, no allergen statement).
+A twelfth agent finds them.
+
+- **Runs as** someone who keeps the catalog (`catalog.manage`). Propose
+  only: it changes no product.
+- **Reports** (findings, each with a count, examples and a link):
+  - bought products (raw materials, packaging, consumables) with no priced
+    item from an approved supplier;
+  - supplier items whose unit can't be converted to the product's base
+    unit (the same rule as everywhere: same unit, a product conversion, or
+    the same dimension with fixed sizes; never guessed) — saving a supplier
+    item already refuses this, so it finds older data or conversions
+    removed since;
+  - raw materials with no allergen statement at all (setting, on by
+    default);
+  - products without a category.
+- **Proposes** a look at each group of likely duplicates (DATA_FIX, at most
+  20 a run): active products whose English names, or else Arabic names,
+  are the same once case, punctuation, extra spaces, Arabic diacritics and
+  a plural "s" are ignored; nothing fuzzier. Whoever keeps the catalog
+  merges, archives or keeps them by hand and approves when done; approving
+  changes nothing. Keyed to the group's first product, so the usual pauses
+  apply (ADR-155). Setting to switch it off.
+- Setup check (ADR-243): needs products. Migration: the MASTER_DATA kind
+  and DATA_FIX in the proposal kind check.
+
+### ADR-247 AgaaS: decide a proposal from its notification — Accepted (built)
+
+Decision (2026-12-13, with the product owner): a person told about one
+proposal — handed to them (ADR-224) or asked about in a note (ADR-196) —
+should be able to decide it where they read the notice.
+
+- **Where:** on the Notifications page, under a notification about one
+  agent proposal that is still open and that this person may decide:
+  Approve (worded per kind, as in the inbox) and Reject with a reason, plus
+  a link to the inbox for the details. Notifications about several
+  proposals (a run's new proposals, the daily reminder) keep linking to the
+  inbox.
+- **Same checks:** the decision goes through the inbox's own action and
+  `decideProposal`: permission and scope per kind (`mayDecide`), still
+  open, rejection reasons and pauses (ADR-155), audit. A proposal decided
+  meanwhile shows no buttons.
+- Hand-on notices now carry the proposal (entity) like note mentions do;
+  older ones without it show no buttons.
+- The approve wording per kind moves to one shared list, which also gives
+  data fixes (ADR-246) their own: "Done — I've merged, archived or kept
+  them". No migration.
+
+### ADR-248 AgaaS: setup and catalog gaps in the briefing and weekly summary — Accepted (built)
+
+Decision (2026-12-13, with the product owner): owners should keep being
+reminded, where they already look each week, until agents can work and the
+catalog is clean.
+
+- **Briefing** (Ask your agents, MCP `agents_briefing`, Agents → Weekly
+  "Right now"): for settings managers, `needsSetup` — switched-on agents
+  that are not ready (ADR-243) with the missing required checks; and, for
+  settings managers and whoever may see the master data agent,
+  `dataQuality` — the gaps counted by its latest successful run (no
+  supplier price, units not convertible, no allergen statement, no
+  category, likely duplicate groups, and their total) with the run's time.
+  Agents that are off are not listed: the setup check covers them.
+- **Weekly summary:** the notice adds how many switched-on agents need
+  setup and the catalog gaps; a week with only those still sends the
+  summary.
+- Read from the existing checks and the run's stored summary; nothing new
+  stored. No migration.
+
+### ADR-249 AgaaS: reminders when an approved proposal's work is stuck — Accepted (built)
+
+Decision (2026-12-14, with the product owner): with outcomes visible
+(ADR-245), work that stalls after approval should not wait for someone to
+look.
+
+- **Stuck** = the outcome is still in progress this many days after the
+  approval: 7 for drafts, reviews and approvals (order draft or awaiting
+  approval, shipment not dispatched, label in review, recipe draft, till
+  held, campaign draft, invoice draft), 14 for deliveries and
+  investigations (order awaiting delivery or part received, shipment in
+  transit, non-conformance open). A price that starts on a later date or a
+  campaign scheduled is never stuck. Approvals older than 60 days are no
+  longer followed.
+- **Who:** the person who approved it, once per proposal and step (a later
+  step that sticks is told again); settings managers if that person is no
+  longer a member. An in-app notice (AGENT_OUTCOME_STUCK) linking to the
+  document, which people can switch off in their notification settings.
+- **When:** with the hourly agent reminders, within the organization's
+  notice hours and not while reminders are paused (ADR-225, ADR-236).
+- Nothing is changed. No migration.
+
+### ADR-250 AgaaS: keep one duplicate, archive the others — Accepted (built)
+
+Decision (2026-12-14, with the product owner): a data-fix proposal
+(ADR-246) should not leave the person to archive each duplicate by hand.
+
+- **In the inbox,** for whoever keeps the catalog: each product of the
+  group with what it is still used for — stock on hand, open purchase
+  orders (draft to partly received), active or draft recipes of an active
+  dish, active menu items — or "not used — can be archived"; then pick the
+  one to keep and "Keep this one, archive the others".
+- **Only free products are archived,** through the catalog's own archive
+  (its stock check and audit). Anything in use is left as it is and named
+  with why, and the proposal stays open: the person moves it to the kept
+  product and tries again. Nothing is moved or rewritten automatically.
+- When every other product is archived, the proposal is approved with a
+  note naming what was kept and archived.
+- No migration.
+
+### ADR-251 Catalog gaps in a list, and categories set in bulk — Accepted (built)
+
+Decision (2026-12-14, with the product owner): the master data quality
+agent (ADR-246) reports how many products lack something; fixing them one
+product page at a time is slow.
+
+- **Products list by gap:** a "Gap" filter on the products list — no
+  category; bought (raw material, packaging, consumable) with no priced
+  item from an approved supplier; raw material with no allergen
+  statement — the same tests as the agent. The agent's findings link
+  straight to the filtered list.
+- **Category in bulk:** whoever keeps the catalog ticks products in the list
+  and sets one category for them, up to 200 at a time; only active
+  products of the organization, a usable category (not archived, this
+  organization's), one audit event per product changed.
+- Allergen statements and supplier prices stay per product (each needs its
+  own source or supplier). No migration.
+
+### ADR-252 AgaaS: what the agents found or saved — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want to see what the
+agents are worth, from the records and without invented figures.
+
+- **Month by month** (the organization's calendar, the last 6 on the
+  Performance page, up to 24 over MCP `get_agent_value`), per agent the
+  person may see and in total, the proposals approved by a person or
+  carried out by an agent within its limits.
+- **Valued only where the proposal records an amount:** credit notes
+  requested from suppliers (invoice matching), payouts claimed from
+  delivery platforms, and the value of stock moved before it expired
+  (waste & expiry). Summed per currency, never across currencies, with
+  decimals; "requested" and "claimed" are not "received".
+- **Counted, not valued:** cheaper suppliers made preferred, dish prices
+  back on target, cheaper ingredient swaps, win-back campaigns drafted. They
+  save per unit or per portion and nothing recorded says how many will be
+  bought or sold, so any total would be invented.
+- Read only. No migration.
+
+### ADR-253 AgaaS: the people compliance agent — Accepted (built)
+
+Decision (2026-12-14, with the product owner): expired iqamas, work permits
+and health certificates are a legal and food-safety risk that HR should
+not find out about late. A thirteenth agent watches them.
+
+- **Runs as** someone with `hr.view`; propose only; it changes no record.
+- **Reports:** employee documents (employees active or on leave) whose
+  expiry date has passed, and those expiring within its days (30 by
+  default, 1 to 90); and, when that person also sees training (setting, on
+  by default), required trainings expired, expiring or overdue, from the
+  training compliance matrix. Findings name employee numbers only.
+- **Proposes** one follow-up per employee (FOLLOW_UP, at most 20 a run,
+  most urgent first), with the next steps in English and Arabic ("Renew
+  the iqama (expired 2026-12-01). Book the required training …"), keyed to
+  the employee so only one is open at a time; decided by whoever could run
+  the agent or manages settings, as other follow-ups (ADR-149).
+- Probation ends are not checked: the employee record has no probation
+  date. Setup check (ADR-243): needs employees; documents with expiry
+  dates optional. Migration: the PEOPLE_COMPLIANCE agent kind.
+
+### ADR-254 AgaaS: how the demand forecasts held up — Accepted (built)
+
+Decision (2026-12-14, with the product owner): ordering by forecast
+(ADR-120) is only as good as the forecast; the replenishment agent should
+say where it is not, and where it would be.
+
+- **From the plan's own back-test**, not stored forecasts: each product's
+  one-day-ahead forecasts over the last 14 days against what was used
+  (WAPE, absolute errors over actual demand), as the reorder plan already
+  computes it to pick a method. Nothing new is stored or guessed.
+- **Reports** in every replenishment run, per warehouse and product:
+  forecasts off by more than its limit (50% by default, 0 switches the
+  check off) — a warning when the agent orders by forecast ("order these by
+  min/max levels"), a note when on min/max; on min/max, products whose
+  forecasts held within 20%, which could be ordered by forecast; on
+  forecast, products with too little history (fewer than 28 days).
+- Findings only; it changes no reorder rule or basis. No migration.
+
+### ADR-255 AgaaS: the weekly agent summary by email, ready for a provider — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want the weekly agent
+summary in their inbox. No email provider is chosen yet (Q-10), so
+everything but the sending is built now.
+
+- **Opt-in per person:** under Notifications, "Also by email" for the
+  weekly agent summary, off by default and kept apart from the in-app
+  choice (a new `email` flag on notification preferences). Only kinds made
+  for email are offered; the page says email is sent once a provider is
+  connected.
+- **The email:** the same words as the in-app summary, in the person's
+  language (Arabic right to left), with a link to Agents → Weekly for that
+  week; figures only, no proposal titles or names.
+- **Sending:** one small transport (`src/server/email/transport.ts`). None
+  is set, so nothing is sent and the summary stays in the app. Connecting
+  a provider later means setting that transport after testing it with a
+  real account (ADR-048). When one is set, the summary is emailed once a
+  week: with the in-app notice when it is new, or once per run for people
+  who turned the in-app notice off (the job is queued once a week per
+  organization). A failed email is logged; the in-app notice stands.
+- Migration: `notification_preferences.email` (false by default).
 
 ## Business assumptions (recorded, not invented rules)
 

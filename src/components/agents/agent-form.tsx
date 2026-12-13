@@ -7,6 +7,7 @@ import {
   SelectField,
   TextField,
 } from "@/components/forms/fields";
+import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import type { ActionState } from "@/components/forms/action-state";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -21,12 +22,26 @@ export function AgentForm({
   labels,
 }: {
   action: Action;
-  kind: "REPLENISHMENT" | "DAILY_CLOSE" | "INVOICE_MATCHING" | "FOOD_SAFETY" | "MENU_MARGIN";
+  kind:
+    | "REPLENISHMENT"
+    | "DAILY_CLOSE"
+    | "INVOICE_MATCHING"
+    | "FOOD_SAFETY"
+    | "MENU_MARGIN"
+    | "WASTE_EXPIRY"
+    | "LABOUR_SALES"
+    | "SUPPLIER_PRICES"
+    | "WIN_BACK"
+    | "DELIVERY_PAYOUTS"
+    | "ALLERGEN_LABELS"
+    | "MASTER_DATA"
+    | "PEOPLE_COMPLIANCE";
   defaults: {
     enabled: boolean;
     autonomy: string;
     runHour: number;
     runDays: number[];
+    extraRunHours?: number[];
     warehouseIds?: string[];
     basis?: string;
     branchIds?: string[];
@@ -40,10 +55,48 @@ export function AgentForm({
     effectiveInDays?: number;
     maxOrderAmount?: string;
     maxDailyAmount?: string;
+    supplierLimits?: Array<{ supplierId: string; maxOrderAmount: string }>;
+    warehouseLimits?: Array<{ warehouseId: string; maxOrderAmount: string }>;
+    horizonDays?: number;
+    usageDays?: number;
+    wasteIncreasePercent?: number;
+    minWasteValue?: string;
+    labourTargetPercent?: number | null;
+    minSalesPerLabourHour?: string | null;
+    maxSalesPerLabourHour?: string | null;
+    weeks?: number;
+    priceRisePercent?: number;
+    switchSavingPercent?: number;
+    priceAgeDays?: number;
+    maxTransferValue?: string;
+    maxCreditAmount?: string;
+    holdAfterHours?: number;
+    lookbackDays?: number;
+    minClaimAmount?: string;
+    agreedCommissionPercent?: number | null;
+    reportUnknown?: boolean;
+    forecastErrorPercent?: number;
+    checkAllergens?: boolean;
+    proposeDuplicates?: boolean;
+    withinDays?: number;
+    includeTraining?: boolean;
+    connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
+    branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
+    actSavingPercent?: number;
+    lapsedDays?: number;
+    lostDays?: number;
+    minOrders?: number;
+    channel?: string;
+    message?: string;
+    subject?: string;
     maxActionsPerRun?: number;
     maxIncreasePercent?: number;
     holdHours?: number;
     investigateCritical?: boolean;
+    escalateAfterHours?: number;
+    expireAfterDays?: number;
+    escalateBackupUserId?: string;
+    proposeRecipeChanges?: boolean;
   };
   options: {
     autonomy: Option[];
@@ -52,6 +105,10 @@ export function AgentForm({
     warehouses: Option[];
     branches: Option[];
     bases: Option[];
+    suppliers: Option[];
+    deliveryConnectors: Option[];
+    stockWarehouses: Option[];
+    members: Option[];
   };
   labels: Record<
     | "save"
@@ -60,6 +117,8 @@ export function AgentForm({
     | "autonomy"
     | "runHour"
     | "runDays"
+    | "extraRunHours"
+    | "extraRunHoursHint"
     | "warehouses"
     | "warehousesHint"
     | "basis"
@@ -81,7 +140,60 @@ export function AgentForm({
     | "maxIncreasePercent"
     | "holdHours"
     | "investigateCritical"
-    | "investigateCriticalHint",
+    | "investigateCriticalHint"
+    | "escalateAfterHours"
+    | "escalateAfterHoursHint"
+    | "expireAfterDays"
+    | "expireAfterDaysHint"
+    | "escalateBackup"
+    | "escalateBackupNone"
+    | "escalateBackupHint"
+    | "proposeRecipeChanges"
+    | "proposeRecipeChangesHint"
+    | "supplierLimitsTitle"
+    | "supplierLimitsHint"
+    | "warehouseLimitsTitle"
+    | "warehouseLimitsHint"
+    | "horizonDays"
+    | "usageDays"
+    | "wasteIncreasePercent"
+    | "minWasteValue"
+    | "stockWarehousesHint"
+    | "labourTargetPercent"
+    | "minSalesPerLabourHour"
+    | "maxSalesPerLabourHour"
+    | "labourWeeks"
+    | "labourTargetsHint"
+    | "priceRisePercent"
+    | "switchSavingPercent"
+    | "priceAgeDays"
+    | "maxTransferValue"
+    | "maxCreditAmount"
+    | "holdAfterHours"
+    | "lookbackDays"
+    | "minClaimAmount"
+    | "agreedCommissionPercent"
+    | "reportUnknown"
+    | "forecastErrorPercent"
+    | "checkAllergens"
+    | "proposeDuplicates"
+    | "withinDays"
+    | "includeTraining"
+    | "connectorRatesTitle"
+    | "branchRunHour"
+    | "branchRunHourNone"
+    | "connectorRatesHint"
+    | "branchOverridesTitle"
+    | "branchOverridesHint"
+    | "branchOff"
+    | "actSavingPercent"
+    | "lapsedDays"
+    | "lostDays"
+    | "minOrders"
+    | "channel"
+    | "winBackMessage"
+    | "winBackSubject"
+    | "winBackHint",
     string
   >;
 }) {
@@ -96,6 +208,46 @@ export function AgentForm({
         />
         <p className="text-muted mt-1 text-xs">{labels.investigateCriticalHint}</p>
       </div>
+      <div>
+        <TextField
+          name="escalateAfterHours"
+          label={labels.escalateAfterHours}
+          defaultValue={String(defaults.escalateAfterHours ?? 24)}
+          inputMode="numeric"
+          dir="ltr"
+        />
+        <p className="text-muted mt-1 text-xs">{labels.escalateAfterHoursHint}</p>
+      </div>
+      <div>
+        <TextField
+          name="expireAfterDays"
+          label={labels.expireAfterDays}
+          defaultValue={String(defaults.expireAfterDays ?? 0)}
+          inputMode="numeric"
+          dir="ltr"
+        />
+        <p className="text-muted mt-1 text-xs">{labels.expireAfterDaysHint}</p>
+      </div>
+      <div>
+        <SelectField
+          name="escalateBackupUserId"
+          label={labels.escalateBackup}
+          placeholder={labels.escalateBackupNone}
+          options={options.members}
+          defaultValue={defaults.escalateBackupUserId ?? ""}
+        />
+        <p className="text-muted mt-1 text-xs">{labels.escalateBackupHint}</p>
+      </div>
+      {kind === "MENU_MARGIN" ? (
+        <div>
+          <CheckboxField
+            name="proposeRecipeChanges"
+            label={labels.proposeRecipeChanges}
+            defaultChecked={defaults.proposeRecipeChanges ?? true}
+          />
+          <p className="text-muted mt-1 text-xs">{labels.proposeRecipeChangesHint}</p>
+        </div>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           name="autonomy"
@@ -119,13 +271,36 @@ export function AgentForm({
             defaultValues={defaults.runDays.map(String)}
           />
         </div>
+        {kind === "REPLENISHMENT" || kind === "FOOD_SAFETY" || kind === "WASTE_EXPIRY" ? (
+          <details className="sm:col-span-2" data-testid="extra-run-hours">
+            <summary className="cursor-pointer text-sm font-medium">{labels.extraRunHours}</summary>
+            <p className="text-muted mt-1 text-xs">{labels.extraRunHoursHint}</p>
+            <div className="mt-2">
+              <CheckboxGroup
+                name="extraRunHours"
+                legend={labels.extraRunHours}
+                options={options.hours}
+                defaultValues={(defaults.extraRunHours ?? []).map(String)}
+              />
+            </div>
+          </details>
+        ) : null}
         {kind === "REPLENISHMENT" ? (
-          <SelectField
-            name="basis"
-            label={labels.basis}
-            options={options.bases}
-            defaultValue={defaults.basis}
-          />
+          <>
+            <SelectField
+              name="basis"
+              label={labels.basis}
+              options={options.bases}
+              defaultValue={defaults.basis}
+            />
+            <TextField
+              name="forecastErrorPercent"
+              label={labels.forecastErrorPercent}
+              defaultValue={String(defaults.forecastErrorPercent ?? 50)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
         ) : null}
         {kind === "INVOICE_MATCHING" ? (
           <>
@@ -159,6 +334,237 @@ export function AgentForm({
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
               inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
+        {kind === "ALLERGEN_LABELS" ? (
+          <CheckboxField
+            name="reportUnknown"
+            label={labels.reportUnknown}
+            defaultChecked={defaults.reportUnknown ?? true}
+          />
+        ) : null}
+        {kind === "PEOPLE_COMPLIANCE" ? (
+          <>
+            <TextField
+              name="withinDays"
+              label={labels.withinDays}
+              defaultValue={String(defaults.withinDays ?? 30)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <CheckboxField
+              name="includeTraining"
+              label={labels.includeTraining}
+              defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "MASTER_DATA" ? (
+          <>
+            <CheckboxField
+              name="checkAllergens"
+              label={labels.checkAllergens}
+              defaultChecked={defaults.checkAllergens ?? true}
+            />
+            <CheckboxField
+              name="proposeDuplicates"
+              label={labels.proposeDuplicates}
+              defaultChecked={defaults.proposeDuplicates ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "DELIVERY_PAYOUTS" ? (
+          <>
+            <TextField
+              name="lookbackDays"
+              label={labels.lookbackDays}
+              defaultValue={String(defaults.lookbackDays ?? 60)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="minClaimAmount"
+              label={labels.minClaimAmount}
+              defaultValue={defaults.minClaimAmount ?? "1"}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="agreedCommissionPercent"
+              label={labels.agreedCommissionPercent}
+              defaultValue={
+                defaults.agreedCommissionPercent === null ||
+                defaults.agreedCommissionPercent === undefined
+                  ? ""
+                  : String(defaults.agreedCommissionPercent)
+              }
+              inputMode="decimal"
+              dir="ltr"
+            />
+            {options.deliveryConnectors.length ? (
+              <details className="sm:col-span-2" data-testid="connector-rates">
+                <summary className="cursor-pointer text-sm font-medium">
+                  {labels.connectorRatesTitle}
+                </summary>
+                <p className="text-muted mt-1 text-xs">{labels.connectorRatesHint}</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  {options.deliveryConnectors.map((c) => (
+                    <TextField
+                      key={c.value}
+                      name={`connectorRate_${c.value}`}
+                      label={c.label}
+                      defaultValue={String(
+                        defaults.connectorRates?.find((r) => r.connectorId === c.value)
+                          ?.agreedCommissionPercent ?? "",
+                      )}
+                      inputMode="decimal"
+                      dir="ltr"
+                    />
+                  ))}
+                </div>
+              </details>
+            ) : null}
+          </>
+        ) : null}
+        {kind === "WIN_BACK" ? (
+          <>
+            <TextField
+              name="lapsedDays"
+              label={labels.lapsedDays}
+              defaultValue={String(defaults.lapsedDays ?? 45)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="lostDays"
+              label={labels.lostDays}
+              defaultValue={String(defaults.lostDays ?? 180)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="minOrders"
+              label={labels.minOrders}
+              defaultValue={String(defaults.minOrders ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <SelectField
+              name="channel"
+              label={labels.channel}
+              options={["SMS", "WHATSAPP", "EMAIL"].map((c) => ({ value: c, label: c }))}
+              defaultValue={defaults.channel ?? "SMS"}
+            />
+            <TextField
+              name="subject"
+              label={labels.winBackSubject}
+              defaultValue={defaults.subject ?? ""}
+            />
+            <label className="block text-sm sm:col-span-2">
+              <span className="mb-1 block font-medium">{labels.winBackMessage}</span>
+              <textarea
+                name="message"
+                maxLength={2000}
+                rows={3}
+                defaultValue={defaults.message ?? ""}
+                className="border-border bg-surface w-full rounded-lg border p-2"
+              />
+            </label>
+            <p className="text-muted text-xs sm:col-span-2">{labels.winBackHint}</p>
+          </>
+        ) : null}
+        {kind === "SUPPLIER_PRICES" ? (
+          <>
+            <TextField
+              name="priceRisePercent"
+              label={labels.priceRisePercent}
+              defaultValue={String(defaults.priceRisePercent ?? 10)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="switchSavingPercent"
+              label={labels.switchSavingPercent}
+              defaultValue={String(defaults.switchSavingPercent ?? 5)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="priceAgeDays"
+              label={labels.priceAgeDays}
+              defaultValue={String(defaults.priceAgeDays ?? 90)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
+        {kind === "LABOUR_SALES" ? (
+          <>
+            <TextField
+              name="labourTargetPercent"
+              label={labels.labourTargetPercent}
+              defaultValue={
+                defaults.labourTargetPercent === null || defaults.labourTargetPercent === undefined
+                  ? ""
+                  : String(defaults.labourTargetPercent)
+              }
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="minSalesPerLabourHour"
+              label={labels.minSalesPerLabourHour}
+              defaultValue={defaults.minSalesPerLabourHour ?? ""}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="maxSalesPerLabourHour"
+              label={labels.maxSalesPerLabourHour}
+              defaultValue={defaults.maxSalesPerLabourHour ?? ""}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="weeks"
+              label={labels.labourWeeks}
+              defaultValue={String(defaults.weeks ?? 4)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <p className="text-muted text-xs sm:col-span-2">{labels.labourTargetsHint}</p>
+          </>
+        ) : null}
+        {kind === "WASTE_EXPIRY" ? (
+          <>
+            <TextField
+              name="horizonDays"
+              label={labels.horizonDays}
+              defaultValue={String(defaults.horizonDays ?? 7)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="usageDays"
+              label={labels.usageDays}
+              defaultValue={String(defaults.usageDays ?? 28)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="wasteIncreasePercent"
+              label={labels.wasteIncreasePercent}
+              defaultValue={String(defaults.wasteIncreasePercent ?? 100)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="minWasteValue"
+              label={labels.minWasteValue}
+              defaultValue={defaults.minWasteValue ?? "0"}
+              inputMode="decimal"
               dir="ltr"
             />
           </>
@@ -230,7 +636,49 @@ export function AgentForm({
                 dir="ltr"
               />
             ) : null}
-            {kind === "FOOD_SAFETY" || kind === "MENU_MARGIN" ? (
+            {kind === "WASTE_EXPIRY" ? (
+              <TextField
+                name="maxTransferValue"
+                label={labels.maxTransferValue}
+                defaultValue={defaults.maxTransferValue ?? "0"}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "DAILY_CLOSE" ? (
+              <TextField
+                name="holdAfterHours"
+                label={labels.holdAfterHours}
+                defaultValue={String(defaults.holdAfterHours ?? 0)}
+                inputMode="numeric"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "INVOICE_MATCHING" ? (
+              <TextField
+                name="maxCreditAmount"
+                label={labels.maxCreditAmount}
+                defaultValue={defaults.maxCreditAmount ?? "0"}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "SUPPLIER_PRICES" ? (
+              <TextField
+                name="actSavingPercent"
+                label={labels.actSavingPercent}
+                defaultValue={String(defaults.actSavingPercent ?? 10)}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            ) : null}
+            {kind === "FOOD_SAFETY" ||
+            kind === "MENU_MARGIN" ||
+            kind === "INVOICE_MATCHING" ||
+            kind === "DAILY_CLOSE" ||
+            kind === "ALLERGEN_LABELS" ||
+            kind === "WASTE_EXPIRY" ||
+            kind === "SUPPLIER_PRICES" ? (
               <TextField
                 name="maxActionsPerRun"
                 label={labels.maxActionsPerRun}
@@ -247,6 +695,52 @@ export function AgentForm({
               dir="ltr"
             />
           </div>
+          {kind === "REPLENISHMENT" && options.suppliers.length ? (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                {labels.supplierLimitsTitle}
+              </summary>
+              <p className="text-muted mt-1 text-xs">{labels.supplierLimitsHint}</p>
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                {options.suppliers.map((s) => (
+                  <TextField
+                    key={s.value}
+                    name={`supplierLimit_${s.value}`}
+                    label={s.label}
+                    defaultValue={
+                      defaults.supplierLimits?.find((l) => l.supplierId === s.value)
+                        ?.maxOrderAmount ?? ""
+                    }
+                    inputMode="decimal"
+                    dir="ltr"
+                  />
+                ))}
+              </div>
+            </details>
+          ) : null}
+          {kind === "REPLENISHMENT" && options.warehouses.length ? (
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                {labels.warehouseLimitsTitle}
+              </summary>
+              <p className="text-muted mt-1 text-xs">{labels.warehouseLimitsHint}</p>
+              <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                {options.warehouses.map((w) => (
+                  <TextField
+                    key={w.value}
+                    name={`warehouseLimit_${w.value}`}
+                    label={w.label}
+                    defaultValue={
+                      defaults.warehouseLimits?.find((l) => l.warehouseId === w.value)
+                        ?.maxOrderAmount ?? ""
+                    }
+                    inputMode="decimal"
+                    dir="ltr"
+                  />
+                ))}
+              </div>
+            </details>
+          ) : null}
         </fieldset>
       ) : null}
       {kind === "REPLENISHMENT" && options.warehouses.length ? (
@@ -260,7 +754,19 @@ export function AgentForm({
           <p className="text-muted mt-1 text-xs">{labels.warehousesHint}</p>
         </div>
       ) : null}
-      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY") && options.branches.length ? (
+      {kind === "WASTE_EXPIRY" && options.stockWarehouses.length ? (
+        <div>
+          <CheckboxGroup
+            name="warehouseIds"
+            legend={labels.warehouses}
+            options={options.stockWarehouses}
+            defaultValues={defaults.warehouseIds}
+          />
+          <p className="text-muted mt-1 text-xs">{labels.stockWarehousesHint}</p>
+        </div>
+      ) : null}
+      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY" || kind === "LABOUR_SALES") &&
+      options.branches.length ? (
         <div>
           <CheckboxGroup
             name="branchIds"
@@ -270,6 +776,50 @@ export function AgentForm({
           />
           <p className="text-muted mt-1 text-xs">{labels.branchesHint}</p>
         </div>
+      ) : null}
+      {(kind === "DAILY_CLOSE" || kind === "FOOD_SAFETY" || kind === "LABOUR_SALES") &&
+      options.branches.length ? (
+        <details data-testid="branch-overrides">
+          <summary className="cursor-pointer text-sm font-medium">
+            {labels.branchOverridesTitle}
+          </summary>
+          <p className="text-muted mt-1 text-xs">{labels.branchOverridesHint}</p>
+          <div className="mt-2 space-y-3">
+            {options.branches.map((b) => {
+              const own = defaults.branchOverrides?.find((o) => o.branchId === b.value);
+              return (
+                <fieldset key={b.value} className="border-border rounded-md border p-3">
+                  <legend className="px-1 text-sm font-medium">{b.label}</legend>
+                  <CheckboxField
+                    name={`bo_${b.value}_off`}
+                    label={labels.branchOff}
+                    defaultChecked={own?.off ?? false}
+                  />
+                  <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                    {OVERRIDE_FIELDS[kind].map((f) => (
+                      <TextField
+                        key={f}
+                        name={`bo_${b.value}_${f}`}
+                        label={labels[f]}
+                        defaultValue={own?.[f] === undefined ? "" : String(own[f])}
+                        inputMode="decimal"
+                        dir="ltr"
+                      />
+                    ))}
+                    {/* Its own run hour, in the branch's time zone (ADR-208). */}
+                    <SelectField
+                      name={`bo_${b.value}_runHour`}
+                      label={labels.branchRunHour}
+                      placeholder={labels.branchRunHourNone}
+                      options={options.hours}
+                      defaultValue={own?.runHour === undefined ? "" : String(own.runHour)}
+                    />
+                  </div>
+                </fieldset>
+              );
+            })}
+          </div>
+        </details>
       ) : null}
     </ActionForm>
   );

@@ -428,6 +428,10 @@ export async function closeShift(ctx: TenantContext, shiftId: string, rawInput: 
         closeNote: parsed.data.note ?? null,
         closedByUserId: ctx.userId,
         closedAt: new Date(),
+        // Counting and closing ends any hold (ADR-201).
+        heldAt: null,
+        heldByUserId: null,
+        heldReason: null,
       },
     });
     await audit(tx, ctx, "pos_shift", s.id, "closed", {
@@ -437,6 +441,47 @@ export async function closeShift(ctx: TenantContext, shiftId: string, rawInput: 
       difference: difference.toFixed(),
       gross: totals.gross.toFixed(),
     });
+  });
+}
+
+/**
+ * Hold a shift left open (ADR-201): the till takes no orders made after the
+ * hold until someone counts and closes the shift, or a manager releases it.
+ * Orders made before the hold (an offline till catching up) are still
+ * accepted. Nothing about the cash is assumed. Branch POS managers only.
+ */
+export async function holdShift(ctx: TenantContext, shiftId: string, rawInput: unknown) {
+  const parsed = z.object({ reason: requiredText(300) }).safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const s = await loadShift(tx, ctx, shiftId, { lock: true });
+    assertPermission(ctx.grants, "pos.manage", site(s.register));
+    if (s.status !== "OPEN") throw businessRuleViolation("SHIFT_CLOSED", "The shift is closed");
+    if (s.heldAt) return { shiftId: s.id, number: s.number, heldAt: s.heldAt, already: true };
+    const heldAt = new Date();
+    await tx.posShift.update({
+      where: { id: s.id },
+      data: { heldAt, heldByUserId: ctx.userId, heldReason: parsed.data.reason },
+    });
+    await audit(tx, ctx, "pos_shift", s.id, "held", {
+      number: s.number,
+      reason: parsed.data.reason,
+    });
+    return { shiftId: s.id, number: s.number, heldAt, already: false };
+  });
+}
+
+/** Let a held shift take orders again without closing it (ADR-201). Branch POS managers only. */
+export async function releaseShiftHold(ctx: TenantContext, shiftId: string) {
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const s = await loadShift(tx, ctx, shiftId, { lock: true });
+    assertPermission(ctx.grants, "pos.manage", site(s.register));
+    if (!s.heldAt) throw businessRuleViolation("SHIFT_NOT_HELD", "This shift is not held");
+    await tx.posShift.update({
+      where: { id: s.id },
+      data: { heldAt: null, heldByUserId: null, heldReason: null },
+    });
+    await audit(tx, ctx, "pos_shift", s.id, "hold_released", { number: s.number });
   });
 }
 
@@ -476,6 +521,12 @@ export async function getShift(ctx: TenantContext, shiftId: string) {
       movements,
       can: {
         sell: s.status === "OPEN" && hasPermission(ctx.grants, "pos.sell", site(s.register)),
+        // Hold an open shift, or release a hold (ADR-201).
+        hold:
+          s.status === "OPEN" &&
+          s.heldAt === null &&
+          hasPermission(ctx.grants, "pos.manage", site(s.register)),
+        release: s.heldAt !== null && hasPermission(ctx.grants, "pos.manage", site(s.register)),
       },
     };
   });
@@ -688,7 +739,7 @@ export async function priceLinesInTx(
     unitPrices?: Array<string | undefined>;
     /**
      * When each line was ordered, to refuse items outside their category's selling
-     * hours (ADR-164). Left out for kitchen waste, voids and delivery platforms.
+     * hours (ADR-204). Left out for kitchen waste, voids and delivery platforms.
      */
     saleTimes?: { timeZone: string; at: Date[] };
   },
@@ -965,6 +1016,12 @@ export async function recordOrderInTx(
   }
   const now = new Date();
   const orderedAt = input.orderedAt ? new Date(input.orderedAt) : now;
+  // A held shift takes no orders made after the hold (ADR-201).
+  if (shift.heldAt && orderedAt > shift.heldAt)
+    throw businessRuleViolation(
+      "SHIFT_HELD",
+      "This shift is held: count and close it, or ask a manager to release it",
+    );
   const asOf = input.menuAsOf ? new Date(input.menuAsOf) : now;
   const timeProblem = orderTimeProblem({
     orderedAt,
@@ -992,7 +1049,7 @@ export async function recordOrderInTx(
     asOf,
     unitPrices: platform?.unitPrices,
     // Selling hours at the time the order was taken, also when a till sends it later
-    // (ADR-164). Items on a check were checked when added; a delivery platform keeps
+    // (ADR-204). Items on a check were checked when added; a delivery platform keeps
     // its own menu hours, and its order is already taken.
     saleTimes: platform || tab ? undefined : { timeZone: tz, at: input.lines.map(() => orderedAt) },
   });
@@ -1707,7 +1764,7 @@ export async function sellableMenu(ctx: TenantContext, branchId: string, date: s
         nameAr: i.category.nameAr,
         boardFrom: i.category.boardFrom,
         boardTo: i.category.boardTo,
-        /** Sold only during these hours, branch time (ADR-164); null = all day. */
+        /** Sold only during these hours, branch time (ADR-204); null = all day. */
         sellingHours: sellingHours(i.category),
       },
       price: i.price.price.toFixed(),
@@ -1741,7 +1798,8 @@ export async function tillData(ctx: TenantContext, registerId: string) {
     assertPermission(ctx.grants, "pos.sell", site(r));
     const shift = await tx.posShift.findFirst({
       where: { organizationId: ctx.organizationId, registerId: r.id, status: "OPEN" },
-      select: { id: true, number: true },
+      // A held shift is shown on the till (ADR-201).
+      select: { id: true, number: true, heldAt: true, heldReason: true },
     });
     const promotions = await loadPromotionsInTx(tx, ctx, new Date());
     const loyalty = await loyaltySettingsInTx(tx, ctx);

@@ -400,7 +400,7 @@ export async function addTabLines(ctx: TenantContext, tabId: string, rawInput: u
       branchId: tab.branchId,
       date: businessDate(tab.branch.timeZone ?? ctx.timeZone),
       asOf: now,
-      // Selling hours when the item is added to the check (ADR-164).
+      // Selling hours when the item is added to the check (ADR-204).
       saleTimes: {
         timeZone: tab.branch.timeZone ?? ctx.timeZone,
         at: parsed.data.lines.map(() => now),

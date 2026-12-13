@@ -1,4 +1,5 @@
 import "server-only";
+import { planBranchWhere } from "./branch-plans";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
 import { branchCompliance } from "@/modules/foodsafety/compliance";
 import { listEquipment } from "@/modules/foodsafety/equipment";
@@ -26,7 +27,7 @@ export function canRunFoodSafety(ctx: TenantContext) {
 
 export async function runFoodSafety(
   ctx: TenantContext,
-  settings: FoodSafetySettings,
+  settings: FoodSafetySettings & { skipBranchIds?: string[] },
   count: () => void,
 ) {
   const org = ctx.organizationId;
@@ -36,8 +37,8 @@ export async function runFoodSafety(
       where: {
         organizationId: org,
         archivedAt: null,
-        ...(settings.branchIds.length ? { id: { in: settings.branchIds } } : {}),
-        ...(scope.all ? {} : { id: { in: scope.branchIds } }),
+        // Chosen branches, within the person's access, less those with their own plan (ADR-190).
+        ...planBranchWhere(settings, scope.all ? "all" : scope.branchIds),
       },
       select: { id: true, code: true, timeZone: true },
       orderBy: { code: "asc" },

@@ -45,7 +45,9 @@ export default async function AgentRunPage({
   const lang = locale === "ar" ? "ar" : "en";
   const explanation = run.explanation ? run.explanation[lang] : null;
   const investigations = await runInvestigations(ctx, run.id);
-  const canExplain = run.status === "SUCCEEDED" && canUseAssistant(ctx);
+  const canInvestigate = run.status === "SUCCEEDED" && canUseAssistant(ctx);
+  // Seen from some branches, the explanation is for those branches (ADR-214, ADR-216).
+  const canExplain = canInvestigate;
   const base = `/o/${orgSlug}`;
   const summary = run.summary as Record<string, unknown>;
   const figures = (summary.figures as Figure[] | undefined) ?? [];
@@ -85,6 +87,11 @@ export default async function AgentRunPage({
         </Card>
         {run.status === "SUCCEEDED" ? (
           <Card title={t("explanationTitle")}>
+            {run.partial ? (
+              <p className="text-muted mb-2 text-sm" data-testid="run-partial">
+                {t("runPartial")}
+              </p>
+            ) : null}
             {explanation ? (
               <div className="space-y-2" data-testid="explanation">
                 <p className="text-sm leading-relaxed whitespace-pre-line">{explanation}</p>
@@ -145,7 +152,8 @@ export default async function AgentRunPage({
             <p className="text-muted text-sm">{t("noFindings")}</p>
           ) : (
             <ul className="space-y-2 text-sm" data-testid="findings">
-              {run.findings.map((f, i) => {
+              {run.findings.map((f) => {
+                const i = f.index;
                 const inv = investigations.get(i);
                 return (
                   <li key={i} className="space-y-2">
@@ -160,7 +168,7 @@ export default async function AgentRunPage({
                           {t("open")}
                         </Link>
                       ) : null}
-                      {canExplain ? (
+                      {canInvestigate ? (
                         <ActionForm
                           action={investigateAction.bind(null, orgSlug, run.id, i)}
                           submitLabel={inv ? t("investigateAgain") : t("investigate")}
@@ -195,7 +203,7 @@ export default async function AgentRunPage({
                           </p>
                           <p className="whitespace-pre-line">{inv.result.nextStep.body[lang]}</p>
                         </div>
-                        {canExplain ? (
+                        {canInvestigate ? (
                           <ActionForm
                             action={followUpAction.bind(null, orgSlug, inv.id)}
                             submitLabel={t("addFollowUp")}

@@ -48,13 +48,22 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   // Agents (ADR-140): their proposals, runs and settings.
   if (canSeeAgents(ctx))
     main.items.push(
+      { href: `${base}/agents/overview`, label: t("agentsOverview") },
       { href: `${base}/agents/inbox`, label: t("agentsInbox") },
       { href: `${base}/agents/runs`, label: t("agentsRuns") },
       { href: `${base}/agents/week`, label: t("agentsWeek") },
+      { href: `${base}/agents/activity`, label: t("agentsActivity") },
+      ...(holdsAnyGrant(ctx.grants, "assistant.use")
+        ? [{ href: `${base}/agents/ask`, label: t("agentsAsk") }]
+        : []),
       { href: `${base}/agents/performance`, label: t("agentsPerformance") },
     );
   if (hasPermission(ctx.grants, "org.settings.manage"))
-    main.items.push({ href: `${base}/agents`, label: t("agentsSettings") });
+    main.items.push(
+      // What each agent still needs (ADR-243).
+      { href: `${base}/agents/setup`, label: t("agentsSetup") },
+      { href: `${base}/agents`, label: t("agentsSettings") },
+    );
   // The food consultant (ADR-131).
   if (holdsAnyGrant(ctx.grants, "consultant.use"))
     main.items.push({ href: `${base}/consultant`, label: t("consultant"), icon: "consultant" });
