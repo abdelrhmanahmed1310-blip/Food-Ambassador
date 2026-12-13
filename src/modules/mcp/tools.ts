@@ -7,6 +7,7 @@ import {
   followUpFromInvestigation,
   getRun,
   followUpFromOutside,
+  proposalTemplates,
   investigateAgentFinding,
   liftProposalPause,
   listProposals,
@@ -1243,6 +1244,23 @@ const agentTools: McpTool[] = [
       return attempt(async () => ({
         proposalId: (await followUpFromInvestigation(ctx, i.investigationId)).id,
       }));
+    },
+  },
+  {
+    name: "get_proposal_templates",
+    title: "Proposal kinds and how to suggest a follow-up",
+    description:
+      "Before explaining a proposal or suggesting a next step (ADR-259): every kind of agent proposal with the agents that make it, who decides it, what approving it does and whether the agent may carry it out by itself within limits; and how to call propose_follow_up — its step kinds (MESSAGE, CHECK, CHANGE), fields with their limits, examples and the open follow-ups allowed per run. Give a runId to also get how many more outside follow-ups that run takes and whether this person may add one. Nothing is changed.",
+    inputSchema: strict({
+      runId: { type: "string", description: "Optional: a run you plan to suggest a next step on." },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({ runId: uuid.optional() }).strict(), input);
+      if (!i) return invalid;
+      return attempt(() => proposalTemplates(ctx, i.runId));
     },
   },
   {

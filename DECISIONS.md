@@ -6981,6 +6981,25 @@ branch manager should see their own figures, not the whole organization's.
   left out for them.
 - No migration.
 
+### ADR-259 AgaaS: proposal kinds and follow-up templates over MCP — Accepted (built)
+
+Decision (2026-12-14, with the product owner): customers' own agents
+explain proposals to people and suggest next steps (ADR-184); they should
+not guess what a proposal does, and their follow-ups should be valid the
+first time.
+
+- **A read tool, `get_proposal_templates`** (`mcp:read`): every proposal
+  kind with the agents that make it, who decides it, what approving it
+  does and whether the agent may carry it out by itself within limits;
+  and how to call `propose_follow_up` — step kinds, fields with their
+  limits, three examples and the five open per run.
+- **With a run** the person may see, also how many outside follow-ups are
+  open on it, how many more it takes and whether this person may add one.
+  A run they may not see is not found.
+- The catalog is fixed app facts (`src/modules/agents/proposal-catalog.ts`);
+  a unit test checks it lists exactly the kinds someone may decide.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
