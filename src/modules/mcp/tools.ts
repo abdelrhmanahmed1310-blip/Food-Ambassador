@@ -305,7 +305,7 @@ const agentTools: McpTool[] = [
     name: "list_agent_proposals",
     title: "Agent proposals",
     description:
-      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Open ones a person snoozed (snoozedUntil, ADR-221) are left out unless snoozed is true. Also says whether agent actions are paused (actionsPausedAt).",
+      "Proposals from the agents that this person could carry out (suggested or draft purchase orders, credit requests, non-conformances, new dish prices, ingredient swaps), with their details. Open ones by default; SCHEDULED ones are actions an agent will carry out itself after its hold (scheduledFor), unless someone stops or decides them. Open ones a person snoozed (snoozedUntil, ADR-221) are left out unless snoozed is true. Also says whether agent actions are paused (actionsPausedAt). An approved proposal that made or changed a document carries its outcome now (ADR-245): state DONE / IN_PROGRESS / STOPPED, step, ref (the document number) and link.",
     inputSchema: strict({
       status: {
         type: "string",
@@ -390,6 +390,8 @@ const agentTools: McpTool[] = [
             decidedAt: p.decidedAt,
             decisionNote: p.decisionNote,
             rejectionReason: p.rejectionReason,
+            // What became of an approved one (ADR-245): state, step, ref, link; null if none.
+            outcome: r.outcomes[p.id] ?? null,
             // Notes people left (ADR-194).
             comments: p.comments.map((c) => ({
               at: c.createdAt,

@@ -1,4 +1,5 @@
 import "server-only";
+import { outcomesInTx } from "./outcomes";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import type { Prisma } from "@/generated/prisma/client";
@@ -1481,7 +1482,13 @@ export async function listProposals(
           select: { id: true, name: true },
         })
       : [];
-    return { ...result, assignees: Object.fromEntries(users.map((u) => [u.id, u.name])) };
+    // What became of the approved ones (ADR-245).
+    const outcomes = await outcomesInTx(tx, ctx, result.items);
+    return {
+      ...result,
+      assignees: Object.fromEntries(users.map((u) => [u.id, u.name])),
+      outcomes: Object.fromEntries(outcomes),
+    };
   });
 }
 

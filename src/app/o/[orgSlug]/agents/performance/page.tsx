@@ -17,6 +17,7 @@ import { agentTrustSteps } from "@/modules/agents/trust";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { applyLimitAction, changeTrustAction } from "../actions";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
+import { agentOutcomes } from "@/modules/agents/outcomes-report";
 
 /** How each agent did, month by month, from what was recorded (ADR-150). */
 export default async function AgentPerformancePage({
@@ -37,6 +38,9 @@ export default async function AgentPerformancePage({
     : [];
   // Limits suggested from approval history, for settings managers (ADR-176).
   const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
+  // What happened after approval (ADR-245), for settings managers.
+  const outcomes = manager ? await agentOutcomes(ctx) : [];
+  const followed = outcomes.filter((o) => o.done + o.inProgress + o.stopped > 0);
   const n = (v: number) => format.number(v);
   const tone = { READY: "success", MIXED: "warning", TOO_FEW: "neutral" } as const;
   return (
@@ -68,6 +72,37 @@ export default async function AgentPerformancePage({
             percent: READINESS_APPROVAL_PERCENT,
           })}
         </Alert>
+        {manager ? (
+          <Card title={t("outcomesTitle")}>
+            <div className="space-y-3" data-testid="outcomes">
+              <p className="text-muted text-sm">{t("outcomesIntro")}</p>
+              {followed.length ? (
+                <Table label={t("outcomesTitle")}>
+                  <thead>
+                    <tr>
+                      <Th>{t("agent")}</Th>
+                      <Th>{t("outcomesDone")}</Th>
+                      <Th>{t("outcomesInProgress")}</Th>
+                      <Th>{t("outcomesStopped")}</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {followed.map((o) => (
+                      <tr key={o.kind} data-testid={`outcomes-${o.kind}`}>
+                        <Td>{t(`kinds.${o.kind}.name`)}</Td>
+                        <Td className="tabular-nums">{n(o.done)}</Td>
+                        <Td className="tabular-nums">{n(o.inProgress)}</Td>
+                        <Td className="tabular-nums">{n(o.stopped)}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : (
+                <p className="text-sm">{t("outcomesNone")}</p>
+              )}
+            </div>
+          </Card>
+        ) : null}
         {agents.map((a) => (
           <Card key={a.kind} title={t(`kinds.${a.kind}.name`)}>
             <div className="space-y-3" data-testid={`performance-${a.kind}`}>

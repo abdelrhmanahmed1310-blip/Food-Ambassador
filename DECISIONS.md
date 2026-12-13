@@ -6694,6 +6694,32 @@ is only useful if it is seen where people act, not only on its own tab.
   cannot judge until then. Nothing is blocked.
 - Same checks as ADR-243; no migration.
 
+### ADR-245 AgaaS: what happened after an approval — Accepted (built)
+
+Decision (2026-12-13, with the product owner): approving a proposal is not
+the end of the work. People and the Performance page should see whether
+the order arrived, the shipment was received, the label approved.
+
+- **The outcome is read, not stored:** approval already keeps what it made
+  or changed (the order, the orders from a reorder, the shipment, the
+  label, the draft recipe version, the held shift, the non-conformance,
+  the campaign, the invoice, the price date). The outcome is that
+  document's state now, loaded in one query per type within the
+  organization.
+- **Three states:** DONE (received, approved, activated, closed, sent,
+  posted, price in effect, supplier preferred), IN_PROGRESS (draft,
+  waiting for approval or delivery, in transit, in review, held, open,
+  price scheduled) and STOPPED (cancelled, rejected, discarded, or the
+  document is gone), with a step saying which, the document's number and a
+  link. Several orders from one proposal: done when all are, stopped when
+  all are, otherwise the least advanced.
+- **No outcome** for rejected proposals and for those that make no
+  document (roster reviews, payout claims, follow-ups).
+- **Where:** each approved proposal in the inbox; on the Performance page
+  for settings managers, per agent, how the proposals approved in the last
+  90 days ended up; `list_agent_proposals` over MCP carries `outcome`.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

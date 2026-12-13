@@ -540,6 +540,35 @@ export default async function AgentInboxPage({
                       </Badge>
                     ) : null}
                   </p>
+                  {data.outcomes[p.id] ? (
+                    <p data-testid="outcome">
+                      <Badge
+                        tone={
+                          data.outcomes[p.id]!.state === "DONE"
+                            ? "success"
+                            : data.outcomes[p.id]!.state === "STOPPED"
+                              ? "danger"
+                              : "warning"
+                        }
+                      >
+                        {t(`outcome.${data.outcomes[p.id]!.state}`)}
+                      </Badge>{" "}
+                      {t(`outcomeStep.${data.outcomes[p.id]!.step}`, {
+                        ref: data.outcomes[p.id]!.ref ?? "",
+                      })}
+                      {data.outcomes[p.id]!.link ? (
+                        <>
+                          {" "}
+                          <Link
+                            href={`${base}/${data.outcomes[p.id]!.link}`}
+                            className="text-primary hover:underline"
+                          >
+                            {t("outcomeOpen")}
+                          </Link>
+                        </>
+                      ) : null}
+                    </p>
+                  ) : null}
                   {p.kind === "PURCHASE_ORDER" && p.entityId ? (
                     <p>
                       <Link

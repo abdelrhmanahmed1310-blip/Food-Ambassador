@@ -217,13 +217,16 @@ agent has been allowed to act within set limits.
 3. **Assign** a proposal to a teammate, or several at once.
 4. **Snooze** it until a date when you can't decide yet.
 5. Save filters as views; export the list as CSV or Excel.
+6. Approved proposals show what happened next — for example "Order
+   PO-… was received" — with a link to the document.
 
 **Other agent pages**
 
 - Overview and Week: what the agents found today and this week.
 - Runs: each agent run and its findings; exportable.
 - Activity: what agents and people did.
-- Performance: how often each agent's proposals were accepted.
+- Performance: how often each agent's proposals were accepted, and what
+  happened after approval (order received, label approved…).
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).
