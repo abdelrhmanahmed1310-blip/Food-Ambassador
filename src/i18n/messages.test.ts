@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import ar from "./messages/ar.json";
 import en from "./messages/en.json";
+import { createTranslator } from "next-intl";
 import { PERMISSIONS, SYSTEM_ROLE_TEMPLATES } from "@/modules/access/permissions";
 
 type Tree = { [key: string]: string | Tree };
@@ -37,5 +38,34 @@ describe("message catalogs", () => {
     for (const p of PERMISSIONS) expect(enKeys.has(`roles.permissionLabels.${p}`), p).toBe(true);
     for (const r of SYSTEM_ROLE_TEMPLATES)
       expect(enKeys.has(`roles.names.${r.key}`), r.key).toBe(true);
+  });
+
+  it("parse as messages in both languages (a stray brace breaks a whole text)", () => {
+    for (const [locale, messages, keys] of [
+      ["en", en, enKeys],
+      ["ar", ar, arKeys],
+    ] as const) {
+      const broken: string[] = [];
+      const t = createTranslator({
+        locale,
+        messages: messages as Tree,
+        // Missing values are expected here (none are passed); only parsing counts.
+        onError: (e) => {
+          if (e.code === "INVALID_MESSAGE") broken.push(e.message);
+        },
+      }) as unknown as (key: string, values: object) => string;
+      for (const key of keys.keys()) t(key, {});
+      expect(broken, locale).toEqual([]);
+    }
+  });
+
+  it("give Arabic agent texts every plural form they need (two, few, many)", () => {
+    for (const [key, value] of arKeys) {
+      if (!key.startsWith("agents.") && !/notifications\.kinds\.AGENT/.test(key)) continue;
+      // Each plural with a counted "other" form also names the dual.
+      for (const m of value.matchAll(/\{(\w+), plural,/g))
+        if (!/=0 \{\} other|one \{\} other/.test(value.slice(m.index!, m.index! + 40)))
+          expect(value.slice(m.index!), key).toMatch(/\btwo \{/);
+    }
   });
 });

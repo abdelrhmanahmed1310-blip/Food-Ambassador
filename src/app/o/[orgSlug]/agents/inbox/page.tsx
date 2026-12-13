@@ -6,6 +6,8 @@ import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives"
 import { activityBranches } from "@/modules/agents/activity";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
 import { APPROVE_LABEL } from "@/modules/agents/approve-labels";
+import { duplicateUse } from "@/modules/agents/duplicates";
+import { hasPermission } from "@/modules/access/authorize";
 import { SNOOZE_DAYS, SNOOZE_MAX_DAYS } from "@/modules/agents/snooze";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { inboxViewQuery, listInboxViews } from "@/modules/agents/inbox-views";
@@ -19,6 +21,7 @@ import {
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { pausedLines } from "@/modules/agents/line-drops";
 import {
+  archiveDuplicatesAction,
   commentAction,
   decideProposalAction,
   decideProposalsAction,
@@ -131,6 +134,20 @@ export default async function AgentInboxPage({
     ctx,
     data.items.filter((p) => p.status === "OPEN" || p.status === "SCHEDULED").map((p) => p.id),
   );
+  // What each likely duplicate is still used for (ADR-250), for whoever keeps the catalog.
+  const dupUse = new Map<string, Awaited<ReturnType<typeof duplicateUse>>>();
+  if (hasPermission(ctx.grants, "catalog.manage"))
+    for (const p of data.items.filter((x) => x.kind === "DATA_FIX"))
+      dupUse.set(
+        p.id,
+        await duplicateUse(
+          ctx,
+          (
+            ((p.detail as { products?: unknown }).products as Array<{ id: string }> | undefined) ??
+            []
+          ).map((x) => x.id),
+        ),
+      );
   const reasonOptions = REJECTION_REASONS.map((r) => ({
     value: r,
     label: t(`rejectionReasons.${r}`),
@@ -608,7 +625,49 @@ export default async function AgentInboxPage({
                   {p.kind === "DATA_FIX" ? (
                     <div className="space-y-1" data-testid="data-fix">
                       <p>{t("dataFixDuplicates")}</p>
-                      <ul className="list-disc ps-5">
+                      {dupUse.has(p.id) ? (
+                        <ul className="list-disc ps-5" data-testid="duplicate-use">
+                          {dupUse.get(p.id)!.map((u) => (
+                            <li key={u.id}>
+                              <Link
+                                href={`${base}/catalog/products/${u.id}`}
+                                className="text-primary hover:underline"
+                              >
+                                <span className="ltr-value font-mono text-xs">{u.sku}</span>{" "}
+                                {u.name}
+                              </Link>{" "}
+                              <span className="text-muted">
+                                {u.archived
+                                  ? t("mergeArchived")
+                                  : u.blocks.length
+                                    ? t("mergeInUse", {
+                                        uses: u.blocks.map((b) => t(`mergeBlocks.${b}`)).join(", "),
+                                      })
+                                    : t("mergeFree")}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {dupUse.has(p.id) && p.status === "OPEN" ? (
+                        <ActionForm
+                          action={archiveDuplicatesAction.bind(null, orgSlug, p.id)}
+                          submitLabel={t("mergeSubmit")}
+                          pendingLabel={t("saving")}
+                          submitVariant="secondary"
+                          className="flex flex-wrap items-end gap-2"
+                        >
+                          <SelectField
+                            name="keepId"
+                            label={t("mergeKeep")}
+                            options={dupUse.get(p.id)!.map((u) => ({
+                              value: u.id,
+                              label: `${u.sku} — ${u.name}`,
+                            }))}
+                          />
+                        </ActionForm>
+                      ) : null}
+                      <ul className={dupUse.has(p.id) ? "hidden" : "list-disc ps-5"}>
                         {(
                           ((p.detail as { products?: unknown }).products as
                             Array<{ id: string; sku: string; name: string }> | undefined) ?? []

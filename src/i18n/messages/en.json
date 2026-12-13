@@ -1480,7 +1480,20 @@
     "topLevel": "— Main category —",
     "subcategories": "Subcategories",
     "underParent": "under {parent}",
-    "barcodeOnCreateHint": "Scanned at the till, kiosk and goods receipt. More barcodes can be added on the product page."
+    "barcodeOnCreateHint": "Scanned at the till, kiosk and goods receipt. More barcodes can be added on the product page.",
+    "anyGap": "Any data",
+    "gaps": {
+      "NO_CATEGORY": "No category",
+      "NO_SUPPLIER_PRICE": "No supplier price",
+      "NO_ALLERGENS": "No allergen statement"
+    },
+    "select": "Select",
+    "selectProduct": "Select {sku}",
+    "bulkCategory": "Category for the selected",
+    "bulkCategoryPick": "Choose a category",
+    "bulkCategoryHint": "Tick products in the list below, then save. Up to 200 at a time.",
+    "bulkCategorySubmit": "Set category for the selected",
+    "bulkCategoryDone": "{count, plural, one {# product} other {# products}} moved to the category."
   },
   "import": {
     "title": "Import",
@@ -4592,7 +4605,7 @@
     "radiusHint": "20 to 5000 m.",
     "locationSaved": "Location saved.",
     "devices": "Fingerprint and face devices",
-    "devicesIntro": "Each device (or its software) posts signed batches of punches to its own address: {\"punches\": [{\"id\", \"employeeNumber\", \"at\", \"kind\"?}]}. Repeats are ignored. Device brands' own formats need their specifications.",
+    "devicesIntro": "Each device (or its software) posts signed batches of punches to its own address: '{\"punches\": [{\"id\", \"employeeNumber\", \"at\", \"kind\"?}]}'. Repeats are ignored. Device brands' own formats need their specifications.",
     "addDevice": "Add device",
     "deviceName": "Device name",
     "saving": "Saving…",
@@ -4783,7 +4796,7 @@
       "SUPPLIER_APPROVAL_NEEDED": "Supplier {code} is waiting for your approval",
       "SUPPLIER_BANK_ACCOUNT_ADDED": "A bank account ending {last4} was added to supplier {code} — verify it before paying",
       "AGENT_PROPOSALS": "{count, plural, one {An agent proposes # thing to decide} other {Agents propose # things to decide}}",
-      "AGENT_DAILY_CLOSE": "{count, plural, one {Daily close for {date}: # finding} other {Daily close for {date}: # findings}}",
+      "AGENT_DAILY_CLOSE": "Daily close for {date}: {count, plural, one {# finding} other {# findings}}",
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
@@ -4796,7 +4809,8 @@
       "AGENT_NOTE_MENTION": "A teammate asked you to look at an agent proposal: {title}",
       "AGENT_PROPOSALS_WAITING": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} WIN_BACK {The win-back agent} DELIVERY_PAYOUTS {The delivery payouts agent} other {The allergen labels agent}} has {count, plural, one {# proposal} other {# proposals}} waiting for a decision for over {hours} hours{stage, select, 2 { — still undecided} other {}}.",
       "AGENT_PROPOSAL_ASSIGNED": "{agent, select, REPLENISHMENT {A replenishment agent proposal} DAILY_CLOSE {A daily close agent proposal} INVOICE_MATCHING {An invoice matching agent proposal} FOOD_SAFETY {A food safety agent proposal} MENU_MARGIN {A menu & margin agent proposal} WASTE_EXPIRY {A waste & expiry agent proposal} LABOUR_SALES {A labour vs sales agent proposal} SUPPLIER_PRICES {A supplier prices agent proposal} WIN_BACK {A win-back agent proposal} DELIVERY_PAYOUTS {A delivery payouts agent proposal} other {An allergen labels agent proposal}} was handed to you to decide: {title}",
-      "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {# agent proposal is} other {# agent proposals are}} waiting for a decision{agents, plural, one {} other { from # agents}}, the longest for over {hours} hours{undecided, plural, =0 {} other {; # still undecided after twice the time}}."
+      "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {# agent proposal is} other {# agent proposals are}} waiting for a decision{agents, plural, one {} other { from # agents}}, the longest for over {hours} hours{undecided, plural, =0 {} other {; # still undecided after twice the time}}.",
+      "AGENT_OUTCOME_STUCK": "“{title}” was approved {days} days ago and isn't done yet{ref, select, other { ({ref})} none {}}."
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4825,7 +4839,8 @@
       "AGENT_NOTE_MENTION": "Asked to look at an agent proposal",
       "AGENT_PROPOSALS_WAITING": "Agent proposals left waiting",
       "AGENT_PROPOSAL_ASSIGNED": "Agent proposal handed to you",
-      "AGENT_PROPOSALS_WAITING_DAILY": "Agent proposals waiting (daily)"
+      "AGENT_PROPOSALS_WAITING_DAILY": "Agent proposals waiting (daily)",
+      "AGENT_OUTCOME_STUCK": "Approved agent proposal not done yet"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -9125,7 +9140,20 @@
     "approveDataFix": "Done — I've merged, archived or kept them",
     "weekNowSetup": "{count, plural, one {# switched-on agent needs} other {# switched-on agents need}} setup",
     "weekNowDataGaps": "{count, plural, one {# gap} other {# gaps}} in the product catalog (latest master data run)",
-    "weekNowDataGapsDetail": "No supplier price {price} · units not convertible {units} · no allergen statement {allergens} · no category {category} · likely duplicate groups {duplicates}"
+    "weekNowDataGapsDetail": "No supplier price {price} · units not convertible {units} · no allergen statement {allergens} · no category {category} · likely duplicate groups {duplicates}",
+    "mergeKeep": "Keep",
+    "mergeSubmit": "Keep this one, archive the others",
+    "mergeFree": "not used — can be archived",
+    "mergeArchived": "archived",
+    "mergeInUse": "still used: {uses}",
+    "mergeDone": "Kept {kept}; archived {archived}. The proposal is approved.",
+    "mergePartial": "Archived {archived}. Still in use, left as they are: {inUse}. Move them to the product you keep, then try again.",
+    "mergeBlocks": {
+      "STOCK": "stock on hand",
+      "OPEN_ORDERS": "open purchase orders",
+      "RECIPES": "recipes",
+      "MENU": "menu items"
+    }
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

@@ -287,3 +287,33 @@ export function outcomeTally(outcomes: ReadonlyArray<Outcome | null>) {
   }
   return t;
 }
+
+/**
+ * When an outcome still in progress counts as stuck (ADR-249): days since
+ * the approval, per step. Steps that wait on a date or a send (a price that
+ * starts later, a campaign scheduled) are never stuck; deliveries and
+ * investigations get longer.
+ */
+export const STUCK_AFTER_DAYS: Partial<Record<OutcomeStep, number>> = {
+  ORDER_DRAFT: 7,
+  ORDER_AWAITING_APPROVAL: 7,
+  ORDER_AWAITING_DELIVERY: 14,
+  ORDER_PART_RECEIVED: 14,
+  SHIPMENT_NOT_DISPATCHED: 7,
+  SHIPMENT_IN_TRANSIT: 14,
+  LABEL_IN_REVIEW: 7,
+  RECIPE_DRAFT: 7,
+  TILL_HELD: 7,
+  NC_OPEN: 14,
+  CAMPAIGN_DRAFT: 7,
+  INVOICE_DRAFT: 7,
+};
+
+/** Whole days an outcome has waited since the approval, or null when it is not stuck. */
+export function stuckDays(outcome: Outcome, decidedAt: Date, now: Date): number | null {
+  if (outcome.state !== "IN_PROGRESS") return null;
+  const limit = STUCK_AFTER_DAYS[outcome.step];
+  if (limit === undefined) return null;
+  const days = Math.floor((now.getTime() - decidedAt.getTime()) / 86_400_000);
+  return days >= limit ? days : null;
+}

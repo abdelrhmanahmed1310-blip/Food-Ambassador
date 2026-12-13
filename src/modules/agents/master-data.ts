@@ -98,7 +98,7 @@ export async function runMasterData(
       severity: "WARNING",
       code: "PRODUCTS_NO_SUPPLIER_PRICE",
       params: { count: noPrice.length, examples: examples(noPrice.map((p) => p.sku)) },
-      link: "suppliers",
+      link: "catalog/products?gap=NO_SUPPLIER_PRICE",
     });
 
   // Supplier items whose unit cannot become the product's base unit.
@@ -145,7 +145,7 @@ export async function runMasterData(
         severity: "WARNING",
         code: "PRODUCTS_NO_ALLERGENS",
         params: { count: missing.length, examples: examples(missing.map((p) => p.sku)) },
-        link: "catalog/products",
+        link: "catalog/products?gap=NO_ALLERGENS",
       });
   }
 
@@ -155,7 +155,7 @@ export async function runMasterData(
       severity: "INFO",
       code: "PRODUCTS_NO_CATEGORY",
       params: { count: noCategory.length, examples: examples(noCategory.map((p) => p.sku)) },
-      link: "catalog/products",
+      link: "catalog/products?gap=NO_CATEGORY",
     });
 
   // Likely duplicates: one proposal per group for a person to look at.

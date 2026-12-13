@@ -42,6 +42,7 @@ export const NOTIFICATION_KINDS = [
   "AGENT_PROPOSALS_WAITING",
   "AGENT_PROPOSALS_WAITING_DAILY",
   "AGENT_PROPOSAL_ASSIGNED",
+  "AGENT_OUTCOME_STUCK",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

@@ -12,6 +12,7 @@ import {
   removeConversion,
   setProductArchived,
   updateProduct,
+  setProductsCategory,
 } from "@/modules/catalog/service";
 import { createCategory, setCategoryArchived, updateCategory } from "@/modules/catalog/categories";
 import { importCategories } from "@/modules/catalog/category-import";
@@ -46,6 +47,22 @@ export async function updateProductAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await updateProduct(ctx, productId, formValues(formData));
     return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Several products put in one category (ADR-251). */
+export async function setProductsCategoryAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations("catalog");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await setProductsCategory(ctx, {
+      productIds: formData.getAll("productIds").map(String),
+      categoryId: String(formData.get("categoryId") ?? ""),
+    });
+    return { message: t("bulkCategoryDone", { count: r.updated }) };
   });
 }
 

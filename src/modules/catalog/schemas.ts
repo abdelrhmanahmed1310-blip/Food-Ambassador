@@ -115,3 +115,11 @@ export const categorySchema = z.object({
   /** Parent category (ADR-134); empty = top level. */
   parentId: optionalUuidSchema,
 });
+
+/** Several products put in one category (ADR-251). */
+export const bulkCategorySchema = z
+  .object({
+    productIds: z.array(z.string().uuid()).min(1, { error: "required" }).max(200),
+    categoryId: z.string().uuid({ error: "required" }),
+  })
+  .strict();
