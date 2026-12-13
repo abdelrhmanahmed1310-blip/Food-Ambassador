@@ -481,8 +481,17 @@ export async function runAgent(
   });
   const kind = agent.kind as AgentKindCode;
   let calls = 0;
-  const count = () => {
+  // A run stops at its next step once past its time budget (ADR-256), so one slow run
+  // never holds the job runner; a run that has already written something is let finish.
+  let wrote = false;
+  const count = (afterWrite = false) => {
     calls += 1;
+    if (afterWrite) wrote = true;
+    else if (!wrote && Date.now() - started > runTimeBudgetMs)
+      throw businessRuleViolation(
+        "AGENT_RUN_TOO_LONG",
+        `The run took longer than ${Math.round(runTimeBudgetMs / 60_000)} minutes and was stopped`,
+      );
   };
   const finish = (data: Prisma.AgentRunUpdateInput) =>
     withTenantTx(organizationId, async (tx) => {
@@ -680,6 +689,14 @@ export async function runAgent(
   }
 }
 
+/** How long an agent run may take before it is stopped at its next step (ADR-256). */
+export const RUN_TIME_BUDGET_MS = 5 * 60_000;
+let runTimeBudgetMs = RUN_TIME_BUDGET_MS;
+/** For tests: a shorter budget (null: back to the default). */
+export function setRunTimeBudgetForTests(ms: number | null) {
+  runTimeBudgetMs = ms ?? RUN_TIME_BUDGET_MS;
+}
+
 type KindResult = {
   summary: Record<string, unknown>;
   findings: Finding[];
@@ -693,7 +710,7 @@ async function runKind(
   ctx: TenantContext,
   settings: unknown,
   autonomy: string,
-  count: () => void,
+  count: (afterWrite?: boolean) => void,
   date?: string,
 ): Promise<KindResult> {
   switch (kind) {
@@ -2278,9 +2295,12 @@ export async function agentControls(ctx: TenantContext) {
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
         agentRemindersPausedUntil: true,
+        agentRetentionMonths: true,
       },
     });
     return {
+      // Months of agent history kept (ADR-257); null keeps everything.
+      retentionMonths: org.agentRetentionMonths,
       // Reminders and closing paused until then (ADR-236); null when not paused.
       remindersPausedUntil: org.agentRemindersPausedUntil,
       // When agent notices go out (ADR-225); both null: any time.
@@ -2290,6 +2310,35 @@ export async function agentControls(ctx: TenantContext) {
       // The organization's own quick notes (ADR-198); empty means the built-in ones.
       noteTemplates: org.agentNoteTemplates,
     };
+  });
+}
+
+/** Months of agent history the organization keeps (ADR-257); empty keeps everything. */
+export const RETENTION_CHOICES = [6, 12, 24, 36, 60, 120] as const;
+
+export async function setAgentRetention(ctx: TenantContext, raw: unknown) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = z
+    .union([
+      z.literal("").transform(() => null),
+      z.coerce.number().refine((v) => (RETENTION_CHOICES as readonly number[]).includes(v), {
+        error: "invalidOption",
+      }),
+    ])
+    .safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const months = parsed.data;
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.organization.update({
+      where: { id: ctx.organizationId },
+      data: { agentRetentionMonths: months },
+    });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "agent.retention_set",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { months },
+    });
   });
 }
 

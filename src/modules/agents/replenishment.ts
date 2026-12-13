@@ -128,7 +128,7 @@ export async function runReplenishment(
   ctx: TenantContext,
   settings: ReplenishmentSettings,
   autonomy: "SUGGEST" | "DRAFT",
-  count: () => void,
+  count: (afterWrite?: boolean) => void,
 ) {
   const warehouses = await warehousesInScope(ctx, settings);
   count();
@@ -177,7 +177,8 @@ export async function runReplenishment(
         ready.map((l) => l.rule.id),
         settings.basis,
       );
-      count();
+      // Drafts were written: from here the run finishes even past its time budget (ADR-256).
+      count(true);
       for (const o of r.orders) {
         const detail = await withTenantTx(ctx.organizationId, (tx) =>
           orderSummaryInTx(tx, ctx, o.id),

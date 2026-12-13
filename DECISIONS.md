@@ -6932,6 +6932,55 @@ everything but the sending is built now.
   organization). A failed email is logged; the in-app notice stands.
 - Migration: `notification_preferences.email` (false by default).
 
+### ADR-256 AgaaS: a time budget for each agent run — Accepted (built)
+
+Decision (2026-12-14, with the product owner): one slow run (a very large
+catalog, a slow query) must not hold the job runner for everyone.
+
+- **Five minutes** per run. Runs already count their steps (each query or
+  service call); past the budget, the next step stops the run, which is
+  recorded as failed: "The run took longer than 5 minutes and was
+  stopped". Health alerts (ADR-183) count it like any failure; it is not
+  retried automatically (a retry would most likely run out of time again).
+- **Nothing half-done:** a run that has already written something (the
+  replenishment agent in draft mode creating purchase orders) is let
+  finish, so no draft is left without its proposal. Other agents write only
+  after their work, when the run is saved.
+- Previews (ADR-185) have no budget. No migration.
+
+### ADR-257 AgaaS: how long agent history is kept — Accepted (built)
+
+Decision (2026-12-14, with the product owner): agent runs, findings and
+proposals accumulate every day; an organization should be able to keep
+them for a set time rather than forever.
+
+- **A setting** on the Agents page for settings managers: keep everything
+  (the default) or 6, 12, 24, 36, 60 or 120 months. Audited.
+- **Each night, as the system,** runs started before the cut-off are
+  removed with their proposals, notes, dropped lines, investigations and
+  branch explanations, but only when every proposal of the run is decided
+  or closed: a run with something still open or scheduled is kept. Batches
+  of 200 runs.
+- **The audit log is kept in full;** one audit event per organization says
+  how many runs and proposals were removed and up to which day.
+  Performance and value reports reach back only as far as the history kept.
+- Migration: `organizations.agent_retention_months` (null, or 6 to 120).
+
+### ADR-258 AgaaS: what the agents found or saved, by branch — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners compare branches; a
+branch manager should see their own figures, not the whole organization's.
+
+- **Each month splits by branch:** a proposal's branch is its own, or its
+  warehouse's; proposals for the whole organization (invoice credits,
+  payout claims, supplier switches) are listed on their own as
+  organization-wide. On the Performance page under "By branch" when there
+  is more than one group; over MCP as `byBranch`.
+- **A person who works in some branches** (ADR-212) sees only those
+  branches' proposals, in the totals as well; organization-wide ones are
+  left out for them.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

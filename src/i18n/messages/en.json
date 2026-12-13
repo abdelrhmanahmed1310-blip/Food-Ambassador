@@ -9197,7 +9197,13 @@
     },
     "withinDays": "Report documents and trainings expiring within (days)",
     "includeTraining": "Also check required trainings",
-    "forecastErrorPercent": "Report forecasts off by more than (%) — 0 switches this off"
+    "forecastErrorPercent": "Report forecasts off by more than (%) — 0 switches this off",
+    "retention": "Keep agent history",
+    "retentionKeepAll": "Keep everything",
+    "retentionMonths": "{months} months",
+    "retentionHint": "Runs, findings and decided proposals older than this are removed each night; anything still open is kept, and the audit log is kept in full. Performance and value reports reach back only as far as the history kept.",
+    "valueByBranch": "By branch",
+    "valueOrganization": "Organization-wide"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

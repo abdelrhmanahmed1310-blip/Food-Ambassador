@@ -204,9 +204,11 @@ campaigns and feedback. Only contact customers who consented.
 
 ## 10. Agents
 
-Agents are assistants that check your organization's records every day,
-report what they find and propose actions. A person decides unless an
-agent has been allowed to act within set limits.
+Thirteen agents check your organization's records every day — stock,
+purchasing, invoices, food safety, menu prices, waste, labour, suppliers,
+customers, delivery payouts, labels, the product catalog and employees'
+papers — report what they find and propose actions. A person decides
+unless an agent has been allowed to act within set limits.
 
 **Inbox** (Agents → Inbox)
 
@@ -218,15 +220,23 @@ agent has been allowed to act within set limits.
 4. **Snooze** it until a date when you can't decide yet.
 5. Save filters as views; export the list as CSV or Excel.
 6. Approved proposals show what happened next — for example "Order
-   PO-… was received" — with a link to the document.
+   PO-… was received" — with a link to the document. If it stays stuck
+   (an order not received two weeks on, a draft left a week), the person
+   who approved it gets a reminder.
+7. A proposal handed to you, or that a note asks you about, can be approved
+   or rejected straight from its notification.
+8. For likely duplicate products, pick the one to keep and archive the
+   others in one step; products still in use are left for you to move.
 
 **Other agent pages**
 
 - Overview and Week: what the agents found today and this week.
 - Runs: each agent run and its findings; exportable.
 - Activity: what agents and people did.
-- Performance: how often each agent's proposals were accepted, and what
-  happened after approval (order received, label approved…).
+- Performance: how often each agent's proposals were accepted, what
+  happened after approval, and what the agents found or saved each month
+  (credits requested, payouts claimed, stock moved before expiry), by
+  branch; branch managers see their own branches.
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).
@@ -234,6 +244,14 @@ agent has been allowed to act within set limits.
 **Reminders:** you get one combined daily reminder of proposals waiting for
 you, within your organization's notice hours; overdue ones go to a named
 backup. An action on hold can be stopped by anyone who could decide it.
+
+**Weekly summary:** each week the agents' summary arrives in the app; it
+also lists switched-on agents that still need setup and the catalog gaps.
+Under Notifications you can also choose to get it by email, once your
+organization connects an email provider.
+
+**Owners and admins** choose on the Agents page how long agent history is
+kept (everything by default, or 6 to 120 months).
 
 ## 11. Reports and exports
 

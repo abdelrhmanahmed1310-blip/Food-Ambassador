@@ -753,7 +753,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_value",
     title: "What the agents found or saved",
     description:
-      "Month by month (the last 6 by default, at most 24, in the organization's calendar), per agent this person may see and in total: the proposals approved or carried out by agents, as counts per metric and, only where the proposal itself records an amount, money per currency (ADR-252): CREDITS_REQUESTED (credit notes asked from suppliers), PAYOUTS_CLAIMED (owed by delivery platforms), STOCK_SAVED (value of stock moved before expiry); counted only: CHEAPER_SUPPLIERS, PRICES_FIXED, INGREDIENTS_SWAPPED, CAMPAIGNS_DRAFTED. Requested and claimed are not received. Read only.",
+      "Month by month (the last 6 by default, at most 24, in the organization's calendar), per agent this person may see and in total: the proposals approved or carried out by agents, as counts per metric and, only where the proposal itself records an amount, money per currency (ADR-252): CREDITS_REQUESTED (credit notes asked from suppliers), PAYOUTS_CLAIMED (owed by delivery platforms), STOCK_SAVED (value of stock moved before expiry); counted only: CHEAPER_SUPPLIERS, PRICES_FIXED, INGREDIENTS_SWAPPED, CAMPAIGNS_DRAFTED. Requested and claimed are not received. Each month also has byBranch (ADR-258): the same per branch (by code; branch null for organization-wide ones such as invoice credits); a person who works in some branches sees only those. Read only.",
     inputSchema: strict({
       months: {
         type: "integer",

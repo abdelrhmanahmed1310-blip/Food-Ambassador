@@ -13,6 +13,7 @@ import { remindOverdueStatements, warnUsageLimits } from "@/modules/billing/serv
 import { recordAgentDays } from "@/modules/usage/service";
 import { alertAgentHealth } from "@/modules/agents/health";
 import { escalateWaitingProposals } from "@/modules/agents/escalate";
+import { purgeOldAgentData } from "@/modules/agents/retention";
 import { remindStuckOutcomes } from "@/modules/agents/stuck-outcomes";
 import { expireStaleProposals } from "@/modules/agents/expire";
 import { notifyAssignedLater } from "@/modules/agents/assign";
@@ -136,6 +137,8 @@ const HANDLERS = {
     }
     return { purged };
   },
+  // Agent history past the organization's chosen period (ADR-257).
+  "agents.retention": async () => purgeOldAgentData(),
   "attention.digest": attentionDigest,
   "deliveries.purge-contacts": async () => purgeDeliveryContacts(),
   "campaigns.send": async () => sendDueCampaigns(),
@@ -270,6 +273,10 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "attachments.purge",
       dedupeKey: `attachments.purge:${now.toISOString().slice(0, 10)}`,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "agents.retention",
+      dedupeKey: `agents.retention:${now.toISOString().slice(0, 10)}`,
     });
     // Assistant conversations untouched for 90 days (ADR-122).
     added += await enqueueJobInTx(tx, {

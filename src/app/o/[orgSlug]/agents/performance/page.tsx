@@ -95,6 +95,23 @@ export default async function AgentPerformancePage({
                         <li key={l.metric}>{valueLine(l)}</li>
                       ))}
                     </ul>
+                    {m.byBranch.length > 1 ? (
+                      <details className="ms-4 mt-1" data-testid={`value-branches-${m.month}`}>
+                        <summary className="text-primary cursor-pointer text-xs">
+                          {t("valueByBranch")}
+                        </summary>
+                        <ul className="mt-1 space-y-1">
+                          {m.byBranch.map((b) => (
+                            <li key={b.branchId ?? "org"}>
+                              <span className="font-medium">
+                                {b.branch ?? t("valueOrganization")}
+                              </span>
+                              : {b.lines.map((l) => valueLine(l)).join(" · ")}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
                   </li>
                 ))}
               </ul>
