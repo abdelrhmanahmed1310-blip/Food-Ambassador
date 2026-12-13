@@ -20,7 +20,7 @@ let main: string;
 let kg: string;
 let seq = 0;
 
-async function useOn(date: string, productId: string, quantity: number) {
+async function consumeOn(date: string, productId: string, quantity: number) {
   if (quantity === 0) return;
   await withTenantTx(ctx.organizationId, (tx) =>
     postDocument(
@@ -111,8 +111,8 @@ beforeAll(async () => {
   const spikes = new Set([41, 37, 30, 29, 22, 17, 13, 12, 6, 2]);
   for (let back = 42; back >= 1; back--) {
     const date = addDays(today, -back);
-    await useOn(date, steady, 10);
-    await useOn(date, erratic, spikes.has(back) ? 60 : 0);
+    await consumeOn(date, steady, 10);
+    await consumeOn(date, erratic, spikes.has(back) ? 60 : 0);
   }
 });
 
