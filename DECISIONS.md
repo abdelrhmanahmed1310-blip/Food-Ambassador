@@ -6909,6 +6909,29 @@ say where it is not, and where it would be.
   forecast, products with too little history (fewer than 28 days).
 - Findings only; it changes no reorder rule or basis. No migration.
 
+### ADR-255 AgaaS: the weekly agent summary by email, ready for a provider — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want the weekly agent
+summary in their inbox. No email provider is chosen yet (Q-10), so
+everything but the sending is built now.
+
+- **Opt-in per person:** under Notifications, "Also by email" for the
+  weekly agent summary, off by default and kept apart from the in-app
+  choice (a new `email` flag on notification preferences). Only kinds made
+  for email are offered; the page says email is sent once a provider is
+  connected.
+- **The email:** the same words as the in-app summary, in the person's
+  language (Arabic right to left), with a link to Agents → Weekly for that
+  week; figures only, no proposal titles or names.
+- **Sending:** one small transport (`src/server/email/transport.ts`). None
+  is set, so nothing is sent and the summary stays in the app. Connecting
+  a provider later means setting that transport after testing it with a
+  real account (ADR-048). When one is set, the summary is emailed once a
+  week: with the in-app notice when it is new, or once per run for people
+  who turned the in-app notice off (the job is queued once a week per
+  organization). A failed email is logged; the in-app notice stands.
+- Migration: `notification_preferences.email` (false by default).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

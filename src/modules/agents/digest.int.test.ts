@@ -26,6 +26,7 @@ describe("weekly agent digest (ADR-153)", () => {
     expect(await weeklyAgentDigest(ctx.organizationId, monday)).toEqual({
       members: 0,
       notified: 0,
+      emailed: 0,
     });
 
     await updateAgent(ctx, "DAILY_CLOSE", { enabled: true, autonomy: "SUGGEST", runHour: 5 });
@@ -72,7 +73,7 @@ describe("weekly agent digest (ADR-153)", () => {
     const tuesday = new Date(`${monday}T00:00:00Z`);
     tuesday.setUTCDate(tuesday.getUTCDate() + 1);
     expect(await weeklyAgentDigest(ctx.organizationId, tuesday.toISOString().slice(0, 10))).toEqual(
-      { members: 0, notified: 0 },
+      { members: 0, notified: 0, emailed: 0 },
     );
 
     const r = await weeklyAgentDigest(ctx.organizationId, monday);
@@ -127,6 +128,7 @@ describe("weekly agent digest (ADR-153)", () => {
     expect(await weeklyAgentDigest(ctx.organizationId, addDays(monday, 7))).toEqual({
       members: 0,
       notified: 0,
+      emailed: 0,
     });
     await weeklyAgentDigest(ctx.organizationId, sunday);
     const n = await getDb().notification.findFirst({

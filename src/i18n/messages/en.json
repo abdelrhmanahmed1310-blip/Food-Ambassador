@@ -4854,7 +4854,14 @@
       "attention_digest": "Daily attention summary",
       "agents_run": "Agent run"
     },
-    "decideInInbox": "Details in the inbox"
+    "decideInInbox": "Details in the inbox",
+    "emailSubjects": {
+      "AGENT_WEEKLY_DIGEST": "{organization}: your agents last week ({from} – {to})"
+    },
+    "emailOpen": "Open the week in Food Ambassador",
+    "emailFooter": "You get this because you chose the weekly agent summary by email. Change it in your notification settings.",
+    "emailColumn": "Also by email",
+    "emailNote": "Email is sent once an email provider is connected; until then you get these in the app."
   },
   "jobs": {
     "title": "Background jobs",

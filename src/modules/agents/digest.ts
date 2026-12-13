@@ -1,6 +1,14 @@
 import "server-only";
+import { emailTransport } from "@/server/email/transport";
+import { getEnv } from "@/server/env";
+import { logger } from "@/server/logger";
+import { weeklyDigestEmail } from "./digest-email";
 import { featureOn } from "@/modules/features/access";
-import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
+import {
+  emailRecipientsInTx,
+  membersWithGrantsInTx,
+  notifyInTx,
+} from "@/modules/notifications/service";
 import { resolveTenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { addDays } from "@/modules/inventory/rules";
@@ -91,6 +99,7 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       where: { id: organizationId },
       select: {
         slug: true,
+        name: true,
         status: true,
         timeZone: true,
         disabledFeatures: true,
@@ -100,7 +109,7 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
   );
   const week = org ? previousWeek(date, org.agentWeekStart) : null;
   if (!org || !week || org.status !== "ACTIVE" || !featureOn(org, "agents.center"))
-    return { members: 0, notified: 0 };
+    return { members: 0, notified: 0, emailed: 0 };
   const tz = org.timeZone;
   const from = week.from;
   const until = addDays(week.to, 1);
@@ -113,6 +122,7 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
   });
 
   let notified = 0;
+  let emailed = 0;
   for (const m of members) {
     // The same view the person gets in the app: their agents, their proposals.
     const ctx = await withSystemTx((tx) =>
@@ -142,16 +152,46 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
         ? { ...emptyWeek(), waiting }
         : null);
     if (!d) continue;
-    notified += await withTenantTx(organizationId, (tx) =>
+    const params = { from: week.from, to: week.to, ...d, ...extra };
+    const link = `/agents/week?week=${week.from}`;
+    const written = await withTenantTx(organizationId, (tx) =>
       notifyInTx(tx, organizationId, [m.userId], {
         kind: "AGENT_WEEKLY_DIGEST",
-        params: { from: week.from, to: week.to, ...d, ...extra },
-        link: `/agents/week?week=${week.from}`,
+        params,
+        link,
         dedupeKey: `agent-digest:${week.from}`,
       }),
     );
+    notified += written;
+    // By email too, for those who asked, once an email provider is connected (ADR-255).
+    const transport = emailTransport();
+    if (!transport) continue;
+    const [to] = await withTenantTx(organizationId, (tx) =>
+      emailRecipientsInTx(tx, organizationId, [m.userId], "AGENT_WEEKLY_DIGEST"),
+    );
+    if (!to) continue;
+    // Once a week: with the in-app notice when it is new; with in-app off, the job runs once.
+    const inAppOff = await withTenantTx(organizationId, (tx) =>
+      tx.notificationPreference.count({
+        where: { organizationId, userId: m.userId, kind: "AGENT_WEEKLY_DIGEST", inApp: false },
+      }),
+    );
+    if (written === 0 && inAppOff === 0) continue;
+    const mail = weeklyDigestEmail({
+      locale: to.locale,
+      organization: org.name,
+      params,
+      link: `${getEnv().APP_URL.replace(/\/+$/, "")}/o/${org.slug}${link}`,
+    });
+    try {
+      await transport.send({ to: to.email, ...mail });
+      emailed += 1;
+    } catch (error) {
+      // An email that fails is logged; the in-app notice stands.
+      logger.warn("agent digest email failed", { error: String(error) });
+    }
   }
-  return { members: members.length, notified };
+  return { members: members.length, notified, emailed };
 }
 
 /**

@@ -7065,6 +7065,8 @@ model NotificationPreference {
   userId         String  @map("user_id") @db.Uuid
   kind           String
   inApp          Boolean @default(true) @map("in_app")
+  /// Also by email, once an email provider is connected (ADR-255); off by default.
+  email          Boolean @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)

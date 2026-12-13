@@ -57,7 +57,7 @@ A market goes live on the POS only after its e-invoicing work (POS4) passes.
 | POS4    | Tax & e-invoicing            | POS1, Q-17 (Saudi Arabia)        | Built — POS4a simplified (reported) and POS4b standard B2B (cleared) documents; validation against the ZATCA sandbox pending |
 | POS5    | Customer channels            | POS1–POS4                        | POS5a–POS5d done (native delivery adapters pending specs; online prepayment pending Moyasar)                                 |
 | HR1–HR6 | People: HRIS to HR analytics | M1                               | ✅ Complete — WPS / Mudad bank files wait for specifications                                                                 |
-| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — thirteen agents and the inbox tools, ADR-140 to ADR-254                                                        |
+| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — thirteen agents and the inbox tools, ADR-140 to ADR-255                                                        |
 
 ## Remaining (as of 2026-12-06)
 
@@ -69,19 +69,19 @@ first.
 
 **Built, waiting for outside access**
 
-| Item                                                                                                      | What it needs                                             |
-| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| ZATCA e-invoicing validated against the live sandbox (POS4)                                               | Network access to `gw-fatoora.zatca.gov.sa`               |
-| Moyasar QR and online prepayment validated (POS3b, POS5e)                                                 | Network access to `api.moyasar.com` and a Moyasar account |
-| Email: invitations, password reset, agent reminders by email, purchase orders by email, scheduled reports | Email provider (Q-10)                                     |
-| SMS / WhatsApp campaigns and purchase orders by WhatsApp                                                  | A messaging provider and account                          |
-| AI assistant, Ask your agents, agent explanations and investigations                                      | An organization's Claude key tested live                  |
-| Live USDA nutrition lookup                                                                                | A USDA key                                                |
-| WPS / Mudad payroll bank files (HR4)                                                                      | Specifications or sample files                            |
-| Native delivery-platform adapters (POS5c)                                                                 | Each platform's partner specification                     |
-| Card terminal integration (POS3)                                                                          | The acquirer                                              |
-| Store app publishing (POS1d)                                                                              | Store accounts (Q-19)                                     |
-| Market label layouts (M5)                                                                                 | Which markets' layouts are needed                         |
+| Item                                                                                                                                           | What it needs                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| ZATCA e-invoicing validated against the live sandbox (POS4)                                                                                    | Network access to `gw-fatoora.zatca.gov.sa`               |
+| Moyasar QR and online prepayment validated (POS3b, POS5e)                                                                                      | Network access to `api.moyasar.com` and a Moyasar account |
+| Email: invitations, password reset, agent reminders and the weekly agent summary (ready, ADR-255), purchase orders by email, scheduled reports | Email provider (Q-10)                                     |
+| SMS / WhatsApp campaigns and purchase orders by WhatsApp                                                                                       | A messaging provider and account                          |
+| AI assistant, Ask your agents, agent explanations and investigations                                                                           | An organization's Claude key tested live                  |
+| Live USDA nutrition lookup                                                                                                                     | A USDA key                                                |
+| WPS / Mudad payroll bank files (HR4)                                                                                                           | Specifications or sample files                            |
+| Native delivery-platform adapters (POS5c)                                                                                                      | Each platform's partner specification                     |
+| Card terminal integration (POS3)                                                                                                               | The acquirer                                              |
+| Store app publishing (POS1d)                                                                                                                   | Store accounts (Q-19)                                     |
+| Market label layouts (M5)                                                                                                                      | Which markets' layouts are needed                         |
 
 **Before go-live**
 
