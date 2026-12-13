@@ -4838,7 +4838,8 @@
       "attachments_purge": "Attachment clean-up",
       "attention_digest": "Daily attention summary",
       "agents_run": "Agent run"
-    }
+    },
+    "decideInInbox": "Details in the inbox"
   },
   "jobs": {
     "title": "Background jobs",
@@ -9120,7 +9121,8 @@
     },
     "checkAllergens": "Report raw materials with no allergen statement",
     "proposeDuplicates": "Propose a look at likely duplicate products",
-    "dataFixDuplicates": "These products look like the same one. Merge, archive or keep them, then approve when done (approving changes nothing by itself)."
+    "dataFixDuplicates": "These products look like the same one. Merge, archive or keep them, then approve when done (approving changes nothing by itself).",
+    "approveDataFix": "Done — I've merged, archived or kept them"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

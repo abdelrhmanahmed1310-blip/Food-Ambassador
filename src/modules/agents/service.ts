@@ -342,6 +342,38 @@ export function mayDecide(
   }
 }
 
+/**
+ * Of these proposals, the ones still open that this person may decide, for
+ * deciding from a notification (ADR-247). The decision itself goes through
+ * decideProposal, with every check of the inbox.
+ */
+export async function decidableProposals(ctx: TenantContext, ids: readonly string[]) {
+  const out = new Map<string, { id: string; kind: string; title: string; detail: unknown }>();
+  if (ids.length === 0 || !featureOn(ctx, FEATURE)) return out;
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const rows = await tx.agentProposal.findMany({
+      where: { organizationId: ctx.organizationId, id: { in: [...ids] }, status: "OPEN" },
+      select: {
+        id: true,
+        kind: true,
+        title: true,
+        detail: true,
+        warehouseId: true,
+        branchId: true,
+      },
+    });
+    const whBranch = await warehouseBranchesInTx(
+      tx,
+      ctx.organizationId,
+      rows.flatMap((r) => (r.warehouseId ? [r.warehouseId] : [])),
+    );
+    for (const r of rows)
+      if (mayDecide(ctx.grants, r, whBranch))
+        out.set(r.id, { id: r.id, kind: r.kind, title: r.title, detail: r.detail });
+    return out;
+  });
+}
+
 export async function warehouseBranchesInTx(tx: Tx, organizationId: string, ids: string[]) {
   const whs = ids.length
     ? await tx.warehouse.findMany({

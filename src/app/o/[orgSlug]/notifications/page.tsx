@@ -8,6 +8,11 @@ import {
   type NotificationKind,
 } from "@/modules/notifications/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
+import { ActionForm, SelectField } from "@/components/forms/fields";
+import { APPROVE_LABEL } from "@/modules/agents/approve-labels";
+import { REJECTION_REASONS } from "@/modules/agents/rules";
+import { decidableProposals } from "@/modules/agents/service";
+import { decideProposalAction } from "../agents/actions";
 import { markAllReadAction, savePreferencesAction } from "./actions";
 
 /** The user's notifications and what they want to be told (ADR-087). */
@@ -27,6 +32,18 @@ export default async function NotificationsPage({
     notificationPreferences(ctx),
   ]);
   const base = `/o/${orgSlug}/notifications`;
+  // Proposals that can be decided right here (ADR-247): open, and this person's to decide.
+  const toDecide = await decidableProposals(
+    ctx,
+    list.items.flatMap((n) =>
+      n.entityType === "agent_proposal" && n.entityId ? [n.entityId] : [],
+    ),
+  );
+  const ta = await getTranslations("agents");
+  const reasonOptions = REJECTION_REASONS.map((r) => ({
+    value: r,
+    label: ta(`rejectionReasons.${r}`),
+  }));
   const message = (kind: string, params: unknown) => {
     const p = (params ?? {}) as Record<string, string | number>;
     const key = `kinds.${kind}` as `kinds.${NotificationKind}`;
@@ -106,6 +123,50 @@ export default async function NotificationsPage({
                       timeZone: ctx.timeZone,
                     })}
                   </span>
+                  {n.entityId && toDecide.has(n.entityId) ? (
+                    <div
+                      className="flex w-full flex-wrap items-end gap-3 text-sm"
+                      data-testid="decide-here"
+                    >
+                      <ActionForm
+                        action={decideProposalAction.bind(null, orgSlug, n.entityId, "APPROVE")}
+                        submitLabel={ta(
+                          APPROVE_LABEL[
+                            toDecide.get(n.entityId)!.kind as keyof typeof APPROVE_LABEL
+                          ] ?? "approveDraft",
+                          {
+                            days: Number(
+                              (toDecide.get(n.entityId)!.detail as { effectiveInDays?: number })
+                                ?.effectiveInDays ?? 1,
+                            ),
+                          },
+                        )}
+                        pendingLabel={ta("saving")}
+                      >
+                        <span />
+                      </ActionForm>
+                      <ActionForm
+                        action={decideProposalAction.bind(null, orgSlug, n.entityId, "REJECT")}
+                        submitLabel={ta("reject")}
+                        pendingLabel={ta("saving")}
+                        submitVariant="secondary"
+                        className="flex flex-wrap items-end gap-2"
+                      >
+                        <SelectField
+                          name="reason"
+                          label={ta("rejectReason")}
+                          placeholder={ta("rejectReasonPick")}
+                          options={reasonOptions}
+                        />
+                      </ActionForm>
+                      <Link
+                        href={`/o/${orgSlug}/agents/inbox?status=OPEN`}
+                        className="text-primary hover:underline"
+                      >
+                        {t("decideInInbox")}
+                      </Link>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

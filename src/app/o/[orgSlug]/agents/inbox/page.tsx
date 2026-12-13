@@ -5,6 +5,7 @@ import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { activityBranches } from "@/modules/agents/activity";
 import { AGENT_KINDS, PROPOSAL_KINDS, REJECTION_REASONS } from "@/modules/agents/rules";
+import { APPROVE_LABEL } from "@/modules/agents/approve-labels";
 import { SNOOZE_DAYS, SNOOZE_MAX_DAYS } from "@/modules/agents/snooze";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { inboxViewQuery, listInboxViews } from "@/modules/agents/inbox-views";
@@ -85,23 +86,6 @@ type PriceDetail = {
   currency: string;
   effectiveFrom?: string;
 };
-
-const APPROVE_LABEL = {
-  PURCHASE_ORDER: "approveSubmit",
-  REORDER: "approveDraft",
-  CREDIT_REQUEST: "approveCredit",
-  RAISE_NC: "approveNc",
-  PRICE_CHANGE: "approvePrice",
-  RECIPE_CHANGE: "approveRecipe",
-  TRANSFER: "approveTransfer",
-  ROSTER_REVIEW: "approveRosterReview",
-  SUPPLIER_SWITCH: "approveSupplierSwitch",
-  WIN_BACK_CAMPAIGN: "approveWinBack",
-  PAYOUT_CLAIM: "approvePayoutClaim",
-  RELABEL: "approveRelabel",
-  FOLLOW_UP: "approveFollowUp",
-  HOLD_TILL: "approveHoldTill",
-} as const;
 
 /** What the agents propose, for a person to approve or reject (ADR-140). */
 export default async function AgentInboxPage({
