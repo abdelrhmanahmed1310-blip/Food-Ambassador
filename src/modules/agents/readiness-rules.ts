@@ -27,6 +27,7 @@ export const READINESS_KEYS = [
   "PAYOUT_STATEMENTS",
   "AGREED_COMMISSION",
   "APPROVED_LABELS",
+  "PRODUCTS",
   "ASSISTANT",
 ] as const;
 export type ReadinessKey = (typeof READINESS_KEYS)[number];
@@ -52,6 +53,7 @@ export interface ReadinessFacts {
     consentedCustomers: number;
     payouts: number;
     approvedLabels: number;
+    products: number;
   };
   settings: {
     labourTargets: boolean;
@@ -131,6 +133,8 @@ export function readinessChecks(kind: AgentKindCode, f: ReadinessFacts): Readine
         ];
       case "ALLERGEN_LABELS":
         return [has("APPROVED_LABELS", c.approvedLabels, "recipes")];
+      case "MASTER_DATA":
+        return [has("PRODUCTS", c.products, "catalog/products")];
     }
   })();
   return [

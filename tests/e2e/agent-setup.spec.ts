@@ -13,7 +13,7 @@ test("agents setup check: what each agent still needs, with where to fix it (ADR
   await page.goto(`/o/${slug}/agents/overview`);
   await page.getByTestId("process-tabs").getByRole("link", { name: "Setup check" }).click();
   await expect(page.getByRole("heading", { name: "Setup check" })).toBeVisible();
-  await expect(page.getByText("0 of 11 are ready.")).toBeVisible();
+  await expect(page.getByText("0 of 12 are ready.")).toBeVisible();
 
   const close = page.getByTestId("setup-DAILY_CLOSE");
   await expect(close).toContainText("Needs setup");

@@ -21,6 +21,7 @@ const none: ReadinessFacts = {
     consentedCustomers: 0,
     payouts: 0,
     approvedLabels: 0,
+    products: 0,
   },
   settings: { labourTargets: false, winBackMessage: false, agreedCommission: false },
 };

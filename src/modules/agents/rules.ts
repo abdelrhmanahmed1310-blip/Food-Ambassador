@@ -22,6 +22,7 @@ export const PROPOSAL_KINDS = [
   "HOLD_TILL",
   "PAYOUT_CLAIM",
   "RELABEL",
+  "DATA_FIX",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -37,6 +38,7 @@ export const AGENT_KINDS = [
   "WIN_BACK",
   "DELIVERY_PAYOUTS",
   "ALLERGEN_LABELS",
+  "MASTER_DATA",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -70,6 +72,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   DELIVERY_PAYOUTS: ["SUGGEST"],
   // Making the new label may be earned; it still waits for a second person's review (ADR-209).
   ALLERGEN_LABELS: ["SUGGEST", "ACT"],
+  // Merging or archiving products stays a person's (ADR-246).
+  MASTER_DATA: ["SUGGEST"],
 };
 
 /**
@@ -427,6 +431,22 @@ export const deliveryPayoutsSettings = z.object({
 });
 export type DeliveryPayoutsSettings = z.infer<typeof deliveryPayoutsSettings>;
 
+export const masterDataSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Report raw materials with no allergen statement at all (ADR-246). */
+  checkAllergens: z
+    .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())
+    .default(true),
+  /** Propose a look at products that are likely the same (ADR-246). */
+  proposeDuplicates: z
+    .preprocess((v) => v === undefined || v === true || v === "on" || v === "true", z.boolean())
+    .default(true),
+});
+export type MasterDataSettings = z.infer<typeof masterDataSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -454,6 +474,7 @@ const SETTINGS = {
   WIN_BACK: winBackSettings,
   DELIVERY_PAYOUTS: deliveryPayoutsSettings,
   ALLERGEN_LABELS: allergenLabelsSettings,
+  MASTER_DATA: masterDataSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -467,6 +488,7 @@ type SettingsOf = {
   WIN_BACK: WinBackSettings;
   DELIVERY_PAYOUTS: DeliveryPayoutsSettings;
   ALLERGEN_LABELS: AllergenLabelsSettings;
+  MASTER_DATA: MasterDataSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

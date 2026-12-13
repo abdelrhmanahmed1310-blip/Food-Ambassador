@@ -33,7 +33,8 @@ export function AgentForm({
     | "SUPPLIER_PRICES"
     | "WIN_BACK"
     | "DELIVERY_PAYOUTS"
-    | "ALLERGEN_LABELS";
+    | "ALLERGEN_LABELS"
+    | "MASTER_DATA";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -73,6 +74,8 @@ export function AgentForm({
     minClaimAmount?: string;
     agreedCommissionPercent?: number | null;
     reportUnknown?: boolean;
+    checkAllergens?: boolean;
+    proposeDuplicates?: boolean;
     connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
@@ -167,6 +170,8 @@ export function AgentForm({
     | "minClaimAmount"
     | "agreedCommissionPercent"
     | "reportUnknown"
+    | "checkAllergens"
+    | "proposeDuplicates"
     | "connectorRatesTitle"
     | "branchRunHour"
     | "branchRunHourNone"
@@ -323,6 +328,20 @@ export function AgentForm({
             label={labels.reportUnknown}
             defaultChecked={defaults.reportUnknown ?? true}
           />
+        ) : null}
+        {kind === "MASTER_DATA" ? (
+          <>
+            <CheckboxField
+              name="checkAllergens"
+              label={labels.checkAllergens}
+              defaultChecked={defaults.checkAllergens ?? true}
+            />
+            <CheckboxField
+              name="proposeDuplicates"
+              label={labels.proposeDuplicates}
+              defaultChecked={defaults.proposeDuplicates ?? true}
+            />
+          </>
         ) : null}
         {kind === "DELIVERY_PAYOUTS" ? (
           <>
