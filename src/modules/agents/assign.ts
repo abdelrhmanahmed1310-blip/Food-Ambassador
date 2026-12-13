@@ -105,6 +105,9 @@ async function notifyAssignedInTx(tx: Tx, organizationId: string, proposalId: st
   return notifyInTx(tx, organizationId, [to], {
     kind: "AGENT_PROPOSAL_ASSIGNED",
     params: { agent: p.agent.kind, title: p.title },
+    // The proposal itself, so it can be decided from the notification (ADR-247).
+    entityType: "agent_proposal",
+    entityId: p.id,
     link: "/agents/inbox?status=OPEN&mine=1",
     dedupeKey: `agent-assigned:${p.id}:${to}:${p.assignedAt?.toISOString() ?? ""}`,
   });

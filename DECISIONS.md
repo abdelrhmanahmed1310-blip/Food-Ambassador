@@ -6750,6 +6750,48 @@ A twelfth agent finds them.
 - Setup check (ADR-243): needs products. Migration: the MASTER_DATA kind
   and DATA_FIX in the proposal kind check.
 
+### ADR-247 AgaaS: decide a proposal from its notification — Accepted (built)
+
+Decision (2026-12-13, with the product owner): a person told about one
+proposal — handed to them (ADR-224) or asked about in a note (ADR-196) —
+should be able to decide it where they read the notice.
+
+- **Where:** on the Notifications page, under a notification about one
+  agent proposal that is still open and that this person may decide:
+  Approve (worded per kind, as in the inbox) and Reject with a reason, plus
+  a link to the inbox for the details. Notifications about several
+  proposals (a run's new proposals, the daily reminder) keep linking to the
+  inbox.
+- **Same checks:** the decision goes through the inbox's own action and
+  `decideProposal`: permission and scope per kind (`mayDecide`), still
+  open, rejection reasons and pauses (ADR-155), audit. A proposal decided
+  meanwhile shows no buttons.
+- Hand-on notices now carry the proposal (entity) like note mentions do;
+  older ones without it show no buttons.
+- The approve wording per kind moves to one shared list, which also gives
+  data fixes (ADR-246) their own: "Done — I've merged, archived or kept
+  them". No migration.
+
+### ADR-248 AgaaS: setup and catalog gaps in the briefing and weekly summary — Accepted (built)
+
+Decision (2026-12-13, with the product owner): owners should keep being
+reminded, where they already look each week, until agents can work and the
+catalog is clean.
+
+- **Briefing** (Ask your agents, MCP `agents_briefing`, Agents → Weekly
+  "Right now"): for settings managers, `needsSetup` — switched-on agents
+  that are not ready (ADR-243) with the missing required checks; and, for
+  settings managers and whoever may see the master data agent,
+  `dataQuality` — the gaps counted by its latest successful run (no
+  supplier price, units not convertible, no allergen statement, no
+  category, likely duplicate groups, and their total) with the run's time.
+  Agents that are off are not listed: the setup check covers them.
+- **Weekly summary:** the notice adds how many switched-on agents need
+  setup and the catalog gaps; a week with only those still sends the
+  summary.
+- Read from the existing checks and the run's stored summary; nothing new
+  stored. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -65,3 +65,20 @@ export function duplicateGroups(products: readonly ProductForDuplicates[]) {
 export function examples(skus: readonly string[], max = 5): string {
   return skus.slice(0, max).join(", ");
 }
+
+/** The catalog gaps a master data run counted (ADR-248), from its stored summary. */
+export function dataGaps(summary: unknown) {
+  const s = (summary ?? {}) as Record<string, unknown>;
+  const n = (k: string) => (typeof s[k] === "number" ? (s[k] as number) : 0);
+  const gaps = {
+    noSupplierPrice: n("noSupplierPrice"),
+    unitsNotConvertible: n("unitsNotConvertible"),
+    noAllergens: n("noAllergens"),
+    noCategory: n("noCategory"),
+    duplicateGroups: n("duplicateGroups"),
+  };
+  return {
+    ...gaps,
+    total: Object.values(gaps).reduce((a, b) => a + b, 0),
+  };
+}

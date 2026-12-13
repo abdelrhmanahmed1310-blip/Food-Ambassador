@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duplicateGroups, nameKey } from "./master-data-rules";
+import { dataGaps, duplicateGroups, nameKey } from "./master-data-rules";
 
 describe("master data rules (ADR-246)", () => {
   it("compares names without case, punctuation, extra spaces or a plural s", () => {
@@ -32,5 +32,17 @@ describe("master data rules (ADR-246)", () => {
         { id: "2", sku: "B", nameEn: "Sugar", nameAr: null },
       ]),
     ).toEqual([]);
+  });
+
+  it("reads a run's catalog gaps, with a total (ADR-248)", () => {
+    expect(dataGaps({ noSupplierPrice: 2, noCategory: 3, products: 40 })).toEqual({
+      noSupplierPrice: 2,
+      unitsNotConvertible: 0,
+      noAllergens: 0,
+      noCategory: 3,
+      duplicateGroups: 0,
+      total: 5,
+    });
+    expect(dataGaps(null).total).toBe(0);
   });
 });
