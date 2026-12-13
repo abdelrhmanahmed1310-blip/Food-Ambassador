@@ -9127,7 +9127,20 @@
     "approveDataFix": "تم — دمجتها أو أرشفتها أو أبقيتها",
     "weekNowSetup": "{count, plural, one {وكيل مُشغَّل واحد يحتاج} two {وكيلان مُشغَّلان يحتاجان} few {# وكلاء مُشغَّلين يحتاجون} many {# وكيلًا مُشغَّلًا يحتاجون} other {# وكيل مُشغَّل يحتاجون}} إلى إعداد",
     "weekNowDataGaps": "{count, plural, one {نقص واحد} two {نقصان} few {# نواقص} many {# نقصًا} other {# نقص}} في دليل المنتجات (آخر تشغيل لوكيل البيانات الأساسية)",
-    "weekNowDataGapsDetail": "بلا سعر مورد {price} · وحدات غير قابلة للتحويل {units} · بلا بيان حساسية {allergens} · بلا فئة {category} · مجموعات مكررة على الأرجح {duplicates}"
+    "weekNowDataGapsDetail": "بلا سعر مورد {price} · وحدات غير قابلة للتحويل {units} · بلا بيان حساسية {allergens} · بلا فئة {category} · مجموعات مكررة على الأرجح {duplicates}",
+    "mergeKeep": "الإبقاء على",
+    "mergeSubmit": "أبقِ هذا وأرشف الباقي",
+    "mergeFree": "غير مستخدم — يمكن أرشفته",
+    "mergeArchived": "مؤرشف",
+    "mergeInUse": "ما زال مستخدمًا: {uses}",
+    "mergeDone": "أُبقي على {kept}؛ وأُرشف {archived}. تم اعتماد المقترح.",
+    "mergePartial": "أُرشف {archived}. ما زال مستخدمًا وتُرك كما هو: {inUse}. انقله إلى المنتج الذي تبقيه ثم أعد المحاولة.",
+    "mergeBlocks": {
+      "STOCK": "رصيد في المخزون",
+      "OPEN_ORDERS": "أوامر شراء مفتوحة",
+      "RECIPES": "وصفات",
+      "MENU": "أصناف قائمة الطعام"
+    }
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

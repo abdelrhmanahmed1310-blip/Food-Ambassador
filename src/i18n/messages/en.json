@@ -9127,7 +9127,20 @@
     "approveDataFix": "Done — I've merged, archived or kept them",
     "weekNowSetup": "{count, plural, one {# switched-on agent needs} other {# switched-on agents need}} setup",
     "weekNowDataGaps": "{count, plural, one {# gap} other {# gaps}} in the product catalog (latest master data run)",
-    "weekNowDataGapsDetail": "No supplier price {price} · units not convertible {units} · no allergen statement {allergens} · no category {category} · likely duplicate groups {duplicates}"
+    "weekNowDataGapsDetail": "No supplier price {price} · units not convertible {units} · no allergen statement {allergens} · no category {category} · likely duplicate groups {duplicates}",
+    "mergeKeep": "Keep",
+    "mergeSubmit": "Keep this one, archive the others",
+    "mergeFree": "not used — can be archived",
+    "mergeArchived": "archived",
+    "mergeInUse": "still used: {uses}",
+    "mergeDone": "Kept {kept}; archived {archived}. The proposal is approved.",
+    "mergePartial": "Archived {archived}. Still in use, left as they are: {inUse}. Move them to the product you keep, then try again.",
+    "mergeBlocks": {
+      "STOCK": "stock on hand",
+      "OPEN_ORDERS": "open purchase orders",
+      "RECIPES": "recipes",
+      "MENU": "menu items"
+    }
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

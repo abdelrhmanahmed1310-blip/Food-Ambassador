@@ -1,5 +1,6 @@
 "use server";
 
+import { archiveDuplicates } from "@/modules/agents/duplicates";
 import { redirect } from "next/navigation";
 import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
@@ -368,6 +369,29 @@ export async function stopActionsAction(orgSlug: string, previous: S, formData: 
       `/o/${orgSlug}/agents/inbox?status=SCHEDULED&stopped=${outcome.stopped}&failed=${outcome.failed}${inboxFilters(formData)}`,
     );
   return state;
+}
+
+/** Keep one product of a data-fix group and archive the others (ADR-250). */
+export async function archiveDuplicatesAction(
+  orgSlug: string,
+  proposalId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const r = await archiveDuplicates(ctx, proposalId, { keepId: formData.get("keepId") ?? "" });
+    const archived = r.archived.join(", ") || "—";
+    if (r.decided) return { message: t("mergeDone", { kept: r.kept, archived }) };
+    return {
+      message: t("mergePartial", {
+        archived,
+        inUse: r.stillInUse
+          .map((u) => `${u.sku} (${u.blocks.map((b) => t(`mergeBlocks.${b}`)).join(", ")})`)
+          .join("; "),
+      }),
+    };
+  });
 }
 
 /** Snooze an open proposal for a few days, or wake it (ADR-221). */

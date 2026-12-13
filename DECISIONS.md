@@ -6814,6 +6814,24 @@ look.
   notice hours and not while reminders are paused (ADR-225, ADR-236).
 - Nothing is changed. No migration.
 
+### ADR-250 AgaaS: keep one duplicate, archive the others — Accepted (built)
+
+Decision (2026-12-14, with the product owner): a data-fix proposal
+(ADR-246) should not leave the person to archive each duplicate by hand.
+
+- **In the inbox,** for whoever keeps the catalog: each product of the
+  group with what it is still used for — stock on hand, open purchase
+  orders (draft to partly received), active or draft recipes of an active
+  dish, active menu items — or "not used — can be archived"; then pick the
+  one to keep and "Keep this one, archive the others".
+- **Only free products are archived,** through the catalog's own archive
+  (its stock check and audit). Anything in use is left as it is and named
+  with why, and the proposal stays open: the person moves it to the kept
+  product and tries again. Nothing is moved or rewritten automatically.
+- When every other product is archived, the proposal is approved with a
+  note naming what was kept and archived.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
