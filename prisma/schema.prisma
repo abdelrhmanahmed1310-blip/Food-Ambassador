@@ -356,6 +356,7 @@ model Organization {
   agentInvestigations          AgentInvestigation[]
   agentRunBranchExplanations   AgentRunBranchExplanation[]
   agentInboxViews              AgentInboxView[]
+  agentValueTargets            AgentValueTarget[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -9779,6 +9780,20 @@ model AgentRunBranchExplanation {
 }
 
 /// A person's saved set of Agents inbox filters (ADR-227): agent, kind, branch, for me.
+/// A monthly target for what an agent recovers or saves, in the base currency when set (ADR-261).
+model AgentValueTarget {
+  organizationId String    @map("organization_id") @db.Uuid
+  agentKind      AgentKind @map("agent_kind")
+  monthlyAmount  Decimal   @map("monthly_amount") @db.Decimal(14, 2)
+  currency       String    @db.Char(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, agentKind])
+  @@map("agent_value_targets")
+}
+
 model AgentInboxView {
   id             String   @id @default(uuid(7)) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid

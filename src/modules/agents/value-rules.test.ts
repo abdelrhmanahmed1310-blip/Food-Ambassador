@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { proposalValue, tallyValues } from "./value-rules";
+import { proposalValue, tallyValues, targetProgress } from "./value-rules";
 
 describe("agent value (ADR-252)", () => {
   it("values only what a proposal records, and counts the rest", () => {
@@ -44,5 +44,39 @@ describe("agent value (ADR-252)", () => {
       },
       { metric: "PRICES_FIXED", count: 1, amounts: [] },
     ]);
+  });
+});
+
+describe("targetProgress (ADR-261)", () => {
+  const lines = [
+    {
+      metric: "STOCK_SAVED" as const,
+      count: 2,
+      amounts: [
+        { currency: "SAR", amount: "150.00" },
+        { currency: "USD", amount: "99.00" },
+      ],
+    },
+  ];
+
+  it("counts only the target's currency, rounded down", () => {
+    expect(targetProgress({ amount: "400", currency: "SAR" }, "STOCK_SAVED", lines)).toEqual({
+      achieved: "150.00",
+      percent: 37,
+      met: false,
+    });
+  });
+
+  it("may pass the target, and is zero without amounts", () => {
+    expect(targetProgress({ amount: "100", currency: "SAR" }, "STOCK_SAVED", lines)).toEqual({
+      achieved: "150.00",
+      percent: 150,
+      met: true,
+    });
+    expect(targetProgress({ amount: "100", currency: "SAR" }, "CREDITS_REQUESTED", lines)).toEqual({
+      achieved: "0.00",
+      percent: 0,
+      met: false,
+    });
   });
 });

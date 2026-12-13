@@ -7020,6 +7020,29 @@ day want to know what is new, not re-read what they saw yesterday.
   of new and still-there findings, the findings gone).
 - No migration.
 
+### ADR-261 AgaaS: monthly value targets — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want to say what the
+agents should bring in a month and see, during the month, whether they are
+on the way.
+
+- **For the agents whose proposals carry money** (ADR-252): invoice
+  matching (credits requested), delivery payouts (payouts claimed) and
+  waste & expiry (stock saved). Other agents only count, so a money target
+  would mean nothing.
+- **Table `agent_value_targets`** (migration
+  `20270315090000_agent_value_targets`): one row per organization and
+  agent, `monthly_amount NUMERIC(14,2) > 0` and the base currency when it
+  was set; row-level security. Settings managers set or clear them on the
+  Performance page; audited as `agent.value_targets_set`.
+- **Progress** for the organization's current month: only amounts in the
+  target's currency count; the percent is rounded down and may pass 100.
+  Targets are for the whole organization, so a person who works in some
+  branches does not see them.
+- **Shown** on the Performance page (with a progress bar), in the weekly
+  summary ("monthly targets reached so far: 1 of 2") and over MCP in
+  `get_agent_value` as `targets`.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

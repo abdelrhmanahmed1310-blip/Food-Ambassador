@@ -236,7 +236,9 @@ unless an agent has been allowed to act within set limits.
 - Performance: how often each agent's proposals were accepted, what
   happened after approval, and what the agents found or saved each month
   (credits requested, payouts claimed, stock moved before expiry), by
-  branch; branch managers see their own branches.
+  branch; branch managers see their own branches. Owners can set a monthly
+  target for what invoice matching, delivery payouts and waste & expiry
+  should bring in, and see this month's progress.
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).

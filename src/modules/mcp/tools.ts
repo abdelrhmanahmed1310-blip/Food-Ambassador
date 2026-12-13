@@ -38,6 +38,7 @@ import { listInboxViews } from "@/modules/agents/inbox-views";
 import { inboxCsv } from "@/modules/agents/inbox-export";
 import { agentRunsCsv } from "@/modules/agents/runs-export";
 import { agentPerformance } from "@/modules/agents/performance";
+import { valueTargetProgress } from "@/modules/agents/value-targets";
 import { agentValue } from "@/modules/agents/value-report";
 import { agentReadiness } from "@/modules/agents/readiness";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
@@ -768,7 +769,7 @@ const agentTools: McpTool[] = [
     name: "get_agent_value",
     title: "What the agents found or saved",
     description:
-      "Month by month (the last 6 by default, at most 24, in the organization's calendar), per agent this person may see and in total: the proposals approved or carried out by agents, as counts per metric and, only where the proposal itself records an amount, money per currency (ADR-252): CREDITS_REQUESTED (credit notes asked from suppliers), PAYOUTS_CLAIMED (owed by delivery platforms), STOCK_SAVED (value of stock moved before expiry); counted only: CHEAPER_SUPPLIERS, PRICES_FIXED, INGREDIENTS_SWAPPED, CAMPAIGNS_DRAFTED. Requested and claimed are not received. Each month also has byBranch (ADR-258): the same per branch (by code; branch null for organization-wide ones such as invoice credits); a person who works in some branches sees only those. Read only.",
+      "Month by month (the last 6 by default, at most 24, in the organization's calendar), per agent this person may see and in total: the proposals approved or carried out by agents, as counts per metric and, only where the proposal itself records an amount, money per currency (ADR-252): CREDITS_REQUESTED (credit notes asked from suppliers), PAYOUTS_CLAIMED (owed by delivery platforms), STOCK_SAVED (value of stock moved before expiry); counted only: CHEAPER_SUPPLIERS, PRICES_FIXED, INGREDIENTS_SWAPPED, CAMPAIGNS_DRAFTED. Requested and claimed are not received. Each month also has byBranch (ADR-258): the same per branch (by code; branch null for organization-wide ones such as invoice credits); a person who works in some branches sees only those. Also targets (ADR-261): this month so far against each monthly target set for the whole organization — agent, metric, target, currency, achieved, percent (rounded down, may pass 100) and met; empty for a person who works in some branches only. Read only.",
     inputSchema: strict({
       months: {
         type: "integer",
@@ -783,7 +784,10 @@ const agentTools: McpTool[] = [
     async run(ctx, args) {
       const i = parse(z.object({ months: z.number().int().min(1).max(24).optional() }), args);
       if (!i) return invalid;
-      return attempt(async () => agentValue(ctx, i.months ?? 6));
+      return attempt(async () => ({
+        ...(await agentValue(ctx, i.months ?? 6)),
+        targets: await valueTargetProgress(ctx),
+      }));
     },
   },
   {

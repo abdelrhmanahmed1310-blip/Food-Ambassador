@@ -93,6 +93,12 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(page.getByTestId("performance-DAILY_CLOSE")).toContainText(
     "Too few decisions to say",
   );
+  // ADR-261: a monthly target, and this month's progress towards it.
+  const targetsForm = page.getByTestId("value-targets-form");
+  await targetsForm.getByText("Set monthly targets").click();
+  await targetsForm.getByLabel("Invoice matching agent").fill("500");
+  await targetsForm.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("value-target-INVOICE_MATCHING")).toContainText("(0%)");
   // ADR-151: what each agent may do, from its record; report-only agents have no step.
   await expect(page.getByTestId("trust-MENU_MARGIN")).toContainText(
     "Switch the agent on in its settings first.",

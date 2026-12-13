@@ -97,6 +97,9 @@ describe("weekly agent digest (ADR-153)", () => {
       // What needs them now, from the briefing (ADR-195).
       scheduled: 0,
       problems: 0,
+      // No monthly value targets set (ADR-261).
+      targets: 0,
+      targetsMet: 0,
     });
     expect((n.params as { oldest: number }).oldest).toBeGreaterThanOrEqual(0);
     expect(n.link).toBe(`/agents/week?week=${previousWeek(monday)!.from}`);

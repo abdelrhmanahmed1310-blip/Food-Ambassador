@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
-import { ActionForm, CheckboxField } from "@/components/forms/fields";
+import { ActionForm, CheckboxField, TextField } from "@/components/forms/fields";
 import { Alert, Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { DecisionsChart } from "@/components/agents/decisions-chart";
 import { hasPermission } from "@/modules/access/authorize";
@@ -15,10 +15,11 @@ import {
 import { canSeeAgents } from "@/modules/agents/service";
 import { agentTrustSteps } from "@/modules/agents/trust";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { applyLimitAction, changeTrustAction } from "../actions";
+import { applyLimitAction, changeTrustAction, setValueTargetsAction } from "../actions";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { agentOutcomes } from "@/modules/agents/outcomes-report";
 import { agentValue } from "@/modules/agents/value-report";
+import { valueTargetProgress, valueTargets } from "@/modules/agents/value-targets";
 import { moneyFormatters } from "@/server/inventory-view";
 
 /** How each agent did, month by month, from what was recorded (ADR-150). */
@@ -45,6 +46,11 @@ export default async function AgentPerformancePage({
   // What the agents found or saved, month by month (ADR-252), newest first.
   const value = (await agentValue(ctx, 6)).months.filter((m) => m.total.length).reverse();
   const moneyOf = await moneyFormatters();
+  // Monthly targets (ADR-261): progress for those who see the whole organization; set by managers.
+  const [progress, targets] = await Promise.all([
+    valueTargetProgress(ctx),
+    manager ? valueTargets(ctx) : Promise.resolve([]),
+  ]);
   const valueLine = (l: (typeof value)[number]["total"][number]) =>
     t(`valueMetrics.${l.metric}`, { count: l.count }) +
     (l.amounts.length
@@ -85,6 +91,44 @@ export default async function AgentPerformancePage({
         <Card title={t("valueTitle")}>
           <div className="space-y-3" data-testid="agent-value">
             <p className="text-muted text-sm">{t("valueIntro")}</p>
+            {progress.length ? (
+              <div data-testid="value-targets">
+                <p className="text-sm font-medium">{t("valueTargetsTitle")}</p>
+                <ul className="mt-1 space-y-2 text-sm">
+                  {progress.map((p) => (
+                    <li key={p.agent} data-testid={`value-target-${p.agent}`}>
+                      <p>
+                        {t(`kinds.${p.agent}.name`)}:{" "}
+                        {t("valueTargetLine", {
+                          achieved: moneyOf(p.currency).money(p.achieved),
+                          target: moneyOf(p.currency).money(p.target),
+                          percent: p.percent,
+                        })}
+                        {p.met ? (
+                          <>
+                            {" "}
+                            <Badge tone="success">{t("valueTargetMet")}</Badge>
+                          </>
+                        ) : null}
+                      </p>
+                      <div
+                        className="bg-surface-muted mt-1 h-2 rounded-full"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.min(p.percent, 100)}
+                        aria-label={t(`kinds.${p.agent}.name`)}
+                      >
+                        <div
+                          className="bg-primary h-2 rounded-full"
+                          style={{ width: `${Math.min(p.percent, 100)}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {value.length ? (
               <ul className="space-y-3 text-sm">
                 {value.map((m) => (
@@ -118,6 +162,36 @@ export default async function AgentPerformancePage({
             ) : (
               <p className="text-sm">{t("valueNone")}</p>
             )}
+            {manager && targets.length ? (
+              <details data-testid="value-targets-form">
+                <summary className="text-primary cursor-pointer text-sm">
+                  {t("valueTargetsSet")}
+                </summary>
+                <ActionForm
+                  action={setValueTargetsAction.bind(null, orgSlug)}
+                  submitLabel={t("save")}
+                  pendingLabel={t("saving")}
+                  submitVariant="secondary"
+                  className="mt-2 space-y-2"
+                >
+                  <p className="text-muted text-xs">
+                    {t("valueTargetsHint", { currency: ctx.baseCurrency })}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {targets.map((x) => (
+                      <TextField
+                        key={x.agent}
+                        name={x.agent}
+                        label={t(`kinds.${x.agent}.name`)}
+                        defaultValue={x.monthlyAmount ?? ""}
+                        inputMode="decimal"
+                        dir="ltr"
+                      />
+                    ))}
+                  </div>
+                </ActionForm>
+              </details>
+            ) : null}
           </div>
         </Card>
         {manager ? (
