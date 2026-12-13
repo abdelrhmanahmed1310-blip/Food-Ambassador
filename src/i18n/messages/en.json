@@ -9053,7 +9053,9 @@
         "label": "Explanations by Claude",
         "fix": "Connect and test the organization's Claude key to have runs explained."
       }
-    }
+    },
+    "needsSetup": "Needs setup before it can do its work: {missing}.",
+    "savedNeedsSetup": "Saved and switched on, but it still needs: {missing}. Until then its runs will report that it cannot judge — see Setup check."
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

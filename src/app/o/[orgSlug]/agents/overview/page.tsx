@@ -3,6 +3,7 @@ import { shareLabel, shareOfLimit } from "@/modules/agents/usage-share";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { agentReadiness } from "@/modules/agents/readiness";
 import { hasPermission } from "@/modules/access/authorize";
 import { agentsOverview } from "@/modules/agents/overview";
 import { canSeeAgents } from "@/modules/agents/service";
@@ -27,6 +28,10 @@ export default async function AgentsOverviewPage({
   const ofLimit = (used: number, limit: number | null) =>
     limit === null ? n(used) : t("ofLimit", { used: n(used), limit: n(limit) });
   const manager = hasPermission(ctx.grants, "org.settings.manage");
+  // Agents that still need data, settings or access (ADR-243, ADR-244).
+  const setup = manager
+    ? new Map((await agentReadiness(ctx)).map((r) => [r.kind, r.ready]))
+    : new Map<string, boolean>();
   const tiles: Array<{ label: string; value: string; href?: string; accent?: boolean }> = [
     {
       label: t("tileWaiting"),
@@ -130,6 +135,13 @@ export default async function AgentsOverviewPage({
                     ) : (
                       <Badge tone="neutral">{t("off")}</Badge>
                     )}
+                    {setup.get(a.kind) === false ? (
+                      <div className="mt-1" data-testid={`setup-badge-${a.kind}`}>
+                        <Link href={`${base}/agents/setup`}>
+                          <Badge tone="warning">{t("setupNotReady")}</Badge>
+                        </Link>
+                      </div>
+                    ) : null}
                     {a.health.map((h) => (
                       <div key={h} className="mt-1">
                         <Badge tone="danger">{t(`health.${h}`)}</Badge>

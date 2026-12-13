@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { OVERRIDE_FIELDS } from "@/modules/agents/branch-plans";
 import { applyLimitSuggestion } from "@/modules/agents/limit-suggestions";
 import { getTranslations } from "next-intl/server";
+import { agentReadiness } from "@/modules/agents/readiness";
 import type { ActionState } from "@/components/forms/action-state";
 import type { AgentKindCode } from "@/modules/agents/rules";
 import {
@@ -190,6 +191,19 @@ export async function saveAgentAction(
       extraRunHours: formData.getAll("extraRunHours").map(String),
       settings,
     });
+    // Switched on before it has what it needs: say so on save (ADR-244).
+    if (formData.get("enabled") === "on") {
+      const setup = (await agentReadiness(ctx)).find((r) => r.kind === kind);
+      const missing = setup?.checks.filter((c) => c.required && !c.ok) ?? [];
+      if (missing.length) {
+        const ta = await getTranslations("agents");
+        return {
+          message: ta("savedNeedsSetup", {
+            missing: missing.map((c) => ta(`setupChecks.${c.key}.label`)).join(", "),
+          }),
+        };
+      }
+    }
     return { message: t("savedSuccessfully") };
   });
 }

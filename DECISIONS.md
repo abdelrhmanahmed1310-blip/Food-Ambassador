@@ -6678,6 +6678,22 @@ judge" or found nothing. A setup check says it first.
   to its preview (ADR-185). Counts only; nothing is changed or stored. No
   migration.
 
+### ADR-244 AgaaS: the setup check where agents are switched on — Accepted (built)
+
+Decision (2026-12-13, with the product owner): the setup check (ADR-243)
+is only useful if it is seen where people act, not only on its own tab.
+
+- **Overview:** for settings managers, an agent that is not ready shows a
+  "Needs setup" badge linking to the setup check.
+- **Agent settings:** each card that is not ready says what it still needs
+  (the missing required checks) with a link to the setup check, before
+  anyone switches it on.
+- **On save:** switching an agent on, or saving it while on, when it is not
+  ready still saves (people may switch it on and add the data after), but
+  the message names what it still needs and that its runs will report it
+  cannot judge until then. Nothing is blocked.
+- Same checks as ADR-243; no migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

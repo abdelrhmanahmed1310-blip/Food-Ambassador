@@ -7,6 +7,7 @@ import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { AUTONOMY_FOR } from "@/modules/agents/rules";
 import { agentControls, agentFormOptions, listAgents } from "@/modules/agents/service";
+import { agentReadiness } from "@/modules/agents/readiness";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import {
@@ -36,6 +37,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
     agentFormOptions(ctx),
     agentControls(ctx),
   ]);
+  // What each agent still needs (ADR-243), shown on its card (ADR-244).
+  const setup = new Map((await agentReadiness(ctx)).map((r) => [r.kind, r]));
   const when = (d: Date) =>
     format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.timeZone });
   return (
@@ -206,6 +209,25 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   </>
                 ) : null}
               </p>
+              {setup.get(a.kind) && !setup.get(a.kind)!.ready ? (
+                <Alert tone="info">
+                  <span data-testid={`needs-setup-${a.kind}`}>
+                    {t("needsSetup", {
+                      missing: setup
+                        .get(a.kind)!
+                        .checks.filter((c) => c.required && !c.ok)
+                        .map((c) => t(`setupChecks.${c.key}.label`))
+                        .join(", "),
+                    })}{" "}
+                    <Link
+                      href={`/o/${orgSlug}/agents/setup`}
+                      className="text-primary hover:underline"
+                    >
+                      {t("setupTitle")}
+                    </Link>
+                  </span>
+                </Alert>
+              ) : null}
               <AgentForm
                 action={saveAgentAction.bind(null, orgSlug, a.kind)}
                 kind={a.kind}

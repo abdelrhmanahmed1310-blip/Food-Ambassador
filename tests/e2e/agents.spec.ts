@@ -16,6 +16,8 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(page.getByRole("heading", { name: "Agents overview" })).toBeVisible();
   await expect(page.getByTestId("agents-tiles")).toContainText("Waiting for you");
   await expect(page.getByTestId("agents-overview")).toContainText("Menu & margin agent");
+  // ADR-244: an empty organization's agents need setup, linked to the setup check.
+  await expect(page.getByTestId("setup-badge-DAILY_CLOSE")).toContainText("Needs setup");
   // ADR-200: each agent's share of the month's limits, for settings managers.
   await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("AI tokens:");
   await expect(page.getByTestId("share-MENU_MARGIN")).toContainText("Actions done alone:");
@@ -51,7 +53,11 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(daily).toContainText("Off");
   await daily.getByLabel("Switched on (runs every day)").check();
   await daily.getByRole("button", { name: "Save" }).click();
-  await expect(daily.getByText("Saved.")).toBeVisible();
+  // ADR-244: switched on without a till, the save says what it still needs.
+  await expect(daily.getByTestId("needs-setup-DAILY_CLOSE")).toContainText("Tills (registers)");
+  await expect(
+    daily.getByText("Saved and switched on, but it still needs: Tills (registers)."),
+  ).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("agent-DAILY_CLOSE")).toContainText("Runs as Owner");
 
