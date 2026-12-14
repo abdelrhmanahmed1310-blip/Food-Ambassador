@@ -62,6 +62,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
     main.items.push(
       // What each agent still needs (ADR-243).
       { href: `${base}/agents/setup`, label: t("agentsSetup") },
+      // How the agents' setup changed (ADR-265).
+      { href: `${base}/agents/changes`, label: t("agentsChanges") },
       { href: `${base}/agents`, label: t("agentsSettings") },
     );
   // The food consultant (ADR-131).

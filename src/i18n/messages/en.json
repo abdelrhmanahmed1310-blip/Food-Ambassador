@@ -286,7 +286,8 @@
     "agentsOverview": "Overview",
     "agentsActivity": "Activity",
     "agentsAsk": "Ask",
-    "agentsSetup": "Setup check"
+    "agentsSetup": "Setup check",
+    "agentsChanges": "Changes"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -9236,7 +9237,35 @@
     "valueByBranch": "By branch",
     "valueOrganization": "Organization-wide",
     "maxSharePercent": "Report utilities above this share of sales (%)",
-    "risePercent": "Report a rise above the months before of more than (%)"
+    "risePercent": "Report a rise above the months before of more than (%)",
+    "changesTitle": "Agent changes",
+    "changesIntro": "How the agents' setup changed: settings saved, trust raised or lowered, pauses, notice hours, targets and history kept — who did it and what changed, field by field.",
+    "changesPeriod": "Period",
+    "changesDays": "Last {days} days",
+    "changesNone": "No changes in this period.",
+    "changesWhat": "Change",
+    "changesDetail": "What changed",
+    "changesOrganization": "All agents",
+    "changesByJob": "Scheduled job",
+    "changeYes": "Yes",
+    "changeNo": "No",
+    "changeActions": {
+      "updated": "Settings saved",
+      "trust_raised": "Allowed to act",
+      "trust_lowered": "Back to proposing",
+      "actions_paused": "Agent actions paused",
+      "actions_resumed": "Agent actions resumed",
+      "pause_lifted": "Supplier pause lifted",
+      "line_pause_lifted": "Product pause lifted",
+      "reminders_paused": "Reminders paused",
+      "reminders_resumed": "Reminders resumed",
+      "note_templates_set": "Note templates set",
+      "notify_hours_set": "Notice hours set",
+      "retention_set": "History kept for",
+      "value_targets_set": "Value targets set",
+      "week_start_set": "Agents' week set",
+      "history_purged": "Old history removed"
+    }
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

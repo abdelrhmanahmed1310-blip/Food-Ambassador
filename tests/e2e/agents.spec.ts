@@ -104,6 +104,17 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
     "Switch the agent on in its settings first.",
   );
   await expect(page.getByTestId("trust-LABOUR_SALES")).toHaveCount(0);
+  // ADR-265: how the agents' setup changed, field by field.
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Changes" }).click();
+  await expect(page.getByRole("heading", { name: "Agent changes" })).toBeVisible();
+  await expect(
+    page.locator('[data-testid="change"][data-action="value_targets_set"]'),
+  ).toContainText("Value targets set");
+  const saved = page
+    .locator('[data-testid="change"][data-action="updated"]')
+    .filter({ hasText: "Daily close agent" })
+    .first();
+  await expect(saved).toContainText("enabled: No → Yes");
   // ADR-158: a week of agent work, per agent (last full week by default).
   await page.getByTestId("process-tabs").getByRole("link", { name: "Weekly" }).click();
   await expect(page.getByRole("heading", { name: "Agent week" })).toBeVisible();

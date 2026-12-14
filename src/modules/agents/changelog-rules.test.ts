@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, namePeople, peopleIn } from "./changelog-rules";
+import { changedFields, changeLines, namePeople, peopleIn, showValue } from "./changelog-rules";
 
 /** The agent changelog (ADR-264). */
 describe("changelog rules", () => {
@@ -46,5 +46,47 @@ describe("changelog rules", () => {
         runHour: { from: 5, to: 6 },
       },
     });
+  });
+});
+
+describe("changes as lines (ADR-265)", () => {
+  it("lists a save's changed fields and who it runs as, nothing else", () => {
+    expect(
+      changeLines({
+        enabled: true,
+        runHour: 7,
+        runAs: "Mona",
+        changed: { runHour: { from: 6, to: 7 }, warehouseIds: { from: [], to: ["a"] } },
+      }),
+    ).toEqual([
+      { field: "runHour", from: 6, to: 7 },
+      { field: "warehouseIds", from: [], to: ["a"] },
+      { field: "runAs", value: "Mona" },
+    ]);
+  });
+
+  it("shows other events' facts, and older saves without a field list", () => {
+    expect(changeLines({ from: "SUGGEST", to: "ACT", decided: 25 })).toEqual([
+      { field: "from", value: "SUGGEST" },
+      { field: "to", value: "ACT" },
+      { field: "decided", value: 25 },
+    ]);
+    expect(changeLines({ months: { from: null, to: 24 } })).toEqual([
+      { field: "months", from: null, to: 24 },
+    ]);
+    expect(changeLines(null)).toEqual([]);
+  });
+
+  it("writes values short", () => {
+    const w = { yes: "Yes", no: "No" };
+    expect([
+      showValue(null, w),
+      showValue("", w),
+      showValue(true, w),
+      showValue([], w),
+      showValue(["a", 2], w),
+      showValue({ max: "1" }, w),
+      showValue("x".repeat(200), w, 10),
+    ]).toEqual(["—", "—", "Yes", "—", "a, 2", '{"max":"1"}', "xxxxxxxxx…"]);
   });
 });

@@ -240,6 +240,8 @@ unless an agent has been allowed to act within set limits.
   target for what invoice matching, delivery payouts and waste & expiry
   should bring in, and see this month's progress, with each branch's
   estimated share by its sales.
+- Changes (owners and admins): who changed which agent setting and when,
+  field by field, for the last 7, 30 or 90 days.
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).

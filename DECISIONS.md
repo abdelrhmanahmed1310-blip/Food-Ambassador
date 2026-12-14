@@ -7116,6 +7116,24 @@ the raw audit log.
   (…UserId, runAs) become names, or "a former member".
 - No migration. Events saved before this change have no field list.
 
+### ADR-265 AgaaS: agent changes in the app — Accepted (built)
+
+Decision (2026-12-14, with the product owner): the changelog outside
+agents read over MCP (ADR-264) should be on the Agents pages too, so the
+people who set agents up can see what changed without an outside agent.
+
+- **A "Changes" tab** (Agents → Changes), for settings managers as the
+  Agents page is: the changelog of the last 7, 30 or 90 days, all agents or
+  one, newest first — when, which agent (or all agents), what kind of
+  change, what changed and who did it (a scheduled job when no person did;
+  "MCP" when made through it).
+- **What changed:** for a save, each changed field with its old and new
+  value (and who the agent runs as when that was set); for other changes,
+  the facts the audit records. Values are written short: empty as "—",
+  yes/no, lists joined, longer values cut at 120 characters. People appear
+  by name, never by ID.
+- Saves made before ADR-264 show no field list. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
