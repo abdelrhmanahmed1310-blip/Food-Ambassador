@@ -142,6 +142,10 @@ Notes per agent:
 - [ ] Decide how long agent history is kept (Agents page, keep everything by
       default; 6 to 120 months) and who wants the weekly summary by email
       once an email provider is connected (ADR-255, ADR-257).
+- [ ] When an agent starts behaving differently, look at Agents → Changes
+      first: who changed which setting and when, field by field (ADR-264,
+      ADR-265). Branch managers see their branch's estimated share of the
+      monthly targets on Performance (ADR-263).
 
 ## Letting agents act
 
