@@ -86,7 +86,10 @@ export function peopleIn(changes: unknown): string[] {
   const walk = (v: unknown) => {
     if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object")
-      for (const [k, x] of Object.entries(v)) PERSON_KEY.test(k) ? add(x) : walk(x);
+      for (const [k, x] of Object.entries(v)) {
+        if (PERSON_KEY.test(k)) add(x);
+        else walk(x);
+      }
   };
   walk(changes);
   return [...out];
