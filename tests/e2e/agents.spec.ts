@@ -99,6 +99,11 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await targetsForm.getByLabel("Invoice matching agent").fill("500");
   await targetsForm.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("value-target-INVOICE_MATCHING")).toContainText("(0%)");
+  // ADR-151: what each agent may do, from its record; report-only agents have no step.
+  await expect(page.getByTestId("trust-MENU_MARGIN")).toContainText(
+    "Switch the agent on in its settings first.",
+  );
+  await expect(page.getByTestId("trust-LABOUR_SALES")).toHaveCount(0);
   // ADR-265: how the agents' setup changed, field by field.
   await page.getByTestId("process-tabs").getByRole("link", { name: "Changes" }).click();
   await expect(page.getByRole("heading", { name: "Agent changes" })).toBeVisible();
@@ -110,11 +115,6 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
     .filter({ hasText: "Daily close agent" })
     .first();
   await expect(saved).toContainText("enabled: No → Yes");
-  // ADR-151: what each agent may do, from its record; report-only agents have no step.
-  await expect(page.getByTestId("trust-MENU_MARGIN")).toContainText(
-    "Switch the agent on in its settings first.",
-  );
-  await expect(page.getByTestId("trust-LABOUR_SALES")).toHaveCount(0);
   // ADR-158: a week of agent work, per agent (last full week by default).
   await page.getByTestId("process-tabs").getByRole("link", { name: "Weekly" }).click();
   await expect(page.getByRole("heading", { name: "Agent week" })).toBeVisible();
