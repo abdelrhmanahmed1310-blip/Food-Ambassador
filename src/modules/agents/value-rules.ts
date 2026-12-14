@@ -1,4 +1,4 @@
-import { Decimal, DECIMAL_PATTERN, roundTo } from "@/lib/decimal";
+import { allocateProportionally, Decimal, DECIMAL_PATTERN, roundTo } from "@/lib/decimal";
 
 /**
  * What approved agent proposals were worth, from their own records
@@ -120,4 +120,52 @@ export function targetProgress(
     percent,
     met: achieved.gte(goal),
   };
+}
+
+/**
+ * Metrics whose proposals carry a branch (ADR-258): a branch's own amount is
+ * recorded. Credits and payout claims belong to the whole organization.
+ */
+export const BRANCH_TRACEABLE: readonly ValueMetric[] = ["STOCK_SAVED"];
+
+/**
+ * An organization target split across branches by their share of the
+ * month's sales (ADR-263): the shares are estimates and add up to the target
+ * exactly. A branch's achieved amount is shown only where it is recorded.
+ * Branches without sales get no share; with no sales at all, no split.
+ */
+export function branchTargets(input: {
+  target: { amount: string; currency: string };
+  metric: ValueMetric;
+  sales: ReadonlyArray<{ branchId: string; branch: string; sales: Decimal }>;
+  branchLines: ReadonlyMap<string, readonly ValueLine[]>;
+}) {
+  const selling = input.sales.filter((s) => s.sales.gt(0));
+  if (!selling.length) return [];
+  const total = selling.reduce((a, s) => a.plus(s.sales), new Decimal(0));
+  const shares = allocateProportionally(
+    input.target.amount,
+    selling.map((s) => s.sales),
+    2,
+  );
+  const traceable = BRANCH_TRACEABLE.includes(input.metric);
+  return selling.map((s, i) => {
+    const target = shares[i]!.toFixed(2);
+    const progress = traceable
+      ? targetProgress(
+          { amount: target, currency: input.target.currency },
+          input.metric,
+          input.branchLines.get(s.branchId) ?? [],
+        )
+      : null;
+    return {
+      branchId: s.branchId,
+      branch: s.branch,
+      salesShare: s.sales.div(total).times(100).toFixed(1),
+      target,
+      achieved: progress?.achieved ?? null,
+      percent: progress?.percent ?? null,
+      met: progress?.met ?? null,
+    };
+  });
 }

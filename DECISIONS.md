@@ -7068,6 +7068,31 @@ already record utility bills as expenses (ADR-109) and budget them
   bills recorded and tills. Migration `20270316090000_utilities_agent`
   adds the kind.
 
+### ADR-263 AgaaS: value targets by branch — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want each branch to
+see its part of the monthly targets (ADR-261). Only stock saved is recorded
+per branch (ADR-258); invoice credits and payout claims belong to the whole
+organization. The owner chose to split the organization's targets by sales
+rather than set separate branch targets.
+
+- **A branch's share** of a target = the target × its share of the
+  month's POS net sales of paid orders so far, among active branches whose
+  company currency is the target's; shares are rounded to cents and add up
+  to the target exactly. It is labelled an estimate. Branches without sales
+  this month get no share; with no sales at all, there is no split.
+- **Achieved by branch** only where the amount is recorded per branch
+  (stock saved); for credits and payout claims a branch sees its estimated
+  share alone.
+- **Who sees what:** those who see the whole organization get its figures
+  and every branch's share; a person who works in some branches gets only
+  their branches' shares (and so their share of the organization's sales),
+  not the organization's figures. The weekly summary counts the
+  organization's targets only.
+- **Shown** on the Performance page under each target ("By branch") and
+  over MCP in `get_agent_value` as `targets[].byBranch`.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

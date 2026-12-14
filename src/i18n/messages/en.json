@@ -9211,6 +9211,10 @@
     "valueTargetsTitle": "This month against the targets",
     "valueTargetLine": "{achieved} of {target} ({percent}%)",
     "valueTargetMet": "Target reached",
+    "valueTargetBranches": "By branch",
+    "valueTargetBranchLine": "{achieved} of an estimated {target} ({percent}%), {share}% of sales",
+    "valueTargetBranchShare": "estimated share {target}, {share}% of sales",
+    "valueTargetBranchesHint": "A branch's share of the target follows its share of this month's sales, so it is an estimate. Stock saved is recorded per branch; credits and payout claims belong to the whole organization.",
     "valueTargetsSet": "Set monthly targets",
     "valueTargetsHint": "What each agent should recover or save in a month, in {currency}, for the whole organization. Leave empty for no target.",
     "valueMetrics": {
