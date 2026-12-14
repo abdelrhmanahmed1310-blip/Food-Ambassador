@@ -65,6 +65,7 @@ the customer, then switch it on.
 | 11  | Allergen labels     | Nutrition view and recipes view (nutrition manage to approve) | Recipe labels, versions, allergen and nutrition declarations    | Whether to report dishes with allergens not established                                             |
 | 12  | Master data quality | Catalog manage                                                | Products, supplier items, units, allergen statements            | Whether to report missing allergen statements and propose likely duplicates                         |
 | 13  | People compliance   | HR view (training view for trainings)                         | Employees, documents with expiry dates, required trainings      | Days ahead to report; whether to check trainings                                                    |
+| 14  | Energy & utilities  | Expenses view and POS view                                    | Utility bills as expenses (Utilities group), POS sales          | Share of sales and rise limits (%); utilities budgets are used when entered                         |
 
 Notes per agent:
 
@@ -135,7 +136,9 @@ Notes per agent:
       ADR-250, ADR-251).
 - [ ] Each month, look at "What the agents found or saved" on Performance
       with the owner, by branch where it helps (ADR-252, ADR-258): money only
-      where a proposal records an amount, the rest counted.
+      where a proposal records an amount, the rest counted. Agree monthly
+      targets for credits, payout claims and stock saved, and set them there
+      (ADR-261); the weekly summary says how many are reached.
 - [ ] Decide how long agent history is kept (Agents page, keep everything by
       default; 6 to 120 months) and who wants the weekly summary by email
       once an email provider is connected (ADR-255, ADR-257).

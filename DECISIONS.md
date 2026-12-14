@@ -6981,6 +6981,93 @@ branch manager should see their own figures, not the whole organization's.
   left out for them.
 - No migration.
 
+### ADR-259 AgaaS: proposal kinds and follow-up templates over MCP — Accepted (built)
+
+Decision (2026-12-14, with the product owner): customers' own agents
+explain proposals to people and suggest next steps (ADR-184); they should
+not guess what a proposal does, and their follow-ups should be valid the
+first time.
+
+- **A read tool, `get_proposal_templates`** (`mcp:read`): every proposal
+  kind with the agents that make it, who decides it, what approving it
+  does and whether the agent may carry it out by itself within limits;
+  and how to call `propose_follow_up` — step kinds, fields with their
+  limits, three examples and the five open per run.
+- **With a run** the person may see, also how many outside follow-ups are
+  open on it, how many more it takes and whether this person may add one.
+  A run they may not see is not found.
+- The catalog is fixed app facts (`src/modules/agents/proposal-catalog.ts`);
+  a unit test checks it lists exactly the kinds someone may decide.
+- No migration.
+
+### ADR-260 AgaaS: what changed since the previous run — Accepted (built)
+
+Decision (2026-12-14, with the product owner): people reading a run every
+day want to know what is new, not re-read what they saw yesterday.
+
+- **The previous run** is the last successful run of the same agent for
+  the same scope — the same branch for a branch's own run (ADR-208), the
+  whole organization otherwise. Failed runs are skipped.
+- **The same finding** has the same code, branch and link; its figures may
+  differ. Repeated identical findings are matched one for one.
+- **On the run page:** new findings carry a "New" badge, and a "Since the
+  previous run" card counts new, still there and gone, links to the
+  previous run and lists the findings gone since. The first run says there
+  is nothing to compare.
+- **Both runs as the person sees them** (ADR-214): a branch manager
+  compares only their branches' findings.
+- **Over MCP,** `get_agent_run` adds `sinceLastRun` (previous run, indexes
+  of new and still-there findings, the findings gone).
+- No migration.
+
+### ADR-261 AgaaS: monthly value targets — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want to say what the
+agents should bring in a month and see, during the month, whether they are
+on the way.
+
+- **For the agents whose proposals carry money** (ADR-252): invoice
+  matching (credits requested), delivery payouts (payouts claimed) and
+  waste & expiry (stock saved). Other agents only count, so a money target
+  would mean nothing.
+- **Table `agent_value_targets`** (migration
+  `20270315090000_agent_value_targets`): one row per organization and
+  agent, `monthly_amount NUMERIC(14,2) > 0` and the base currency when it
+  was set; row-level security. Settings managers set or clear them on the
+  Performance page; audited as `agent.value_targets_set`.
+- **Progress** for the organization's current month: only amounts in the
+  target's currency count; the percent is rounded down and may pass 100.
+  Targets are for the whole organization, so a person who works in some
+  branches does not see them.
+- **Shown** on the Performance page (with a progress bar), in the weekly
+  summary ("monthly targets reached so far: 1 of 2") and over MCP in
+  `get_agent_value` as `targets`.
+
+### ADR-262 AgaaS: the energy & utilities agent — Accepted (built)
+
+Decision (2026-12-14, with the product owner): after food and labour,
+energy is a restaurant's largest cost it can still influence; customers
+already record utility bills as expenses (ADR-109) and budget them
+(ADR-110).
+
+- **What it reads:** for the organization's last full month, per branch
+  the person sees expenses for, posted expenses in categories of the
+  UTILITIES group (net of tax) and POS net sales of paid orders, in the
+  branch's company currency, plus the three months before and the month's
+  UTILITIES budget line.
+- **What it reports** (`UTILITIES_*` findings): a share of sales above
+  its limit (default 6 %); a rise of at least its percent (default 20 %)
+  above the average of the earlier months with bills — at least two —
+  beyond the growth in sales; more than the budget; sales with no bills
+  recorded; no Utilities category at all.
+- **What it proposes:** one follow-up per branch (`FOLLOW_UP`, step CHECK,
+  in English and Arabic, with the figures and what to check), keyed to the
+  branch so it is not proposed again while open. Suggest only: energy use
+  is changed by people on site. It changes no record.
+- **Runs as** someone with expenses view and POS view. Setup check: utility
+  bills recorded and tills. Migration `20270316090000_utilities_agent`
+  adds the kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

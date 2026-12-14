@@ -87,3 +87,37 @@ export function tallyValues(values: ReadonlyArray<ProposalValue | null>): ValueL
     ];
   });
 }
+
+/**
+ * The agents a monthly target can be set for (ADR-261): those whose
+ * proposals carry money, with the metric the target is measured on.
+ */
+export const TARGET_METRIC = {
+  INVOICE_MATCHING: "CREDITS_REQUESTED",
+  DELIVERY_PAYOUTS: "PAYOUTS_CLAIMED",
+  WASTE_EXPIRY: "STOCK_SAVED",
+} as const satisfies Record<string, ValueMetric>;
+export type TargetAgent = keyof typeof TARGET_METRIC;
+export const TARGET_AGENTS = Object.keys(TARGET_METRIC) as TargetAgent[];
+
+/**
+ * How far a month's value is towards a target (ADR-261): only amounts in the
+ * target's currency count; the percent is rounded down and may pass 100.
+ */
+export function targetProgress(
+  target: { amount: string; currency: string },
+  metric: ValueMetric,
+  lines: readonly ValueLine[],
+) {
+  const line = lines.find((l) => l.metric === metric);
+  const achieved = new Decimal(
+    line?.amounts.find((a) => a.currency === target.currency)?.amount ?? "0",
+  );
+  const goal = new Decimal(target.amount);
+  const percent = goal.gt(0) ? achieved.div(goal).times(100).floor().toNumber() : 0;
+  return {
+    achieved: roundTo(achieved, 2).toFixed(2),
+    percent,
+    met: achieved.gte(goal),
+  };
+}

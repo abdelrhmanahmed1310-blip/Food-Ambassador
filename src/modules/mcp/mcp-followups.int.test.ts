@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/mcp/route";
-import { followUpFromOutside, listProposals, updateAgent } from "@/modules/agents/service";
+import {
+  followUpFromOutside,
+  listProposals,
+  proposalTemplates,
+  updateAgent,
+} from "@/modules/agents/service";
 import { createApiClient } from "@/modules/api/clients";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
@@ -114,5 +119,37 @@ describe("outside follow-ups (ADR-184)", () => {
     );
     const cook = (await addMember(ctx, "kitchen", {}, "followups-cook")).ctx;
     await expectAppError(followUpFromOutside(cook, runId, step), "NOT_FOUND");
+  });
+});
+
+describe("proposal templates (ADR-259)", () => {
+  it("lists every kind and how to suggest a follow-up, read-only", async () => {
+    const r = await call(readKey, "get_proposal_templates", {});
+    const t = r.result?.structuredContent as Awaited<ReturnType<typeof proposalTemplates>>;
+    expect(t.run).toBeNull();
+    expect(t.kinds.find((k) => k.kind === "TRANSFER")).toMatchObject({
+      agents: ["WASTE_EXPIRY"],
+      mayActAlone: true,
+    });
+    expect(t.followUp).toMatchObject({ tool: "propose_follow_up", perRun: 5 });
+    expect(Object.keys(t.followUp.steps)).toEqual(["MESSAGE", "CHECK", "CHANGE"]);
+    const bad = await call(readKey, "get_proposal_templates", { runId: "x" });
+    expect(bad.result?.isError).toBe(true);
+  });
+
+  it("with a run, says how many more it takes and whether the person may add one", async () => {
+    // The five open from the tests above.
+    const r = await call(readKey, "get_proposal_templates", { runId });
+    expect((r.result?.structuredContent as { run: unknown }).run).toEqual({
+      runId,
+      agentKind: "MENU_MARGIN",
+      status: "SUCCEEDED",
+      openFromOutside: 5,
+      remaining: 0,
+      mayPropose: true,
+    });
+    const cook = (await addMember(ctx, "kitchen", {}, "templates-cook")).ctx;
+    await expectAppError(proposalTemplates(cook, runId), "NOT_FOUND");
+    expect((await proposalTemplates(cook)).kinds.length).toBeGreaterThan(10);
   });
 });

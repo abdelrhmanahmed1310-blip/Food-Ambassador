@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { canUseAssistant } from "@/modules/assistant/service";
-import { getRun, runInvestigations } from "@/modules/agents/service";
+import { compareWithPreviousRun, getRun, runInvestigations } from "@/modules/agents/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import { explainRunAction, followUpAction, investigateAction } from "../../actions";
@@ -44,7 +44,12 @@ export default async function AgentRunPage({
   ]);
   const lang = locale === "ar" ? "ar" : "en";
   const explanation = run.explanation ? run.explanation[lang] : null;
-  const investigations = await runInvestigations(ctx, run.id);
+  const [investigations, compared] = await Promise.all([
+    runInvestigations(ctx, run.id),
+    compareWithPreviousRun(ctx, run.id),
+  ]);
+  // Findings new since the previous run (ADR-260).
+  const isNew = new Set(compared.previous ? compared.added.map((f) => f.index) : []);
   const canInvestigate = run.status === "SUCCEEDED" && canUseAssistant(ctx);
   // Seen from some branches, the explanation is for those branches (ADR-214, ADR-216).
   const canExplain = canInvestigate;
@@ -159,6 +164,11 @@ export default async function AgentRunPage({
                   <li key={i} className="space-y-2">
                     <div className="flex flex-wrap items-baseline gap-2">
                       <Badge tone={tone[f.severity]}>{t(`severity.${f.severity}`)}</Badge>
+                      {isNew.has(i) ? (
+                        <span data-testid="finding-new">
+                          <Badge tone="muted">{t("newFinding")}</Badge>
+                        </span>
+                      ) : null}
                       <span>{t(`findings.${f.code as "NO_SALES"}`, f.params)}</span>
                       {f.link ? (
                         <Link
@@ -233,6 +243,44 @@ export default async function AgentRunPage({
             </ul>
           )}
         </Card>
+        {run.status === "SUCCEEDED" ? (
+          <Card title={t("sincePrevious")}>
+            {compared.previous ? (
+              <div className="space-y-2 text-sm" data-testid="since-previous">
+                <p>
+                  {t("sincePreviousSummary", {
+                    added: compared.added.length,
+                    still: compared.still.length,
+                    resolved: compared.resolved.length,
+                  })}{" "}
+                  <Link
+                    href={`${base}/agents/runs/${compared.previous.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {t("previousRun")}:{" "}
+                    {format.dateTime(compared.previous.startedAt, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: ctx.timeZone,
+                    })}
+                  </Link>
+                </p>
+                {compared.resolved.length ? (
+                  <div>
+                    <p className="font-medium">{t("resolvedFindings")}</p>
+                    <ul className="text-muted list-disc ps-5" data-testid="resolved-findings">
+                      {compared.resolved.map((f) => (
+                        <li key={f.index}>{t(`findings.${f.code as "NO_SALES"}`, f.params)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-muted text-sm">{t("noPreviousRun")}</p>
+            )}
+          </Card>
+        ) : null}
         {run.proposals.length > 0 ? (
           <Card title={t("proposalsLabel")}>
             <ul className="divide-border divide-y text-sm">

@@ -204,10 +204,10 @@ campaigns and feedback. Only contact customers who consented.
 
 ## 10. Agents
 
-Thirteen agents check your organization's records every day — stock,
+Fourteen agents check your organization's records every day — stock,
 purchasing, invoices, food safety, menu prices, waste, labour, suppliers,
-customers, delivery payouts, labels, the product catalog and employees'
-papers — report what they find and propose actions. A person decides
+customers, delivery payouts, labels, the product catalog, employees'
+papers and utility bills — report what they find and propose actions. A person decides
 unless an agent has been allowed to act within set limits.
 
 **Inbox** (Agents → Inbox)
@@ -231,12 +231,14 @@ unless an agent has been allowed to act within set limits.
 **Other agent pages**
 
 - Overview and Week: what the agents found today and this week.
-- Runs: each agent run and its findings; exportable.
+- Runs: each agent run and its findings; exportable. A run marks findings that are new since the previous run and lists those that are gone.
 - Activity: what agents and people did.
 - Performance: how often each agent's proposals were accepted, what
   happened after approval, and what the agents found or saved each month
   (credits requested, payouts claimed, stock moved before expiry), by
-  branch; branch managers see their own branches.
+  branch; branch managers see their own branches. Owners can set a monthly
+  target for what invoice matching, delivery payouts and waste & expiry
+  should bring in, and see this month's progress.
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).

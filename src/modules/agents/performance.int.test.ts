@@ -151,6 +151,7 @@ describe("agent performance (ADR-150)", () => {
       "ALLERGEN_LABELS",
       "MASTER_DATA",
       "PEOPLE_COMPLIANCE",
+      "UTILITIES",
     ]);
   });
 
@@ -164,6 +165,8 @@ describe("agent performance (ADR-150)", () => {
       "WASTE_EXPIRY",
       // Analysts read nutrition and recipes (ADR-206).
       "ALLERGEN_LABELS",
+      // Analysts read expenses and the POS (ADR-262).
+      "UTILITIES",
     ]);
     const cook = (await addMember(ctx, "kitchen", {}, "perf-cook")).ctx;
     await expectAppError(agentPerformance(cook), "FORBIDDEN");

@@ -1,7 +1,14 @@
 import "server-only";
 import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance";
+import { canRunUtilities, runUtilities } from "./utilities";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
+import {
+  FOLLOW_UP_EXAMPLES,
+  FOLLOW_UP_FIELDS,
+  FOLLOW_UP_STEPS,
+  PROPOSAL_CATALOG,
+} from "./proposal-catalog";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import type { Prisma } from "@/generated/prisma/client";
@@ -17,6 +24,7 @@ import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { reachBranchIdsInTx, runReachWhere } from "./reach";
 import { runForReach } from "./reach-rules";
 import { isRetryable } from "./retry-rules";
+import { compareFindings } from "./run-compare-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -107,6 +115,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   ALLERGEN_LABELS: canRunAllergenLabels,
   MASTER_DATA: canRunMasterData,
   PEOPLE_COMPLIANCE: canRunPeopleCompliance,
+  UTILITIES: canRunUtilities,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -759,6 +768,8 @@ async function runKind(
       return runMasterData(ctx, readSettings("MASTER_DATA", settings), count);
     case "PEOPLE_COMPLIANCE":
       return runPeopleCompliance(ctx, readSettings("PEOPLE_COMPLIANCE", settings), count);
+    case "UTILITIES":
+      return runUtilities(ctx, readSettings("UTILITIES", settings), count);
   }
 }
 
@@ -1147,6 +1158,38 @@ export async function getRun(ctx: TenantContext, runId: string) {
   };
 }
 
+/**
+ * What changed since the previous successful run of the same agent, for the
+ * same branch or the whole organization (ADR-260): findings new in this run,
+ * still there, and gone since. Both runs as this person sees them (ADR-214).
+ */
+export async function compareWithPreviousRun(ctx: TenantContext, runId: string) {
+  const run = await getRun(ctx, runId);
+  const prev = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentRun.findFirst({
+      where: {
+        organizationId: ctx.organizationId,
+        agentId: run.agentId,
+        branchId: run.branchId,
+        status: "SUCCEEDED",
+        startedAt: { lt: run.startedAt },
+      },
+      orderBy: { startedAt: "desc" },
+      select: { id: true },
+    }),
+  );
+  if (!prev || run.status !== "SUCCEEDED")
+    return { previous: null, added: [], still: [], resolved: [] };
+  const before = await getRun(ctx, prev.id);
+  const r = compareFindings(run.findings, before.findings);
+  return {
+    previous: { id: before.id, startedAt: before.startedAt, businessDate: before.businessDate },
+    added: r.added,
+    still: r.still,
+    resolved: r.resolved,
+  };
+}
+
 /** At most this many critical findings are investigated after a run (ADR-149). */
 export const AUTO_INVESTIGATE_MAX = 3;
 
@@ -1308,6 +1351,49 @@ export async function followUpFromOutside(ctx: TenantContext, runId: string, raw
     });
     return p;
   });
+}
+
+/**
+ * The proposal kinds and how to suggest a follow-up, for outside agents
+ * (ADR-259). With a run, also how many outside follow-ups it still takes and
+ * whether this person may add one; the run must be one they may see.
+ */
+export async function proposalTemplates(ctx: TenantContext, runId?: string) {
+  const kinds = Object.entries(PROPOSAL_CATALOG).map(([kind, info]) => ({ kind, ...info }));
+  const followUp = {
+    tool: "propose_follow_up",
+    steps: FOLLOW_UP_STEPS,
+    fields: FOLLOW_UP_FIELDS,
+    examples: FOLLOW_UP_EXAMPLES,
+    perRun: OUTSIDE_FOLLOW_UPS_PER_RUN,
+  };
+  if (!runId) return { kinds, followUp, run: null };
+  const run = await getRun(ctx, runId);
+  const kind = run.agent.kind as AgentKindCode;
+  const open = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agentProposal.count({
+      where: {
+        organizationId: ctx.organizationId,
+        runId: run.id,
+        kind: "FOLLOW_UP",
+        status: "OPEN",
+        entityType: "outside_agent",
+      },
+    }),
+  );
+  const mayPropose = hasPermission(ctx.grants, "org.settings.manage") || canRun(kind, ctx);
+  return {
+    kinds,
+    followUp,
+    run: {
+      runId: run.id,
+      agentKind: kind,
+      status: run.status,
+      openFromOutside: open,
+      remaining: Math.max(0, OUTSIDE_FOLLOW_UPS_PER_RUN - open),
+      mayPropose,
+    },
+  };
 }
 
 /** Claude investigates one finding of a run the person may see (ADR-148). */

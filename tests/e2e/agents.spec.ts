@@ -80,6 +80,9 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   // ADR-141: no explanation while the AI assistant is off; asking says so.
   await expect(page.getByRole("heading", { name: "What this run means" })).toBeVisible();
   await expect(page.getByText(/No explanation yet/)).toBeVisible();
+  // ADR-260: the first run has nothing to compare with.
+  await expect(page.getByRole("heading", { name: "Since the previous run" })).toBeVisible();
+  await expect(page.getByText(/first successful run here/)).toBeVisible();
   await page.getByRole("button", { name: "Explain this run" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "The assistant is not switched on." }),
@@ -90,6 +93,12 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(page.getByTestId("performance-DAILY_CLOSE")).toContainText(
     "Too few decisions to say",
   );
+  // ADR-261: a monthly target, and this month's progress towards it.
+  const targetsForm = page.getByTestId("value-targets-form");
+  await targetsForm.getByText("Set monthly targets").click();
+  await targetsForm.getByLabel("Invoice matching agent").fill("500");
+  await targetsForm.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("value-target-INVOICE_MATCHING")).toContainText("(0%)");
   // ADR-151: what each agent may do, from its record; report-only agents have no step.
   await expect(page.getByTestId("trust-MENU_MARGIN")).toContainText(
     "Switch the agent on in its settings first.",

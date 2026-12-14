@@ -372,6 +372,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   proposeDuplicates: t("proposeDuplicates"),
                   withinDays: t("withinDays"),
                   includeTraining: t("includeTraining"),
+                  maxSharePercent: t("maxSharePercent"),
+                  risePercent: t("risePercent"),
                   connectorRatesTitle: t("connectorRatesTitle"),
                   branchRunHour: t("branchRunHour"),
                   branchRunHourNone: t("branchRunHourNone"),

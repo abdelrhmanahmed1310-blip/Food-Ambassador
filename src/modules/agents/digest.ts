@@ -2,6 +2,7 @@ import "server-only";
 import { emailTransport } from "@/server/email/transport";
 import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
+import { valueTargetProgress } from "./value-targets";
 import { weeklyDigestEmail } from "./digest-email";
 import { featureOn } from "@/modules/features/access";
 import {
@@ -134,6 +135,7 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
     // What needs them now, from the briefing (ADR-192, ADR-195).
     const now = await agentsBriefing(ctx, { days: 7 });
     const waiting = now.needsYou.waiting;
+    const targets = await valueTargetProgress(ctx);
     const extra = {
       oldest: now.needsYou.oldest[0]?.waitingHours ?? 0,
       scheduled: now.agentWillDo.scheduled,
@@ -145,6 +147,9 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       // Still keeping agents from their work (ADR-248).
       setup: now.needsSetup?.length ?? 0,
       dataGaps: now.dataQuality?.total ?? 0,
+      // Monthly value targets reached so far (ADR-261).
+      targets: targets.length,
+      targetsMet: targets.filter((x) => x.met).length,
     };
     const d =
       digestFor(byKind, kinds, waiting) ??
