@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { proposalValue, tallyValues, targetProgress } from "./value-rules";
+import { Decimal } from "@/lib/decimal";
+import { branchTargets, proposalValue, tallyValues, targetProgress } from "./value-rules";
 
 describe("agent value (ADR-252)", () => {
   it("values only what a proposal records, and counts the rest", () => {
@@ -78,5 +79,58 @@ describe("targetProgress (ADR-261)", () => {
       percent: 0,
       met: false,
     });
+  });
+});
+
+describe("branchTargets (ADR-263)", () => {
+  const D = (v: string) => new Decimal(v);
+  const sales = [
+    { branchId: "a", branch: "AAA", sales: D("600") },
+    { branchId: "b", branch: "BBB", sales: D("300") },
+    { branchId: "c", branch: "CCC", sales: D("100") },
+    { branchId: "d", branch: "DDD", sales: D("0") },
+  ];
+
+  it("splits the target by sales share, exactly, with recorded progress where traceable", () => {
+    const r = branchTargets({
+      target: { amount: "100.01", currency: "SAR" },
+      metric: "STOCK_SAVED",
+      sales,
+      branchLines: new Map([
+        [
+          "a",
+          [
+            {
+              metric: "STOCK_SAVED" as const,
+              count: 1,
+              amounts: [{ currency: "SAR", amount: "90.00" }],
+            },
+          ],
+        ],
+      ]),
+    });
+    expect(r.map((x) => [x.branch, x.salesShare, x.target, x.achieved, x.percent, x.met])).toEqual([
+      ["AAA", "60.0", "60.01", "90.00", 149, true],
+      ["BBB", "30.0", "30.00", "0.00", 0, false],
+      ["CCC", "10.0", "10.00", "0.00", 0, false],
+    ]);
+  });
+
+  it("gives only the estimated share for organization-wide metrics, and nothing without sales", () => {
+    const r = branchTargets({
+      target: { amount: "50", currency: "SAR" },
+      metric: "CREDITS_REQUESTED",
+      sales,
+      branchLines: new Map(),
+    });
+    expect(r[0]).toMatchObject({ target: "30.00", achieved: null, percent: null, met: null });
+    expect(
+      branchTargets({
+        target: { amount: "50", currency: "SAR" },
+        metric: "STOCK_SAVED",
+        sales: [],
+        branchLines: new Map(),
+      }),
+    ).toEqual([]);
   });
 });

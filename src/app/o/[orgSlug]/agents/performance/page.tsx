@@ -97,33 +97,67 @@ export default async function AgentPerformancePage({
                 <ul className="mt-1 space-y-2 text-sm">
                   {progress.map((p) => (
                     <li key={p.agent} data-testid={`value-target-${p.agent}`}>
-                      <p>
-                        {t(`kinds.${p.agent}.name`)}:{" "}
-                        {t("valueTargetLine", {
-                          achieved: moneyOf(p.currency).money(p.achieved),
-                          target: moneyOf(p.currency).money(p.target),
-                          percent: p.percent,
-                        })}
-                        {p.met ? (
-                          <>
-                            {" "}
-                            <Badge tone="success">{t("valueTargetMet")}</Badge>
-                          </>
-                        ) : null}
-                      </p>
-                      <div
-                        className="bg-surface-muted mt-1 h-2 rounded-full"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={Math.min(p.percent, 100)}
-                        aria-label={t(`kinds.${p.agent}.name`)}
-                      >
-                        <div
-                          className="bg-primary h-2 rounded-full"
-                          style={{ width: `${Math.min(p.percent, 100)}%` }}
-                        />
-                      </div>
+                      <p className="font-medium">{t(`kinds.${p.agent}.name`)}</p>
+                      {p.target !== null && p.achieved !== null && p.percent !== null ? (
+                        <>
+                          <p>
+                            {t("valueTargetLine", {
+                              achieved: moneyOf(p.currency).money(p.achieved),
+                              target: moneyOf(p.currency).money(p.target),
+                              percent: p.percent,
+                            })}
+                            {p.met ? (
+                              <>
+                                {" "}
+                                <Badge tone="success">{t("valueTargetMet")}</Badge>
+                              </>
+                            ) : null}
+                          </p>
+                          <div
+                            className="bg-surface-muted mt-1 h-2 rounded-full"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.min(p.percent, 100)}
+                            aria-label={t(`kinds.${p.agent}.name`)}
+                          >
+                            <div
+                              className="bg-primary h-2 rounded-full"
+                              style={{ width: `${Math.min(p.percent, 100)}%` }}
+                            />
+                          </div>
+                        </>
+                      ) : null}
+                      {p.byBranch.length ? (
+                        <details
+                          className="mt-1"
+                          open={p.target === null}
+                          data-testid={`value-target-branches-${p.agent}`}
+                        >
+                          <summary className="text-primary cursor-pointer text-xs">
+                            {t("valueTargetBranches")}
+                          </summary>
+                          <ul className="mt-1 space-y-1">
+                            {p.byBranch.map((b) => (
+                              <li key={b.branchId}>
+                                <span className="font-medium">{b.branch}</span>:{" "}
+                                {b.achieved !== null && b.percent !== null
+                                  ? t("valueTargetBranchLine", {
+                                      achieved: moneyOf(p.currency).money(b.achieved),
+                                      target: moneyOf(p.currency).money(b.target),
+                                      percent: b.percent,
+                                      share: b.salesShare,
+                                    })
+                                  : t("valueTargetBranchShare", {
+                                      target: moneyOf(p.currency).money(b.target),
+                                      share: b.salesShare,
+                                    })}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-muted mt-1 text-xs">{t("valueTargetBranchesHint")}</p>
+                        </details>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

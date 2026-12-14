@@ -7068,6 +7068,54 @@ already record utility bills as expenses (ADR-109) and budget them
   bills recorded and tills. Migration `20270316090000_utilities_agent`
   adds the kind.
 
+### ADR-263 AgaaS: value targets by branch — Accepted (built)
+
+Decision (2026-12-14, with the product owner): owners want each branch to
+see its part of the monthly targets (ADR-261). Only stock saved is recorded
+per branch (ADR-258); invoice credits and payout claims belong to the whole
+organization. The owner chose to split the organization's targets by sales
+rather than set separate branch targets.
+
+- **A branch's share** of a target = the target × its share of the
+  month's POS net sales of paid orders so far, among active branches whose
+  company currency is the target's; shares are rounded to cents and add up
+  to the target exactly. It is labelled an estimate. Branches without sales
+  this month get no share; with no sales at all, there is no split.
+- **Achieved by branch** only where the amount is recorded per branch
+  (stock saved); for credits and payout claims a branch sees its estimated
+  share alone.
+- **Who sees what:** those who see the whole organization get its figures
+  and every branch's share; a person who works in some branches gets only
+  their branches' shares (and so their share of the organization's sales),
+  not the organization's figures. The weekly summary counts the
+  organization's targets only.
+- **Shown** on the Performance page under each target ("By branch") and
+  over MCP in `get_agent_value` as `targets[].byBranch`.
+- No migration.
+
+### ADR-264 AgaaS: the agent changelog over MCP — Accepted (built)
+
+Decision (2026-12-14, with the product owner): when an agent starts
+behaving differently, customers' own agents (and the people they help)
+should be able to see what was changed, when and by whom, without reading
+the raw audit log.
+
+- **Saving an agent records each changed field** in its `agent.updated`
+  audit event as `changes.changed` ({ from, to }): enabled, autonomy, run
+  hour, days and extra hours and every setting, compared as JSON against
+  the stored settings read with their defaults.
+- **A read tool, `get_agent_changelog`** (`mcp:read`, for settings
+  managers as the Agents page is): the last 1–90 days (30), newest first, at
+  most 200 entries, of setup changes — settings saved, trust raised or
+  lowered, actions and reminders paused or resumed, notice hours, note
+  templates, the agents' week, history kept and purged, value targets;
+  optionally one agent's only. Each entry: when, what, which agent (or the
+  whole organization), who by name (null for a scheduled job) and via MCP
+  when so.
+- **People by name, never by ID:** user IDs under keys naming a person
+  (…UserId, runAs) become names, or "a former member".
+- No migration. Events saved before this change have no field list.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -135,7 +135,8 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
     // What needs them now, from the briefing (ADR-192, ADR-195).
     const now = await agentsBriefing(ctx, { days: 7 });
     const waiting = now.needsYou.waiting;
-    const targets = await valueTargetProgress(ctx);
+    // The whole organization's targets, for those who see it (ADR-263).
+    const targets = (await valueTargetProgress(ctx)).filter((x) => x.met !== null);
     const extra = {
       oldest: now.needsYou.oldest[0]?.waitingHours ?? 0,
       scheduled: now.agentWillDo.scheduled,

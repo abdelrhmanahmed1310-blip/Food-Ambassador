@@ -25,6 +25,7 @@ import { reachBranchIdsInTx, runReachWhere } from "./reach";
 import { runForReach } from "./reach-rules";
 import { isRetryable } from "./retry-rules";
 import { compareFindings } from "./run-compare-rules";
+import { changedFields } from "./changelog-rules";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -263,6 +264,25 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         runDays: input.runDays,
         extraRunHours,
         ...(turningOn ? { runAs: ctx.userId } : {}),
+        // Field by field, for the changelog (ADR-264).
+        changed: changedFields(
+          {
+            enabled: before.enabled,
+            autonomy: before.autonomy,
+            runHour: before.runHour,
+            runDays: before.runDays,
+            extraRunHours: before.extraRunHours,
+            ...(readSettings(kind, before.settings) as Record<string, unknown>),
+          },
+          {
+            enabled: input.enabled,
+            autonomy: input.autonomy,
+            runHour: input.runHour,
+            runDays: input.runDays,
+            extraRunHours,
+            ...(settings.data as Record<string, unknown>),
+          },
+        ),
       },
     });
   });

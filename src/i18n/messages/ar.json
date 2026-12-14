@@ -9211,6 +9211,10 @@
     "valueTargetsTitle": "هذا الشهر مقابل الأهداف",
     "valueTargetLine": "{achieved} من {target} ({percent}٪)",
     "valueTargetMet": "تحقق الهدف",
+    "valueTargetBranches": "حسب الفرع",
+    "valueTargetBranchLine": "{achieved} من حصة تقديرية {target} ({percent}٪)، {share}٪ من المبيعات",
+    "valueTargetBranchShare": "حصة تقديرية {target}، {share}٪ من المبيعات",
+    "valueTargetBranchesHint": "حصة الفرع من الهدف تتبع حصته من مبيعات هذا الشهر، فهي تقديرية. المخزون المُنقَذ مسجل لكل فرع؛ أما طلبات الإشعارات الدائنة ومطالبات المدفوعات فتخص المنشأة كلها.",
     "valueTargetsSet": "تحديد الأهداف الشهرية",
     "valueTargetsHint": "ما ينبغي أن يسترده كل وكيل أو يوفره في الشهر، بعملة {currency}، للمنشأة كلها. اتركه فارغًا لعدم تحديد هدف.",
     "valueMetrics": {

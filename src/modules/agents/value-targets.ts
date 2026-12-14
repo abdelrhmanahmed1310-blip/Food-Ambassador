@@ -9,7 +9,14 @@ import { validationFailed } from "@/server/errors";
 import { reachBranchIdsInTx } from "./reach";
 import { canSeeKind } from "./service";
 import { agentValue } from "./value-report";
-import { TARGET_AGENTS, TARGET_METRIC, targetProgress, type TargetAgent } from "./value-rules";
+import { businessDate } from "@/modules/inventory/rules";
+import {
+  branchTargets,
+  TARGET_AGENTS,
+  TARGET_METRIC,
+  targetProgress,
+  type TargetAgent,
+} from "./value-rules";
 
 /**
  * Monthly targets for what the agents recover or save (DECISIONS.md
@@ -82,24 +89,70 @@ export async function setValueTargets(ctx: TenantContext, raw: unknown) {
 }
 
 /**
- * This month so far against each target (ADR-261). Targets cover the whole
- * organization, so a person who works in some branches only sees none.
+ * This month so far against each target (ADR-261), and each branch's share
+ * of it by its share of the month's POS sales (ADR-263). The whole
+ * organization's figures go to those who see it; a person who works in some
+ * branches gets only those branches' shares. Only branches whose company
+ * currency is the target's take part in the split.
  */
 export async function valueTargetProgress(ctx: TenantContext) {
-  const reach = await withTenantTx(ctx.organizationId, (tx) => reachBranchIdsInTx(tx, ctx));
-  if (reach !== null) return [];
   const targets = (await valueTargets(ctx)).filter((t) => t.monthlyAmount && t.currency);
   if (!targets.length) return [];
-  const month = (await agentValue(ctx, 1)).months[0]!;
+  const value = (await agentValue(ctx, 1)).months[0]!;
+  const today = businessDate(ctx.timeZone);
+  const from = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+  const { reach, branches, sales } = await withTenantTx(ctx.organizationId, async (tx) => ({
+    reach: await reachBranchIdsInTx(tx, ctx),
+    branches: await tx.branch.findMany({
+      where: { organizationId: ctx.organizationId, archivedAt: null },
+      select: { id: true, code: true, company: { select: { currency: true } } },
+      orderBy: { code: "asc" },
+    }),
+    // Every branch's sales: the split is of the whole organization's target.
+    sales: await tx.posOrder.groupBy({
+      by: ["branchId"],
+      where: {
+        organizationId: ctx.organizationId,
+        status: "PAID",
+        businessDate: { gte: from, lte: new Date(`${today}T00:00:00Z`) },
+      },
+      _sum: { netAmount: true },
+    }),
+  }));
+  const salesOf = new Map(
+    sales.map((s) => [s.branchId, new Decimal(s._sum.netAmount?.toString() ?? "0")]),
+  );
+  const branchLines = new Map(
+    value.byBranch.flatMap((b) => (b.branchId ? [[b.branchId, b.lines] as const] : [])),
+  );
   return targets.map((t) => {
-    const lines = month.byAgent.find((a) => a.agent === t.agent)?.lines ?? [];
+    const target = { amount: t.monthlyAmount!, currency: t.currency! };
+    const byBranch = branchTargets({
+      target,
+      metric: t.metric,
+      sales: branches
+        .filter((b) => b.company.currency === target.currency)
+        .map((b) => ({
+          branchId: b.id,
+          branch: b.code,
+          sales: salesOf.get(b.id) ?? new Decimal(0),
+        })),
+      branchLines,
+    }).filter((b) => reach === null || reach.includes(b.branchId));
+    const lines = value.byAgent.find((a) => a.agent === t.agent)?.lines ?? [];
+    const whole = reach === null ? targetProgress(target, t.metric, lines) : null;
     return {
       agent: t.agent,
       metric: t.metric,
-      month: month.month,
-      target: t.monthlyAmount!,
-      currency: t.currency!,
-      ...targetProgress({ amount: t.monthlyAmount!, currency: t.currency! }, t.metric, lines),
+      month: value.month,
+      currency: target.currency,
+      // The whole organization's, for those who see it.
+      target: whole ? target.amount : null,
+      achieved: whole?.achieved ?? null,
+      percent: whole?.percent ?? null,
+      met: whole?.met ?? null,
+      /** Estimated shares by sales; achieved only where a branch's amount is recorded. */
+      byBranch,
     };
   });
 }
