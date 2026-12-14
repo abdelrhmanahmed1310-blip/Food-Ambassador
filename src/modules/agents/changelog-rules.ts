@@ -94,3 +94,50 @@ export function peopleIn(changes: unknown): string[] {
   walk(changes);
   return [...out];
 }
+
+export interface ChangeLine {
+  field: string;
+  from?: unknown;
+  to?: unknown;
+  value?: unknown;
+}
+
+/**
+ * An entry's changes as lines for the Changes page (ADR-265): each changed
+ * field with from and to; other recorded facts as a value. Saved settings
+ * show only what changed.
+ */
+export function changeLines(changes: unknown): ChangeLine[] {
+  const c = (changes && typeof changes === "object" ? changes : {}) as Record<string, unknown>;
+  const fromTo = (v: unknown): v is { from: unknown; to: unknown } =>
+    !!v && typeof v === "object" && !Array.isArray(v) && "from" in v && "to" in v;
+  const lines: ChangeLine[] = [];
+  if (c.changed && typeof c.changed === "object")
+    for (const [field, v] of Object.entries(c.changed as Record<string, unknown>))
+      if (fromTo(v)) lines.push({ field, from: v.from, to: v.to });
+  const savedSettings = "changed" in c;
+  for (const [field, v] of Object.entries(c)) {
+    if (field === "changed") continue;
+    // A save's full field list is noise once the changes are listed; who it runs as stays.
+    if (savedSettings && field !== "runAs") continue;
+    if (fromTo(v)) lines.push({ field, from: v.from, to: v.to });
+    else lines.push({ field, value: v });
+  }
+  return lines;
+}
+
+/** A value as short text: empty as "—", lists joined, objects as compact JSON. */
+export function showValue(v: unknown, words: { yes: string; no: string }, max = 120): string {
+  const one = (x: unknown): string =>
+    x === null || x === undefined || x === ""
+      ? "—"
+      : typeof x === "boolean"
+        ? x
+          ? words.yes
+          : words.no
+        : typeof x === "object"
+          ? JSON.stringify(x)
+          : String(x);
+  const text = Array.isArray(v) ? (v.length ? v.map(one).join(", ") : "—") : one(v);
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}

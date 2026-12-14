@@ -286,7 +286,8 @@
     "agentsOverview": "نظرة عامة",
     "agentsActivity": "النشاط",
     "agentsAsk": "اسأل",
-    "agentsSetup": "فحص الإعداد"
+    "agentsSetup": "فحص الإعداد",
+    "agentsChanges": "التغييرات"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -9236,7 +9237,35 @@
     "valueByBranch": "حسب الفرع",
     "valueOrganization": "على مستوى المنشأة",
     "maxSharePercent": "الإبلاغ عن المرافق فوق هذه الحصة من المبيعات (٪)",
-    "risePercent": "الإبلاغ عن ارتفاع فوق الأشهر السابقة بأكثر من (٪)"
+    "risePercent": "الإبلاغ عن ارتفاع فوق الأشهر السابقة بأكثر من (٪)",
+    "changesTitle": "تغييرات الوكلاء",
+    "changesIntro": "كيف تغيّر إعداد الوكلاء: الإعدادات المحفوظة، ورفع الثقة أو خفضها، والإيقاف المؤقت، وساعات الإشعارات، والأهداف، ومدة حفظ السجل — من فعل ذلك وما الذي تغيّر، حقلًا بحقل.",
+    "changesPeriod": "الفترة",
+    "changesDays": "آخر {days} يومًا",
+    "changesNone": "لا تغييرات في هذه الفترة.",
+    "changesWhat": "التغيير",
+    "changesDetail": "ما الذي تغيّر",
+    "changesOrganization": "كل الوكلاء",
+    "changesByJob": "مهمة مجدولة",
+    "changeYes": "نعم",
+    "changeNo": "لا",
+    "changeActions": {
+      "updated": "حُفظت الإعدادات",
+      "trust_raised": "سُمح له بالتنفيذ",
+      "trust_lowered": "عاد إلى الاقتراح",
+      "actions_paused": "أُوقفت إجراءات الوكلاء مؤقتًا",
+      "actions_resumed": "استؤنفت إجراءات الوكلاء",
+      "pause_lifted": "رُفع إيقاف المورد",
+      "line_pause_lifted": "رُفع إيقاف المنتج",
+      "reminders_paused": "أُوقفت التذكيرات مؤقتًا",
+      "reminders_resumed": "استؤنفت التذكيرات",
+      "note_templates_set": "حُددت قوالب الملاحظات",
+      "notify_hours_set": "حُددت ساعات الإشعارات",
+      "retention_set": "مدة حفظ السجل",
+      "value_targets_set": "حُددت أهداف القيمة",
+      "week_start_set": "حُدد أسبوع الوكلاء",
+      "history_purged": "حُذف السجل القديم"
+    }
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
