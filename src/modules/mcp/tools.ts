@@ -39,6 +39,7 @@ import { inboxCsv } from "@/modules/agents/inbox-export";
 import { agentRunsCsv } from "@/modules/agents/runs-export";
 import { agentPerformance } from "@/modules/agents/performance";
 import { valueTargetProgress } from "@/modules/agents/value-targets";
+import { agentChangelog } from "@/modules/agents/changelog";
 import { agentValue } from "@/modules/agents/value-report";
 import { agentReadiness } from "@/modules/agents/readiness";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
@@ -1262,6 +1263,36 @@ const agentTools: McpTool[] = [
       return attempt(async () => ({
         proposalId: (await followUpFromInvestigation(ctx, i.investigationId)).id,
       }));
+    },
+  },
+  {
+    name: "get_agent_changelog",
+    title: "How the agents' setup changed",
+    description:
+      "For settings managers (ADR-264): how the agents' setup changed in the last days (30 by default, at most 90), newest first, from the audit log — settings saved (changes.changed: each field with from and to; enabled, autonomy, runHour, runDays, extraRunHours and the agent's own settings), trust raised or lowered, actions paused or resumed, reminders paused or resumed, notice hours, note templates, the agents' week, how long history is kept and purges, value targets. Each entry: at, action, agent (kind, or null for the whole organization), by (the person's name, null for a scheduled job), via (MCP when made through it) and changes, with people named instead of their IDs. Use it to explain why an agent behaves differently from before. At most 200 entries. Read only.",
+    inputSchema: strict({
+      days: { type: "integer", minimum: 1, maximum: 90, description: "How many days back (30)." },
+      agent: {
+        type: "string",
+        enum: [...AGENT_KINDS],
+        description: "Only this agent's changes (and none of the organization-wide ones).",
+      },
+    }),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(
+        z
+          .object({
+            days: z.number().int().min(1).max(90).optional(),
+            agent: z.enum(AGENT_KINDS).optional(),
+          })
+          .strict(),
+        input,
+      );
+      if (!i) return invalid;
+      return attempt(() => agentChangelog(ctx, i));
     },
   },
   {

@@ -7093,6 +7093,29 @@ rather than set separate branch targets.
   over MCP in `get_agent_value` as `targets[].byBranch`.
 - No migration.
 
+### ADR-264 AgaaS: the agent changelog over MCP — Accepted (built)
+
+Decision (2026-12-14, with the product owner): when an agent starts
+behaving differently, customers' own agents (and the people they help)
+should be able to see what was changed, when and by whom, without reading
+the raw audit log.
+
+- **Saving an agent records each changed field** in its `agent.updated`
+  audit event as `changes.changed` ({ from, to }): enabled, autonomy, run
+  hour, days and extra hours and every setting, compared as JSON against
+  the stored settings read with their defaults.
+- **A read tool, `get_agent_changelog`** (`mcp:read`, for settings
+  managers as the Agents page is): the last 1–90 days (30), newest first, at
+  most 200 entries, of setup changes — settings saved, trust raised or
+  lowered, actions and reminders paused or resumed, notice hours, note
+  templates, the agents' week, history kept and purged, value targets;
+  optionally one agent's only. Each entry: when, what, which agent (or the
+  whole organization), who by name (null for a scheduled job) and via MCP
+  when so.
+- **People by name, never by ID:** user IDs under keys naming a person
+  (…UserId, runAs) become names, or "a former member".
+- No migration. Events saved before this change have no field list.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
