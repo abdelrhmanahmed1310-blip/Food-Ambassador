@@ -152,6 +152,7 @@ describe("agent performance (ADR-150)", () => {
       "MASTER_DATA",
       "PEOPLE_COMPLIANCE",
       "UTILITIES",
+      "USAGE_VARIANCE",
     ]);
   });
 
@@ -167,6 +168,8 @@ describe("agent performance (ADR-150)", () => {
       "ALLERGEN_LABELS",
       // Analysts read expenses and the POS (ADR-262).
       "UTILITIES",
+      // …and stock values (ADR-271).
+      "USAGE_VARIANCE",
     ]);
     const cook = (await addMember(ctx, "kitchen", {}, "perf-cook")).ctx;
     await expectAppError(agentPerformance(cook), "FORBIDDEN");

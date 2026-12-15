@@ -32,6 +32,7 @@ export const READINESS_KEYS = [
   "DOCUMENTS_WITH_EXPIRY",
   "UTILITY_EXPENSES",
   "METER_READINGS",
+  "POSTED_COUNTS",
   "ASSISTANT",
 ] as const;
 export type ReadinessKey = (typeof READINESS_KEYS)[number];
@@ -62,6 +63,7 @@ export interface ReadinessFacts {
     employeeDocuments: number;
     utilityExpenses: number;
     meterReadings: number;
+    postedCounts: number;
   };
   settings: {
     labourTargets: boolean;
@@ -153,6 +155,11 @@ export function readinessChecks(kind: AgentKindCode, f: ReadinessFacts): Readine
           has("UTILITY_EXPENSES", c.utilityExpenses, "finance/expenses"),
           has("REGISTERS", c.registers, "pos"),
           has("METER_READINGS", c.meterReadings, "finance/meters", false),
+        ];
+      case "USAGE_VARIANCE":
+        return [
+          has("PRODUCTS", c.products, "catalog/products"),
+          has("POSTED_COUNTS", c.postedCounts, "inventory/counts"),
         ];
     }
   })();

@@ -66,6 +66,7 @@ the customer, then switch it on.
 | 12  | Master data quality | Catalog manage                                                | Products, supplier items, units, allergen statements                            | Whether to report missing allergen statements and propose likely duplicates                         |
 | 13  | People compliance   | HR view (training view for trainings)                         | Employees, documents with expiry dates, required trainings                      | Days ahead to report; whether to check trainings                                                    |
 | 14  | Energy & utilities  | Expenses view and POS view                                    | Utility bills as expenses (Utilities group), POS sales; meter readings optional | Share of sales, rise and meter jump limits (%); utilities budgets are used when entered             |
+| 15  | Usage variance      | Stock valuation view                                          | Sales by recipe, production, waste and posted counts                            | Days to look back, loss percent and minimum value                                                   |
 
 Notes per agent:
 

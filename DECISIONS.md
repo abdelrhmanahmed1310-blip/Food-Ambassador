@@ -7243,6 +7243,29 @@ NUMERIC(19,4)`): what that line uses — its recipe exploded, its product,
   path, so they record their line cost too. Sales imports are not POS lines
   and are not part of menu engineering; other reports keep their own basis.
 
+### ADR-271 AgaaS: the usage variance agent — Accepted (built)
+
+Decision (2026-12-15, with the product owner): the usage report (ADR-269)
+shows where stock goes missing, but only to someone who opens it; an agent
+should read it every day and put the warehouses that need a recount in the
+inbox.
+
+- **What it reads:** the usage report as its person sees it, over the last
+  days ending yesterday (default 7, 1–31), so it needs stock valuation view.
+- **What it reports,** per warehouse (`USAGE_*` findings): products that
+  lost more than its percent of their recipe use (default 10 %) and at
+  least its minimum value (default 0) without a reason, with the money
+  lost; products used but not counted in the period (a loss would not
+  show); stock found beyond what was expected; currencies without a rate.
+- **What it proposes:** one follow-up per warehouse (`FOLLOW_UP`, step
+  CHECK, in English and Arabic) when money went missing or more was found
+  than expected — which products to recount, and to check storage,
+  portioning, recipes and unrecorded receipts — keyed to the warehouse so
+  it is not proposed again while open. Uncounted use alone only reports.
+  Suggest only; it changes no record.
+- Setup check: products and posted stock counts. Migration
+  `20270319090000_usage_variance_agent` adds the kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -41,6 +41,7 @@ export const AGENT_KINDS = [
   "MASTER_DATA",
   "PEOPLE_COMPLIANCE",
   "UTILITIES",
+  "USAGE_VARIANCE",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -80,6 +81,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   PEOPLE_COMPLIANCE: ["SUGGEST"],
   // Energy use is changed by people on site (ADR-262).
   UTILITIES: ["SUGGEST"],
+  // Recounting and checking recipes stays a person's work (ADR-271).
+  USAGE_VARIANCE: ["SUGGEST"],
 };
 
 /**
@@ -483,6 +486,20 @@ export const utilitiesSettings = z.object({
 });
 export type UtilitiesSettings = z.infer<typeof utilitiesSettings>;
 
+export const usageVarianceSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Days looked back, ending yesterday (ADR-271). */
+  periodDays: z.coerce.number().int().min(1).max(31).default(7),
+  /** A product losing more than this percent of its theoretical use without a reason is reported. */
+  variancePercent: z.coerce.number().min(1).max(100).default(10),
+  /** …and at least this much money; smaller losses are left out. */
+  minValue: limitAmount,
+});
+export type UsageVarianceSettings = z.infer<typeof usageVarianceSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -513,6 +530,7 @@ const SETTINGS = {
   MASTER_DATA: masterDataSettings,
   PEOPLE_COMPLIANCE: peopleComplianceSettings,
   UTILITIES: utilitiesSettings,
+  USAGE_VARIANCE: usageVarianceSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -529,6 +547,7 @@ type SettingsOf = {
   MASTER_DATA: MasterDataSettings;
   PEOPLE_COMPLIANCE: PeopleComplianceSettings;
   UTILITIES: UtilitiesSettings;
+  USAGE_VARIANCE: UsageVarianceSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

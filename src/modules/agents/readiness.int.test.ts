@@ -25,7 +25,7 @@ beforeAll(async () => {
 describe("agent setup check", () => {
   it("lists every agent, none ready in an empty organization", async () => {
     const all = await agentReadiness(ctx);
-    expect(all).toHaveLength(14);
+    expect(all).toHaveLength(15);
     expect(all.every((a) => !a.ready && !a.enabled)).toBe(true);
     // The owner could switch any of them on.
     expect(all.every((a) => a.checks[0]!.key === "ACCESS" && a.checks[0]!.ok)).toBe(true);
@@ -110,7 +110,7 @@ describe("agent setup check", () => {
       result: { structuredContent: { agents: Array<{ kind: string; ready: boolean }> } };
     };
     const agents = body.result.structuredContent.agents;
-    expect(agents).toHaveLength(14);
+    expect(agents).toHaveLength(15);
     expect(agents.find((a) => a.kind === "REPLENISHMENT")).toMatchObject({ ready: false });
   });
 });

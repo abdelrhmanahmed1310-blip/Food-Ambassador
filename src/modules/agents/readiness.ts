@@ -61,6 +61,7 @@ export async function agentReadiness(ctx: TenantContext) {
       employeeDocuments,
       utilityExpenses,
       meterReadings,
+      postedCounts,
     ] = await Promise.all([
       tx.reorderRule.count({ where: { organizationId: org } }),
       tx.supplierProduct.count({ where: pricedSource }),
@@ -89,6 +90,7 @@ export async function agentReadiness(ctx: TenantContext) {
         where: { organizationId: org, status: "POSTED", category: { group: "UTILITIES" } },
       }),
       tx.utilityMeterReading.count({ where: { organizationId: org } }),
+      tx.stockCount.count({ where: { organizationId: org, status: "POSTED" } }),
     ]);
     return {
       agents,
@@ -116,6 +118,7 @@ export async function agentReadiness(ctx: TenantContext) {
         employeeDocuments,
         utilityExpenses,
         meterReadings,
+        postedCounts,
       },
     };
   });
