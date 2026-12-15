@@ -156,11 +156,12 @@ describe("pay records (ADR-123)", () => {
     await expect(
       getDb().employeeSalary.updateMany({ where: { employeeId: ahmed.id }, data: { basic: "1" } }),
     ).rejects.toThrow();
+    // Record IDs are random and can contain "6000" by chance; look past them.
     const audits = JSON.stringify(
       await getDb().auditEvent.findMany({
         where: { organizationId: ctx.organizationId, action: { startsWith: "employee_" } },
       }),
-    );
+    ).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<id>");
     expect(audits).not.toContain("6000");
     expect(audits).not.toContain(IBAN);
   });
