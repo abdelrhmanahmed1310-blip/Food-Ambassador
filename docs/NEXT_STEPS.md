@@ -50,7 +50,6 @@ No provider needed — decide whether wanted, then build:
 
 - [ ] Saved count templates
 - [ ] Quick spot checks
-- [ ] Theoretical vs actual usage report
 - [ ] Import purchase-order lines from a file (Excel or CSV)
 - [ ] Menu groups per till or kiosk
 - [ ] App marketplace (who may list apps, who approves)

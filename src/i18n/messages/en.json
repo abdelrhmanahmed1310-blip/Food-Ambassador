@@ -288,7 +288,8 @@
     "agentsAsk": "Ask",
     "agentsSetup": "Setup check",
     "agentsChanges": "Changes",
-    "meterReadings": "Meter readings"
+    "meterReadings": "Meter readings",
+    "usageReport": "Usage: theoretical vs actual"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -5986,6 +5987,30 @@
     "hasExpired": "Expired stock",
     "costMissing": "Cost incomplete",
     "empty": "No stock or movements."
+  },
+  "usageReport": {
+    "title": "Usage: theoretical vs actual",
+    "hint": "What sales (by recipe), production and customer deliveries should have used, against what recorded waste and counts show was used, per warehouse and product.",
+    "theoretical": "Theoretical use",
+    "waste": "Recorded waste",
+    "unexplained": "Unexplained loss",
+    "actual": "Actual use",
+    "variancePercent": "Variance %",
+    "varianceValue": "Variance value",
+    "basis": "Quantities in each product's base unit; values in {currency} at the period's rates. Variance = actual − theoretical = waste + unexplained loss (count differences and manual adjustments). A variance above {percent}% is flagged.",
+    "notCountedHint": "{count, plural, one {# product was} other {# products were}} used in the period but not counted in it. An unexplained loss only shows at a count, so count them to see their real variance.",
+    "byProduct": "By warehouse and product",
+    "none": "No stock was used in this period.",
+    "warehouse": "Warehouse",
+    "product": "Product",
+    "lastCounted": "Last counted",
+    "unit": "in {unit}",
+    "shortfall": "incl. {quantity} sold without stock",
+    "flags": {
+      "HIGH_VARIANCE": "High variance",
+      "NOT_COUNTED": "Not counted",
+      "GAIN": "More found than expected"
+    }
   },
   "menuEngineering": {
     "title": "Menu engineering",

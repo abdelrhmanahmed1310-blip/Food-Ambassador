@@ -4,6 +4,7 @@ import type { NavItem, NavSection } from "@/components/shell/nav-links";
 import { canSeeKitchenPerformance } from "@/modules/analytics/kitchen-performance";
 import { canSeeMenuEngineering } from "@/modules/analytics/menu-engineering";
 import { canSeeReports } from "@/modules/analytics/service";
+import { canSeeUsage } from "@/modules/analytics/usage";
 import { canSeeStockHealth } from "@/modules/analytics/stock";
 import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { pathEnabled } from "@/modules/features/access";
@@ -352,6 +353,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   // Stock ageing and turnover (ADR-106).
   if (canSeeStockHealth(ctx))
     reports.items.push({ href: `${base}/reports/stock`, label: t("stockHealth") });
+  // Theoretical against actual usage (ADR-269).
+  if (canSeeUsage(ctx))
+    reports.items.push({ href: `${base}/reports/usage`, label: t("usageReport") });
   const visible = canSeeReports(ctx);
   if (visible.foodCost)
     reports.items.push({ href: `${base}/reports/food-cost`, label: t("foodCostReport") });
