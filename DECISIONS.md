@@ -7218,6 +7218,31 @@ sales, waste and counts.
   `inventory.valuation.view` at the warehouse. Reports → Usage, with CSV and
   Excel. Not yet over MCP or in the assistant. No migration.
 
+### ADR-270 Food cost per dish at the time of sale — Accepted (built)
+
+Decision (2026-12-15, with the product owner): menu engineering (ADR-107)
+priced every unit sold at today's standard cost, left out the ingredients
+of options and could not cost combos, so dish margins were wrong exactly
+for the dishes that change most.
+
+- **Each POS line records its cost when it is sold** (migration
+  `20270318090000_pos_line_cost`, `pos_order_lines.cost_amount
+NUMERIC(19,4)`): what that line uses — its recipe exploded, its product,
+  its options' ingredients and, for a combo, its items — at the selling
+  warehouse's average cost at that moment, before the sale's own stock
+  moves. Null when a product it uses has no cost yet. Like the rest of a
+  sold line, it never changes afterwards (the existing database trigger).
+  Each recipe is loaded once per order for both the stock and the costs.
+- **Menu engineering** uses the recorded cost (scaled to the quantity kept
+  after refunds) and today's standard cost only for units sold before
+  costs were recorded or without one. Combos are now costed and classified
+  when their lines carry a cost. Per item it shows what share of units was
+  costed today; the CSV adds "costed at sale %". An incomplete recipe or a
+  cost gap counts only when units were costed today.
+- Orders from delivery platforms and from checks go through the same till
+  path, so they record their line cost too. Sales imports are not POS lines
+  and are not part of menu engineering; other reports keep their own basis.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -5640,6 +5640,8 @@ model PosOrderLine {
   taxAmount        Decimal       @map("tax_amount") @db.Decimal(19, 4)
   grossAmount      Decimal       @map("gross_amount") @db.Decimal(19, 4)
   refundedQuantity Decimal       @default(0) @map("refunded_quantity") @db.Decimal(20, 6)
+  /// Cost at the time of sale, for the whole line quantity, in the warehouse's currency (ADR-270); null when unknown.
+  costAmount       Decimal?      @map("cost_amount") @db.Decimal(19, 4)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   order        PosOrder     @relation(fields: [organizationId, orderId], references: [organizationId, id], onDelete: Restrict)
