@@ -29,6 +29,7 @@ import { changeAgentTrust } from "@/modules/agents/trust";
 import { dropProposalLine, liftLinePause } from "@/modules/agents/line-drops";
 import { tenantMutation } from "@/server/actions/tenant";
 import { setValueTargets } from "@/modules/agents/value-targets";
+import { undoAgentChange } from "@/modules/agents/changelog";
 import { TARGET_AGENTS } from "@/modules/agents/value-rules";
 import {
   assignProposals,
@@ -119,6 +120,7 @@ export async function saveAgentAction(
     UTILITIES: () => ({
       maxSharePercent: v("maxSharePercent") || "6",
       risePercent: v("risePercent") || "20",
+      meterSpikePercent: v("meterSpikePercent") || "30",
     }),
     PEOPLE_COMPLIANCE: () => ({
       withinDays: v("withinDays") || "30",
@@ -615,6 +617,20 @@ export async function setRetentionAction(orgSlug: string, previous: S, formData:
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await setAgentRetention(ctx, String(formData.get("retentionMonths") ?? ""));
     return { message: t("savedSuccessfully") };
+  });
+}
+
+/** Undo one saved change of an agent's setup (ADR-266). */
+export async function undoAgentChangeAction(
+  orgSlug: string,
+  eventId: string,
+  previous: S,
+  formData: FormData,
+) {
+  const t = await getTranslations("agents");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await undoAgentChange(ctx, eventId);
+    return { message: t("changeUndone") };
   });
 }
 

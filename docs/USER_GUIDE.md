@@ -181,6 +181,9 @@ campaigns and feedback. Only contact customers who consented.
 - **Settlements:** card and delivery-platform payouts against sales.
 - **VAT summary:** output and input VAT for the period, for your return.
 - **Exports:** the journal and accounting export for your accounting system.
+- **Meter readings:** enter each branch's electricity, water and gas meter
+  readings (weekly is enough); the energy & utilities agent spots a jump in
+  use between bills.
 
 ## 9. People (HR and "My")
 
@@ -241,7 +244,8 @@ unless an agent has been allowed to act within set limits.
   should bring in, and see this month's progress, with each branch's
   estimated share by its sales.
 - Changes (owners and admins): who changed which agent setting and when,
-  field by field, for the last 7, 30 or 90 days.
+  field by field, for the last 7, 30 or 90 days. Undo puts a save's fields
+  back to what they were, unless one was changed again since.
 - Setup check (owners and admins): what each agent still needs before it
   can work — data, settings and access — with a link to fix each.
 - Ask: ask questions about your agents (needs the organization's AI key).

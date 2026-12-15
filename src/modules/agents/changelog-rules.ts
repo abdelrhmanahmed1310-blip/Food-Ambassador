@@ -141,3 +141,24 @@ export function showValue(v: unknown, words: { yes: string; no: string }, max = 
   const text = Array.isArray(v) ? (v.length ? v.map(one).join(", ") : "—") : one(v);
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
+
+/** The agent fields a save sets besides its own settings (ADR-264). */
+export const TOP_LEVEL_FIELDS = ["enabled", "autonomy", "runHour", "runDays", "extraRunHours"];
+
+/**
+ * Undoing a save (ADR-266): each field it changed goes back to its earlier
+ * value, but only while every one of them still holds what the save set. A
+ * field changed again since stops the whole undo, so a later decision is
+ * never overwritten unseen.
+ */
+export function undoPlan(
+  changed: Record<string, { from: unknown; to: unknown }>,
+  current: Record<string, unknown>,
+): { ok: true; restore: Record<string, unknown> } | { ok: false; changedSince: string[] } {
+  const keys = Object.keys(changed);
+  const changedSince = keys.filter(
+    (k) => JSON.stringify(current[k] ?? null) !== JSON.stringify(changed[k]!.to ?? null),
+  );
+  if (changedSince.length) return { ok: false, changedSince };
+  return { ok: true, restore: Object.fromEntries(keys.map((k) => [k, changed[k]!.from])) };
+}

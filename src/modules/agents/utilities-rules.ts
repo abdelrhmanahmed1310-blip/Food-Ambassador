@@ -10,7 +10,7 @@ export interface MonthFigures {
   sales: Decimal;
 }
 
-export type UtilitiesFlag = "SHARE_HIGH" | "RISE" | "OVER_BUDGET" | "NOT_RECORDED";
+export type UtilitiesFlag = "SHARE_HIGH" | "RISE" | "OVER_BUDGET" | "NOT_RECORDED" | "METER_SPIKE";
 
 /** At least this many earlier months with utilities make a baseline. */
 export const BASELINE_MIN_MONTHS = 2;
@@ -81,17 +81,40 @@ export function utilitiesFollowUp(input: {
   branch: string;
   month: string;
   currency: string;
-  utilities: string;
+  /** The month's utility bills; null when only meter readings prompt it. */
+  utilities: string | null;
   flags: readonly UtilitiesFlag[];
   share: string | null;
   rise: string | null;
   budget: string | null;
+  /** Meters whose use per day jumped in the latest readings (ADR-268). */
+  meterSpikes?: ReadonlyArray<{ meter: string; rise: string }>;
 }) {
   const en: string[] = [];
   const ar: string[] = [];
   const { branch, month, currency, utilities } = input;
-  en.push(`Utilities at ${branch} in ${month}: ${utilities} ${currency}.`);
-  ar.push(`المرافق في ${branch} خلال ${month}: ${utilities} ${currency}.`);
+  if (utilities !== null) {
+    en.push(`Utilities at ${branch} in ${month}: ${utilities} ${currency}.`);
+    ar.push(`المرافق في ${branch} خلال ${month}: ${utilities} ${currency}.`);
+  }
+  const meterEn: Record<string, string> = {
+    ELECTRICITY: "Electricity",
+    WATER: "Water",
+    GAS: "Gas",
+  };
+  const meterAr: Record<string, string> = {
+    ELECTRICITY: "الكهرباء",
+    WATER: "المياه",
+    GAS: "الغاز",
+  };
+  for (const m of input.meterSpikes ?? []) {
+    en.push(
+      `${meterEn[m.meter] ?? m.meter} use per day at ${branch} rose ${m.rise}% in the latest meter readings, more than sales.`,
+    );
+    ar.push(
+      `ارتفع استهلاك ${meterAr[m.meter] ?? m.meter} اليومي في ${branch} بنسبة ${m.rise}٪ في آخر قراءات العداد، أكثر من المبيعات.`,
+    );
+  }
   if (input.flags.includes("SHARE_HIGH") && input.share) {
     en.push(`That is ${input.share}% of sales, above the agent's limit.`);
     ar.push(`أي ${input.share}٪ من المبيعات، فوق حد الوكيل.`);
@@ -117,4 +140,80 @@ export function utilitiesFollowUp(input: {
     },
     body: { en: en.join(" "), ar: ar.join(" ") },
   };
+}
+
+// ─── Meter readings (ADR-268) ───
+
+export interface MeterPoint {
+  on: string;
+  value: Decimal;
+}
+
+export interface MeterInterval {
+  from: string;
+  to: string;
+  days: number;
+  usage: Decimal;
+  perDay: Decimal;
+}
+
+const dayNumber = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+
+/**
+ * Use between consecutive readings of one meter, oldest first. A reading
+ * below the one before (a new meter, a reset or a typing error) starts
+ * again: no interval across it, and its day is reported.
+ */
+export function meterIntervals(points: readonly MeterPoint[]) {
+  const sorted = [...points].sort((a, b) => a.on.localeCompare(b.on));
+  const intervals: MeterInterval[] = [];
+  const lower: string[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const a = sorted[i - 1]!;
+    const b = sorted[i]!;
+    const days = dayNumber(b.on) - dayNumber(a.on);
+    if (b.value.lt(a.value)) {
+      lower.push(b.on);
+      continue;
+    }
+    const usage = b.value.minus(a.value);
+    intervals.push({ from: a.on, to: b.on, days, usage, perDay: usage.div(days) });
+  }
+  return { intervals, lower };
+}
+
+/** At least this many earlier intervals make a baseline for the latest one. */
+export const METER_BASELINE_MIN = 2;
+/** The latest interval is compared with at most this many before it. */
+export const METER_BASELINE_MAX = 4;
+
+/**
+ * Whether the latest interval's use per day jumped (ADR-268): at least
+ * `spikePercent` above the average of the intervals before it, beyond the
+ * growth in sales per day over the same intervals when sales are known.
+ */
+export function judgeMeter(input: {
+  intervals: readonly MeterInterval[];
+  /** Sales per day for each interval, same order; null where unknown. */
+  salesPerDay: readonly (Decimal | null)[];
+  spikePercent: number;
+}) {
+  const n = input.intervals.length;
+  if (n < METER_BASELINE_MIN + 1) return null;
+  const latest = input.intervals[n - 1]!;
+  const startAt = Math.max(0, n - 1 - METER_BASELINE_MAX);
+  const base = input.intervals.slice(startAt, n - 1);
+  const average = avg(base.map((x) => x.perDay));
+  if (!average.gt(0)) return null;
+  const rise = pct(latest.perDay.minus(average), average);
+  const baseSales = input.salesPerDay.slice(startAt, n - 1);
+  const latestSales = input.salesPerDay[n - 1] ?? null;
+  let salesChange: Decimal | null = null;
+  if (latestSales && baseSales.every((s) => s && s.gt(0))) {
+    const avgSales = avg(baseSales as Decimal[]);
+    salesChange = pct(latestSales.minus(avgSales), avgSales);
+  }
+  const excused = salesChange && salesChange.gt(0) ? salesChange : new Decimal(0);
+  const spike = rise.gte(input.spikePercent) && rise.minus(excused).gte(input.spikePercent);
+  return { spike, latest, average, rise, salesChange };
 }

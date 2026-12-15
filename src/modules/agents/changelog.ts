@@ -1,9 +1,20 @@
 import "server-only";
-import { assertPermission } from "@/modules/access/authorize";
+import { assertPermission, hasPermission } from "@/modules/access/authorize";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx } from "@/server/db/transactions";
-import { CHANGELOG_ACTIONS, namePeople, peopleIn } from "./changelog-rules";
-import { AGENT_KINDS, type AgentKindCode } from "./rules";
+import { businessRuleViolation, notFound } from "@/server/errors";
+import {
+  CHANGELOG_ACTIONS,
+  namePeople,
+  peopleIn,
+  TOP_LEVEL_FIELDS,
+  undoPlan,
+} from "./changelog-rules";
+import { updateAgent } from "./service";
+import { AGENT_KINDS, readSettings, type AgentKindCode } from "./rules";
+
+const c = (v: unknown) => (v ?? {}) as Record<string, unknown>;
 
 /** At most this many entries are returned. */
 export const CHANGELOG_LIMIT = 200;
@@ -35,6 +46,7 @@ export async function agentChangelog(
         orderBy: { occurredAt: "desc" },
         take: 1_000,
         select: {
+          id: true,
           action: true,
           entityType: true,
           entityId: true,
@@ -81,14 +93,103 @@ export async function agentChangelog(
         const { kind: _k, ...changes } = (e.changes ?? {}) as Record<string, unknown>;
         void _k;
         return {
+          id: e.id,
           at: e.occurredAt,
           action: e.action.replace(/^agent\./, ""),
           agent: kind,
           by: e.actorUserId ? (names.get(e.actorUserId) ?? "a former member") : null,
           via: e.requestId?.startsWith("mcp:") ? "MCP" : null,
           changes: namePeople(changes, names),
+          undid: typeof c(e.changes).undoOf === "string",
+          // A save with its field list can be undone (ADR-266).
+          undoable:
+            e.action === "agent.updated" &&
+            kind !== null &&
+            !!c(e.changes).changed &&
+            Object.keys(c(e.changes).changed as object).length > 0,
         };
       }),
     };
   });
+}
+
+/**
+ * Undo one saved change of an agent's setup (DECISIONS.md ADR-266): each
+ * field that save changed goes back to its earlier value, as a new save
+ * through updateAgent with all its checks, recorded as undoing that change.
+ * Refused when any of those fields was changed again since. Settings
+ * managers only.
+ */
+export async function undoAgentChange(ctx: TenantContext, eventId: string) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const event = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.auditEvent.findFirst({
+      where: { organizationId: ctx.organizationId, id: eventId, action: "agent.updated" },
+      select: { entityId: true, changes: true },
+    }),
+  );
+  const changes = c(event?.changes);
+  const changed = changes.changed as Record<string, { from: unknown; to: unknown }> | undefined;
+  if (!event?.entityId || !changed || !Object.keys(changed).length) throw notFound("Change");
+  const agent = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agent.findFirst({
+      where: { organizationId: ctx.organizationId, id: event.entityId! },
+      select: {
+        kind: true,
+        enabled: true,
+        autonomy: true,
+        runHour: true,
+        runDays: true,
+        extraRunHours: true,
+        settings: true,
+      },
+    }),
+  );
+  if (!agent) throw notFound("Agent");
+  const kind = agent.kind as AgentKindCode;
+  const settings = readSettings(kind, agent.settings) as Record<string, unknown>;
+  const current: Record<string, unknown> = {
+    enabled: agent.enabled,
+    autonomy: agent.autonomy,
+    runHour: agent.runHour,
+    runDays: agent.runDays,
+    extraRunHours: agent.extraRunHours,
+    ...settings,
+  };
+  const plan = undoPlan(changed, current);
+  if (!plan.ok)
+    throw businessRuleViolation(
+      "AGENT_CHANGED_SINCE",
+      `Changed again since: ${plan.changedSince.join(", ")}`,
+      { fields: plan.changedSince },
+    );
+  const next = { ...current, ...plan.restore };
+  const top = Object.fromEntries(TOP_LEVEL_FIELDS.map((k) => [k, next[k]]));
+  const own = Object.fromEntries(
+    Object.entries(next).filter(([k]) => !TOP_LEVEL_FIELDS.includes(k)),
+  );
+  await updateAgent(ctx, kind, { ...top, settings: own }, { undoOf: eventId });
+  return { kind, restored: Object.keys(plan.restore) };
+}
+
+/**
+ * How many changes to the agents' setup people made in a week of the
+ * organization's calendar (ADR-267): from `from` (YYYY-MM-DD) to the day
+ * before `until`, in its time zone. Purges by the retention job are left out.
+ * For settings managers only; null for anyone else.
+ */
+export async function setupChangesBetween(ctx: TenantContext, from: string, until: string) {
+  if (!hasPermission(ctx.grants, "org.settings.manage")) return null;
+  return withTenantTx(ctx.organizationId, (tx) =>
+    tx.auditEvent.count({
+      where: {
+        organizationId: ctx.organizationId,
+        action: { in: CHANGELOG_ACTIONS.filter((a) => a !== "agent.history_purged") },
+        occurredAt: {
+          gte: zonedInstant(from, "00:00", ctx.timeZone),
+          lt: zonedInstant(until, "00:00", ctx.timeZone),
+        },
+      },
+    }),
+  );
 }

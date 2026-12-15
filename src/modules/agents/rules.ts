@@ -478,6 +478,8 @@ export const utilitiesSettings = z.object({
   maxSharePercent: z.coerce.number().min(0.5).max(50).default(6),
   /** A rise this much above the months before, beyond sales growth, is reported. */
   risePercent: z.coerce.number().int().min(5).max(200).default(20),
+  /** A jump in use per day between meter readings this much above the readings before (ADR-268); 0 skips meters. */
+  meterSpikePercent: z.coerce.number().int().min(0).max(500).default(30),
 });
 export type UtilitiesSettings = z.infer<typeof utilitiesSettings>;
 

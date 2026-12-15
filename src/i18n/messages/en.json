@@ -287,7 +287,8 @@
     "agentsActivity": "Activity",
     "agentsAsk": "Ask",
     "agentsSetup": "Setup check",
-    "agentsChanges": "Changes"
+    "agentsChanges": "Changes",
+    "meterReadings": "Meter readings"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -496,7 +497,8 @@
     "deliveryExists": "This order is already sent for delivery.",
     "feedbackGiven": "This order has already been rated.",
     "nameTaken": "This name is already used.",
-    "menuBarcodeTaken": "Another menu item already has this barcode."
+    "menuBarcodeTaken": "Another menu item already has this barcode.",
+    "meterReadingTaken": "There is already a reading for this meter on that day. Delete it first to enter it again."
   },
   "rules": {
     "BRANCH_HAS_ACTIVE_WAREHOUSES": "Archive this branch's warehouses first.",
@@ -1063,7 +1065,8 @@
     "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
     "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
     "SHIFT_NOT_HELD": "This shift is not held.",
-    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
+    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}.",
+    "AGENT_CHANGED_SINCE": "Some of these fields were changed again since that save, so it is not undone. Undo the later change first, or set them on the Agents page."
   },
   "notFound": {
     "title": "Page not found",
@@ -4801,7 +4804,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
-      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}{overdue, plural, =0 {} one {; # past its reminder time} other {; # past their reminder time}}{snoozed, plural, =0 {} other {; # snoozed}}{closed, plural, =0 {} one {; # closed undecided} other {; # closed undecided}}{setup, plural, =0 {} one {; # switched-on agent needs setup} other {; # switched-on agents need setup}}{dataGaps, plural, =0 {} one {; # catalog gap} other {; # catalog gaps}}{targets, plural, =0 {} other {; monthly targets reached so far: {targetsMet} of #}}",
+      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}{overdue, plural, =0 {} one {; # past its reminder time} other {; # past their reminder time}}{snoozed, plural, =0 {} other {; # snoozed}}{closed, plural, =0 {} one {; # closed undecided} other {; # closed undecided}}{setup, plural, =0 {} one {; # switched-on agent needs setup} other {; # switched-on agents need setup}}{dataGaps, plural, =0 {} one {; # catalog gap} other {; # catalog gaps}}{targets, plural, =0 {} other {; monthly targets reached so far: {targetsMet} of #}}{changes, plural, =0 {} one {; # change to the agents' setup} other {; # changes to the agents' setup}}",
       "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
       "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
@@ -6107,6 +6110,28 @@
     "shared": "Shared",
     "noCategories": "No expense categories yet.",
     "noCentres": "No cost centres yet."
+  },
+  "meters": {
+    "title": "Meter readings",
+    "intro": "Electricity, water and gas meter readings per branch, for the last {days} days. The energy & utilities agent compares use per day between readings with sales.",
+    "record": "Record a reading",
+    "branch": "Branch",
+    "meter": "Meter",
+    "readOn": "Date",
+    "reading": "Reading",
+    "note": "Note",
+    "save": "Save",
+    "saving": "Saving…",
+    "hint": "Enter the number the meter shows. Read at about the same time of day; weekly is enough.",
+    "readings": "Readings",
+    "none": "No readings yet.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this reading? Enter it again if it was wrong.",
+    "meters": {
+      "ELECTRICITY": "Electricity",
+      "WATER": "Water",
+      "GAS": "Gas"
+    }
   },
   "budgets": {
     "title": "Budgets",
@@ -8607,7 +8632,9 @@
       "UTILITIES_RISE": "{branch}: utilities in {month} were {rise}% above the months before ({utilities} against an average of {average} {currency}), while sales changed {salesChange}%.",
       "UTILITIES_OVER_BUDGET": "{branch}: utilities in {month} were {utilities} {currency}, above the budget of {budget} {currency}.",
       "UTILITIES_NOT_RECORDED": "{count, plural, one {# branch had} other {# branches had}} sales in {month} but no utility bills recorded, for example {examples}.",
-      "UTILITIES_NO_CATEGORY": "No expense category is in the Utilities group, so utility bills can't be found. Add one (e.g. Electricity) in Finance → Expenses."
+      "UTILITIES_NO_CATEGORY": "No expense category is in the Utilities group, so utility bills can't be found. Add one (e.g. Electricity) in Finance → Expenses.",
+      "METER_SPIKE": "{branch}: {meter, select, ELECTRICITY {electricity use} WATER {water use} GAS {gas use} other {meter use}} rose to {perDay} a day between {from} and {to}, {rise}% above the readings before ({average} a day); sales changed {salesChange}%.",
+      "METER_READING_LOWER": "{branch}: the {meter, select, ELECTRICITY {electricity reading} WATER {water reading} GAS {gas reading} other {meter reading}} on {on} is lower than the one before — a new meter, a reset or a typing error."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9137,6 +9164,10 @@
       "UTILITY_EXPENSES": {
         "label": "Utility bills recorded",
         "fix": "Record utility bills as expenses in a category of the Utilities group."
+      },
+      "METER_READINGS": {
+        "label": "Meter readings",
+        "fix": "Record electricity, water or gas meter readings in Finance → Meter readings (optional, for use between bills)."
       }
     },
     "needsSetup": "Needs setup before it can do its work: {missing}.",
@@ -9265,7 +9296,13 @@
       "value_targets_set": "Value targets set",
       "week_start_set": "Agents' week set",
       "history_purged": "Old history removed"
-    }
+    },
+    "changeUndo": "Undo",
+    "changeUndoConfirm": "Put the fields this save changed back to what they were before? It is saved as a new change.",
+    "changeUndone": "Undone. The fields are back to what they were before that save.",
+    "changeWasUndo": "Undo of an earlier change",
+    "weekSetupChanges": "{count, plural, one {# change to the agents' setup this week} other {# changes to the agents' setup this week}}",
+    "meterSpikePercent": "Report a jump in use between meter readings of more than (%, 0 = don't check meters)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

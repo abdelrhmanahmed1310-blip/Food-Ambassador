@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, changeLines, namePeople, peopleIn, showValue } from "./changelog-rules";
+import {
+  changedFields,
+  changeLines,
+  namePeople,
+  peopleIn,
+  showValue,
+  undoPlan,
+} from "./changelog-rules";
 
 /** The agent changelog (ADR-264). */
 describe("changelog rules", () => {
@@ -88,5 +95,33 @@ describe("changes as lines (ADR-265)", () => {
       showValue({ max: "1" }, w),
       showValue("x".repeat(200), w, 10),
     ]).toEqual(["—", "—", "Yes", "—", "a, 2", '{"max":"1"}', "xxxxxxxxx…"]);
+  });
+});
+
+describe("undoPlan (ADR-266)", () => {
+  const changed = {
+    runHour: { from: 6, to: 7 },
+    warehouseIds: { from: ["a"], to: ["a", "b"] },
+    escalateBackupUserId: { from: null, to: "u" },
+  };
+
+  it("puts back what the save changed while it still holds", () => {
+    expect(
+      undoPlan(changed, {
+        runHour: 7,
+        warehouseIds: ["a", "b"],
+        escalateBackupUserId: "u",
+        other: 1,
+      }),
+    ).toEqual({
+      ok: true,
+      restore: { runHour: 6, warehouseIds: ["a"], escalateBackupUserId: null },
+    });
+  });
+
+  it("stops when any of those fields was changed again since", () => {
+    expect(
+      undoPlan(changed, { runHour: 8, warehouseIds: ["a", "b"], escalateBackupUserId: "u" }),
+    ).toEqual({ ok: false, changedSince: ["runHour"] });
   });
 });
