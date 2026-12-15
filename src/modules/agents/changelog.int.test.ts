@@ -4,8 +4,8 @@ import { createApiClient } from "@/modules/api/clients";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
-import { agentChangelog } from "./changelog";
-import { setAgentRetention, updateAgent } from "./service";
+import { agentChangelog, undoAgentChange } from "./changelog";
+import { listAgents, setAgentRetention, updateAgent } from "./service";
 
 /** How the agents' setup changed (ADR-264). */
 
@@ -78,5 +78,25 @@ describe("agent changelog (ADR-264)", () => {
       "updated",
       "updated",
     ]);
+  });
+
+  it("undoes a save while its fields still hold, as a new save (ADR-266)", async () => {
+    const saves = (await agentChangelog(ctx, { agent: "MENU_MARGIN" })).entries;
+    // The latest save moved the run hour 6 → 7 and set the backup.
+    const latest = saves[0]!;
+    expect(latest.undoable).toBe(true);
+    const r = await undoAgentChange(ctx, latest.id);
+    expect(r.restored.sort()).toEqual(["escalateBackupUserId", "runHour"]);
+    const agent = (await listAgents(ctx)).find((a) => a.kind === "MENU_MARGIN")!;
+    expect(agent.runHour).toBe(6);
+    expect((agent.settings as { escalateBackupUserId: string }).escalateBackupUserId).toBe("");
+    const after = (await agentChangelog(ctx, { agent: "MENU_MARGIN" })).entries[0]!;
+    expect([after.action, after.undid]).toEqual(["updated", true]);
+    // Undoing it again: those fields no longer hold what that save set.
+    await expectAppError(undoAgentChange(ctx, latest.id), "BUSINESS_RULE_VIOLATION");
+    // Others may not; an unknown change is not found.
+    const analyst = (await addMember(ctx, "analyst", {}, "changelog-undo-analyst")).ctx;
+    await expectAppError(undoAgentChange(analyst, latest.id), "FORBIDDEN");
+    await expectAppError(undoAgentChange(ctx, "0190a1b2-0000-7000-8000-000000000009"), "NOT_FOUND");
   });
 });

@@ -1063,7 +1063,8 @@
     "NOTE_TEMPLATE_TOO_LONG": "A quick note is at most 80 characters.",
     "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
     "SHIFT_NOT_HELD": "This shift is not held.",
-    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}."
+    "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}.",
+    "AGENT_CHANGED_SINCE": "Some of these fields were changed again since that save, so it is not undone. Undo the later change first, or set them on the Agents page."
   },
   "notFound": {
     "title": "Page not found",
@@ -9265,7 +9266,11 @@
       "value_targets_set": "Value targets set",
       "week_start_set": "Agents' week set",
       "history_purged": "Old history removed"
-    }
+    },
+    "changeUndo": "Undo",
+    "changeUndoConfirm": "Put the fields this save changed back to what they were before? It is saved as a new change.",
+    "changeUndone": "Undone. The fields are back to what they were before that save.",
+    "changeWasUndo": "Undo of an earlier change"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

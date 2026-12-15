@@ -7134,6 +7134,25 @@ people who set agents up can see what changed without an outside agent.
   by name, never by ID.
 - Saves made before ADR-264 show no field list. No migration.
 
+### ADR-266 AgaaS: undo a settings change — Accepted (built)
+
+Decision (2026-12-15, with the product owner): seeing what changed
+(ADR-265) should come with putting it back, without retyping the old values.
+
+- **Undo on Agents → Changes,** for settings managers, on each save that
+  recorded its fields (ADR-264), after a confirmation.
+- **What it does:** every field that save changed goes back to its earlier
+  value; everything else stays as it is now. It is a new save through the
+  normal agent save, with all its checks (a backup must still be a member,
+  switching on needs someone who can do the agent's work), recorded as
+  `agent.updated` with `undoOf` (the undone change) and shown as "Undo of an
+  earlier change". Whoever undoes a switch-on lends the agent their access,
+  as with any save.
+- **Never over a later decision:** if any of those fields was changed again
+  since, nothing is changed and the person is told to undo the later change
+  first (`AGENT_CHANGED_SINCE`).
+- Not offered over MCP. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

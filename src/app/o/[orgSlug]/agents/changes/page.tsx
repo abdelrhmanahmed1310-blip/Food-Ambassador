@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { ConfirmActionButton } from "@/components/forms/confirm-button";
+import { Badge, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { undoAgentChangeAction } from "../actions";
 import { hasPermission } from "@/modules/access/authorize";
 import { agentChangelog } from "@/modules/agents/changelog";
 import { changeLines, showValue } from "@/modules/agents/changelog-rules";
@@ -81,8 +83,8 @@ export default async function AgentChangesPage({
               </tr>
             </thead>
             <tbody>
-              {log.entries.map((e, i) => (
-                <tr key={i} data-testid="change" data-action={e.action}>
+              {log.entries.map((e) => (
+                <tr key={e.id} data-testid="change" data-action={e.action}>
                   <Td className="whitespace-nowrap">
                     {format.dateTime(e.at, {
                       dateStyle: "medium",
@@ -91,7 +93,25 @@ export default async function AgentChangesPage({
                     })}
                   </Td>
                   <Td>{e.agent ? t(`kinds.${e.agent}.name`) : t("changesOrganization")}</Td>
-                  <Td>{action(e.action)}</Td>
+                  <Td>
+                    {action(e.action)}
+                    {e.undid ? (
+                      <>
+                        {" "}
+                        <Badge tone="muted">{t("changeWasUndo")}</Badge>
+                      </>
+                    ) : null}
+                    {e.undoable ? (
+                      <div className="mt-1">
+                        <ConfirmActionButton
+                          action={undoAgentChangeAction.bind(null, orgSlug, e.id)}
+                          label={t("changeUndo")}
+                          confirmMessage={t("changeUndoConfirm")}
+                          variant="secondary"
+                        />
+                      </div>
+                    ) : null}
+                  </Td>
                   <Td>
                     <ul className="space-y-0.5 text-xs">
                       {changeLines(e.changes).map((l) => (

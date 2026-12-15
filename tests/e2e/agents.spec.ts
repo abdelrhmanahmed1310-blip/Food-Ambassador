@@ -140,5 +140,14 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await page.goto(`/o/${slug}/agents/preview/MENU_MARGIN`);
   await expect(page.getByRole("heading", { name: "Preview: Menu & margin agent" })).toBeVisible();
   await expect(page.getByText("Nothing to propose.")).toBeVisible();
+  // ADR-266: undo the daily close save from Changes; it is saved as a new change.
+  await page.goto(`/o/${slug}/agents/changes?agent=DAILY_CLOSE`);
+  page.once("dialog", (d) => d.accept());
+  await page
+    .locator('[data-testid="change"][data-action="updated"]')
+    .first()
+    .getByRole("button", { name: "Undo" })
+    .click();
+  await expect(page.getByText("Undo of an earlier change")).toBeVisible();
   await context.close();
 });

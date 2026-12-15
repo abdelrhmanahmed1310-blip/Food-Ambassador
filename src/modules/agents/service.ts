@@ -189,7 +189,12 @@ const updateSchema = z.object({
  * makes it run with the access of the person saving, who must be able to do
  * its work themselves (order for a warehouse; see the POS).
  */
-export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: unknown) {
+export async function updateAgent(
+  ctx: TenantContext,
+  kind: AgentKindCode,
+  raw: unknown,
+  opts: { undoOf?: string } = {},
+) {
   assertPermission(ctx.grants, "org.settings.manage");
   if (!AGENT_KINDS.includes(kind)) throw notFound("Agent");
   const parsed = updateSchema.safeParse(raw);
@@ -264,6 +269,8 @@ export async function updateAgent(ctx: TenantContext, kind: AgentKindCode, raw: 
         runDays: input.runDays,
         extraRunHours,
         ...(turningOn ? { runAs: ctx.userId } : {}),
+        // The change this save undid (ADR-266).
+        ...(opts.undoOf ? { undoOf: opts.undoOf } : {}),
         // Field by field, for the changelog (ADR-264).
         changed: changedFields(
           {
