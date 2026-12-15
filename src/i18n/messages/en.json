@@ -8322,6 +8322,7 @@
         "kitchen": "Kitchen performance",
         "menuEngineering": "Menu engineering",
         "stock": "Stock health",
+        "usage": "Usage: theoretical vs actual",
         "foodCost": "Food cost report",
         "waste": "Waste report",
         "purchasing": "Spend and price variance"
