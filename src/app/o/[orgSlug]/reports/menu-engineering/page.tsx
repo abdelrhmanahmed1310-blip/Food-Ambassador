@@ -13,7 +13,7 @@ import {
   Th,
 } from "@/components/ui/primitives";
 import { buttonClass, inputClass } from "@/components/ui/styles";
-import type { Decimal } from "@/lib/decimal";
+import { Decimal } from "@/lib/decimal";
 import { isUuid } from "@/lib/uuid";
 import { canSeeMenuEngineering, menuEngineering } from "@/modules/analytics/menu-engineering";
 import type { MenuClass } from "@/modules/analytics/menu-rules";
@@ -169,6 +169,13 @@ export default async function MenuEngineeringPage({
                       {i.costIncomplete ? (
                         <span className="text-muted block text-xs">
                           {t("menuEngineering.incomplete")}
+                        </span>
+                      ) : null}
+                      {i.costAtSaleShare !== null && i.costAtSaleShare.lt(1) ? (
+                        <span className="text-muted block text-xs" data-testid="cost-today-share">
+                          {t("menuEngineering.costedToday", {
+                            percent: new Decimal(1).minus(i.costAtSaleShare).times(100).toFixed(0),
+                          })}
                         </span>
                       ) : null}
                     </Td>

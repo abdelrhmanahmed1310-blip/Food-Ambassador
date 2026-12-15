@@ -117,6 +117,11 @@ export async function saveAgentAction(
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
     }),
+    USAGE_VARIANCE: () => ({
+      periodDays: v("periodDays") || "7",
+      variancePercent: v("variancePercent") || "10",
+      minValue: v("minValue") || "0",
+    }),
     UTILITIES: () => ({
       maxSharePercent: v("maxSharePercent") || "6",
       risePercent: v("risePercent") || "20",

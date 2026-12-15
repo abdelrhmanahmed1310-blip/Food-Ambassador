@@ -123,6 +123,7 @@ export const PROPOSAL_CATALOG = {
       "MASTER_DATA",
       "PEOPLE_COMPLIANCE",
       "UTILITIES",
+      "USAGE_VARIANCE",
     ],
     decidedBy:
       "Whoever could do the agent's own work, or a settings manager (org.settings.manage).",

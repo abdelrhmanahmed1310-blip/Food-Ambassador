@@ -14,13 +14,16 @@ import { classifyMenu, type MenuClass } from "./menu-rules";
 
 /**
  * Menu engineering (DECISIONS.md ADR-107). What sold: POS lines of paid
- * orders, net of VAT and discounts, less refunded quantities. What it cost:
- * the standard cost of an item today — its recipe's active version per
- * portion (ADR-031, average cost at the selling warehouse) or its product's
- * average cost × quantity per item — priced in the selling warehouse's
- * currency, then both converted into the report currency at the period's
- * average rate. Combos and items without a known cost are listed but not
- * classified. Needs `sales.view` and `recipes.costs.view`.
+ * orders, net of VAT and discounts, less refunded quantities. What it cost
+ * (ADR-270): each line's cost recorded at the time of sale — its recipe,
+ * option ingredients and combo items at the selling warehouse's average cost
+ * then — and, for lines sold before costs were recorded or without one, the
+ * standard cost of the item today: its recipe's active version per portion
+ * (ADR-031) or its product's average cost × quantity per item. In the
+ * selling warehouse's currency, then converted into the report currency at
+ * the period's average rate. Items whose cost is not known for every unit
+ * sold are listed but not classified. Needs `sales.view` and
+ * `recipes.costs.view`.
  */
 
 const dec = (v: { toString(): string } | null | undefined) => new Decimal(v?.toString() ?? "0");
@@ -80,10 +83,17 @@ export async function menuEngineering(
             menu_item_id: string;
             sold: Prisma.Decimal;
             revenue: Prisma.Decimal;
+            cost_at_sale: Prisma.Decimal | null;
+            sold_without_cost: Prisma.Decimal;
           }>
         >`
           SELECT o.warehouse_id, l.menu_item_id,
                  SUM(l.quantity - l.refunded_quantity) AS sold,
+                 SUM(CASE WHEN l.quantity > 0 AND l.cost_amount IS NOT NULL
+                          THEN l.cost_amount * (l.quantity - l.refunded_quantity) / l.quantity
+                          ELSE 0 END) AS cost_at_sale,
+                 SUM(CASE WHEN l.cost_amount IS NULL
+                          THEN l.quantity - l.refunded_quantity ELSE 0 END) AS sold_without_cost,
                  SUM(CASE WHEN l.quantity > 0
                           THEN l.net_amount * (l.quantity - l.refunded_quantity) / l.quantity
                           ELSE 0 END) AS revenue
@@ -172,7 +182,15 @@ export async function menuEngineering(
     // Converted totals per item.
     const totals = new Map<
       string,
-      { sold: Decimal; revenue: Decimal; cost: Decimal | null; incomplete: boolean; gap: CostGap }
+      {
+        sold: Decimal;
+        revenue: Decimal;
+        cost: Decimal | null;
+        incomplete: boolean;
+        gap: CostGap;
+        /** Units whose cost was recorded at the time of sale. */
+        atSale: Decimal;
+      }
     >();
     for (const r of rows) {
       if (!itemOf.has(r.menu_item_id)) continue;
@@ -181,19 +199,28 @@ export async function menuEngineering(
       const revenue = await conv.convert(dec(r.revenue), from);
       if (revenue === null) continue;
       const uc = unitCost.get(`${r.warehouse_id}|${r.menu_item_id}`)!;
-      const cost = uc.cost === null ? null : await conv.convert(uc.cost.times(sold), from);
+      // Recorded at the time of sale where it was (ADR-270); today's standard cost for the rest.
+      const without = dec(r.sold_without_cost);
+      const standard = without.gt(0) ? (uc.cost === null ? null : uc.cost.times(without)) : dec(0);
+      const local = standard === null ? null : dec(r.cost_at_sale).plus(standard);
+      const cost = local === null ? null : await conv.convert(local, from);
       const t = totals.get(r.menu_item_id) ?? {
         sold: new Decimal(0),
         revenue: new Decimal(0),
         cost: new Decimal(0),
         incomplete: false,
         gap: null,
+        atSale: new Decimal(0),
       };
       t.sold = t.sold.plus(sold);
       t.revenue = t.revenue.plus(revenue);
       t.cost = t.cost === null || cost === null ? null : t.cost.plus(cost);
-      t.incomplete ||= uc.incomplete;
-      t.gap ??= uc.gap;
+      t.atSale = t.atSale.plus(sold.minus(without));
+      // A gap or an incomplete recipe matters only for units costed today.
+      if (without.gt(0)) {
+        t.incomplete ||= uc.incomplete;
+        t.gap ??= uc.gap;
+      }
       totals.set(r.menu_item_id, t);
     }
     const result = classifyMenu(
@@ -210,6 +237,8 @@ export async function menuEngineering(
           category: m.category,
           costIncomplete: t.incomplete,
           costGap: t.gap,
+          /** Share of units sold costed at the time of sale (0–1); null when none sold. */
+          costAtSaleShare: t.sold.gt(0) ? t.atSale.div(t.sold) : null,
         };
       })
       .sort(
@@ -259,6 +288,7 @@ export async function exportMenuEngineeringCsv(
       "mix %",
       "class",
       "cost note",
+      "costed at sale %",
     ],
     r.items.map((i) => [
       i.item.code,
@@ -274,6 +304,7 @@ export async function exportMenuEngineeringCsv(
       i.mixShare === null ? "" : i.mixShare.times(100).toFixed(1),
       i.menuClass ?? "",
       i.costGap ?? (i.costIncomplete ? "INCOMPLETE" : ""),
+      i.costAtSaleShare === null ? "" : i.costAtSaleShare.times(100).toFixed(0),
     ]),
   );
 }

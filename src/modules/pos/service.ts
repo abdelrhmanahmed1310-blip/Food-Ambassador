@@ -2,7 +2,7 @@ import "server-only";
 import { imageUrl } from "@/modules/media/images";
 import { companyContext } from "@/modules/fx/service";
 import { z } from "zod";
-import { Decimal, decimalString, toDecimal } from "@/lib/decimal";
+import { Decimal, decimalString, roundTo, toDecimal } from "@/lib/decimal";
 import { assertPermission, accessibleScope, hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { planConsumptionInTx, postConsumptionInTx } from "@/modules/inventory/consumption";
@@ -784,8 +784,17 @@ export async function priceLinesInTx(
     code: string;
   }> = [];
   const productUse = new Map<string, Decimal>();
-  const addProduct = (id: string, q: Decimal) =>
+  /** What each line uses, kept apart to cost lines at the time of sale (ADR-270). */
+  const lineUse: Array<{
+    recipes: Array<{ versionId: string; asPortions: boolean; quantity: Decimal }>;
+    products: Map<string, Decimal>;
+  }> = [];
+  const current = () => lineUse[lineUse.length - 1]!;
+  const addProduct = (id: string, q: Decimal) => {
     productUse.set(id, (productUse.get(id) ?? zero()).plus(q));
+    const own = current().products;
+    own.set(id, (own.get(id) ?? zero()).plus(q));
+  };
   const addRecipeUse = (r: NonNullable<RecipeRef>, q: Decimal, field: string) => {
     const version = r.versions[0];
     if (!version)
@@ -803,6 +812,7 @@ export async function priceLinesInTx(
       quantity: q,
       code: r.code,
     });
+    current().recipes.push({ versionId: version.id, asPortions: r.type === "DISH", quantity: q });
   };
   for (const [index, l] of a.lines.entries()) {
     const field = `lines.${index}.itemId`;
@@ -906,6 +916,7 @@ export async function priceLinesInTx(
       grossAmount: amounts.gross.toFixed(),
     });
     // What it uses from stock.
+    lineUse.push({ recipes: [], products: new Map() });
     const use = itemUsage(item);
     for (const r of use.recipes) addRecipeUse(r.recipe, r.quantity.times(quantity), field);
     for (const p of use.products) addProduct(p.productId, p.quantity.times(quantity));
@@ -916,21 +927,76 @@ export async function priceLinesInTx(
       else if (o.productId) addProduct(o.productId, q);
     }
   }
-  return { lines, recipeUse, productUse };
+  return { lines, recipeUse, productUse, lineUse };
+}
+
+/**
+ * What each sold line costs at the time of sale (ADR-270): its recipes
+ * exploded, plus its products, option ingredients and combo items, at the
+ * selling warehouse's average cost now. Null for a line when a product it
+ * uses has no cost yet; zero for a line that uses no stock.
+ */
+export async function lineCostsInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  warehouseId: string,
+  lineUse: Array<{
+    recipes: Array<{ versionId: string; asPortions: boolean; quantity: Decimal }>;
+    products: Map<string, Decimal>;
+  }>,
+  structures: RecipeStructures,
+): Promise<Array<Decimal | null>> {
+  const usage = lineUse.map((l) => {
+    const all = new Map(l.products);
+    for (const r of l.recipes) {
+      const st = structures.get(r.versionId);
+      if (!st) continue;
+      const e = explodeRecipe(st.root, st.world, r.quantity, r.asPortions);
+      for (const [id, q] of e.usage) all.set(id, (all.get(id) ?? zero()).plus(q));
+    }
+    return all;
+  });
+  const productIds = [...new Set(usage.flatMap((u) => [...u.keys()]))];
+  const valuations = productIds.length
+    ? await tx.stockValuation.findMany({
+        where: { organizationId: ctx.organizationId, warehouseId, productId: { in: productIds } },
+        select: { productId: true, averageUnitCost: true, costMissing: true },
+      })
+    : [];
+  const costOf = new Map(
+    valuations
+      .filter((v) => !v.costMissing && v.averageUnitCost !== null)
+      .map((v) => [v.productId, dec(v.averageUnitCost!)]),
+  );
+  return usage.map((u) => {
+    let total = zero();
+    for (const [id, q] of u) {
+      const c = costOf.get(id);
+      if (!c) return null;
+      total = total.plus(c.times(q));
+    }
+    return roundTo(total, 4);
+  });
 }
 
 /** Explode recipe use into products and add it to the product use. */
+type RecipeStructures = Awaited<ReturnType<typeof loadRecipeStructureInTx>>;
+
 export async function explodeUseInTx(
   tx: Tx,
   ctx: TenantContext,
   recipeUse: Array<{ versionId: string; asPortions: boolean; quantity: Decimal; code: string }>,
   productUse: Map<string, Decimal>,
+  /** Already loaded by the caller, to load each recipe once per order. */
+  loaded?: RecipeStructures,
 ) {
-  const structures = await loadRecipeStructureInTx(
-    tx,
-    ctx,
-    recipeUse.map((r) => r.versionId),
-  );
+  const structures =
+    loaded ??
+    (await loadRecipeStructureInTx(
+      tx,
+      ctx,
+      recipeUse.map((r) => r.versionId),
+    ));
   for (const r of recipeUse) {
     const st = structures.get(r.versionId)!;
     const e = explodeRecipe(st.root, st.world, r.quantity, r.asPortions);
@@ -1188,8 +1254,15 @@ export async function recordOrderInTx(
     });
 
   // Stock: recipes exploded into products, then FEFO; what is missing becomes a shortfall.
-  await explodeUseInTx(tx, ctx, recipeUse, productUse);
+  const structures = await loadRecipeStructureInTx(
+    tx,
+    ctx,
+    recipeUse.map((r) => r.versionId),
+  );
+  await explodeUseInTx(tx, ctx, recipeUse, productUse, structures);
   const wh = await loadWarehouse(tx, ctx, tab?.warehouseId ?? register.warehouseId, "pos.sell");
+  // Each line's cost at the time of sale, before this sale's stock moves (ADR-270).
+  const lineCosts = await lineCostsInTx(tx, ctx, wh.id, priced.lineUse, structures);
   const plan = await planConsumptionInTx(tx, ctx, wh, productUse, { partial: true });
 
   const number = await nextDocumentNumber(tx, org, "POS", Number(date.slice(0, 4)));
@@ -1225,6 +1298,7 @@ export async function recordOrderInTx(
       organizationId: org,
       orderId: input.orderId,
       tabLineId: tab?.tabLineIds[i] ?? null,
+      costAmount: lineCosts[i]?.toFixed() ?? null,
     })),
   });
   // A counter order goes to the kitchen now; a check's items went when they were sent.

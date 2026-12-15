@@ -36,7 +36,8 @@ export function AgentForm({
     | "ALLERGEN_LABELS"
     | "MASTER_DATA"
     | "PEOPLE_COMPLIANCE"
-    | "UTILITIES";
+    | "UTILITIES"
+    | "USAGE_VARIANCE";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -84,6 +85,9 @@ export function AgentForm({
     maxSharePercent?: number;
     risePercent?: number;
     meterSpikePercent?: number;
+    periodDays?: number;
+    variancePercent?: number;
+    minValue?: string;
     connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
@@ -186,6 +190,9 @@ export function AgentForm({
     | "maxSharePercent"
     | "risePercent"
     | "meterSpikePercent"
+    | "periodDays"
+    | "variancePercent"
+    | "minValue"
     | "connectorRatesTitle"
     | "branchRunHour"
     | "branchRunHourNone"
@@ -351,6 +358,31 @@ export function AgentForm({
             label={labels.reportUnknown}
             defaultChecked={defaults.reportUnknown ?? true}
           />
+        ) : null}
+        {kind === "USAGE_VARIANCE" ? (
+          <>
+            <TextField
+              name="periodDays"
+              label={labels.periodDays}
+              defaultValue={String(defaults.periodDays ?? 7)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="variancePercent"
+              label={labels.variancePercent}
+              defaultValue={String(defaults.variancePercent ?? 10)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="minValue"
+              label={labels.minValue}
+              defaultValue={defaults.minValue ?? "0"}
+              inputMode="decimal"
+              dir="ltr"
+            />
+          </>
         ) : null}
         {kind === "UTILITIES" ? (
           <>
