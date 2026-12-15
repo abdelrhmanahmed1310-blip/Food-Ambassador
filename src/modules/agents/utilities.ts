@@ -1,17 +1,24 @@
 import "server-only";
 import { Decimal } from "@/lib/decimal";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
-import { businessDate } from "@/modules/inventory/rules";
+import { METER_HISTORY_DAYS } from "@/modules/finance/meters";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx } from "@/server/db/transactions";
 import type { NewProposal } from "./replenishment";
 import type { Finding, UtilitiesSettings } from "./rules";
 import {
+  judgeMeter,
   judgeUtilities,
+  METER_BASELINE_MAX,
+  METER_BASELINE_MIN,
+  meterIntervals,
   monthEnd,
   monthsBack,
   utilitiesFollowUp,
+  type MeterPoint,
   type MonthFigures,
+  type UtilitiesFlag,
 } from "./utilities-rules";
 
 /**
@@ -113,6 +120,17 @@ export async function runUtilities(
     });
 
   const notRecorded: string[] = [];
+  const monthly = new Map<
+    string,
+    {
+      flags: UtilitiesFlag[];
+      utilities: string;
+      currency: string;
+      share: string | null;
+      rise: string | null;
+      budget: string | null;
+    }
+  >();
   let checked = 0;
   for (const b of branches) {
     const currency = b.company.currency;
@@ -191,31 +209,13 @@ export async function runUtilities(
         branchId: b.id,
       });
     if (r.flags.length)
-      proposals.push({
-        kind: "FOLLOW_UP",
-        title: `${b.code} · ${month} · ${r.flags.join(", ")}`.slice(0, 200),
-        detail: {
-          agentKind: "UTILITIES",
-          branchId: b.id,
-          month,
-          nextStep: {
-            kind: "CHECK",
-            ...utilitiesFollowUp({
-              branch: b.code,
-              month,
-              currency,
-              utilities,
-              flags: r.flags,
-              share: r.share?.toFixed(1) ?? null,
-              rise: r.rise?.toFixed(0) ?? null,
-              budget: budgetRow ? dec(budgetRow.amount).toFixed(2) : null,
-            }),
-          },
-        },
-        branchId: b.id,
-        // One open follow-up per branch.
-        entityType: "branch_utilities",
-        entityId: b.id,
+      monthly.set(b.id, {
+        flags: r.flags,
+        utilities,
+        currency,
+        share: r.share?.toFixed(1) ?? null,
+        rise: r.rise?.toFixed(0) ?? null,
+        budget: budgetRow ? dec(budgetRow.amount).toFixed(2) : null,
       });
   }
   if (notRecorded.length)
@@ -226,8 +226,128 @@ export async function runUtilities(
       link: "finance/expenses",
     });
 
+  // Meter readings (ADR-268): a jump in use per day between the latest readings.
+  const spikes = new Map<string, Array<{ meter: string; rise: string }>>();
+  let meters = 0;
+  if (settings.meterSpikePercent > 0) {
+    const since = addDays(businessDate(ctx.timeZone, now), -METER_HISTORY_DAYS);
+    const readings = await withTenantTx(org, (tx) =>
+      tx.utilityMeterReading.findMany({
+        where: {
+          organizationId: org,
+          readOn: { gte: at(since) },
+          ...(scope.all ? {} : { branchId: { in: scope.branchIds } }),
+        },
+        select: { branchId: true, meter: true, readOn: true, reading: true },
+      }),
+    );
+    count();
+    const byMeter = new Map<string, MeterPoint[]>();
+    for (const r of readings) {
+      const k = `${r.branchId}|${r.meter}`;
+      byMeter.set(k, [
+        ...(byMeter.get(k) ?? []),
+        { on: r.readOn.toISOString().slice(0, 10), value: dec(r.reading) },
+      ]);
+    }
+    const codeOf = new Map(branches.map((b) => [b.id, b.code]));
+    for (const [k, points] of byMeter) {
+      const [branchId, meter] = k.split("|") as [string, string];
+      const code = codeOf.get(branchId);
+      if (!code) continue;
+      meters += 1;
+      const { intervals, lower } = meterIntervals(points);
+      for (const on of lower)
+        findings.push({
+          severity: "INFO",
+          code: "METER_READING_LOWER",
+          params: { branch: code, meter, on },
+          link: `finance/meters?branch=${branchId}`,
+          branchId,
+        });
+      const recent = intervals.slice(-(METER_BASELINE_MAX + 1));
+      if (recent.length < METER_BASELINE_MIN + 1) continue;
+      // POS net sales per day over each interval (after its first reading, up to its last).
+      const salesPerDay: Array<Decimal | null> = [];
+      for (const iv of recent) {
+        const agg = await withTenantTx(org, (tx) =>
+          tx.posOrder.aggregate({
+            where: {
+              organizationId: org,
+              branchId,
+              status: "PAID",
+              businessDate: { gt: at(iv.from), lte: at(iv.to) },
+            },
+            _sum: { netAmount: true },
+          }),
+        );
+        count();
+        const net = dec(agg._sum.netAmount);
+        salesPerDay.push(net.gt(0) ? net.div(iv.days) : null);
+      }
+      const j = judgeMeter({
+        intervals: recent,
+        salesPerDay,
+        spikePercent: settings.meterSpikePercent,
+      });
+      if (!j?.spike) continue;
+      findings.push({
+        severity: "WARNING",
+        code: "METER_SPIKE",
+        params: {
+          branch: code,
+          meter,
+          from: j.latest.from,
+          to: j.latest.to,
+          perDay: j.latest.perDay.toFixed(1),
+          average: j.average.toFixed(1),
+          rise: j.rise.toFixed(0),
+          salesChange: j.salesChange ? j.salesChange.toFixed(0) : "—",
+        },
+        link: `finance/meters?branch=${branchId}`,
+        branchId,
+      });
+      spikes.set(branchId, [...(spikes.get(branchId) ?? []), { meter, rise: j.rise.toFixed(0) }]);
+    }
+  }
+
+  // One follow-up per branch with anything to review.
+  for (const b of branches) {
+    const m = monthly.get(b.id);
+    const sp = spikes.get(b.id) ?? [];
+    if (!m && !sp.length) continue;
+    const flags = [...(m?.flags ?? []), ...(sp.length ? (["METER_SPIKE"] as const) : [])];
+    proposals.push({
+      kind: "FOLLOW_UP",
+      title: `${b.code} · ${month} · ${flags.join(", ")}`.slice(0, 200),
+      detail: {
+        agentKind: "UTILITIES",
+        branchId: b.id,
+        month,
+        nextStep: {
+          kind: "CHECK",
+          ...utilitiesFollowUp({
+            branch: b.code,
+            month,
+            currency: m?.currency ?? b.company.currency,
+            utilities: m?.utilities ?? null,
+            flags,
+            share: m?.share ?? null,
+            rise: m?.rise ?? null,
+            budget: m?.budget ?? null,
+            meterSpikes: sp,
+          }),
+        },
+      },
+      branchId: b.id,
+      // One open follow-up per branch.
+      entityType: "branch_utilities",
+      entityId: b.id,
+    });
+  }
+
   return {
-    summary: { month, branches: checked, notRecorded: notRecorded.length },
+    summary: { month, branches: checked, notRecorded: notRecorded.length, meters },
     findings,
     proposals,
   };

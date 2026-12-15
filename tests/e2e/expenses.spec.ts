@@ -45,5 +45,19 @@ test("set up a category, record an expense with VAT, then reverse it (ADR-109)",
   await page.getByLabel("Reason for reversing").fill("Entered on the wrong branch");
   await page.getByRole("button", { name: "Reverse expense" }).click();
   await expect(page.getByText("Reversed", { exact: true }).first()).toBeVisible();
+
+  // ADR-268: a meter reading, once per meter and day.
+  await page.goto(`/o/${slug}/finance/meters`);
+  await expect(page.getByRole("heading", { name: "Meter readings" })).toBeVisible();
+  await page.getByLabel("Meter").selectOption("WATER");
+  await page.getByLabel("Reading", { exact: true }).fill("1234.5");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("meter-reading")).toContainText("1234.500");
+  await page.getByLabel("Meter").selectOption("WATER");
+  await page.getByLabel("Reading", { exact: true }).fill("1240");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(
+    page.getByText("There is already a reading for this meter on that day."),
+  ).toBeVisible();
   await context.close();
 });

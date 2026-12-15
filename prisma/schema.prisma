@@ -357,6 +357,7 @@ model Organization {
   agentRunBranchExplanations   AgentRunBranchExplanation[]
   agentInboxViews              AgentInboxView[]
   agentValueTargets            AgentValueTarget[]
+  utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
   haccpPlans                   HaccpPlan[]
@@ -648,28 +649,29 @@ model Branch {
   menuItemPrices      MenuItemPrice[]
   menuItemUnavailable MenuItemUnavailable[]
 
-  posRegisters        PosRegister[]
-  posFloors           PosFloor[]
-  posTables           PosTable[]
-  posTabs             PosTab[]
-  orderingChannels    OrderingChannel[]
-  kitchenStations     KitchenStation[]
-  employees           Employee[]
-  attendanceTerminals AttendanceTerminal[]
-  geofence            BranchGeofence?
-  attendancePunches   AttendancePunch[]
-  company             Company              @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Restrict)
-  brand               Brand?               @relation(fields: [organizationId, brandId], references: [organizationId, id], onDelete: Restrict)
-  haccpPlans          HaccpPlan[]
-  fsDocuments         FsDocument[]
-  audits              Audit[]
-  complaints          Complaint[]
-  equipment           Equipment[]
-  mockRecalls         MockRecall[]
-  salesTargets        SalesTarget[]
-  costCentres         CostCentre[]
-  expenses            Expense[]
-  budgets             BranchBudget[]
+  posRegisters         PosRegister[]
+  posFloors            PosFloor[]
+  posTables            PosTable[]
+  posTabs              PosTab[]
+  orderingChannels     OrderingChannel[]
+  kitchenStations      KitchenStation[]
+  employees            Employee[]
+  attendanceTerminals  AttendanceTerminal[]
+  geofence             BranchGeofence?
+  attendancePunches    AttendancePunch[]
+  company              Company               @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Restrict)
+  brand                Brand?                @relation(fields: [organizationId, brandId], references: [organizationId, id], onDelete: Restrict)
+  haccpPlans           HaccpPlan[]
+  fsDocuments          FsDocument[]
+  audits               Audit[]
+  complaints           Complaint[]
+  equipment            Equipment[]
+  mockRecalls          MockRecall[]
+  salesTargets         SalesTarget[]
+  costCentres          CostCentre[]
+  expenses             Expense[]
+  utilityMeterReadings UtilityMeterReading[]
+  budgets              BranchBudget[]
 
   homeDeliveries HomeDelivery[]
 
@@ -4007,6 +4009,32 @@ model Expense {
   @@index([organizationId, branchId, expenseDate])
   @@index([organizationId, categoryId, expenseDate])
   @@map("expenses")
+}
+
+/// Which utility a meter measures (ADR-268).
+enum UtilityMeter {
+  ELECTRICITY
+  WATER
+  GAS
+}
+
+/// A branch's utility meter as read on a day; the agent works out use per day between readings (ADR-268).
+model UtilityMeterReading {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  branchId         String       @map("branch_id") @db.Uuid
+  meter            UtilityMeter
+  readOn           DateTime     @map("read_on") @db.Date
+  reading          Decimal      @db.Decimal(20, 3)
+  note             String?
+  recordedByUserId String       @map("recorded_by_user_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, branchId, meter, readOn])
+  @@map("utility_meter_readings")
 }
 
 // ─── Budgets (C5b, ADR-110) ───

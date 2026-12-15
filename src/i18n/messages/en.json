@@ -287,7 +287,8 @@
     "agentsActivity": "Activity",
     "agentsAsk": "Ask",
     "agentsSetup": "Setup check",
-    "agentsChanges": "Changes"
+    "agentsChanges": "Changes",
+    "meterReadings": "Meter readings"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -496,7 +497,8 @@
     "deliveryExists": "This order is already sent for delivery.",
     "feedbackGiven": "This order has already been rated.",
     "nameTaken": "This name is already used.",
-    "menuBarcodeTaken": "Another menu item already has this barcode."
+    "menuBarcodeTaken": "Another menu item already has this barcode.",
+    "meterReadingTaken": "There is already a reading for this meter on that day. Delete it first to enter it again."
   },
   "rules": {
     "BRANCH_HAS_ACTIVE_WAREHOUSES": "Archive this branch's warehouses first.",
@@ -6109,6 +6111,28 @@
     "noCategories": "No expense categories yet.",
     "noCentres": "No cost centres yet."
   },
+  "meters": {
+    "title": "Meter readings",
+    "intro": "Electricity, water and gas meter readings per branch, for the last {days} days. The energy & utilities agent compares use per day between readings with sales.",
+    "record": "Record a reading",
+    "branch": "Branch",
+    "meter": "Meter",
+    "readOn": "Date",
+    "reading": "Reading",
+    "note": "Note",
+    "save": "Save",
+    "saving": "Saving…",
+    "hint": "Enter the number the meter shows. Read at about the same time of day; weekly is enough.",
+    "readings": "Readings",
+    "none": "No readings yet.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this reading? Enter it again if it was wrong.",
+    "meters": {
+      "ELECTRICITY": "Electricity",
+      "WATER": "Water",
+      "GAS": "Gas"
+    }
+  },
   "budgets": {
     "title": "Budgets",
     "hint": "Monthly budget per branch in its company currency, compared with actual results. The sales line is the branch's sales target.",
@@ -8608,7 +8632,9 @@
       "UTILITIES_RISE": "{branch}: utilities in {month} were {rise}% above the months before ({utilities} against an average of {average} {currency}), while sales changed {salesChange}%.",
       "UTILITIES_OVER_BUDGET": "{branch}: utilities in {month} were {utilities} {currency}, above the budget of {budget} {currency}.",
       "UTILITIES_NOT_RECORDED": "{count, plural, one {# branch had} other {# branches had}} sales in {month} but no utility bills recorded, for example {examples}.",
-      "UTILITIES_NO_CATEGORY": "No expense category is in the Utilities group, so utility bills can't be found. Add one (e.g. Electricity) in Finance → Expenses."
+      "UTILITIES_NO_CATEGORY": "No expense category is in the Utilities group, so utility bills can't be found. Add one (e.g. Electricity) in Finance → Expenses.",
+      "METER_SPIKE": "{branch}: {meter, select, ELECTRICITY {electricity use} WATER {water use} GAS {gas use} other {meter use}} rose to {perDay} a day between {from} and {to}, {rise}% above the readings before ({average} a day); sales changed {salesChange}%.",
+      "METER_READING_LOWER": "{branch}: the {meter, select, ELECTRICITY {electricity reading} WATER {water reading} GAS {gas reading} other {meter reading}} on {on} is lower than the one before — a new meter, a reset or a typing error."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9138,6 +9164,10 @@
       "UTILITY_EXPENSES": {
         "label": "Utility bills recorded",
         "fix": "Record utility bills as expenses in a category of the Utilities group."
+      },
+      "METER_READINGS": {
+        "label": "Meter readings",
+        "fix": "Record electricity, water or gas meter readings in Finance → Meter readings (optional, for use between bills)."
       }
     },
     "needsSetup": "Needs setup before it can do its work: {missing}.",
@@ -9271,7 +9301,8 @@
     "changeUndoConfirm": "Put the fields this save changed back to what they were before? It is saved as a new change.",
     "changeUndone": "Undone. The fields are back to what they were before that save.",
     "changeWasUndo": "Undo of an earlier change",
-    "weekSetupChanges": "{count, plural, one {# change to the agents' setup this week} other {# changes to the agents' setup this week}}"
+    "weekSetupChanges": "{count, plural, one {# change to the agents' setup this week} other {# changes to the agents' setup this week}}",
+    "meterSpikePercent": "Report a jump in use between meter readings of more than (%, 0 = don't check meters)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

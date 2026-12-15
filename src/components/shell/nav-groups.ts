@@ -166,7 +166,10 @@ export const NAV_SECTIONS: NavSectionDef[] = [
     key: "finance",
     icon: "finance",
     groups: [
-      { key: "expensesBudgets", paths: ["finance/expenses", "finance/budgets"] },
+      {
+        key: "expensesBudgets",
+        paths: ["finance/expenses", "finance/meters", "finance/budgets"],
+      },
       { key: "profitLoss", paths: ["finance/pnl", "finance/consolidated"] },
       {
         key: "taxSettlements",

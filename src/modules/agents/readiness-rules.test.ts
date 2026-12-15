@@ -25,6 +25,7 @@ const none: ReadinessFacts = {
     employees: 0,
     employeeDocuments: 0,
     utilityExpenses: 0,
+    meterReadings: 0,
   },
   settings: { labourTargets: false, winBackMessage: false, agreedCommission: false },
 };

@@ -120,6 +120,7 @@ export async function saveAgentAction(
     UTILITIES: () => ({
       maxSharePercent: v("maxSharePercent") || "6",
       risePercent: v("risePercent") || "20",
+      meterSpikePercent: v("meterSpikePercent") || "30",
     }),
     PEOPLE_COMPLIANCE: () => ({
       withinDays: v("withinDays") || "30",

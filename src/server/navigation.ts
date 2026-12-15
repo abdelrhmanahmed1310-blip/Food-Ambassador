@@ -181,6 +181,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   // Operating expenses (ADR-109).
   if (holdsAnyGrant(ctx.grants, "expenses.view"))
     purchasing.items.push({ href: `${base}/finance/expenses`, label: t("expenses") });
+  // Utility meter readings (ADR-268).
+  if (holdsAnyGrant(ctx.grants, "expenses.view"))
+    purchasing.items.push({ href: `${base}/finance/meters`, label: t("meterReadings") });
   // Branch budgets (ADR-110).
   if (holdsAnyGrant(ctx.grants, "budgets.view"))
     purchasing.items.push({ href: `${base}/finance/budgets`, label: t("budgets") });

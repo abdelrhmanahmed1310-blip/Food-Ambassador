@@ -83,6 +83,7 @@ export function AgentForm({
     includeTraining?: boolean;
     maxSharePercent?: number;
     risePercent?: number;
+    meterSpikePercent?: number;
     connectorRates?: Array<{ connectorId: string; agreedCommissionPercent: number }>;
     branchOverrides?: Array<{ branchId: string; off?: boolean } & Record<string, unknown>>;
     actSavingPercent?: number;
@@ -184,6 +185,7 @@ export function AgentForm({
     | "includeTraining"
     | "maxSharePercent"
     | "risePercent"
+    | "meterSpikePercent"
     | "connectorRatesTitle"
     | "branchRunHour"
     | "branchRunHourNone"
@@ -363,6 +365,13 @@ export function AgentForm({
               name="risePercent"
               label={labels.risePercent}
               defaultValue={String(defaults.risePercent ?? 20)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="meterSpikePercent"
+              label={labels.meterSpikePercent}
+              defaultValue={String(defaults.meterSpikePercent ?? 30)}
               inputMode="numeric"
               dir="ltr"
             />

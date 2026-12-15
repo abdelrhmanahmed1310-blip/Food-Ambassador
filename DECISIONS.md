@@ -7169,6 +7169,29 @@ change in what the agents did can be traced to it.
   shortest period that reaches that week.
 - Older summaries without the count show none. No migration.
 
+### ADR-268 AgaaS: utilities by meter readings — Accepted (built)
+
+Decision (2026-12-15, with the product owner): bills come monthly and late;
+a meter read every week shows a leak, a fridge left open or equipment left
+on within days.
+
+- **Finance → Meter readings:** electricity, water or gas meter readings
+  per branch and day (`NUMERIC(20,3)`, one per branch, meter and day; never
+  in the future; a note). Migration `20270317090000_utility_meter_readings`
+  adds `utility_meter_readings` with row-level security. Recording and
+  deleting a wrong reading need expenses manage at the branch, viewing
+  expenses view there; both audited. The last 120 days are shown and used.
+- **What the agent works out:** use per day between consecutive readings
+  of each meter. A reading below the one before (a new meter, a reset, a
+  typing error) starts again and is reported (`METER_READING_LOWER`).
+- **A jump** (`METER_SPIKE`): the latest interval's use per day at least the
+  agent's percent (default 30, 0 skips meters) above the average of the up
+  to four intervals before it — at least two — beyond the growth in POS
+  sales per day over the same intervals where sales are known.
+- **The branch's follow-up** (ADR-262) also covers a meter jump, so a
+  branch with only a jump gets one too. Setup check: meter readings
+  (optional).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

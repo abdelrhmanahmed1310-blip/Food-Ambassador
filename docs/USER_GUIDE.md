@@ -181,6 +181,9 @@ campaigns and feedback. Only contact customers who consented.
 - **Settlements:** card and delivery-platform payouts against sales.
 - **VAT summary:** output and input VAT for the period, for your return.
 - **Exports:** the journal and accounting export for your accounting system.
+- **Meter readings:** enter each branch's electricity, water and gas meter
+  readings (weekly is enough); the energy & utilities agent spots a jump in
+  use between bills.
 
 ## 9. People (HR and "My")
 

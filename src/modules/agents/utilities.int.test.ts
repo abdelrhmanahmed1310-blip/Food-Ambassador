@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createProduct, listUnits } from "@/modules/catalog/service";
 import { createExpenseCategory, recordExpense } from "@/modules/finance/expenses";
+import { recordMeterReading } from "@/modules/finance/meters";
 import { postOpeningBalance } from "@/modules/inventory/operations";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { addMenuItemPrice, createMenuCategory, createMenuItem } from "@/modules/menu/service";
@@ -136,7 +137,7 @@ describe("energy & utilities agent (ADR-262)", () => {
         _sum: { netAmount: true },
       })
     )._sum.netAmount!.toString();
-    expect(r.summary).toEqual({ month, branches: 2, notRecorded: 1 });
+    expect(r.summary).toEqual({ month, branches: 2, notRecorded: 1, meters: 0 });
     expect(r.findings.map((f) => [f.code, f.params.branch ?? f.params.examples])).toEqual([
       ["UTILITIES_SHARE_HIGH", "AAA"],
       ["UTILITIES_RISE", "AAA"],
@@ -186,5 +187,53 @@ describe("energy & utilities agent (ADR-262)", () => {
       ["UTILITY_EXPENSES", true],
       ["REGISTERS", true],
     ]);
+  });
+
+  it("finds a jump in use between meter readings, and a reading that went down (ADR-268)", async () => {
+    // Electricity at A: 10 a day for two weeks, then 14 a day in the last week.
+    for (const [days, value] of [
+      [-21, "0"],
+      [-14, "70"],
+      [-7, "140"],
+      [0, "238"],
+    ] as const)
+      await recordMeterReading(ctx, {
+        branchId: aaa,
+        meter: "ELECTRICITY",
+        readOn: addDays(today, days),
+        reading: value,
+      });
+    // Water at A went down: a new meter or a typing error.
+    await recordMeterReading(ctx, {
+      branchId: aaa,
+      meter: "WATER",
+      readOn: addDays(today, -7),
+      reading: "100",
+    });
+    await recordMeterReading(ctx, { branchId: aaa, meter: "WATER", readOn: today, reading: "50" });
+    const r = await run(ctx);
+    const meter = r.findings.filter((f) => f.code.startsWith("METER_"));
+    expect(meter.map((f) => [f.code, f.params.meter])).toEqual(
+      expect.arrayContaining([
+        ["METER_SPIKE", "ELECTRICITY"],
+        ["METER_READING_LOWER", "WATER"],
+      ]),
+    );
+    const spike = meter.find((f) => f.code === "METER_SPIKE")!;
+    expect(spike.params).toMatchObject({
+      rise: "40",
+      perDay: "14.0",
+      average: "10.0",
+      salesChange: "—",
+    });
+    expect(r.summary).toMatchObject({ meters: 2 });
+    // The branch's follow-up says so too.
+    const p = r.proposals.find((x) => x.branchId === aaa)!;
+    expect(p.title).toContain("METER_SPIKE");
+    const body = (p.detail as { nextStep: { body: { en: string } } }).nextStep.body.en;
+    expect(body).toContain("Electricity use per day at AAA rose 40%");
+    // Switched off with 0.
+    const off = await run(ctx, { meterSpikePercent: "0" });
+    expect(off.findings.some((f) => f.code.startsWith("METER_"))).toBe(false);
   });
 });
