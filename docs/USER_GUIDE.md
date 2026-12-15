@@ -264,14 +264,15 @@ kept (everything by default, or 6 to 120 months).
 
 ## 11. Reports and exports
 
-| Report                  | Where     | Answers                                    |
-| ----------------------- | --------- | ------------------------------------------ |
-| Food cost by branch     | Reports   | Actual food cost % against target          |
-| Waste and differences   | Reports   | Write-offs and count differences by reason |
-| Stock value             | Inventory | Value per warehouse and product            |
-| Sales                   | Sales     | Sales and cost of sales                    |
-| VAT summary             | Finance   | VAT for the period                         |
-| HR analytics, workforce | HR        | Headcount, attendance, labour              |
+| Report                       | Where     | Answers                                                                                        |
+| ---------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| Food cost by branch          | Reports   | Actual food cost % against target                                                              |
+| Waste and differences        | Reports   | Write-offs and count differences by reason                                                     |
+| Usage: theoretical vs actual | Reports   | What recipes, production and deliveries should have used against waste and counts, per product |
+| Stock value                  | Inventory | Value per warehouse and product                                                                |
+| Sales                        | Sales     | Sales and cost of sales                                                                        |
+| VAT summary                  | Finance   | VAT for the period                                                                             |
+| HR analytics, workforce      | HR        | Headcount, attendance, labour                                                                  |
 
 Most lists have an export button: CSV or Excel.
 

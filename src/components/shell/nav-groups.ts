@@ -220,6 +220,7 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "reports/kitchen",
           "reports/menu-engineering",
           "reports/stock",
+          "reports/usage",
           "reports/food-cost",
           "reports/waste",
           "reports/spend",

@@ -57,7 +57,7 @@ A market goes live on the POS only after its e-invoicing work (POS4) passes.
 | POS4    | Tax & e-invoicing            | POS1, Q-17 (Saudi Arabia)        | Built — POS4a simplified (reported) and POS4b standard B2B (cleared) documents; validation against the ZATCA sandbox pending |
 | POS5    | Customer channels            | POS1–POS4                        | POS5a–POS5d done (native delivery adapters pending specs; online prepayment pending Moyasar)                                 |
 | HR1–HR6 | People: HRIS to HR analytics | M1                               | ✅ Complete — WPS / Mudad bank files wait for specifications                                                                 |
-| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — fourteen agents and the inbox tools, ADR-140 to ADR-268                                                        |
+| AgaaS   | Agents as a service          | M2–M9, POS                       | ✅ Complete — fourteen agents and the inbox tools, ADR-140 to ADR-269                                                        |
 
 ## Remaining (as of 2026-12-06)
 
@@ -484,19 +484,18 @@ None is planned yet: each waits for a decision on whether it is wanted and,
 where named, which provider. Connectors are added only after testing them
 with a real account (ADR-048).
 
-| Feature                                 | Today                                                                | Decision needed                                             |
-| --------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Saved count templates                   | Count sheets are generated from balances each time                   | Wanted? Which lists (by shelf, by category, by frequency)   |
-| Quick spot checks                       | Only full count sheets                                               | Wanted? Spot checks with or without approval                |
-| Theoretical vs actual usage report      | Losses and count differences are reported, not compared with recipes | Wanted? Per product, per branch, which period               |
-| Import purchase-order lines from a file | Lines are added one by one or from reorder suggestions               | Wanted? File format (Excel or CSV)                          |
-| Menu groups per device                  | Every till sees the branch's whole menu                              | Wanted? Groups per register or per kiosk                    |
-| Email purchase orders to suppliers      | Orders and requests for quotation are PDFs; no email is sent         | Email provider (Q-10), then test it with the account        |
-| Send purchase orders by WhatsApp        | No WhatsApp provider connected                                       | WhatsApp provider and account                               |
-| Read supplier invoices from photos      | Invoices are typed in                                                | OCR or document-reading provider, cost per page, languages  |
-| Live Foodics connector                  | Sales come from imports or this platform's own till                  | Wanted, given the own point of sale? Foodics partner access |
-| Xero connector                          | Generic accounting CSV export and journal                            | Accounting system(s) customers use (Q-06), then an account  |
-| App marketplace                         | Partners connect through the REST API, OAuth and MCP; no listing     | Wanted? Who may list apps and who approves them             |
+| Feature                                 | Today                                                            | Decision needed                                             |
+| --------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| Saved count templates                   | Count sheets are generated from balances each time               | Wanted? Which lists (by shelf, by category, by frequency)   |
+| Quick spot checks                       | Only full count sheets                                           | Wanted? Spot checks with or without approval                |
+| Import purchase-order lines from a file | Lines are added one by one or from reorder suggestions           | Wanted? File format (Excel or CSV)                          |
+| Menu groups per device                  | Every till sees the branch's whole menu                          | Wanted? Groups per register or per kiosk                    |
+| Email purchase orders to suppliers      | Orders and requests for quotation are PDFs; no email is sent     | Email provider (Q-10), then test it with the account        |
+| Send purchase orders by WhatsApp        | No WhatsApp provider connected                                   | WhatsApp provider and account                               |
+| Read supplier invoices from photos      | Invoices are typed in                                            | OCR or document-reading provider, cost per page, languages  |
+| Live Foodics connector                  | Sales come from imports or this platform's own till              | Wanted, given the own point of sale? Foodics partner access |
+| Xero connector                          | Generic accounting CSV export and journal                        | Accounting system(s) customers use (Q-06), then an account  |
+| App marketplace                         | Partners connect through the REST API, OAuth and MCP; no listing | Wanted? Who may list apps and who approves them             |
 
 ## Top risks
 

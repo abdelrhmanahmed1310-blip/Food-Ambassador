@@ -245,6 +245,8 @@ export const MODULES: ModuleDef[] = [
         requires: ["kitchen.recipes"],
       },
       { key: "reports.stock", paths: ["reports/stock"], requires: ["inventory.stock"] },
+      // Theoretical against actual usage (ADR-269).
+      { key: "reports.usage", paths: ["reports/usage"], requires: ["inventory.stock"] },
       { key: "reports.foodCost", paths: ["reports/food-cost"], requires: ["kitchen.recipes"] },
       { key: "reports.waste", paths: ["reports/waste"], requires: ["inventory.stock"] },
       {

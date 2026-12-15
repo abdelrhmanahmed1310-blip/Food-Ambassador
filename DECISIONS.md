@@ -7192,6 +7192,32 @@ on within days.
   branch with only a jump gets one too. Setup check: meter readings
   (optional).
 
+### ADR-269 Theoretical against actual usage — Accepted (built)
+
+Decision (2026-12-15, with the product owner): the parked "theoretical vs
+actual usage report" is wanted. Per product, per warehouse, for a chosen
+period; it is the food-cost control that closes the loop between recipes,
+sales, waste and counts.
+
+- **Theoretical use:** what sales used by recipe (POS sales and sales
+  imports), production used, and customer deliveries took, from the stock
+  ledger, plus POS sales the stock could not cover that are still open
+  shortfalls (ADR-059; quantity only, no value yet).
+- **Actual use** = theoretical + recorded waste (write-offs, including food
+  prepared and not sold) + **unexplained loss**: count differences (a count
+  below the system is a loss) and manual adjustments. **Variance** = actual −
+  theoretical, also as a percent of theoretical. Reversals count with the
+  movement they reverse; the day is the warehouse branch's local day.
+- **Flags:** variance above 5 %; used but not counted in the period (an
+  unexplained loss only shows at a count, so the variance may be
+  understated); more found than expected (often a missed receipt or a
+  recipe that uses too much). Rows are sorted by unexplained loss in money.
+- **Values** in each warehouse's company currency, converted into the
+  report currency at the period's average rate, as the stock report
+  (ADR-106); a missing rate is named and left out. Needs
+  `inventory.valuation.view` at the warehouse. Reports → Usage, with CSV and
+  Excel. Not yet over MCP or in the assistant. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

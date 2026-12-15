@@ -44,5 +44,14 @@ test("stock ageing and turnover from real stock (ADR-106)", async ({ browser }) 
     (await page.getByRole("link", { name: "Download CSV" }).getAttribute("href"))!,
   );
   expect(await csv.text()).toContain("CKW,TAHINI,Tahini,12,kg,300.00");
+
+  // ADR-269: theoretical against actual usage; nothing used yet.
+  await page.goto(`/o/${slug}/reports/usage`);
+  await expect(page.getByRole("heading", { name: "Usage: theoretical vs actual" })).toBeVisible();
+  await expect(page.getByText("No stock was used in this period.")).toBeVisible();
+  const usageCsv = await page.request.get(
+    (await page.getByRole("link", { name: "Download CSV" }).getAttribute("href"))!,
+  );
+  expect(await usageCsv.text()).toContain("warehouse,sku,product,unit,sold");
   await context.close();
 });
