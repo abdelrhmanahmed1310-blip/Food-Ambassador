@@ -35,6 +35,9 @@ export default async function AgentWeekPage({
   const n = (v: number) => format.number(v);
   const when = (d: Date) =>
     format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.timeZone });
+  // The Changes page's shortest period that reaches back to this week (ADR-267).
+  const today = businessDate(ctx.timeZone);
+  const changesDays = [7, 30, 90].find((d) => addDays(today, -d + 1) <= week.from) ?? 90;
   const prev = addDays(week.from, -7);
   const next = addDays(week.from, 7);
   return (
@@ -50,6 +53,15 @@ export default async function AgentWeekPage({
         {next <= thisWeek ? (
           <Link className="text-primary underline" href={`${base}/agents/week?week=${next}`}>
             {t("weekNext")}
+          </Link>
+        ) : null}
+        {week.setupChanges ? (
+          <Link
+            className="text-primary underline"
+            data-testid="week-setup-changes"
+            href={`${base}/agents/changes?days=${changesDays}`}
+          >
+            {t("weekSetupChanges", { count: week.setupChanges })}
           </Link>
         ) : null}
       </div>

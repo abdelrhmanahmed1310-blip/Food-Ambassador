@@ -73,6 +73,8 @@ export default async function NotificationsPage({
       // Monthly value targets (ADR-261); older summaries have none.
       targets: 0,
       targetsMet: 0,
+      // Setup changes (ADR-267); older summaries have none.
+      changes: 0,
       ...p,
       outcome: outcome ?? "",
       kind: jobKind ?? "",

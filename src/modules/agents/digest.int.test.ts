@@ -100,6 +100,8 @@ describe("weekly agent digest (ADR-153)", () => {
       // No monthly value targets set (ADR-261).
       targets: 0,
       targetsMet: 0,
+      // The two agent saves above, made in the week summed up (ADR-267).
+      changes: 2,
     });
     expect((n.params as { oldest: number }).oldest).toBeGreaterThanOrEqual(0);
     expect(n.link).toBe(`/agents/week?week=${previousWeek(monday)!.from}`);

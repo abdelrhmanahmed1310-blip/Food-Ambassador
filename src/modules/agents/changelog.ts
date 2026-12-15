@@ -1,5 +1,6 @@
 import "server-only";
-import { assertPermission } from "@/modules/access/authorize";
+import { assertPermission, hasPermission } from "@/modules/access/authorize";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx } from "@/server/db/transactions";
 import { businessRuleViolation, notFound } from "@/server/errors";
@@ -169,4 +170,26 @@ export async function undoAgentChange(ctx: TenantContext, eventId: string) {
   );
   await updateAgent(ctx, kind, { ...top, settings: own }, { undoOf: eventId });
   return { kind, restored: Object.keys(plan.restore) };
+}
+
+/**
+ * How many changes to the agents' setup people made in a week of the
+ * organization's calendar (ADR-267): from `from` (YYYY-MM-DD) to the day
+ * before `until`, in its time zone. Purges by the retention job are left out.
+ * For settings managers only; null for anyone else.
+ */
+export async function setupChangesBetween(ctx: TenantContext, from: string, until: string) {
+  if (!hasPermission(ctx.grants, "org.settings.manage")) return null;
+  return withTenantTx(ctx.organizationId, (tx) =>
+    tx.auditEvent.count({
+      where: {
+        organizationId: ctx.organizationId,
+        action: { in: CHANGELOG_ACTIONS.filter((a) => a !== "agent.history_purged") },
+        occurredAt: {
+          gte: zonedInstant(from, "00:00", ctx.timeZone),
+          lt: zonedInstant(until, "00:00", ctx.timeZone),
+        },
+      },
+    }),
+  );
 }

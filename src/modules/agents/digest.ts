@@ -3,6 +3,7 @@ import { emailTransport } from "@/server/email/transport";
 import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
 import { valueTargetProgress } from "./value-targets";
+import { setupChangesBetween } from "./changelog";
 import { weeklyDigestEmail } from "./digest-email";
 import { featureOn } from "@/modules/features/access";
 import {
@@ -151,6 +152,8 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       // Monthly value targets reached so far (ADR-261).
       targets: targets.length,
       targetsMet: targets.filter((x) => x.met).length,
+      // Changes to the agents' setup last week, for settings managers (ADR-267).
+      changes: (await setupChangesBetween(ctx, week.from, until)) ?? 0,
     };
     const d =
       digestFor(byKind, kinds, waiting) ??
@@ -267,6 +270,8 @@ export async function weekOverview(ctx: TenantContext, date: string) {
     return {
       from,
       to: addDays(from, 6),
+      // Changes to the agents' setup that week, for settings managers (ADR-267).
+      setupChanges: await setupChangesBetween(ctx, from, until),
       agents: kinds.map((kind) => ({ kind, figures: byKind.get(kind) ?? emptyWeek() })),
       runs: runs.map((r) => ({
         id: r.id,

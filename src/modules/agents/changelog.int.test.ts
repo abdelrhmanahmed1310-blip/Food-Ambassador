@@ -4,7 +4,8 @@ import { createApiClient } from "@/modules/api/clients";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { getDb } from "@/server/db/client";
 import { addMember, createTenant, expectAppError } from "../../../test/support/factories";
-import { agentChangelog, undoAgentChange } from "./changelog";
+import { agentChangelog, setupChangesBetween, undoAgentChange } from "./changelog";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 import { listAgents, setAgentRetention, updateAgent } from "./service";
 
 /** How the agents' setup changed (ADR-264). */
@@ -98,5 +99,14 @@ describe("agent changelog (ADR-264)", () => {
     const analyst = (await addMember(ctx, "analyst", {}, "changelog-undo-analyst")).ctx;
     await expectAppError(undoAgentChange(analyst, latest.id), "FORBIDDEN");
     await expectAppError(undoAgentChange(ctx, "0190a1b2-0000-7000-8000-000000000009"), "NOT_FOUND");
+  });
+
+  it("counts a week's setup changes for settings managers (ADR-267)", async () => {
+    const today = businessDate(ctx.timeZone);
+    // Two saves, the history setting and the undo, all today.
+    expect(await setupChangesBetween(ctx, addDays(today, -6), addDays(today, 1))).toBe(4);
+    expect(await setupChangesBetween(ctx, addDays(today, -13), addDays(today, -6))).toBe(0);
+    const analyst = (await addMember(ctx, "analyst", {}, "changelog-week-analyst")).ctx;
+    expect(await setupChangesBetween(analyst, addDays(today, -6), addDays(today, 1))).toBeNull();
   });
 });

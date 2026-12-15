@@ -31,6 +31,7 @@ export function weeklyDigestEmail(input: {
     dataGaps: 0,
     targets: 0,
     targetsMet: 0,
+    changes: 0,
     ...input.params,
   };
   const subject = t("emailSubjects.AGENT_WEEKLY_DIGEST", {

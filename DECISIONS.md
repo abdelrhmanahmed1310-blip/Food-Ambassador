@@ -7153,6 +7153,22 @@ Decision (2026-12-15, with the product owner): seeing what changed
   first (`AGENT_CHANGED_SINCE`).
 - Not offered over MCP. No migration.
 
+### ADR-267 AgaaS: setup changes in the weekly summary — Accepted (built)
+
+Decision (2026-12-15, with the product owner): owners reading the weekly
+summary should notice when the agents' setup was changed that week, so a
+change in what the agents did can be traced to it.
+
+- **Counted:** the changes on Agents → Changes (ADR-265) made in the week
+  of the organization's calendar, in its time zone — saves, undos, trust,
+  pauses, notice hours, templates, the agents' week, history kept, targets.
+  Purges by the retention job are left out.
+- **For settings managers only,** as the Changes page is; others get
+  nothing. In the weekly summary (in the app and by email) as "; 3 changes
+  to the agents' setup"; on the Weekly page as a link to Changes over the
+  shortest period that reaches that week.
+- Older summaries without the count show none. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
