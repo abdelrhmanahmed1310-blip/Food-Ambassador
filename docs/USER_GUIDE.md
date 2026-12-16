@@ -283,7 +283,8 @@ kept (everything by default, or 6 to 120 months).
 Most lists have an export button: CSV or Excel.
 
 **Importing.** Every import (products, opening balances, categories,
-nutrition links, supplier price lists, recipes, sales, delivery payouts) has a
+nutrition links, supplier price lists, recipes, menu items, sales, delivery
+payouts) has a
 "Download template" link: an
 Excel workbook with a Data tab to fill in and a Directions tab that explains
 each column in English and Arabic. Upload the filled workbook as it is, or a
@@ -298,6 +299,16 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
   recipe's name, type, yield and portions on its first row. Ingredients are
   product SKUs or the codes of preparations, including ones in the same file.
   New recipes only; they are activated unless their status says DRAFT.
+- **Menu items and prices** (Menu → Import menu items and prices): one row
+  per item — a dish by its recipe code or a product by its SKU — with its
+  category and prices for dine-in, takeaway and delivery. Add a row with a
+  branch code for prices that differ in that branch. A new category is
+  added; an item already on the menu only gets the new, dated prices.
+- **Stock counts** (on an open count): download the count's own sheet, count
+  with it on paper or a tablet, and upload it filled in — or take a photo of
+  the filled sheet (needs the assistant switched on). Quantities are filled
+  in on the count for you to check before submitting; with a photo, items it
+  could not match are listed for you to enter.
 
 ## 12. For owners and administrators
 

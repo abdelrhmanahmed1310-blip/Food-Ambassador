@@ -4,13 +4,15 @@ import { AttachmentsCard } from "@/components/attachments/attachments-card";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ApprovalSteps } from "@/components/approvals/steps";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
-import { AddCountLineForm, CountSheetForm } from "@/components/inventory/forms";
+import { CountPhotoForm } from "@/components/inventory/count-photo-form";
+import { AddCountLineForm, CountSheetForm, ImportForm } from "@/components/inventory/forms";
 import { ReasonForm } from "@/components/procurement/forms";
 import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { Decimal } from "@/lib/decimal";
 import { isUuid } from "@/lib/uuid";
 import { hasPermission } from "@/modules/access/authorize";
 import { listProductOptions } from "@/modules/catalog/service";
+import { canReadDocuments } from "@/modules/assistant/documents";
 import { getCount } from "@/modules/inventory/counts";
 import { warehouseOptions } from "@/modules/inventory/queries";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -20,6 +22,8 @@ import {
   addCountLineAction,
   cancelCountAction,
   postCountAction,
+  importCountSheetAction,
+  readCountPhotoAction,
   recordCountsAction,
   rejectCountAction,
   submitCountAction,
@@ -60,7 +64,31 @@ export default async function CountPage({
         : fmt(new Decimal(l.countedQuantity.toString()).minus(l.expectedQuantity.toString())),
   }));
   let addForm = null;
+  let fillForms = null;
   if (open && canCount) {
+    const photos = await canReadDocuments(ctx.organizationId);
+    fillForms = (
+      <>
+        <ImportForm
+          action={importCountSheetAction.bind(null, orgSlug, countId)}
+          title={t("countFill.sheetTitle")}
+          hint={t("countFill.sheetHint")}
+          templateHref={`/o/${orgSlug}/inventory/counts/${countId}/sheet`}
+          templateLabel={t("countFill.downloadSheet")}
+          id="count-sheet"
+        />
+        <Card title={t("countFill.photoTitle")}>
+          {photos ? (
+            <>
+              <p className="text-muted mb-3 text-sm">{t("countFill.photoHint")}</p>
+              <CountPhotoForm action={readCountPhotoAction.bind(null, orgSlug, countId)} />
+            </>
+          ) : (
+            <p className="text-muted text-sm">{t("countFill.needsAssistant")}</p>
+          )}
+        </Card>
+      </>
+    );
     const [products, warehouses] = await Promise.all([
       listProductOptions(ctx),
       warehouseOptions(ctx, "inventory.count"),
@@ -132,6 +160,7 @@ export default async function CountPage({
           />
         )}
         {addForm ? <Card title={t("inventory.addItem")}>{addForm}</Card> : null}
+        {fillForms}
         {count.approvalBlocked ? (
           <Alert tone="info">{t(`approvals.blocked.${count.approvalBlocked}`)}</Alert>
         ) : null}

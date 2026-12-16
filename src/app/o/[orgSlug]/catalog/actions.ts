@@ -20,6 +20,7 @@ import { importCategories } from "@/modules/catalog/category-import";
 import { importOpeningBalances, importProducts, type ImportResult } from "@/modules/inventory/csv";
 import { importPriceList } from "@/modules/procurement/price-list-import";
 import { importRecipes } from "@/modules/recipes/recipe-import";
+import { importMenu } from "@/modules/menu/import";
 import { formValues } from "@/server/actions/handle";
 import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
@@ -233,6 +234,29 @@ export async function importRecipesAction(
         recipes: result.recipes,
         lines: result.lines,
         activated: result.activated,
+      }),
+    };
+  });
+}
+
+/** Menu items and their prices (ADR-277). */
+export async function importMenuAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const text = await readUpload(formData);
+  if (text === null)
+    return { ok: false, seq: (previous.seq ?? 0) + 1, formError: t("import.fileRequired") };
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const result = await importMenu(ctx, text);
+    if (!result.ok) return rejected(t, result);
+    return {
+      message: t("import.menuDone", {
+        items: result.items,
+        prices: result.prices,
+        categories: result.categories,
       }),
     };
   });

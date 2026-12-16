@@ -44,6 +44,9 @@ export default async function MenuPage({ params }: PageProps<"/o/[orgSlug]/menu"
               <LinkButton href={`${base}/modifiers`} variant="secondary">
                 {t("menu.modifiers")}
               </LinkButton>
+              <LinkButton href={`/o/${orgSlug}/catalog/import#menu`} variant="secondary">
+                {t("import.menuTitle")}
+              </LinkButton>
               {menu.length > 0 ? (
                 <>
                   <LinkButton href={`${base}/items/add`} variant="secondary">

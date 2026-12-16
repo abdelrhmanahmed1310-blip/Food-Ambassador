@@ -152,7 +152,7 @@ export async function updateMenuCategory(
 
 // ─── Items ───
 
-const itemSchema = z
+export const menuItemSchema = z
   .object({
     code: codeSchema,
     name: requiredText(160),
@@ -175,7 +175,11 @@ const itemSchema = z
   });
 
 /** Checks the item's links (dish recipe, active product, category, tax code) inside the transaction. */
-async function itemLinks(tx: Tx, ctx: TenantContext, v: z.infer<typeof itemSchema>) {
+export async function checkMenuItemLinks(
+  tx: Tx,
+  ctx: TenantContext,
+  v: z.infer<typeof menuItemSchema>,
+) {
   const org = ctx.organizationId;
   const category = await tx.menuCategory.findFirst({
     where: { organizationId: org, id: v.categoryId, archivedAt: null },
@@ -241,11 +245,11 @@ async function itemLinks(tx: Tx, ctx: TenantContext, v: z.infer<typeof itemSchem
 
 export async function createMenuItem(ctx: TenantContext, rawInput: unknown) {
   assertPermission(ctx.grants, "menu.manage");
-  const parsed = itemSchema.safeParse(rawInput);
+  const parsed = menuItemSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
   try {
     return await withTenantTx(ctx.organizationId, async (tx) => {
-      const data = await itemLinks(tx, ctx, parsed.data);
+      const data = await checkMenuItemLinks(tx, ctx, parsed.data);
       const item = await tx.menuItem.create({
         data: { organizationId: ctx.organizationId, ...data },
         select: { id: true, code: true },
@@ -260,7 +264,7 @@ export async function createMenuItem(ctx: TenantContext, rawInput: unknown) {
 
 export async function updateMenuItem(ctx: TenantContext, itemId: string, rawInput: unknown) {
   assertPermission(ctx.grants, "menu.manage");
-  const parsed = itemSchema.safeParse(rawInput);
+  const parsed = menuItemSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
   try {
     await withTenantTx(ctx.organizationId, async (tx) => {
@@ -276,7 +280,7 @@ export async function updateMenuItem(ctx: TenantContext, itemId: string, rawInpu
             field: "kind",
           },
         );
-      const data = await itemLinks(tx, ctx, parsed.data);
+      const data = await checkMenuItemLinks(tx, ctx, parsed.data);
       await tx.menuItem.update({ where: { id: before.id }, data });
       await audit(tx, ctx, "menu_item", before.id, "updated", data);
     });
