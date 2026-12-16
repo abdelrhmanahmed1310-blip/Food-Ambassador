@@ -1506,9 +1506,9 @@
     "productsHint": "Columns: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage, and optionally reference_source and reference_id to link each product to a library food (e.g. USDA_FDC and its FDC ID). Existing SKUs are not changed. Allowed values — type: RAW_MATERIAL, SEMI_FINISHED, FINISHED_GOOD, PACKAGING or CONSUMABLE; lot_tracking: NONE, LOT or LOT_AND_EXPIRY; storage: AMBIENT, CHILLED or FROZEN. Everyday wording such as “Raw material”, “Yes”/“No” or “Fridge” also works.",
     "openingTitle": "Import opening balances",
     "openingHint": "Columns: warehouse_code, location_code, sku, lot_code, expires_on (YYYY-MM-DD), quantity, unit, unit_cost. One opening-balance document is posted per warehouse.",
-    "file": "CSV file (UTF-8, max 900 KB)",
+    "file": "CSV file (UTF-8) or the Excel template (.xlsx), max 900 KB",
     "upload": "Validate and import",
-    "template": "Download template",
+    "template": "Download template (Excel, with directions)",
     "fileRequired": "Choose a CSV file to upload.",
     "rejected": "Nothing was imported: {count, plural, one {# problem} other {# problems}} found. Fix the file and upload it again.",
     "done": "{count, plural, one {# row} other {# rows}} imported.",
@@ -1524,7 +1524,9 @@
     "summaryRows": "{count, plural, one {# row} other {# rows}}, first on row {first}",
     "summaryFound": "Found: {values}",
     "rowHint": "Row 1 is the first line under the header (line 2 in Excel).",
-    "tableLimited": "The table shows the first {shown} of {count} problems."
+    "tableLimited": "The table shows the first {shown} of {count} problems.",
+    "templateCsv": "or plain CSV",
+    "unreadableWorkbook": "This Excel file can't be read. Save it again as .xlsx (or as CSV UTF-8) and upload it again."
   },
   "inventory": {
     "overviewTitle": "Inventory",

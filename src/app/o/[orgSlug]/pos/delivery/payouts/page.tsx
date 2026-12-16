@@ -41,6 +41,12 @@ export default async function DeliveryPayoutsPage({
                 >
                   {t("import.template")}
                 </a>
+                <a
+                  href={`/o/${orgSlug}/pos/delivery/payouts/template?format=csv`}
+                  className="text-muted ms-3 inline-block text-xs hover:underline"
+                >
+                  {t("import.templateCsv")}
+                </a>
                 <PayoutImportForm
                   action={importPayoutAction.bind(null, orgSlug)}
                   connectors={connectors.map((c) => ({ value: c.id, label: c.name }))}

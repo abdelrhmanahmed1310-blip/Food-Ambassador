@@ -1034,6 +1034,12 @@ export function ImportForm({
       >
         {t("import.template")}
       </a>
+      <a
+        href={`${templateHref}${templateHref.includes("?") ? "&" : "?"}format=csv`}
+        className="text-muted ms-3 inline-block text-xs hover:underline"
+      >
+        {t("import.templateCsv")}
+      </a>
       <form action={formAction} className="space-y-3">
         <div>
           <label htmlFor={`${title}-file`} className="mb-1 block text-sm font-medium">
@@ -1043,7 +1049,7 @@ export function ImportForm({
             id={`${title}-file`}
             name="file"
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             required
             className="block text-sm"
           />

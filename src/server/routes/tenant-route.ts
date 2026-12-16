@@ -1,5 +1,5 @@
 import "server-only";
-import { csvToXlsx } from "@/lib/xlsx";
+import { csvToXlsx, templateWorkbook, type TemplateDirections } from "@/lib/xlsx";
 import { headers } from "next/headers";
 import { resolveTenantContext, type TenantContext } from "@/modules/tenancy/context";
 import { getCurrentUser } from "@/server/auth/session";
@@ -56,4 +56,24 @@ export function errorResponse(error: unknown): Response {
       status: error.code === "FORBIDDEN" ? 403 : error.httpStatus,
     });
   throw error;
+}
+
+/**
+ * An import template (ADR-272): an Excel workbook with the Data and
+ * Directions sheets, or the plain CSV with ?format=csv.
+ */
+export async function templateResponse(
+  request: Request,
+  template: { csv: string; file: string; directions: TemplateDirections },
+): Promise<Response> {
+  if (new URL(request.url).searchParams.get("format") === "csv")
+    return csvResponse(template.csv, `${template.file}.csv`);
+  const xlsx = await templateWorkbook(template.csv, template.directions);
+  return new Response(xlsx as BodyInit, {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="${template.file}.xlsx"`,
+      "Cache-Control": "no-store",
+    },
+  });
 }

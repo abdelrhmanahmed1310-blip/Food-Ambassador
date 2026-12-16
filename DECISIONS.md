@@ -7266,6 +7266,30 @@ inbox.
 - Setup check: products and posted stock counts. Migration
   `20270319090000_usage_variance_agent` adds the kind.
 
+### ADR-272 Import templates with directions — Accepted (built)
+
+Decision (2026-12-16, with the product owner): every template people fill in
+to upload data should carry its own directions, so a file can be prepared
+without the help pages. A CSV holds one sheet only, so the templates become
+Excel workbooks.
+
+- **Every upload template** — products, opening balances, categories,
+  nutrition links, sales, delivery payouts — downloads as an `.xlsx` with a
+  **Data** sheet (the columns and an example, every cell kept as text so
+  Excel does not change codes, dates or leading zeros) and a **Directions**
+  sheet: what the import does, the common rules (keep the first row, delete
+  the examples, all-or-nothing, the row limit) and, per column, whether it
+  is required and what to enter, in English and Arabic. The texts live in
+  `src/modules/imports/templates.ts`; a unit test checks they explain
+  exactly the template's columns.
+- **Every import accepts the workbook** as well as CSV (the card settlement
+  upload too): the Data sheet is read — or the first sheet when there is
+  none — dates as YYYY-MM-DD, formulas as their result, empty rows at the
+  end dropped — and then checked exactly like a CSV. An unreadable workbook
+  is refused with a message.
+- **The plain CSV template stays** (`?format=csv`), linked as "or plain CSV"
+  next to each template link. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
