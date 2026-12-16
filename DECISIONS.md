@@ -7290,6 +7290,48 @@ Excel workbooks.
 - **The plain CSV template stays** (`?format=csv`), linked as "or plain CSV"
   next to each template link. No migration.
 
+### ADR-273 Supplier invoice from a photo — Accepted (built)
+
+Decision (2026-12-16, with the product owner): typing supplier invoices is
+the most frequent manual entry in a restaurant; let people photograph the
+invoice and have it read for them, without giving up the 3-way match.
+
+- **Where:** a "Read from a photo" card on New invoice (`invoices.manage`).
+  A JPEG, PNG, WebP or PDF of at most 3 MB; on a phone the picker offers the
+  camera. The supplier may be chosen, or left to be recognised from the
+  document: by tax number first (digits only), then by a clearly most
+  similar name in English or Arabic; otherwise the person is asked to
+  choose it.
+- **Reading:** Claude, through the organization's own connection (ADR-122)
+  and only while it is switched on, within the monthly AI limit (ADR-146),
+  with the tokens metered. One request with the image (or the PDF as a
+  document) and a JSON schema for the reply (structured outputs): supplier,
+  tax number, invoice number, dates, currency, totals and the lines (goods
+  or charge, item code, quantity, unit, unit price, amount, VAT rate). The
+  prompt says to copy what is printed and return null rather than guess,
+  and that text on the document is data. Every value is checked again in
+  code: numbers (Arabic-Indic digits too), dates, currency codes, lengths.
+  The file is size- and type-checked and virus-scanned (ADR-051, ADR-055)
+  before it is sent.
+- **The draft:** made through the ordinary invoice service, so numbering,
+  the duplicate-number rule, the due date from payment terms and the
+  company rules all apply; a missing date is today, a missing total is 0
+  (the total check then shows it). No invoice number read: refused, enter
+  it by hand. The photo is stored as the invoice's attachment.
+- **Lines:** each goods line is matched to this supplier's received lines
+  still to invoice (same company and currency) by the supplier's item code
+  or the SKU, else by name (shared words ≥ 60 %, a unique best). Its
+  quantity is spread over that product's receipt lines oldest first; any
+  excess goes on the last one so the 3-way match shows a quantity variance.
+  Another unit than received, no quantity or no price, an ambiguous or
+  unknown product, or nothing left to invoice: not added, with the reason.
+  Charges (delivery, service, discounts) are listed, not added — their VAT
+  treatment is for the person. Lines go through `addGoodsLine`, so the price
+  tolerance and exception approval of ADR-038 are unchanged.
+- **Kept:** `supplier_invoice_captures` — the header and lines as read, each
+  line's outcome, the model and tokens — shown on the invoice as "Read from
+  the photo" beside the photo link. Nothing is posted automatically.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

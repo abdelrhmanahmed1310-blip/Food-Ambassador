@@ -1067,7 +1067,10 @@
     "SHIFT_HELD": "This shift is held: count and close it, or ask a manager to release it.",
     "SHIFT_NOT_HELD": "This shift is not held.",
     "MENU_ITEM_OUTSIDE_HOURS": "An item on this order ({item}) is sold only between {from} and {to}.",
-    "AGENT_CHANGED_SINCE": "Some of these fields were changed again since that save, so it is not undone. Undo the later change first, or set them on the Agents page."
+    "AGENT_CHANGED_SINCE": "Some of these fields were changed again since that save, so it is not undone. Undo the later change first, or set them on the Agents page.",
+    "INVOICE_PHOTO_UNREADABLE": "The invoice could not be read from this file. Try a sharper photo, or enter it by hand.",
+    "INVOICE_PHOTO_SUPPLIER_UNKNOWN": "The supplier on the document (“{name}”) was not recognised. Choose the supplier and read it again.",
+    "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand."
   },
   "notFound": {
     "title": "Page not found",
@@ -9552,5 +9555,40 @@
     "sellerMissing": "Enter the seller details before issuing statements.",
     "invoicePdf": "Invoice (PDF)",
     "creditNotePdf": "PDF"
+  },
+  "invoiceCapture": {
+    "title": "Read from a photo",
+    "hint": "Take a photo of the supplier's invoice or upload a PDF. Claude reads it into a draft invoice: the header, and the lines it can match to goods you received from that supplier. Nothing is posted: check the draft against the photo, then post it as usual.",
+    "needsAssistant": "To read invoices from photos, an administrator switches on the assistant (Settings → Assistant). You can still enter the invoice by hand below.",
+    "byHand": "Enter by hand",
+    "file": "Photo or PDF of the invoice",
+    "fileHint": "JPEG, PNG, WebP or PDF, at most 3 MB. On a phone you can take the photo now.",
+    "recognise": "Recognise from the document",
+    "read": "Read the invoice",
+    "reading": "Reading…",
+    "readTitle": "Read from the photo",
+    "readHint": "Read from the document: supplier “{supplier}”, total {total}. Lines matched to received goods were added; check each against the photo.",
+    "openPhoto": "Open the photo",
+    "otherCurrency": "The document shows {read}, but the invoice is in {currency}. Check the currency before posting.",
+    "noLinesRead": "No lines could be read from the document.",
+    "outcome": "Outcome",
+    "status": {
+      "ADDED": "Added",
+      "CHARGE": "Charge",
+      "NOT_MATCHED": "Not matched",
+      "NOT_ADDED": "Not added"
+    },
+    "asLines": "As invoice line {lines}",
+    "chargeHint": "Add it under Charges if it belongs on the invoice.",
+    "notAddedHint": "The invoice did not accept this line: add it from “Received, not yet invoiced”.",
+    "reasons": {
+      "NO_PRODUCT": "No received product of this supplier matches it: add it from “Received, not yet invoiced”.",
+      "AMBIGUOUS": "More than one product could match: choose it from “Received, not yet invoiced”.",
+      "NOT_RECEIVED": "Everything received of this product is already invoiced.",
+      "OTHER_UNIT": "Invoiced in another unit than received: add it with the received unit.",
+      "NO_QUANTITY": "No quantity could be read.",
+      "NO_PRICE": "No price could be read."
+    },
+    "supplier": "Supplier on the invoice"
   }
 }

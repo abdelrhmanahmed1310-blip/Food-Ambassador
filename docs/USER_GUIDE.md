@@ -175,6 +175,12 @@ campaigns and feedback. Only contact customers who consented.
 - **Supplier invoices:** enter the invoice and link it to the order and
   receipt. Quantities and prices are matched; a difference above tolerance
   holds the invoice until someone resolves it.
+- **Invoice from a photo:** on New invoice, take a photo of the supplier's
+  invoice (or upload a PDF). Claude reads it into a draft: the supplier, the
+  invoice number, dates and total, and the lines it can match to goods you
+  received. Lines it could not match, and charges such as delivery, are
+  listed for you to add. Check the draft against the photo, then post it.
+  Needs the assistant switched on in Settings.
 - **Supplier balances:** what you owe each supplier and how overdue it is;
   record payments here.
 - **Sales invoices and receivables** for business customers.

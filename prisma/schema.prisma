@@ -465,16 +465,17 @@ model Organization {
   applicationEvents   ApplicationEvent[]
   interviews          Interview[]
 
-  nutrients          Nutrient[]
-  foodNutrientValues FoodNutrientValue[]
-  foodPortions       FoodPortion[]
-  foodSourceVersions FoodSourceVersion[]
-  foodAliases        FoodAlias[]
-  foodIdentifiers    FoodIdentifier[]
-  foodCategories     FoodCategory[]
-  nutritionSyncJobs  NutritionSyncJob[]
-  foodDataIssues     FoodDataIssue[]
-  nutritionSettings  NutritionSettings?
+  nutrients               Nutrient[]
+  foodNutrientValues      FoodNutrientValue[]
+  foodPortions            FoodPortion[]
+  foodSourceVersions      FoodSourceVersion[]
+  foodAliases             FoodAlias[]
+  foodIdentifiers         FoodIdentifier[]
+  foodCategories          FoodCategory[]
+  nutritionSyncJobs       NutritionSyncJob[]
+  foodDataIssues          FoodDataIssue[]
+  nutritionSettings       NutritionSettings?
+  supplierInvoiceCaptures SupplierInvoiceCapture[]
 
   @@map("organizations")
 }
@@ -4385,10 +4386,11 @@ model SupplierInvoice {
   cancelReason          String?               @map("cancel_reason")
   updatedAt             DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  supplier     Supplier               @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplier     Supplier                @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
   lines        SupplierInvoiceLine[]
   allocations  SettlementAllocation[]
+  capture      SupplierInvoiceCapture?
 
   company Company? @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Restrict)
 
@@ -4444,6 +4446,30 @@ model SupplierInvoiceLine {
   @@unique([organizationId, invoiceId, lineNo])
   @@index([organizationId, receiptLineId])
   @@map("supplier_invoice_lines")
+}
+
+/// A supplier invoice read from a photo or PDF by Claude (ADR-273): what was read and what became of each line.
+model SupplierInvoiceCapture {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  invoiceId       String   @map("invoice_id") @db.Uuid
+  /// The photo, stored as an attachment of the invoice.
+  attachmentId    String?  @map("attachment_id") @db.Uuid
+  model           String
+  inputTokens     Int      @default(0) @map("input_tokens")
+  outputTokens    Int      @default(0) @map("output_tokens")
+  /// The header as read: supplier, number, dates, currency, totals.
+  header          Json
+  /// Each line as read, with its outcome (added, not matched, a charge).
+  lines           Json
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice      SupplierInvoice @relation(fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, invoiceId])
+  @@map("supplier_invoice_captures")
 }
 
 // ─── Payables (Milestone 7c, ADR-039) ───

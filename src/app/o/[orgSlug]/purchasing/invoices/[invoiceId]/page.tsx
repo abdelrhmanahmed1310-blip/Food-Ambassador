@@ -17,6 +17,7 @@ import {
 } from "@/components/invoices/forms";
 import {
   Alert,
+  Badge,
   Card,
   DescriptionList,
   EmptyState,
@@ -26,6 +27,7 @@ import {
   Th,
 } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
+import { getInvoiceCapture } from "@/modules/invoices/capture";
 import { getInvoice, invoiceFormOptions, uninvoicedReceiptLines } from "@/modules/invoices/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
@@ -48,12 +50,13 @@ export default async function InvoicePage({
   if (!isUuid(invoiceId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const inv = await notFoundOnAppError(getInvoice(ctx, invoiceId));
-  const [t, locale, format, fmt, money] = await Promise.all([
+  const [t, locale, format, fmt, money, capture] = await Promise.all([
     getTranslations(),
     getLocale(),
     getFormatter(),
     quantityFormatter(),
     moneyFormatter(inv.currency),
+    getInvoiceCapture(ctx, inv.id),
   ]);
   // Base amounts are in the billed company's currency (ADR-086).
   const bookCurrency = inv.company?.currency ?? ctx.groupCurrency;
@@ -276,6 +279,95 @@ export default async function InvoicePage({
             </Table>
           )}
         </Card>
+
+        {capture ? (
+          <Card title={t("invoiceCapture.readTitle")}>
+            <p className="text-muted mb-3 text-sm">
+              {t("invoiceCapture.readHint", {
+                supplier: capture.header.supplierName ?? "—",
+                total: capture.header.totalGross ?? "—",
+              })}{" "}
+              {capture.attachmentId ? (
+                <Link
+                  href={`/o/${orgSlug}/attachments/${capture.attachmentId}`}
+                  className="text-primary hover:underline"
+                >
+                  {t("invoiceCapture.openPhoto")}
+                </Link>
+              ) : null}
+            </p>
+            {!capture.header.currencyMatches ? (
+              <Alert tone="info">
+                {t("invoiceCapture.otherCurrency", {
+                  read: capture.header.currency ?? "",
+                  currency: inv.currency,
+                })}
+              </Alert>
+            ) : null}
+            {capture.lines.length === 0 ? (
+              <EmptyState title={t("invoiceCapture.noLinesRead")} />
+            ) : (
+              <Table label={t("invoiceCapture.readTitle")}>
+                <thead>
+                  <tr>
+                    <Th>{t("invoices.description")}</Th>
+                    <Th>{t("common.quantity")}</Th>
+                    <Th>{t("invoices.invoicePrice")}</Th>
+                    <Th>{t("tax.net")}</Th>
+                    <Th>{t("invoiceCapture.outcome")}</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {capture.lines.map((l, i) => (
+                    <tr key={i} data-testid={`captured-line-${i + 1}`}>
+                      <Td>
+                        <bdi>{l.description}</bdi>
+                        {l.supplierCode ? (
+                          <span className="ltr-value text-muted block font-mono text-xs">
+                            {l.supplierCode}
+                          </span>
+                        ) : null}
+                      </Td>
+                      <Td className="tabular-nums">
+                        <span className="ltr-value whitespace-nowrap">
+                          {l.quantity ?? "—"} {l.unit ?? ""}
+                        </span>
+                      </Td>
+                      <Td className="tabular-nums">
+                        <span className="ltr-value">{l.unitPrice ?? "—"}</span>
+                      </Td>
+                      <Td className="tabular-nums">
+                        <span className="ltr-value">{l.netAmount ?? "—"}</span>
+                      </Td>
+                      <Td>
+                        <Badge
+                          tone={
+                            l.status === "ADDED"
+                              ? "success"
+                              : l.status === "CHARGE"
+                                ? "neutral"
+                                : "warning"
+                          }
+                        >
+                          {t(`invoiceCapture.status.${l.status}`)}
+                        </Badge>
+                        <span className="text-muted block text-xs">
+                          {l.status === "ADDED"
+                            ? t("invoiceCapture.asLines", { lines: l.invoiceLineNos.join(", ") })
+                            : l.status === "CHARGE"
+                              ? t("invoiceCapture.chargeHint")
+                              : l.status === "NOT_MATCHED" && l.reason
+                                ? t(`invoiceCapture.reasons.${l.reason}`)
+                                : t("invoiceCapture.notAddedHint")}
+                        </span>
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            )}
+          </Card>
+        ) : null}
 
         {inv.allocations.length > 0 ? (
           <Card title={t("payables.paymentsAndCredits")}>
