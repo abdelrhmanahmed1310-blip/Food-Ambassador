@@ -2,6 +2,8 @@ import { CATEGORY_TEMPLATE } from "@/modules/catalog/category-import";
 import { MAX_PAYOUT_ROWS, PAYOUT_TEMPLATE } from "@/modules/delivery/payout-rules";
 import { MAX_IMPORT_ROWS, OPENING_TEMPLATE, PRODUCT_TEMPLATE } from "@/modules/inventory/csv";
 import { LINKS_TEMPLATE } from "@/modules/nutrition/reference-match";
+import { MAX_PRICE_ROWS, PRICE_LIST_TEMPLATE } from "@/modules/procurement/price-list-import";
+import { MAX_RECIPE_ROWS, RECIPE_TEMPLATE } from "@/modules/recipes/recipe-import";
 import { MAX_SALES_ROWS, SALES_TEMPLATE } from "@/modules/sales/imports";
 import type { TemplateDirections } from "@/lib/xlsx";
 
@@ -368,6 +370,181 @@ export const IMPORT_TEMPLATES = {
           required: true,
           en: "Paid to you: gross − commission − fees − vat_on_fees (to within 0.01). Negative for a charge.",
           ar: "المدفوع لك: gross − commission − fees − vat_on_fees (بفارق لا يتجاوز 0.01). سالب للخصم.",
+        },
+      ],
+    },
+  },
+  prices: {
+    csv: PRICE_LIST_TEMPLATE,
+    file: "supplier-price-list-template",
+    directions: {
+      title: {
+        en: "Supplier price list — directions",
+        ar: "قائمة أسعار الموردين — الإرشادات",
+      },
+      intro: [
+        {
+          en: "Sets what each supplier sells a product as and at what price: one row per supplier and product. A product the supplier already sells is updated; a new one is added. An empty optional cell keeps what is there.",
+          ar: "يحدد ما يبيعه كل مورد من المنتجات وبأي سعر: صف لكل مورد ومنتج. يُحدَّث المنتج الذي يبيعه المورد مسبقًا، ويُضاف الجديد. الخلية الاختيارية الفارغة تُبقي القيمة الحالية.",
+        },
+        {
+          en: "Prices are in the supplier's currency (set on the supplier), per purchase unit, before VAT. Orders and reorder planning use them as the default price.",
+          ar: "الأسعار بعملة المورد (المحددة في بيانات المورد)، لكل وحدة شراء، قبل الضريبة. تستخدمها أوامر الشراء وتخطيط إعادة الطلب سعرًا افتراضيًا.",
+        },
+        ...COMMON(MAX_PRICE_ROWS),
+      ],
+      columns: [
+        {
+          column: "supplier_code",
+          required: true,
+          en: "The supplier's code, as on Suppliers, e.g. MILL.",
+          ar: "رمز المورد كما في صفحة الموردين، مثل MILL.",
+        },
+        {
+          column: "sku",
+          required: true,
+          en: "Your product's SKU, as in the catalog.",
+          ar: "رمز SKU للمنتج كما في الدليل.",
+        },
+        {
+          column: "purchase_unit",
+          required: true,
+          en: "The unit you buy it in, as its code in Settings → Units, e.g. kg, box. It must convert to the product's stock unit.",
+          ar: "الوحدة التي تشتري بها، برمزها في الإعدادات ← الوحدات، مثل kg أو box. يجب أن تتحول إلى وحدة مخزون المنتج.",
+        },
+        {
+          column: "price",
+          required: true,
+          en: `The price per purchase unit: ${AMOUNT.en}.`,
+          ar: `السعر لكل وحدة شراء: ${AMOUNT.ar}.`,
+        },
+        {
+          column: "supplier_sku",
+          required: false,
+          en: "The supplier's own item code. It also helps read their invoices from a photo.",
+          ar: "رمز الصنف لدى المورد. ويساعد أيضًا في قراءة فواتيره من الصور.",
+        },
+        {
+          column: "lead_time_days",
+          required: false,
+          en: "Whole days from order to delivery, e.g. 2.",
+          ar: "عدد الأيام الصحيحة من الطلب إلى التسليم، مثل 2.",
+        },
+        {
+          column: "min_order_quantity",
+          required: false,
+          en: "The smallest quantity the supplier takes, in the purchase unit.",
+          ar: "أقل كمية يقبلها المورد، بوحدة الشراء.",
+        },
+        {
+          column: "preferred",
+          required: false,
+          en: "yes to make this supplier the preferred source of the product (the others stop being preferred), no to stop. Only an approved supplier can be preferred.",
+          ar: "yes لجعل هذا المورد المصدر المفضل للمنتج (ويتوقف الآخرون عن كونهم مفضلين)، و no لإلغاء ذلك. لا يكون مفضلًا إلا المورد المعتمد.",
+        },
+      ],
+    },
+  },
+  recipes: {
+    csv: RECIPE_TEMPLATE,
+    file: "recipes-template",
+    directions: {
+      title: { en: "Recipes import — directions", ar: "استيراد الوصفات — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new recipes: one row per ingredient line. Fill the recipe's own columns (name, type, yield, portions, status) on its first row; on its other rows they can stay empty.",
+          ar: "يضيف وصفات جديدة: صف لكل سطر مكوّن. املأ أعمدة الوصفة نفسها (الاسم والنوع والناتج والحصص والحالة) في صفها الأول؛ ويمكن تركها فارغة في بقية صفوفها.",
+        },
+        {
+          en: "A recipe code that already exists is an error: an import never changes a recipe (make a new version on the recipe page instead). Preparations made in the same file can be used by the dishes in it.",
+          ar: "رمز الوصفة الموجود مسبقًا خطأ: لا يغيّر الاستيراد أي وصفة (أنشئ إصدارًا جديدًا من صفحة الوصفة بدلًا من ذلك). ويمكن للأطباق استخدام التحضيرات المضافة في الملف نفسه.",
+        },
+        ...COMMON(MAX_RECIPE_ROWS),
+      ],
+      columns: [
+        {
+          column: "recipe_code",
+          required: true,
+          en: "The recipe's code, the same on all its rows: capital letters, digits, dash and underscore (max 20).",
+          ar: "رمز الوصفة، نفسه في كل صفوفها: أحرف إنجليزية كبيرة وأرقام وشرطة وشرطة سفلية (20 كحد أقصى).",
+        },
+        {
+          column: "recipe_name",
+          required: true,
+          en: "Name in English (first row of the recipe).",
+          ar: "الاسم بالإنجليزية (الصف الأول للوصفة).",
+        },
+        {
+          column: "recipe_name_ar",
+          required: false,
+          en: "Name in Arabic.",
+          ar: "الاسم بالعربية.",
+        },
+        {
+          column: "type",
+          required: true,
+          en: "DISH (sold on the menu) or PREPARATION (a sauce, dough or base used in other recipes). Dish and Prep work too.",
+          ar: "DISH (يُباع في القائمة) أو PREPARATION (صلصة أو عجينة أو قاعدة تُستخدم في وصفات أخرى). وتُقبل أيضًا: طبق، تحضير.",
+        },
+        {
+          column: "yield_quantity",
+          required: true,
+          en: "What one batch makes, in yield_unit, e.g. 5.",
+          ar: "ما تنتجه الدفعة الواحدة بوحدة yield_unit، مثل 5.",
+        },
+        {
+          column: "yield_unit",
+          required: true,
+          en: "A unit of fixed size, as its code in Settings → Units, e.g. kg, l, each.",
+          ar: "وحدة ذات حجم ثابت، برمزها في الإعدادات ← الوحدات، مثل kg أو l أو each.",
+        },
+        {
+          column: "portions",
+          required: false,
+          en: "Portions one batch serves. Required for a DISH.",
+          ar: "عدد الحصص التي تخدمها الدفعة. مطلوب للطبق DISH.",
+        },
+        {
+          column: "status",
+          required: false,
+          en: "ACTIVE (default: used for costing and sales right away) or DRAFT (to review and activate on the recipe page).",
+          ar: "ACTIVE (افتراضي: يُستخدم للتكلفة والمبيعات فورًا) أو DRAFT (للمراجعة والتفعيل من صفحة الوصفة).",
+        },
+        {
+          column: "ingredient",
+          required: true,
+          en: "A product's SKU, or the code of a PREPARATION recipe (existing or in this file).",
+          ar: "رمز SKU لمنتج، أو رمز وصفة من نوع PREPARATION (موجودة أو في هذا الملف).",
+        },
+        {
+          column: "ingredient_type",
+          required: false,
+          en: "PRODUCT or RECIPE: only needed when a SKU and a recipe code are the same.",
+          ar: "PRODUCT أو RECIPE: يلزم فقط إذا تطابق رمز SKU مع رمز وصفة.",
+        },
+        {
+          column: "quantity",
+          required: true,
+          en: "The net quantity used, in unit, e.g. 0.25.",
+          ar: "الكمية الصافية المستخدمة بوحدة unit، مثل 0.25.",
+        },
+        {
+          column: "unit",
+          required: true,
+          en: "The unit of the quantity; it must convert to the product's stock unit or the preparation's yield unit.",
+          ar: "وحدة الكمية؛ يجب أن تتحول إلى وحدة مخزون المنتج أو وحدة ناتج التحضير.",
+        },
+        {
+          column: "waste_percent",
+          required: false,
+          en: "Trim and prep loss in percent (0 to under 100), e.g. 10.",
+          ar: "نسبة الهدر في التنظيف والتحضير (من 0 إلى أقل من 100)، مثل 10.",
+        },
+        {
+          column: "note",
+          required: false,
+          en: "A short note on the line, e.g. peeled.",
+          ar: "ملاحظة قصيرة على السطر، مثل مقشّر.",
         },
       ],
     },

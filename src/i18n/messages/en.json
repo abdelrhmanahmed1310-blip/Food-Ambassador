@@ -459,7 +459,15 @@
     "csvChoiceRequired": "Required. Use one of: {allowed}.",
     "csvChoiceRequiredSummary": "Empty. Use one of: {allowed}.",
     "csvUnknownUnit": "Unit “{value}” does not exist here. Units include: {allowed}.",
-    "csvUnknownUnitSummary": "Unit codes that do not exist here. Units include: {allowed}."
+    "csvUnknownUnitSummary": "Unit codes that do not exist here. Units include: {allowed}.",
+    "unknownSupplier": "Unknown supplier code.",
+    "priceRowDuplicateInFile": "This supplier and SKU appear more than once in the file.",
+    "preferredTwiceInFile": "Another row already makes a different supplier preferred for this product.",
+    "recipeCodeTaken": "A recipe with this code already exists. Imports only add new recipes.",
+    "recipeFieldsDiffer": "Differs from the recipe's first row. Leave it empty or repeat the same value.",
+    "ingredientAmbiguous": "Both a product SKU and a recipe code. Set ingredient_type to PRODUCT or RECIPE.",
+    "unknownIngredient": "“{value}” is neither a product SKU nor a recipe code.",
+    "subRecipeIsDraft": "This preparation is marked DRAFT in the file, so an active recipe cannot use it."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1529,7 +1537,13 @@
     "rowHint": "Row 1 is the first line under the header (line 2 in Excel).",
     "tableLimited": "The table shows the first {shown} of {count} problems.",
     "templateCsv": "or plain CSV",
-    "unreadableWorkbook": "This Excel file can't be read. Save it again as .xlsx (or as CSV UTF-8) and upload it again."
+    "unreadableWorkbook": "This Excel file can't be read. Save it again as .xlsx (or as CSV UTF-8) and upload it again.",
+    "pricesTitle": "Import supplier price lists",
+    "pricesHint": "What each supplier sells a product as: purchase unit, price, item code, lead time, minimum order and preferred supplier. Products a supplier already sells are updated.",
+    "pricesDone": "{created, plural, =0 {No new supplier products} one {# supplier product added} other {# supplier products added}}; {updated, plural, =0 {none updated} one {# updated} other {# updated}}.",
+    "recipesTitle": "Import recipes",
+    "recipesHint": "New recipes with their ingredient lines, one row per line. Preparations in the file can be used by the dishes in it. Recipes are activated unless marked DRAFT.",
+    "recipesDone": "{recipes, plural, one {# recipe} other {# recipes}} with {lines, plural, one {# ingredient line} other {# ingredient lines}} imported; {activated, plural, =0 {none activated} one {# activated} other {# activated}}."
   },
   "inventory": {
     "overviewTitle": "Inventory",

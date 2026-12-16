@@ -43,7 +43,12 @@ export default async function RecipesPage({
         description={t("recipes.hint")}
         actions={
           hasPermission(ctx.grants, "recipes.manage") ? (
-            <LinkButton href={`${base}/new`}>{t("recipes.new")}</LinkButton>
+            <span className="flex gap-2">
+              <LinkButton href={`/o/${orgSlug}/catalog/import#recipes`} variant="secondary">
+                {t("import.recipesTitle")}
+              </LinkButton>
+              <LinkButton href={`${base}/new`}>{t("recipes.new")}</LinkButton>
+            </span>
           ) : null
         }
       />

@@ -1,7 +1,7 @@
 import { IMPORT_TEMPLATES } from "@/modules/imports/templates";
 import { templateResponse, tenantForRoute } from "@/server/routes/tenant-route";
 
-/** Product, opening balance, category and nutrition link templates, with directions (ADR-272). */
+/** Product, opening balance, category, nutrition link, price list and recipe templates, with directions (ADR-272, ADR-274, ADR-275). */
 export async function GET(
   request: Request,
   { params }: RouteContext<"/o/[orgSlug]/catalog/import/template">,
@@ -17,6 +17,10 @@ export async function GET(
         ? IMPORT_TEMPLATES.categories
         : kind === "links"
           ? IMPORT_TEMPLATES.links
-          : IMPORT_TEMPLATES.products,
+          : kind === "prices"
+            ? IMPORT_TEMPLATES.prices
+            : kind === "recipes"
+              ? IMPORT_TEMPLATES.recipes
+              : IMPORT_TEMPLATES.products,
   );
 }
