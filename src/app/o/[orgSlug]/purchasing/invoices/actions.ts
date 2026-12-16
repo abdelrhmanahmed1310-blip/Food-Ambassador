@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
+import { MAX_ATTACHMENT_BYTES } from "@/modules/attachments/rules";
+import { captureInvoice } from "@/modules/invoices/capture";
 import {
   addChargeLine,
   addGoodsLine,
@@ -24,6 +26,28 @@ export async function createInvoiceAction(
   let id = "";
   const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
     id = (await createInvoice(ctx, formValues(formData))).id;
+  });
+  if (state.ok) redirect(`/o/${orgSlug}/purchasing/invoices/${id}`);
+  return state;
+}
+
+/** Read a supplier invoice from a photo or PDF into a draft (ADR-273). */
+export async function captureInvoiceAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  const t = await getTranslations("attachments");
+  const seq = (previous.seq ?? 0) + 1;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0)
+    return { ok: false, seq, fieldErrors: { file: t("fileRequired") } } satisfies ActionState;
+  if (file.size > MAX_ATTACHMENT_BYTES)
+    return { ok: false, seq, fieldErrors: { file: t("tooLarge") } } satisfies ActionState;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let id = "";
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    id = (await captureInvoice(ctx, formValues(formData), { name: file.name, bytes })).id;
   });
   if (state.ok) redirect(`/o/${orgSlug}/purchasing/invoices/${id}`);
   return state;

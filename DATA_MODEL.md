@@ -1390,6 +1390,12 @@ PRICE_AND_QUANTITY | NOT_APPLICABLE, quantity and price variance). Lines
 change only while the invoice is a draft (trigger). The match is stored on
 the lines; there is no separate match table.
 `procurement_settings.invoice_price_tolerance` (fraction 0–1).
+**supplier_invoice_captures** (migration `20270320090000_supplier_invoice_captures`,
+ADR-273): one per invoice read from a photo or PDF (UQ organization + invoice),
+with the photo's attachment, the model and tokens, the header as read and each
+line as read with its outcome (ADDED with the invoice line numbers, CHARGE,
+NOT_MATCHED with the reason, NOT_ADDED with the rule) as JSON. RLS by
+organization.
 
 **Payables** (migration `20261104090000_m7_payables`, ADR-039):
 **supplier_settlements** (`PAY-` / `SCN-` number UQ, kind PAYMENT |

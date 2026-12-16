@@ -14,6 +14,7 @@ import { logger } from "@/server/logger";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import {
   MAX_ATTACHMENT_BYTES,
+  type AttachmentType,
   canStillRemove,
   retainUntil,
   safeFileName,
@@ -293,15 +294,19 @@ const targetSchema = z.object({
   entityId: uuidSchema,
 });
 
-/** Store a file on a document. The type is taken from the content, never from the name. */
-export async function uploadAttachment(
+/** The file's checked type and scan time: what a stored attachment needs. */
+export type ScreenedFile = { contentType: AttachmentType; scannedAt: Date | null };
+
+/**
+ * Check a file before it is stored or read (ADR-051, ADR-055): its size,
+ * its type from the content, and the virus scan when a scanner is set up.
+ * `subject` names what the file is for in the log and audit trail.
+ */
+export async function screenFile(
   ctx: TenantContext,
-  rawTarget: unknown,
   file: { name: string; bytes: Uint8Array },
-) {
-  const parsed = targetSchema.safeParse(rawTarget);
-  if (!parsed.success) throw validationFailed(parsed.error);
-  const { entityType, entityId } = parsed.data;
+  subject: { entityType: string; entityId?: string },
+): Promise<ScreenedFile> {
   if (file.bytes.length === 0 || file.bytes.length > MAX_ATTACHMENT_BYTES)
     throw businessRuleViolation("ATTACHMENT_TOO_LARGE", "Files can be at most 3 MB", {
       field: "file",
@@ -312,38 +317,55 @@ export async function uploadAttachment(
     throw businessRuleViolation("ATTACHMENT_TYPE_NOT_ALLOWED", "Only PDF, JPEG, PNG or WebP", {
       field: "file",
     });
+  // Virus scan (ADR-055): refused when infected, or when a configured scanner cannot answer.
+  const scannerUrl = getEnv().CLAMAV_URL;
+  if (!scannerUrl) return { contentType, scannedAt: null };
+  const { entityType } = subject;
+  const scan = await scanWithClamd(scannerUrl, file.bytes);
+  if (scan.status === "INFECTED") {
+    logger.warn("attachment refused: infected", { entityType, signature: scan.signature });
+    await withTenantTx(ctx.organizationId, (tx) =>
+      recordAudit(tx, actorOf(ctx), {
+        action: "attachment.refused_infected",
+        entityType: entityType.toLowerCase(),
+        entityId: subject.entityId,
+        changes: { fileName: safeFileName(file.name, contentType), signature: scan.signature },
+      }),
+    );
+    throw businessRuleViolation("ATTACHMENT_INFECTED", "The file contains malware", {
+      field: "file",
+    });
+  }
+  if (scan.status === "ERROR") {
+    logger.error("attachment scan failed", { entityType, error: scan.message });
+    throw businessRuleViolation("ATTACHMENT_SCAN_FAILED", "The virus scanner is not available", {
+      field: "file",
+    });
+  }
+  return { contentType, scannedAt: new Date() };
+}
+
+/**
+ * Store a file on a document. The type is taken from the content, never from
+ * the name. A file already screened (a photo read before its document
+ * existed, ADR-273) is not scanned again.
+ */
+export async function uploadAttachment(
+  ctx: TenantContext,
+  rawTarget: unknown,
+  file: { name: string; bytes: Uint8Array },
+  screened?: ScreenedFile,
+) {
+  const parsed = targetSchema.safeParse(rawTarget);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const { entityType, entityId } = parsed.data;
   // Check access before scanning, so nobody can use the scanner on a document they cannot change.
   await withTenantTx(ctx.organizationId, async (tx) => {
     const access = await accessTo(tx, ctx, entityType, entityId);
     if (!access.upload) throw forbidden();
   });
-  // Virus scan (ADR-055): refused when infected, or when a configured scanner cannot answer.
-  const scannerUrl = getEnv().CLAMAV_URL;
-  let scannedAt: Date | null = null;
-  if (scannerUrl) {
-    const scan = await scanWithClamd(scannerUrl, file.bytes);
-    if (scan.status === "INFECTED") {
-      logger.warn("attachment refused: infected", { entityType, signature: scan.signature });
-      await withTenantTx(ctx.organizationId, (tx) =>
-        recordAudit(tx, actorOf(ctx), {
-          action: "attachment.refused_infected",
-          entityType: entityType.toLowerCase(),
-          entityId,
-          changes: { fileName: safeFileName(file.name, contentType), signature: scan.signature },
-        }),
-      );
-      throw businessRuleViolation("ATTACHMENT_INFECTED", "The file contains malware", {
-        field: "file",
-      });
-    }
-    if (scan.status === "ERROR") {
-      logger.error("attachment scan failed", { entityType, error: scan.message });
-      throw businessRuleViolation("ATTACHMENT_SCAN_FAILED", "The virus scanner is not available", {
-        field: "file",
-      });
-    }
-    scannedAt = new Date();
-  }
+  const { contentType, scannedAt } =
+    screened ?? (await screenFile(ctx, file, { entityType, entityId }));
   return withTenantTx(ctx.organizationId, async (tx) => {
     const access = await accessTo(tx, ctx, entityType, entityId);
     if (!access.upload) throw forbidden();
