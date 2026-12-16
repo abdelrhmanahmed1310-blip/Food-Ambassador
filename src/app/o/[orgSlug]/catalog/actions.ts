@@ -18,6 +18,8 @@ import {
 import { createCategory, setCategoryArchived, updateCategory } from "@/modules/catalog/categories";
 import { importCategories } from "@/modules/catalog/category-import";
 import { importOpeningBalances, importProducts, type ImportResult } from "@/modules/inventory/csv";
+import { importPriceList } from "@/modules/procurement/price-list-import";
+import { importRecipes } from "@/modules/recipes/recipe-import";
 import { formValues } from "@/server/actions/handle";
 import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
@@ -192,6 +194,63 @@ export async function importOpeningBalancesAction(
   formData: FormData,
 ): Promise<ActionState> {
   return importAction(orgSlug, previous, formData, importOpeningBalances);
+}
+
+/** Supplier price lists (ADR-274): new and updated supplier products. */
+export async function importPriceListAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const text = await readUpload(formData);
+  if (text === null)
+    return { ok: false, seq: (previous.seq ?? 0) + 1, formError: t("import.fileRequired") };
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const result = await importPriceList(ctx, text);
+    if (!result.ok) return rejected(t, result);
+    return {
+      message: t("import.pricesDone", { created: result.created, updated: result.updated }),
+    };
+  });
+}
+
+/** Recipes with their ingredient lines (ADR-275). */
+export async function importRecipesAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const text = await readUpload(formData);
+  if (text === null)
+    return { ok: false, seq: (previous.seq ?? 0) + 1, formError: t("import.fileRequired") };
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const result = await importRecipes(ctx, text);
+    if (!result.ok) return rejected(t, result);
+    return {
+      message: t("import.recipesDone", {
+        recipes: result.recipes,
+        lines: result.lines,
+        activated: result.activated,
+      }),
+    };
+  });
+}
+
+async function rejected(
+  t: Awaited<ReturnType<typeof getTranslations>>,
+  result: ImportResult,
+): Promise<Partial<ActionState>> {
+  return {
+    ok: false,
+    formError: t("import.rejected", { count: result.errors.length }),
+    data: {
+      errors: JSON.stringify(await translateRowErrors(result.errors)),
+      summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+      total: String(result.errors.length),
+    },
+  };
 }
 
 /** Bulk upload of categories and subcategories (ADR-134). */

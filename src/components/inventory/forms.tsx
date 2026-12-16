@@ -1005,11 +1005,14 @@ export function ImportForm({
   title,
   hint,
   templateHref,
+  id,
 }: {
   action: Action;
   title: string;
   hint: string;
   templateHref: string;
+  /** Anchor for links to this form. */
+  id?: string;
 }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(action, initialActionState);
@@ -1025,7 +1028,10 @@ export function ImportForm({
   }> = state.data?.summary ? JSON.parse(state.data.summary) : [];
   const total = Number(state.data?.total ?? errors.length);
   return (
-    <section className="border-border bg-surface space-y-3 rounded-lg border p-4 sm:p-6">
+    <section
+      id={id}
+      className="border-border bg-surface scroll-mt-20 space-y-3 rounded-lg border p-4 sm:p-6"
+    >
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="text-muted text-sm">{hint}</p>
       <a

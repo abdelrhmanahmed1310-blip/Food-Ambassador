@@ -283,10 +283,21 @@ kept (everything by default, or 6 to 120 months).
 Most lists have an export button: CSV or Excel.
 
 **Importing.** Every import (products, opening balances, categories,
-nutrition links, sales, delivery payouts) has a "Download template" link: an
+nutrition links, supplier price lists, recipes, sales, delivery payouts) has a
+"Download template" link: an
 Excel workbook with a Data tab to fill in and a Directions tab that explains
 each column in English and Arabic. Upload the filled workbook as it is, or a
 CSV saved from its Data tab; a plain CSV template is linked next to it.
+
+- **Supplier price lists** (Suppliers → Import supplier price lists): one row
+  per supplier and product with the purchase unit and price, and optionally
+  the supplier's item code, lead time, minimum order and whether it is the
+  preferred supplier. A product the supplier already sells is updated; an
+  empty optional cell keeps what is there.
+- **Recipes** (Recipes → Import recipes): one row per ingredient line, the
+  recipe's name, type, yield and portions on its first row. Ingredients are
+  product SKUs or the codes of preparations, including ones in the same file.
+  New recipes only; they are activated unless their status says DRAFT.
 
 ## 12. For owners and administrators
 

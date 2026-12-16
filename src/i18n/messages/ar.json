@@ -459,7 +459,15 @@
     "csvChoiceRequired": "مطلوب. استخدم إحدى القيم: {allowed}.",
     "csvChoiceRequiredSummary": "فارغ. استخدم إحدى القيم: {allowed}.",
     "csvUnknownUnit": "الوحدة “{value}” غير موجودة هنا. من الوحدات المتاحة: {allowed}.",
-    "csvUnknownUnitSummary": "رموز وحدات غير موجودة هنا. من الوحدات المتاحة: {allowed}."
+    "csvUnknownUnitSummary": "رموز وحدات غير موجودة هنا. من الوحدات المتاحة: {allowed}.",
+    "unknownSupplier": "رمز مورد غير معروف.",
+    "priceRowDuplicateInFile": "يتكرر هذا المورد ورمز SKU أكثر من مرة في الملف.",
+    "preferredTwiceInFile": "صف آخر يجعل موردًا مختلفًا مفضلًا لهذا المنتج.",
+    "recipeCodeTaken": "توجد وصفة بهذا الرمز. يضيف الاستيراد وصفات جديدة فقط.",
+    "recipeFieldsDiffer": "يختلف عن الصف الأول للوصفة. اتركه فارغًا أو كرّر القيمة نفسها.",
+    "ingredientAmbiguous": "رمز SKU لمنتج ورمز وصفة معًا. اضبط ingredient_type على PRODUCT أو RECIPE.",
+    "unknownIngredient": "«{value}» ليس رمز SKU لمنتج ولا رمز وصفة.",
+    "subRecipeIsDraft": "هذا التحضير معلَّم DRAFT في الملف، فلا يمكن لوصفة مفعّلة استخدامه."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1529,7 +1537,13 @@
     "rowHint": "الصف 1 هو أول سطر تحت العناوين (السطر 2 في Excel).",
     "tableLimited": "يعرض الجدول أول {shown} من {count} مشكلة.",
     "templateCsv": "أو CSV عادي",
-    "unreadableWorkbook": "تعذّرت قراءة ملف Excel هذا. احفظه مجددًا بصيغة ‎.xlsx (أو CSV UTF-8) ثم ارفعه مرة أخرى."
+    "unreadableWorkbook": "تعذّرت قراءة ملف Excel هذا. احفظه مجددًا بصيغة ‎.xlsx (أو CSV UTF-8) ثم ارفعه مرة أخرى.",
+    "pricesTitle": "استيراد قوائم أسعار الموردين",
+    "pricesHint": "ما يبيعه كل مورد من المنتجات: وحدة الشراء والسعر ورمز الصنف ومدة التوريد والحد الأدنى للطلب والمورد المفضل. تُحدَّث المنتجات التي يبيعها المورد مسبقًا.",
+    "pricesDone": "{created, plural, =0 {لا منتجات موردين جديدة} one {أُضيف منتج مورد واحد} two {أُضيف منتجا مورد} few {أُضيفت # منتجات موردين} many {أُضيف # منتج مورد} other {أُضيف # منتج مورد}}؛ {updated, plural, =0 {ولم يُحدَّث شيء} one {وحُدِّث واحد} two {وحُدِّث اثنان} few {وحُدِّثت #} many {وحُدِّث #} other {وحُدِّث #}}.",
+    "recipesTitle": "استيراد الوصفات",
+    "recipesHint": "وصفات جديدة بأسطر مكوناتها، صف لكل سطر. يمكن للأطباق استخدام التحضيرات الموجودة في الملف. تُفعَّل الوصفات ما لم تُعلَّم DRAFT.",
+    "recipesDone": "استُوردت {recipes, plural, one {وصفة واحدة} two {وصفتان} few {# وصفات} many {# وصفة} other {# وصفة}} بعدد {lines, plural, one {سطر مكوّن واحد} two {سطري مكوّن} few {# أسطر مكونات} many {# سطر مكونات} other {# سطر مكونات}}؛ {activated, plural, =0 {ولم يُفعَّل شيء} one {وفُعِّلت واحدة} two {وفُعِّلت اثنتان} few {وفُعِّلت #} many {وفُعِّلت #} other {وفُعِّلت #}}."
   },
   "inventory": {
     "overviewTitle": "المخزون",

@@ -7332,6 +7332,59 @@ invoice and have it read for them, without giving up the 3-way match.
   line's outcome, the model and tokens — shown on the invoice as "Read from
   the photo" beside the photo link. Nothing is posted automatically.
 
+### ADR-274 Supplier price lists by upload — Accepted (built)
+
+Decision (2026-12-16, with the product owner): suppliers send price lists as
+spreadsheets; keying them in product by product on each supplier page is the
+slowest part of purchasing set-up and of keeping prices current.
+
+- **The file** (template with Directions, ADR-272): `supplier_code`, `sku`,
+  `purchase_unit`, `price` (required); `supplier_sku`, `lead_time_days`,
+  `min_order_quantity`, `preferred` (optional). One row per supplier and
+  product; prices per purchase unit, in the supplier's currency, before VAT.
+- **Updates, unlike the product import:** a row for a product the supplier
+  already sells (archived links included, which come back) updates it — a
+  price list is a change by nature. An empty optional cell keeps the current
+  value; the price is always required. `lastPriceAt` moves only when the
+  price changes.
+- **Checked like the supplier page:** the same schema; the purchase unit must
+  convert to the product's stock unit; unknown supplier or SKU, duplicate
+  supplier + SKU in the file, an unknown `preferred` value are row errors.
+  `preferred = yes` follows ADR-181: only an approved supplier, one per
+  product (two in one file is an error), and the product's other suppliers
+  stop being preferred. All-or-nothing, as every import.
+- **Where:** Catalog → Import (and a link on Suppliers), for
+  `suppliers.manage` with `catalog.view`. Audited as one
+  `supplier.price_list_imported` entry with counts. No migration.
+
+### ADR-275 Recipes by upload — Accepted (built)
+
+Decision (2026-12-16, with the product owner): entering recipes one ingredient
+at a time is the slowest part of onboarding, and food cost, usage and labels
+all depend on them.
+
+- **The file** (template with Directions, ADR-272): one row per ingredient
+  line. The recipe's own fields — `recipe_name`, `recipe_name_ar`, `type`
+  (DISH or PREPARATION; Dish/Prep and Arabic words work), `yield_quantity`,
+  `yield_unit`, `portions` (dishes), `status` — on its first row; later rows
+  may leave them empty or repeat them exactly (a different value is an
+  error). Lines: `ingredient` (a product SKU or a preparation's recipe code),
+  `ingredient_type` (PRODUCT or RECIPE, only when a SKU and a code clash),
+  `quantity`, `unit`, `waste_percent`, `note`.
+- **New recipes only:** an existing code is an error, as with products —
+  changing a recipe is a new version on its page (ADR-030).
+- **Same rules as the recipe pages:** the yield unit must be of fixed size;
+  product units must convert to the stock unit and preparation units to its
+  yield unit; only preparations (not archived) are sub-recipes; no circles,
+  within the file or through it. Preparations defined in the same file can be
+  used, and are created and activated first (dependency order).
+- **Activated by default:** each recipe is activated with its cost snapshot
+  through the ordinary activation; `status = DRAFT` keeps it a draft to
+  review. An active recipe may not use a preparation left as a draft in the
+  same file. All-or-nothing: an activation failure rolls back the whole file.
+- **Where:** Catalog → Import (and a link on Recipes), for `recipes.manage`.
+  Audited as one `recipe.imported` entry with counts. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

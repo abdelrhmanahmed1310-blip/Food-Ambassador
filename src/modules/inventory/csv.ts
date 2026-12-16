@@ -56,7 +56,7 @@ export interface ImportResult {
   linked?: number;
 }
 
-function fileTooLarge(count: number): ImportResult {
+export function fileTooLarge(count: number): ImportResult {
   return {
     ok: false,
     imported: 0,
@@ -64,7 +64,7 @@ function fileTooLarge(count: number): ImportResult {
   };
 }
 
-function missingColumns(headers: string[], required: string[]): ImportResult | null {
+export function missingColumns(headers: string[], required: string[]): ImportResult | null {
   const missing = required.filter((c) => !headers.includes(c));
   return missing.length
     ? {
@@ -75,7 +75,7 @@ function missingColumns(headers: string[], required: string[]): ImportResult | n
     : null;
 }
 
-function parse(text: string) {
+export function parseImport(text: string) {
   try {
     return parseCsvRecords(text);
   } catch {
@@ -84,7 +84,11 @@ function parse(text: string) {
 }
 
 /** Map an AppError (validation or rule) to row errors. */
-function rowErrors(row: number, error: unknown, columnFor: (path: string) => string): RowError[] {
+export function rowErrors(
+  row: number,
+  error: unknown,
+  columnFor: (path: string) => string,
+): RowError[] {
   if (error instanceof AppError) {
     const d = error.details ?? {};
     if (error.code === "VALIDATION_FAILED") {
@@ -129,7 +133,7 @@ const PRODUCT_COLUMNS = {
  */
 export async function importProducts(ctx: TenantContext, text: string): Promise<ImportResult> {
   assertPermission(ctx.grants, "catalog.manage");
-  const parsed = parse(text);
+  const parsed = parseImport(text);
   if (!parsed)
     return { ok: false, imported: 0, errors: [{ row: 0, column: "", message: "csvMalformed" }] };
   const { headers, records } = parsed;
@@ -278,7 +282,7 @@ export async function importOpeningBalances(
   ctx: TenantContext,
   text: string,
 ): Promise<ImportResult> {
-  const parsed = parse(text);
+  const parsed = parseImport(text);
   if (!parsed)
     return { ok: false, imported: 0, errors: [{ row: 0, column: "", message: "csvMalformed" }] };
   const { headers, records } = parsed;
