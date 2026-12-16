@@ -467,7 +467,17 @@
     "recipeFieldsDiffer": "Differs from the recipe's first row. Leave it empty or repeat the same value.",
     "ingredientAmbiguous": "Both a product SKU and a recipe code. Set ingredient_type to PRODUCT or RECIPE.",
     "unknownIngredient": "“{value}” is neither a product SKU nor a recipe code.",
-    "subRecipeIsDraft": "This preparation is marked DRAFT in the file, so an active recipe cannot use it."
+    "subRecipeIsDraft": "This preparation is marked DRAFT in the file, so an active recipe cannot use it.",
+    "countOtherLocation": "This count is for another storage location.",
+    "countLineAmbiguous": "This item is on the count more than once: give its lot and location.",
+    "countSheetEmpty": "No counted quantity is filled in.",
+    "unknownRecipe": "Unknown recipe code.",
+    "unknownTaxCode": "Unknown tax code.",
+    "unknownBranch": "Unknown branch code.",
+    "menuItemExists": "This item is already on the menu: only its prices can be imported. Leave this column empty and change the item on its page.",
+    "itemFieldsDiffer": "Differs from the item's first row. Leave it empty or repeat the same value.",
+    "menuPriceRequired": "An existing item's row needs at least one price.",
+    "menuPriceDateTaken": "A price for this item, channel and branch already starts on this date."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1078,7 +1088,8 @@
     "AGENT_CHANGED_SINCE": "Some of these fields were changed again since that save, so it is not undone. Undo the later change first, or set them on the Agents page.",
     "INVOICE_PHOTO_UNREADABLE": "The invoice could not be read from this file. Try a sharper photo, or enter it by hand.",
     "INVOICE_PHOTO_SUPPLIER_UNKNOWN": "The supplier on the document (“{name}”) was not recognised. Choose the supplier and read it again.",
-    "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand."
+    "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand.",
+    "COUNT_PHOTO_UNREADABLE": "The count sheet could not be read from this file. Try a sharper photo, or enter the counts by hand."
   },
   "notFound": {
     "title": "Page not found",
@@ -1543,7 +1554,10 @@
     "pricesDone": "{created, plural, =0 {No new supplier products} one {# supplier product added} other {# supplier products added}}; {updated, plural, =0 {none updated} one {# updated} other {# updated}}.",
     "recipesTitle": "Import recipes",
     "recipesHint": "New recipes with their ingredient lines, one row per line. Preparations in the file can be used by the dishes in it. Recipes are activated unless marked DRAFT.",
-    "recipesDone": "{recipes, plural, one {# recipe} other {# recipes}} with {lines, plural, one {# ingredient line} other {# ingredient lines}} imported; {activated, plural, =0 {none activated} one {# activated} other {# activated}}."
+    "recipesDone": "{recipes, plural, one {# recipe} other {# recipes}} with {lines, plural, one {# ingredient line} other {# ingredient lines}} imported; {activated, plural, =0 {none activated} one {# activated} other {# activated}}.",
+    "menuTitle": "Import menu items and prices",
+    "menuHint": "Menu items (dishes by recipe code, products by SKU) with their prices per channel, for all branches or per branch. New categories are added; an existing item only gets new prices.",
+    "menuDone": "{items, plural, =0 {No new items} one {# item added} other {# items added}}, {prices, plural, =0 {no prices} one {# price} other {# prices}}{categories, plural, =0 {} one {, # new category} other {, # new categories}}."
   },
   "inventory": {
     "overviewTitle": "Inventory",
@@ -9604,5 +9618,18 @@
       "NO_PRICE": "No price could be read."
     },
     "supplier": "Supplier on the invoice"
+  },
+  "countFill": {
+    "sheetTitle": "Fill from the count sheet",
+    "sheetHint": "Download this count's sheet, count with it on paper or a tablet, and upload it filled in. Quantities replace what was entered; items not on the sheet are added. Check the lines, then submit the count.",
+    "downloadSheet": "Download the count sheet (Excel, with directions)",
+    "sheetDone": "{counted, plural, one {# line counted} other {# lines counted}}{added, plural, =0 {} one {, # item added} other {, # items added}}.",
+    "photoTitle": "Fill from a photo of the sheet",
+    "photoHint": "Take a photo of a filled count sheet, or of a handwritten list. Claude reads the quantities and fills in the lines it can match; the rest are listed for you to enter. Check the lines before submitting.",
+    "needsAssistant": "To fill counts from photos, an administrator switches on the assistant (Settings → Assistant).",
+    "photo": "Photo or PDF of the filled sheet",
+    "read": "Read the sheet",
+    "photoDone": "{read, plural, =0 {No counted items read} one {# item read} other {# items read}}: {counted, plural, =0 {no lines filled in} one {# line filled in} other {# lines filled in}}{added, plural, =0 {} one {, # item added} other {, # items added}}.",
+    "notMatched": "Read but not filled in — enter these yourself"
   }
 }

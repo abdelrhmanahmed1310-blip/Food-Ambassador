@@ -2,6 +2,7 @@ import { CATEGORY_TEMPLATE } from "@/modules/catalog/category-import";
 import { MAX_PAYOUT_ROWS, PAYOUT_TEMPLATE } from "@/modules/delivery/payout-rules";
 import { MAX_IMPORT_ROWS, OPENING_TEMPLATE, PRODUCT_TEMPLATE } from "@/modules/inventory/csv";
 import { LINKS_TEMPLATE } from "@/modules/nutrition/reference-match";
+import { MAX_MENU_ROWS, MENU_TEMPLATE } from "@/modules/menu/import";
 import { MAX_PRICE_ROWS, PRICE_LIST_TEMPLATE } from "@/modules/procurement/price-list-import";
 import { MAX_RECIPE_ROWS, RECIPE_TEMPLATE } from "@/modules/recipes/recipe-import";
 import { MAX_SALES_ROWS, SALES_TEMPLATE } from "@/modules/sales/imports";
@@ -545,6 +546,109 @@ export const IMPORT_TEMPLATES = {
           required: false,
           en: "A short note on the line, e.g. peeled.",
           ar: "ملاحظة قصيرة على السطر، مثل مقشّر.",
+        },
+      ],
+    },
+  },
+  menu: {
+    csv: MENU_TEMPLATE,
+    file: "menu-items-template",
+    directions: {
+      title: { en: "Menu items and prices — directions", ar: "أصناف القائمة وأسعارها — الإرشادات" },
+      intro: [
+        {
+          en: "One row per menu item. To give an item other prices in some branches, add a row with the same item_code, the branch_code and its prices; the item's own columns stay empty on that row.",
+          ar: "صف لكل صنف في القائمة. لتحديد أسعار مختلفة للصنف في بعض الفروع، أضف صفًا بنفس item_code مع branch_code وأسعاره؛ وتبقى أعمدة الصنف نفسه فارغة في ذلك الصف.",
+        },
+        {
+          en: "A new item_code adds the item; a category that does not exist yet is added. An item_code already on the menu only adds prices: leave its other columns empty (change the item itself on its page).",
+          ar: "رمز item_code الجديد يضيف الصنف؛ وتُضاف الفئة غير الموجودة. ورمز موجود في القائمة يضيف أسعارًا فقط: اترك أعمدته الأخرى فارغة (عدّل الصنف من صفحته).",
+        },
+        {
+          en: "Prices are dated and kept: a new price starts on effective_from and the old one stays in the history. Enter them including VAT when your tax settings say prices include tax.",
+          ar: "الأسعار مؤرخة ومحفوظة: يبدأ السعر الجديد من effective_from ويبقى القديم في السجل. أدخلها شاملة الضريبة إذا كانت إعدادات الضريبة تنص على ذلك.",
+        },
+        ...COMMON(MAX_MENU_ROWS),
+      ],
+      columns: [
+        {
+          column: "item_code",
+          required: true,
+          en: "The item's code: capital letters, digits, dash and underscore (max 20).",
+          ar: "رمز الصنف: أحرف إنجليزية كبيرة وأرقام وشرطة وشرطة سفلية (20 كحد أقصى).",
+        },
+        {
+          column: "name",
+          required: true,
+          en: "Name in English (new items).",
+          ar: "الاسم بالإنجليزية (للأصناف الجديدة).",
+        },
+        { column: "name_ar", required: false, en: "Name in Arabic.", ar: "الاسم بالعربية." },
+        {
+          column: "category",
+          required: true,
+          en: "The menu category's name, e.g. Mains. A new name adds the category.",
+          ar: "اسم فئة القائمة، مثل الأطباق الرئيسية. الاسم الجديد يضيف الفئة.",
+        },
+        {
+          column: "recipe_code",
+          required: false,
+          en: "For a dish: its recipe code (a DISH recipe). Fill this or sku, not both.",
+          ar: "للطبق: رمز وصفته (وصفة من نوع DISH). املأ هذا أو sku، لا كليهما.",
+        },
+        {
+          column: "sku",
+          required: false,
+          en: "For a product sold as it is (a drink, a packaged item): its SKU.",
+          ar: "لمنتج يُباع كما هو (مشروب أو صنف معبأ): رمز SKU الخاص به.",
+        },
+        {
+          column: "product_quantity",
+          required: false,
+          en: "For a product: how much of its stock unit one sale uses; empty means 1.",
+          ar: "للمنتج: الكمية المستخدمة من وحدة مخزونه في كل بيع؛ الفارغ يعني 1.",
+        },
+        {
+          column: "barcode",
+          required: false,
+          en: "A barcode to scan at the till, e.g. 6281234567895.",
+          ar: "باركود للمسح عند نقطة البيع، مثل 6281234567895.",
+        },
+        {
+          column: "tax_code",
+          required: false,
+          en: "A sales VAT code from Settings → Tax; empty uses the recipe's or the default.",
+          ar: "رمز ضريبة مبيعات من الإعدادات ← الضريبة؛ الفارغ يستخدم رمز الوصفة أو الافتراضي.",
+        },
+        {
+          column: "branch_code",
+          required: false,
+          en: "Empty: the prices apply to all branches. A branch code: these prices for that branch only.",
+          ar: "فارغ: تنطبق الأسعار على كل الفروع. رمز فرع: هذه الأسعار لذلك الفرع فقط.",
+        },
+        {
+          column: "price_dine_in",
+          required: false,
+          en: `The dine-in price: ${AMOUNT.en}. Leave a channel empty to keep its current price.`,
+          ar: `سعر الصالة: ${AMOUNT.ar}. اترك القناة فارغة للإبقاء على سعرها الحالي.`,
+        },
+        {
+          column: "price_takeaway",
+          required: false,
+          en: "The takeaway price.",
+          ar: "سعر السفري.",
+        },
+        {
+          column: "price_delivery",
+          required: false,
+          en: "The delivery price.",
+          ar: "سعر التوصيل.",
+        },
+        {
+          column: "effective_from",
+          required: false,
+          en: `When the prices start: ${DATE.en}. Empty means today.`,
+          ar: `تاريخ بدء الأسعار: ${DATE.ar}. الفارغ يعني اليوم.`,
         },
       ],
     },

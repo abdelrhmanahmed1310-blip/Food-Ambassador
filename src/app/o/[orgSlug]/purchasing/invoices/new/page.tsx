@@ -5,7 +5,7 @@ import { InvoiceForm } from "@/components/invoices/forms";
 import { Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { currencyChoices } from "@/modules/fx/rules";
-import { canReadInvoicePhotos } from "@/modules/invoices/capture";
+import { canReadDocuments } from "@/modules/assistant/documents";
 import { invoiceFormOptions } from "@/modules/invoices/service";
 import { listCompanies } from "@/modules/organizations/companies";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -22,7 +22,7 @@ export default async function NewInvoicePage({
     getLocale(),
     invoiceFormOptions(ctx),
     listCompanies(ctx),
-    canReadInvoicePhotos(ctx),
+    canReadDocuments(ctx.organizationId),
   ]);
   const supplierOptions = options.suppliers.map((s) => ({
     value: s.id,

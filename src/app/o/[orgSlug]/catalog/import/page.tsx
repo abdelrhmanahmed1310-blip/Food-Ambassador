@@ -6,6 +6,7 @@ import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import {
   importCategoriesAction,
+  importMenuAction,
   importOpeningBalancesAction,
   importPriceListAction,
   importProductsAction,
@@ -20,7 +21,8 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
   const canPrices =
     hasPermission(ctx.grants, "suppliers.manage") && hasPermission(ctx.grants, "catalog.view");
   const canRecipes = hasPermission(ctx.grants, "recipes.manage");
-  if (!canProducts && !canOpening && !canPrices && !canRecipes) notFound();
+  const canMenu = hasPermission(ctx.grants, "menu.manage");
+  if (!canProducts && !canOpening && !canPrices && !canRecipes && !canMenu) notFound();
   const t = await getTranslations("import");
   const template = (kind: string) => `/o/${orgSlug}/catalog/import/template?kind=${kind}`;
   return (
@@ -60,6 +62,15 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
             hint={t("recipesHint")}
             templateHref={template("recipes")}
             id="recipes"
+          />
+        ) : null}
+        {canMenu ? (
+          <ImportForm
+            action={importMenuAction.bind(null, orgSlug)}
+            title={t("menuTitle")}
+            hint={t("menuHint")}
+            templateHref={template("menu")}
+            id="menu"
           />
         ) : null}
         {canOpening ? (

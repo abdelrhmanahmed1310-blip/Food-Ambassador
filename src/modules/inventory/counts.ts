@@ -46,7 +46,7 @@ import { addCountLineSchema, createCountSchema, recordCountSchema } from "./sche
 
 const PAGE_SIZE = 25;
 
-async function currentOnHand(
+export async function currentOnHand(
   tx: Tx,
   ctx: TenantContext,
   b: { warehouseId: string; locationId: string | null; productId: string; lotId: string | null },
@@ -59,7 +59,7 @@ async function currentOnHand(
   return rows[0] ? new Decimal(String(rows[0].on_hand_quantity)) : new Decimal(0);
 }
 
-async function loadCount(
+export async function loadCount(
   tx: Tx,
   ctx: TenantContext,
   countId: string,
@@ -99,7 +99,7 @@ async function loadCount(
   return { count, wh };
 }
 
-function assertStatus(status: string, allowed: string[]) {
+export function assertCountStatus(status: string, allowed: string[]) {
   if (!allowed.includes(status))
     throw businessRuleViolation("COUNT_STATUS", `This count is ${status.toLowerCase()}`, {
       status,
@@ -184,7 +184,7 @@ export async function recordCountedQuantity(
   await withTenantTx(ctx.organizationId, async (tx) => {
     const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
     assertWarehousePermission(ctx, "inventory.count", wh);
-    assertStatus(count.status, ["OPEN"]);
+    assertCountStatus(count.status, ["OPEN"]);
     const lineRow = await tx.stockCountLine.findFirst({
       where: { organizationId: ctx.organizationId, countId, id: lineId },
     });
@@ -217,7 +217,7 @@ export async function addCountLine(
     return await withTenantTx(ctx.organizationId, async (tx) => {
       const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
       assertWarehousePermission(ctx, "inventory.count", wh);
-      assertStatus(count.status, ["OPEN"]);
+      assertCountStatus(count.status, ["OPEN"]);
       const locationId =
         count.locationId ?? (await loadLocation(tx, ctx, wh.id, parsed.data.locationId, true));
       const product = await loadProductForPosting(tx, ctx, parsed.data.productId);
@@ -289,7 +289,7 @@ export async function submitCount(ctx: TenantContext, countId: string): Promise<
   await withTenantTx(ctx.organizationId, async (tx) => {
     const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
     assertWarehousePermission(ctx, "inventory.count", wh);
-    assertStatus(count.status, ["OPEN"]);
+    assertCountStatus(count.status, ["OPEN"]);
     const uncounted = await tx.stockCountLine.count({
       where: { organizationId: ctx.organizationId, countId, countedQuantity: null },
     });
@@ -412,7 +412,7 @@ export async function postCount(
   return withTenantTx(ctx.organizationId, async (tx) => {
     const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
     assertWarehousePermission(ctx, "inventory.count.approve", wh);
-    assertStatus(count.status, ["SUBMITTED"]);
+    assertCountStatus(count.status, ["SUBMITTED"]);
     if (count.approvalChain.length > 0) {
       const signed = await tx.stockCountApproval.findMany({
         where: { organizationId: ctx.organizationId, countId, round: count.approvalRound },
@@ -543,7 +543,7 @@ export async function rejectCount(ctx: TenantContext, countId: string, rawInput:
   await withTenantTx(ctx.organizationId, async (tx) => {
     const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
     assertWarehousePermission(ctx, "inventory.count.approve", wh);
-    assertStatus(count.status, ["SUBMITTED"]);
+    assertCountStatus(count.status, ["SUBMITTED"]);
     if (
       !holdsApprovalLevel(
         ctx.grants,
@@ -580,7 +580,7 @@ export async function cancelCount(ctx: TenantContext, countId: string): Promise<
   await withTenantTx(ctx.organizationId, async (tx) => {
     const { count, wh } = await loadCount(tx, ctx, countId, { lock: true });
     assertWarehousePermission(ctx, "inventory.count", wh);
-    assertStatus(count.status, ["OPEN", "SUBMITTED"]);
+    assertCountStatus(count.status, ["OPEN", "SUBMITTED"]);
     await tx.stockCount.update({
       where: { organizationId_id: { organizationId: ctx.organizationId, id: countId } },
       data: { status: "CANCELLED", cancelledAt: new Date(), pendingApprovalLevel: null },

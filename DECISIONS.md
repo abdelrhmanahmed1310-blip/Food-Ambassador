@@ -7385,6 +7385,59 @@ all depend on them.
 - **Where:** Catalog → Import (and a link on Recipes), for `recipes.manage`.
   Audited as one `recipe.imported` entry with counts. No migration.
 
+### ADR-276 Stock counts from a sheet or a photo — Accepted (built)
+
+Decision (2026-12-16, with the product owner): counts are often done on paper
+and typed in afterwards; let the paper (or a tablet spreadsheet) go straight
+into the count.
+
+- **The count sheet:** each open count downloads its own workbook (ADR-272):
+  `sku`, `product` (ignored on upload), `lot_code`, `expires_on`,
+  `location_code`, `unit`, `counted_quantity`, one row per count line, with
+  Directions in English and Arabic. The system quantity is not on it, so the
+  count stays a count.
+- **Upload (all-or-nothing):** rows match the count's lines by SKU, then lot
+  and location when given; rows for the same line add up (counted on two
+  shelves); another unit is converted to the stock unit; an empty quantity
+  means not counted. An item not on the sheet is added, with the same lot
+  rules as "Add item". A counted quantity replaces what was entered, and the
+  system quantity is refreshed as on the count page. Anything made on the way
+  (a new lot) is rolled back when any row is wrong.
+- **Photo:** a photo or PDF of a filled sheet or a handwritten list is read by
+  Claude (ADR-273's connection, limit, metering and file checks; the shared
+  reader `assistant/documents.ts`). It returns only legible counted rows,
+  never estimates. Rows are matched like a file — by SKU, else by a clearly
+  most similar name among the count's items — and those that match are filled
+  in; the rest are listed for the person to enter (a photo cannot be fixed and
+  uploaded again, so it is not all-or-nothing). The photo is kept on the count.
+- Nothing is submitted: the person checks the lines and submits as usual
+  (ADR-049 approvals unchanged). Needs `inventory.count` at the warehouse.
+  No migration.
+
+### ADR-277 Menu items and prices by upload — Accepted (built)
+
+Decision (2026-12-16, with the product owner): setting up a menu item by item,
+then its prices channel by channel and branch by branch, is slow for a new
+customer or a new branch, and price changes come as spreadsheets.
+
+- **The file** (template with Directions, ADR-272): one row per item, or per
+  item and branch. `item_code`, `name`, `name_ar`, `category` (by name), a
+  dish's `recipe_code` or a product's `sku` (+ `product_quantity`),
+  `barcode`, `tax_code`; then `branch_code` (empty = all branches),
+  `price_dine_in`, `price_takeaway`, `price_delivery`, `effective_from`
+  (empty = today).
+- **New items only are created**, through the same checks as the item page
+  (`checkMenuItemLinks`: dish recipes only, active products, tax code,
+  barcode rules of ADR-133); a category not there yet is added. An existing
+  `item_code` only adds prices — its other columns must be empty, so an
+  import never changes an item. Combos are not imported.
+- **Prices** stay dated and append-only (ADR-058): one row per channel with a
+  value, entered as the tax settings say (incl. VAT or not). A price already
+  starting that day for the item, channel and branch, or twice in the file,
+  is an error; so is a barcode already on another item.
+- All-or-nothing (categories made on the way are rolled back). Catalog →
+  Import and a link on Menu, for `menu.manage`. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

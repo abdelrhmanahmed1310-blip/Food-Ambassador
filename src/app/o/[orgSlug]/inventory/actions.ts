@@ -3,6 +3,10 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
+import { MAX_ATTACHMENT_BYTES } from "@/modules/attachments/rules";
+import { importCountSheet, readCountPhoto } from "@/modules/inventory/count-import";
+import { summarizeRowErrors, translateRowErrors } from "@/server/actions/import-errors";
+import { importFileText } from "@/server/uploads/import-file";
 import {
   addCountLine,
   cancelCount,
@@ -121,6 +125,70 @@ export async function createCountAction(
 }
 
 /** Saves every count field that has a value (`line:<id>` inputs). */
+/** A filled count sheet, as the workbook or CSV (ADR-276). */
+export async function importCountSheetAction(
+  orgSlug: string,
+  countId: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const seq = (previous.seq ?? 0) + 1;
+  const file = formData.get("file");
+  const text =
+    file instanceof File && file.size > 0 && file.size <= 900 * 1024
+      ? await importFileText(file)
+      : null;
+  if (text === null) return { ok: false, seq, formError: t("import.fileRequired") };
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const result = await importCountSheet(ctx, countId, text);
+    if (!result.ok)
+      return {
+        ok: false,
+        formError: t("import.rejected", { count: result.errors.length }),
+        data: {
+          errors: JSON.stringify(await translateRowErrors(result.errors)),
+          summary: JSON.stringify(await summarizeRowErrors(result.errors)),
+          total: String(result.errors.length),
+        },
+      };
+    return {
+      message: t("countFill.sheetDone", { counted: result.counted, added: result.added }),
+    };
+  });
+}
+
+/** A photo of a filled count sheet, read by Claude (ADR-276). */
+export async function readCountPhotoAction(
+  orgSlug: string,
+  countId: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const seq = (previous.seq ?? 0) + 1;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0)
+    return { ok: false, seq, fieldErrors: { file: t("attachments.fileRequired") } };
+  if (file.size > MAX_ATTACHMENT_BYTES)
+    return { ok: false, seq, fieldErrors: { file: t("attachments.tooLarge") } };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const r = await readCountPhoto(ctx, countId, { name: file.name, bytes });
+    const translate = await translateRowErrors(
+      r.notMatched.map((m, i) => ({ row: i + 1, column: "", message: m.reason, value: m.text })),
+    );
+    return {
+      message: t("countFill.photoDone", { read: r.read, counted: r.counted, added: r.added }),
+      data: {
+        notMatched: JSON.stringify(
+          r.notMatched.map((m, i) => ({ ...m, reason: translate[i].message })),
+        ),
+      },
+    };
+  });
+}
+
 export async function recordCountsAction(
   orgSlug: string,
   countId: string,

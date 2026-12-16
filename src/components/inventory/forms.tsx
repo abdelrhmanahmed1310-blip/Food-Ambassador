@@ -1006,6 +1006,7 @@ export function ImportForm({
   hint,
   templateHref,
   id,
+  templateLabel,
 }: {
   action: Action;
   title: string;
@@ -1013,6 +1014,8 @@ export function ImportForm({
   templateHref: string;
   /** Anchor for links to this form. */
   id?: string;
+  /** Instead of "Download template", e.g. for a count's own sheet. */
+  templateLabel?: string;
 }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(action, initialActionState);
@@ -1038,7 +1041,7 @@ export function ImportForm({
         href={templateHref}
         className="text-primary inline-block text-sm font-medium hover:underline"
       >
-        {t("import.template")}
+        {templateLabel ?? t("import.template")}
       </a>
       <a
         href={`${templateHref}${templateHref.includes("?") ? "&" : "?"}format=csv`}

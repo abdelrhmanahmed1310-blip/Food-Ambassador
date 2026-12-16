@@ -1,18 +1,15 @@
 import "server-only";
-import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import { assertPermission } from "@/modules/access/authorize";
 import { screenFile, uploadAttachment } from "@/modules/attachments/service";
-import type { AttachmentType } from "@/modules/attachments/rules";
 import { actorOf, recordAudit } from "@/modules/audit/service";
-import { describeProviderError } from "@/modules/assistant/client";
-import { FALLBACK_MODELS } from "@/modules/assistant/rules";
+import { readDocumentAsJson } from "@/modules/assistant/documents";
 import { connectedAssistant } from "@/modules/assistant/service";
 import { businessDate } from "@/modules/inventory/rules";
 import { optionalUuidSchema } from "@/modules/shared/schemas";
 import type { TenantContext } from "@/modules/tenancy/context";
-import { recordUsage, withinLimit } from "@/modules/usage/service";
+import { withinLimit } from "@/modules/usage/service";
 import { withTenantTx } from "@/server/db/transactions";
 import { AppError, businessRuleViolation, validationFailed } from "@/server/errors";
 import {
@@ -23,7 +20,6 @@ import {
   parseCapture,
   type LineOutcome,
   type ReadHeader,
-  type ReadInvoice,
   type ReadLine,
 } from "./capture-rules";
 import { addGoodsLine, createInvoice, uninvoicedReceiptLines } from "./service";
@@ -52,72 +48,6 @@ export type CapturedLine = ReadLine & {
   /** The invoice lines made from it (one per receipt line it was spread over). */
   invoiceLineNos: number[];
 };
-
-type Assistant = NonNullable<Awaited<ReturnType<typeof connectedAssistant>>>;
-
-/** One call to Claude for the document, with its tokens metered. */
-async function readDocument(
-  organizationId: string,
-  assistant: Assistant,
-  file: { bytes: Uint8Array; contentType: AttachmentType },
-) {
-  const data = Buffer.from(file.bytes).toString("base64");
-  const source =
-    file.contentType === "application/pdf"
-      ? {
-          type: "document" as const,
-          source: { type: "base64" as const, media_type: "application/pdf" as const, data },
-        }
-      : {
-          type: "image" as const,
-          source: { type: "base64" as const, media_type: file.contentType, data },
-        };
-  const params: MessageCreateParamsNonStreaming = {
-    model: assistant.model,
-    max_tokens: 16000,
-    output_config: {
-      effort: "medium",
-      format: { type: "json_schema", schema: CAPTURE_SCHEMA },
-    },
-    system: [{ type: "text", text: CAPTURE_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-    messages: [
-      {
-        role: "user",
-        content: [source, { type: "text", text: "Read this supplier invoice." }],
-      },
-    ],
-    // A declined request is re-run on Anthropic's recommended fallback model.
-    ...(FALLBACK_MODELS.has(assistant.model)
-      ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
-      : {}),
-  };
-  let read: ReadInvoice | null = null;
-  let error: string | null = null;
-  let model: string = assistant.model;
-  let inputTokens = 0;
-  let outputTokens = 0;
-  try {
-    const response = await assistant.client.create(params);
-    model = response.model;
-    inputTokens = response.usage.input_tokens;
-    outputTokens = response.usage.output_tokens;
-    if (response.stop_reason === "refusal") error = "The model declined to read this document.";
-    else if (response.stop_reason === "max_tokens") error = "The document has too many lines.";
-    else {
-      const text = response.content
-        .flatMap((b) => (b.type === "text" ? [b.text] : []))
-        .join("")
-        .trim();
-      read = parseCapture(text);
-      if (!read) error = "The reply could not be read.";
-    }
-  } catch (e) {
-    error = describeProviderError(e);
-  }
-  await recordUsage(organizationId, "ai.input_tokens", inputTokens, model);
-  await recordUsage(organizationId, "ai.output_tokens", outputTokens, model);
-  return { read, error, model, inputTokens, outputTokens };
-}
 
 /**
  * Read a supplier invoice from a photo or PDF into a new draft invoice.
@@ -152,10 +82,17 @@ export async function captureInvoice(
       name: "—",
     });
 
-  const result = await readDocument(ctx.organizationId, assistant, {
-    bytes: file.bytes,
-    contentType: screened.contentType,
-  });
+  const result = await readDocumentAsJson(
+    ctx.organizationId,
+    assistant,
+    { bytes: file.bytes, contentType: screened.contentType },
+    {
+      system: CAPTURE_SYSTEM_PROMPT,
+      schema: CAPTURE_SCHEMA,
+      instruction: "Read this supplier invoice.",
+      parse: parseCapture,
+    },
+  );
   if (!result.read)
     throw businessRuleViolation("INVOICE_PHOTO_UNREADABLE", result.error ?? "Unreadable", {
       field: "file",
@@ -310,9 +247,4 @@ export async function getInvoiceCapture(ctx: TenantContext, invoiceId: string) {
     header: row.header as unknown as ReadHeader & { currencyMatches: boolean },
     lines: row.lines as unknown as CapturedLine[],
   };
-}
-
-/** Whether invoices can be read from photos: the assistant is switched on (ADR-122). */
-export async function canReadInvoicePhotos(ctx: TenantContext) {
-  return (await connectedAssistant(ctx.organizationId)) !== null;
 }
