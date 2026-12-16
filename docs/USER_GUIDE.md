@@ -283,8 +283,8 @@ kept (everything by default, or 6 to 120 months).
 Most lists have an export button: CSV or Excel.
 
 **Importing.** Every import (products, opening balances, categories,
-nutrition links, supplier price lists, recipes, menu items, sales, delivery
-payouts) has a
+nutrition links, supplier price lists, recipes, menu items, employees,
+business customers, guests, sales, delivery payouts) has a
 "Download template" link: an
 Excel workbook with a Data tab to fill in and a Directions tab that explains
 each column in English and Arabic. Upload the filled workbook as it is, or a
@@ -309,6 +309,13 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
   the filled sheet (needs the assistant switched on). Quantities are filled
   in on the count for you to check before submitting; with a photo, items it
   could not match are listed for you to enter.
+- **Employees** (HR → Employees → Import employees): one row per person with
+  branch, job, employment type and hire date; managers can be existing
+  employees or other rows in the file. Salaries and bank details stay on each
+  employee's page.
+- **Business customers** (B2B → Customers) and **guests** (Customers → Import
+  guests): new ones only. For guests, mark marketing consent only for those
+  who agreed to receive offers.
 
 ## 12. For owners and administrators
 

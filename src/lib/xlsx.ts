@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { parseCsv, toCsv } from "./csv";
+import { parseCsv, toCsv, unescapeFormulaGuard } from "./csv";
 
 /**
  * Excel export (DECISIONS.md ADR-089): the same rows as the CSV export, as
@@ -73,7 +73,8 @@ export async function templateWorkbook(
   book.creator = "Food Ambassador";
   const data = book.addWorksheet(DATA_SHEET);
   data.addRow(headers);
-  for (const row of rows) if (!(row.length === 1 && row[0] === "")) data.addRow(row);
+  for (const row of rows)
+    if (!(row.length === 1 && row[0] === "")) data.addRow(row.map(unescapeFormulaGuard));
   data.getRow(1).font = { bold: true };
   data.views = [{ state: "frozen", ySplit: 1 }];
   headers.forEach((h, i) => {

@@ -21,6 +21,9 @@ import { importOpeningBalances, importProducts, type ImportResult } from "@/modu
 import { importPriceList } from "@/modules/procurement/price-list-import";
 import { importRecipes } from "@/modules/recipes/recipe-import";
 import { importMenu } from "@/modules/menu/import";
+import { importBusinessCustomers } from "@/modules/b2b/import";
+import { importEmployees } from "@/modules/hr/import";
+import { importGuests } from "@/modules/pos/customer-import";
 import { formValues } from "@/server/actions/handle";
 import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
@@ -260,6 +263,33 @@ export async function importMenuAction(
       }),
     };
   });
+}
+
+/** Employees (ADR-278). */
+export async function importEmployeesAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importEmployees);
+}
+
+/** Business customers (ADR-279). */
+export async function importBusinessCustomersAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importBusinessCustomers);
+}
+
+/** Guests for the customer list and loyalty (ADR-279). */
+export async function importGuestsAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importGuests);
 }
 
 async function rejected(

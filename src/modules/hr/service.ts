@@ -180,7 +180,7 @@ async function loadDepartment(tx: Tx, ctx: TenantContext, id: string, activeOnly
 
 // ─── Employees ───
 
-const employeeSchema = z.object({
+export const employeeSchema = z.object({
   number: z
     .string()
     .trim()

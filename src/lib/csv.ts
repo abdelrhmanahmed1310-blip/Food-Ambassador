@@ -57,6 +57,12 @@ function escapeField(value: string): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
+/**
+ * Undo the formula guard of `toCsv` on a cell read back from a file: a
+ * template's "+9665…" comes back as typed, not as "'+9665…".
+ */
+export const unescapeFormulaGuard = (value: string) => value.replace(/^'(?=[=+\-@])/, "");
+
 export function toCsv(
   headers: readonly string[],
   rows: ReadonlyArray<ReadonlyArray<string | number | null | undefined>>,

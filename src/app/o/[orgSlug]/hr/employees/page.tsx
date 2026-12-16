@@ -44,7 +44,12 @@ export default async function EmployeesPage({
         title={t("hr.employees")}
         actions={
           holdsAnyGrant(ctx.grants, "hr.manage") ? (
-            <LinkButton href={`${base}/employees/new`}>{t("hr.newEmployee")}</LinkButton>
+            <span className="flex gap-2">
+              <LinkButton href={`/o/${orgSlug}/catalog/import#employees`} variant="secondary">
+                {t("import.employeesTitle")}
+              </LinkButton>
+              <LinkButton href={`${base}/employees/new`}>{t("hr.newEmployee")}</LinkButton>
+            </span>
           ) : null
         }
       />

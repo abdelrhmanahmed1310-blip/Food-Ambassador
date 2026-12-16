@@ -477,7 +477,13 @@
     "menuItemExists": "This item is already on the menu: only its prices can be imported. Leave this column empty and change the item on its page.",
     "itemFieldsDiffer": "Differs from the item's first row. Leave it empty or repeat the same value.",
     "menuPriceRequired": "An existing item's row needs at least one price.",
-    "menuPriceDateTaken": "A price for this item, channel and branch already starts on this date."
+    "menuPriceDateTaken": "A price for this item, channel and branch already starts on this date.",
+    "employeeNumberDuplicateInFile": "This employee number appears more than once in the file.",
+    "employeeBranchNotYours": "You may not manage employees at this branch.",
+    "unknownDepartment": "Unknown department code.",
+    "unknownManager": "No employee has this number, here or in the file.",
+    "codeDuplicateInFile": "This code appears more than once in the file.",
+    "phoneDuplicateInFile": "This phone number appears more than once in the file."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1557,7 +1563,13 @@
     "recipesDone": "{recipes, plural, one {# recipe} other {# recipes}} with {lines, plural, one {# ingredient line} other {# ingredient lines}} imported; {activated, plural, =0 {none activated} one {# activated} other {# activated}}.",
     "menuTitle": "Import menu items and prices",
     "menuHint": "Menu items (dishes by recipe code, products by SKU) with their prices per channel, for all branches or per branch. New categories are added; an existing item only gets new prices.",
-    "menuDone": "{items, plural, =0 {No new items} one {# item added} other {# items added}}, {prices, plural, =0 {no prices} one {# price} other {# prices}}{categories, plural, =0 {} one {, # new category} other {, # new categories}}."
+    "menuDone": "{items, plural, =0 {No new items} one {# item added} other {# items added}}, {prices, plural, =0 {no prices} one {# price} other {# prices}}{categories, plural, =0 {} one {, # new category} other {, # new categories}}.",
+    "employeesTitle": "Import employees",
+    "employeesHint": "New employees with their branch, department, manager, job and hire date. Managers can be in the same file. Salaries and bank details are set on each employee's page.",
+    "customersTitle": "Import business customers",
+    "customersHint": "New business customers you invoice, with their VAT number, e-invoice address and payment terms.",
+    "guestsTitle": "Import guests",
+    "guestsHint": "Guests for the customer list and loyalty, by name and mobile number. Mark marketing consent only for guests who agreed."
   },
   "inventory": {
     "overviewTitle": "Inventory",

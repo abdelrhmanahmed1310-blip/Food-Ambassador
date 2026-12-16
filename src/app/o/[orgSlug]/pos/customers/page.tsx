@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CustomerForm, LoyaltySettingsForm } from "@/components/pos/customer-forms";
-import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, Card, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { Pagination } from "@/components/ui/pagination";
 import { hasPermission } from "@/modules/access/authorize";
 import { listCustomers, loyaltySettings } from "@/modules/pos/customers";
@@ -28,7 +28,17 @@ export default async function CustomersPage({
   const base = `/o/${orgSlug}/pos/customers`;
   return (
     <>
-      <PageHeader title={t("customers.title")} description={t("customers.intro")} />
+      <PageHeader
+        title={t("customers.title")}
+        description={t("customers.intro")}
+        actions={
+          hasPermission(ctx.grants, "customers.manage") ? (
+            <LinkButton href={`/o/${orgSlug}/catalog/import#guests`} variant="secondary">
+              {t("import.guestsTitle")}
+            </LinkButton>
+          ) : null
+        }
+      />
       <div className="space-y-6">
         <form method="get" className="flex flex-wrap items-end gap-3" role="search">
           <label className="text-sm">

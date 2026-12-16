@@ -90,3 +90,60 @@ test("a count filled from its sheet, and the menu from a file (ADR-276, ADR-277)
   await expect(page.getByText("Drinks")).toBeVisible();
   await context.close();
 });
+
+test("employees, business customers and guests by upload (ADR-278, ADR-279)", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const { context, page } = await newClient(browser);
+  const slug = await signUp(page, {
+    name: "Owner",
+    email: uniqueEmail("people-import"),
+    organization: "People Foods",
+  });
+  await page.goto(`/o/${slug}/branches/new`);
+  await page.getByLabel("Code", { exact: true }).fill("RYD");
+  await page.getByLabel("Name", { exact: true }).fill("Riyadh");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByRole("heading", { name: "Riyadh" })).toBeVisible();
+
+  // Employees: the template workbook uploaded as it is (phones keep their "+").
+  await page.goto(`/o/${slug}/hr/employees`);
+  await page.getByRole("link", { name: "Import employees" }).click();
+  const employees = page.locator("section#employees");
+  const href = await employees
+    .getByRole("link", { name: "Download template (Excel, with directions)" })
+    .getAttribute("href");
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load((await (await page.request.get(href!)).body()) as unknown as ArrayBuffer);
+  expect(String(book.getWorksheet("Data")!.getRow(2).getCell(12).value)).toBe("+966500000001");
+  await employees.getByLabel("CSV file").setInputFiles({
+    name: "employees.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: Buffer.from(await book.xlsx.writeBuffer()),
+  });
+  await employees.getByRole("button", { name: "Validate and import" }).click();
+  await expect(employees.getByRole("status")).toContainText("2 rows imported.");
+  await page.goto(`/o/${slug}/hr/employees`);
+  await expect(page.getByText("Omar")).toBeVisible();
+
+  // Guests, with a duplicate phone first to see the error.
+  await page.goto(`/o/${slug}/pos/customers`);
+  await page.getByRole("link", { name: "Import guests" }).click();
+  const guests = page.locator("section#guests");
+  const upload = async (csv: string) => {
+    await guests.getByLabel("CSV file").setInputFiles({
+      name: "guests.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(csv),
+    });
+    await guests.getByRole("button", { name: "Validate and import" }).click();
+  };
+  await upload("name,phone,marketing_consent\nNora,0500000010,yes\nNora 2,+966500000010,\n");
+  await expect(
+    guests.getByText("This phone number appears more than once in the file.").first(),
+  ).toBeVisible();
+  await upload("name,phone,marketing_consent\nNora,0500000010,yes\n");
+  await expect(guests.getByRole("status")).toContainText("1 row imported.");
+  await context.close();
+});
