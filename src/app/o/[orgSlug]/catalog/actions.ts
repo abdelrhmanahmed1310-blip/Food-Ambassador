@@ -1,5 +1,6 @@
 "use server";
 
+import { importFileText } from "@/server/uploads/import-file";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
@@ -141,7 +142,8 @@ const MAX_UPLOAD_BYTES = 900_000;
 async function readUpload(formData: FormData): Promise<string | null> {
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0 || file.size > MAX_UPLOAD_BYTES) return null;
-  return file.text();
+  // A CSV, or the template workbook's Data sheet (ADR-272).
+  return importFileText(file);
 }
 
 async function importAction(

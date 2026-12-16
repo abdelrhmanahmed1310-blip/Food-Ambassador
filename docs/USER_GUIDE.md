@@ -276,6 +276,12 @@ kept (everything by default, or 6 to 120 months).
 
 Most lists have an export button: CSV or Excel.
 
+**Importing.** Every import (products, opening balances, categories,
+nutrition links, sales, delivery payouts) has a "Download template" link: an
+Excel workbook with a Data tab to fill in and a Directions tab that explains
+each column in English and Arabic. Upload the filled workbook as it is, or a
+CSV saved from its Data tab; a plain CSV template is linked next to it.
+
 ## 12. For owners and administrators
 
 | Task                                        | Where                                   |

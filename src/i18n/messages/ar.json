@@ -1506,9 +1506,9 @@
     "productsHint": "الأعمدة: sku, name_en, name_ar, type, base_unit, lot_tracking, shelf_life_days, storage، واختياريًا reference_source و reference_id لربط كل منتج بغذاء من المكتبة (مثل USDA_FDC ورقمه). لا تُعدَّل المنتجات الموجودة. القيم المسموح بها — type: RAW_MATERIAL أو SEMI_FINISHED أو FINISHED_GOOD أو PACKAGING أو CONSUMABLE؛ lot_tracking: NONE أو LOT أو LOT_AND_EXPIRY؛ storage: AMBIENT أو CHILLED أو FROZEN. تُقبل أيضًا صيغ مألوفة مثل “Raw material” و“Yes”/“No” و“مبرد”.",
     "openingTitle": "استيراد الأرصدة الافتتاحية",
     "openingHint": "الأعمدة: warehouse_code, location_code, sku, lot_code, expires_on (YYYY-MM-DD), quantity, unit, unit_cost. يُرحَّل مستند رصيد افتتاحي واحد لكل مستودع.",
-    "file": "ملف CSV (UTF-8، بحد أقصى 900 كيلوبايت)",
+    "file": "ملف CSV (UTF-8) أو قالب Excel ‏(.xlsx)، بحد أقصى 900 كيلوبايت",
     "upload": "التحقق والاستيراد",
-    "template": "تنزيل القالب",
+    "template": "تنزيل القالب (Excel مع الإرشادات)",
     "fileRequired": "اختر ملف CSV لرفعه.",
     "rejected": "لم يُستورد شيء: {count, plural, one {مشكلة واحدة} two {مشكلتان} few {# مشكلات} many {# مشكلة} other {# مشكلة}}. صحّح الملف وارفعه مرة أخرى.",
     "done": "تم استيراد {count, plural, one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.",
@@ -1524,7 +1524,9 @@
     "summaryRows": "{count, plural, one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}، أولها الصف {first}",
     "summaryFound": "الموجود: {values}",
     "rowHint": "الصف 1 هو أول سطر تحت العناوين (السطر 2 في Excel).",
-    "tableLimited": "يعرض الجدول أول {shown} من {count} مشكلة."
+    "tableLimited": "يعرض الجدول أول {shown} من {count} مشكلة.",
+    "templateCsv": "أو CSV عادي",
+    "unreadableWorkbook": "تعذّرت قراءة ملف Excel هذا. احفظه مجددًا بصيغة ‎.xlsx (أو CSV UTF-8) ثم ارفعه مرة أخرى."
   },
   "inventory": {
     "overviewTitle": "المخزون",

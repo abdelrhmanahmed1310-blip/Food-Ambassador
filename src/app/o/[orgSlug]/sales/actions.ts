@@ -1,5 +1,6 @@
 "use server";
 
+import { importFileText } from "@/server/uploads/import-file";
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
 import { importSales, reverseSalesImport, type SalesRowError } from "@/modules/sales/imports";
@@ -43,7 +44,10 @@ export async function importSalesAction(
       seq: (previous.seq ?? 0) + 1,
       fieldErrors: { warehouseId: t("validation.required") },
     };
-  const text = await file.text();
+  // A CSV, or the template workbook's Data sheet (ADR-272).
+  const text = await importFileText(file);
+  if (text === null)
+    return { ok: false, seq: (previous.seq ?? 0) + 1, formError: t("import.unreadableWorkbook") };
   return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
     const r = await importSales(ctx, { warehouseId, fileName: file.name, text });
     if (!r.ok)

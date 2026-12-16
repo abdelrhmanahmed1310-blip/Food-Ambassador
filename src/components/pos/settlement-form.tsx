@@ -21,7 +21,7 @@ export function SettlementForm({
           id="settlement-file"
           name="file"
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           required
           className="block text-sm"
         />
