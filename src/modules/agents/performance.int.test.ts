@@ -153,6 +153,7 @@ describe("agent performance (ADR-150)", () => {
       "PEOPLE_COMPLIANCE",
       "UTILITIES",
       "USAGE_VARIANCE",
+      "GO_LIVE",
     ]);
   });
 

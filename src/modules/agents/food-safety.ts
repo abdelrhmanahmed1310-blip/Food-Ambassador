@@ -4,6 +4,7 @@ import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
 import { branchCompliance } from "@/modules/foodsafety/compliance";
 import { listEquipment } from "@/modules/foodsafety/equipment";
 import { addDays, businessDate } from "@/modules/inventory/rules";
+import { zonedInstant } from "@/modules/pos/pickup-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx } from "@/server/db/transactions";
 import type { NewProposal } from "./replenishment";
@@ -98,6 +99,45 @@ export async function runFoodSafety(
       take: 500,
     }),
   }));
+  count();
+  // Temperature readings per checkpoint on each branch's yesterday (ADR-285).
+  const windows = new Map(
+    branches.map((b) => {
+      const tz = b.timeZone ?? ctx.timeZone;
+      const yesterday = addDays(businessDate(tz), -1);
+      return [
+        b.id,
+        {
+          yesterday,
+          from: zonedInstant(yesterday, "00:00", tz),
+          to: zonedInstant(addDays(yesterday, 1), "00:00", tz),
+        },
+      ];
+    }),
+  );
+  const readings =
+    settings.readingsPerDay > 0
+      ? await withTenantTx(org, async (tx) => {
+          const earliest = Math.min(...[...windows.values()].map((w) => w.from.getTime()));
+          const [checkpoints, records] = await Promise.all([
+            tx.safetyCheckpoint.findMany({
+              where: { organizationId: org, branchId: { in: ids }, archivedAt: null },
+              select: { id: true, code: true, branchId: true, createdAt: true },
+              orderBy: { code: "asc" },
+            }),
+            tx.foodSafetyRecord.findMany({
+              where: {
+                organizationId: org,
+                branchId: { in: ids },
+                type: "TEMPERATURE",
+                recordedAt: { gte: new Date(earliest) },
+              },
+              select: { checkpointId: true, branchId: true, recordedAt: true },
+            }),
+          ]);
+          return { checkpoints, records };
+        })
+      : { checkpoints: [], records: [] };
   count();
   const equipment = (await listEquipment(ctx)).filter((e) => ids.includes(e.branchId));
   count();
@@ -219,6 +259,54 @@ export async function runFoodSafety(
           entityType: "inventory_lot",
           entityId: lotId,
         });
+    }
+    // Checkpoints with fewer readings yesterday than expected (ADR-285).
+    const w = windows.get(b.id)!;
+    const short = readings.checkpoints
+      .filter((c) => c.branchId === b.id && c.createdAt < w.from)
+      .map((c) => ({
+        code: c.code,
+        taken: readings.records.filter(
+          (r) => r.checkpointId === c.id && r.recordedAt >= w.from && r.recordedAt < w.to,
+        ).length,
+      }))
+      .filter((c) => c.taken < settings.readingsPerDay);
+    if (short.length) {
+      const list = short.map((c) => `${c.code} (${c.taken}/${settings.readingsPerDay})`).join(", ");
+      findings.push({
+        severity: "WARNING",
+        code: "READINGS_MISSED",
+        params: { branch: b.code, date: w.yesterday, count: short.length, checkpoints: list },
+        link: "food-safety/records",
+        branchId: b.id,
+      });
+      proposals.push({
+        kind: "FOLLOW_UP",
+        title: `${b.code} · ${w.yesterday} · ${short.length} checkpoint(s) short of readings`.slice(
+          0,
+          200,
+        ),
+        detail: {
+          agentKind: "FOOD_SAFETY",
+          branch: b.code,
+          date: w.yesterday,
+          nextStep: {
+            kind: "CHECK",
+            title: {
+              en: `Temperature readings missing at ${b.code} on ${w.yesterday}`,
+              ar: `قراءات حرارة ناقصة في ${b.code} يوم ${w.yesterday}`,
+            },
+            body: {
+              en: `Fewer readings than the ${settings.readingsPerDay} a day expected: ${list}. If they were written on paper, enter them from the paper log — upload the temperature log, or read a photo of it, on Catalog → Import. If they were not taken, find out why and make sure the checks are done today.`,
+              ar: `قراءات أقل من ${settings.readingsPerDay} يوميًا المتوقعة: ${list}. إن كُتبت على الورق فأدخلها من السجل الورقي — ارفع سجل الحرارة أو اقرأ صورة له في الدليل ← الاستيراد. وإن لم تُؤخذ فاعرف السبب وتأكد من إجراء الفحوص اليوم.`,
+            },
+          },
+        },
+        branchId: b.id,
+        // One open follow-up per branch.
+        entityType: "branch_readings",
+        entityId: b.id,
+      });
     }
     const score = compliance.branches.find((x) => x.branch.id === b.id)?.overall ?? null;
     if (score !== null && score < settings.complianceBelowPercent)

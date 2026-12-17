@@ -7551,6 +7551,68 @@ exists only on paper or a board.
   uploads it, where every rule of ADR-277 applies. Needs `menu.manage`; on
   Catalog → Import under the menu upload. No migration.
 
+### ADR-283 The go-live readiness agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): with an upload for every
+set-up list (ADR-272–282), a new organization needs to know what is still
+missing and where to fill it, without a consultant walking it through.
+
+- **A new agent kind, GO_LIVE** (SUGGEST only; runs as someone with
+  `org.settings.manage`). Every run checks the steps in order: branches,
+  warehouses, products, suppliers, supplier prices (done when at least 80 %
+  of bought products — raw materials, packaging, consumables — have a price
+  from an approved supplier), opening stock, active dish recipes, menu items
+  with a price, minimum/maximum stock, and, as chosen in its settings,
+  employees (default on), food-safety checkpoints (default on) and business
+  customers (default off).
+- **Findings:** the progress ("n of m steps done"), then one warning per
+  missing step with a link to its upload form on Catalog → Import (or the
+  page, for branches and checkpoints). All done: "Set-up complete", with the
+  hint to switch the agent off.
+- **One follow-up at a time** for the organization (entity `go_live`) with
+  the next three steps in English and Arabic; approving it records that a
+  person takes them on. It changes no record.
+- Needs no data to run — it is what tells an empty organization what to do —
+  so the setup check shows it ready from the start ("1 of 16 are ready").
+  Migration: `AgentKind` gains GO_LIVE.
+
+### ADR-284 Invoice photo follow-ups — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a draft made from a photo
+(ADR-273) can carry a misread or wait unposted; the invoice matching agent
+(ADR-142) watches them like its exceptions.
+
+- **Lines left off:** lines read but not on the draft (not matched, not
+  added, charges) are reported while the draft's total still differs from
+  the printed one; once they match, everything read is accounted for.
+- **Prices off the price list:** a goods line priced more than the set
+  percent (default 2 %, 0 = off) from the supplier's last price for that
+  product in the same unit (ADR-274) — the usual sign of a misread digit or
+  decimal point.
+- **Waiting drafts:** a photo draft not posted after the set days (default 3) is reported and gets one follow-up (FOLLOW_UP, entity
+  `supplier_invoice_photo`, so it sits apart from a credit request on the same
+  invoice) to check it against the photo and post or cancel it.
+- New settings on the agent: `photoDraftDays`, `priceListTolerancePercent`.
+  The agent still changes no invoice. No migration.
+
+### ADR-285 Missed food-safety checks — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a reading not taken is the
+most common food-safety gap, and often the reading was taken on paper and
+never entered. The food safety agent (ADR-142) now looks for it.
+
+- **Setting `readingsPerDay`** (default 2; 0 turns it off): temperature
+  readings expected per checkpoint per day.
+- **Each run, per branch:** the branch's yesterday (in its time zone) is
+  checked; every active checkpoint that existed before that day with fewer
+  readings than expected is listed in one warning, "FZ-01 (1/2)" style,
+  linked to Food safety → Records.
+- **One follow-up per branch** (entity `branch_readings`): if the readings
+  were written on paper, enter them with the temperature log upload or a
+  photo of the paper log (ADR-281); if they were not taken, find out why. It
+  changes no record. Readings entered later from the paper log count, as
+  they carry the time they were taken. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -37,7 +37,8 @@ export function AgentForm({
     | "MASTER_DATA"
     | "PEOPLE_COMPLIANCE"
     | "UTILITIES"
-    | "USAGE_VARIANCE";
+    | "USAGE_VARIANCE"
+    | "GO_LIVE";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -52,8 +53,11 @@ export function AgentForm({
     salesDropPercent?: number;
     minCreditAmount?: string;
     uninvoicedAfterDays?: number;
+    photoDraftDays?: number;
+    priceListTolerancePercent?: number;
     complianceBelowPercent?: number;
     expiringWithinDays?: number;
+    readingsPerDay?: number;
     effectiveInDays?: number;
     maxOrderAmount?: string;
     maxDailyAmount?: string;
@@ -79,6 +83,9 @@ export function AgentForm({
     reportUnknown?: boolean;
     forecastErrorPercent?: number;
     checkAllergens?: boolean;
+    checkEmployees?: boolean;
+    checkFoodSafety?: boolean;
+    checkBusinessCustomers?: boolean;
     proposeDuplicates?: boolean;
     withinDays?: number;
     includeTraining?: boolean;
@@ -137,8 +144,11 @@ export function AgentForm({
     | "salesDropPercent"
     | "minCreditAmount"
     | "uninvoicedAfterDays"
+    | "photoDraftDays"
+    | "priceListTolerancePercent"
     | "complianceBelowPercent"
     | "expiringWithinDays"
+    | "readingsPerDay"
     | "effectiveInDays"
     | "limitsTitle"
     | "limitsHint"
@@ -184,6 +194,9 @@ export function AgentForm({
     | "reportUnknown"
     | "forecastErrorPercent"
     | "checkAllergens"
+    | "checkEmployees"
+    | "checkFoodSafety"
+    | "checkBusinessCustomers"
     | "proposeDuplicates"
     | "withinDays"
     | "includeTraining"
@@ -332,6 +345,20 @@ export function AgentForm({
               inputMode="numeric"
               dir="ltr"
             />
+            <TextField
+              name="photoDraftDays"
+              label={labels.photoDraftDays}
+              defaultValue={String(defaults.photoDraftDays ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="priceListTolerancePercent"
+              label={labels.priceListTolerancePercent}
+              defaultValue={String(defaults.priceListTolerancePercent ?? 2)}
+              inputMode="decimal"
+              dir="ltr"
+            />
           </>
         ) : null}
         {kind === "FOOD_SAFETY" ? (
@@ -347,6 +374,13 @@ export function AgentForm({
               name="expiringWithinDays"
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="readingsPerDay"
+              label={labels.readingsPerDay}
+              defaultValue={String(defaults.readingsPerDay ?? 2)}
               inputMode="numeric"
               dir="ltr"
             />
@@ -422,6 +456,25 @@ export function AgentForm({
               name="includeTraining"
               label={labels.includeTraining}
               defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "GO_LIVE" ? (
+          <>
+            <CheckboxField
+              name="checkEmployees"
+              label={labels.checkEmployees}
+              defaultChecked={defaults.checkEmployees ?? true}
+            />
+            <CheckboxField
+              name="checkFoodSafety"
+              label={labels.checkFoodSafety}
+              defaultChecked={defaults.checkFoodSafety ?? true}
+            />
+            <CheckboxField
+              name="checkBusinessCustomers"
+              label={labels.checkBusinessCustomers}
+              defaultChecked={defaults.checkBusinessCustomers ?? false}
             />
           </>
         ) : null}

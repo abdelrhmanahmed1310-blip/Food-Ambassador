@@ -42,7 +42,9 @@ describe("agent readiness rules (ADR-243)", () => {
       const checks = readinessChecks(kind, none);
       expect(checks[0]!.key).toBe("ACCESS");
       expect(checks.at(-1)).toMatchObject({ key: "ASSISTANT", required: false });
-      expect(checks.length).toBeGreaterThan(2);
+      // The go-live agent needs no data: it reports what is missing (ADR-283).
+      if (kind === "GO_LIVE") expect(checks).toHaveLength(2);
+      else expect(checks.length).toBeGreaterThan(2);
     }
   });
 

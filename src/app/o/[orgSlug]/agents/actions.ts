@@ -105,6 +105,8 @@ export async function saveAgentAction(
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",
       uninvoicedAfterDays: v("uninvoicedAfterDays") || "14",
+      photoDraftDays: v("photoDraftDays") || "3",
+      priceListTolerancePercent: v("priceListTolerancePercent") || "2",
       maxCreditAmount: v("maxCreditAmount") || "0",
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "24",
@@ -113,6 +115,7 @@ export async function saveAgentAction(
       branchIds: formData.getAll("branchIds").map(String),
       complianceBelowPercent: v("complianceBelowPercent") || "80",
       expiringWithinDays: v("expiringWithinDays") || "2",
+      readingsPerDay: v("readingsPerDay") || "2",
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.FOOD_SAFETY),
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",
@@ -130,6 +133,11 @@ export async function saveAgentAction(
     PEOPLE_COMPLIANCE: () => ({
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
+    }),
+    GO_LIVE: () => ({
+      checkEmployees: formData.get("checkEmployees") === "on",
+      checkFoodSafety: formData.get("checkFoodSafety") === "on",
+      checkBusinessCustomers: formData.get("checkBusinessCustomers") === "on",
     }),
     MASTER_DATA: () => ({
       checkAllergens: formData.get("checkAllergens") === "on",

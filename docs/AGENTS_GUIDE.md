@@ -45,8 +45,11 @@ manager switches it on.
 
 ## The agents, what they need and the order to start them
 
-Start with the agents that only read, then those that propose, one or two
-at a time. For each: save its settings with it off, open **Preview with
+For a new customer, switch on the **go-live readiness** agent first
+(ADR-283): it needs no data and lists every set-up step still missing, each
+linked to its upload template on Catalog → Import, until it reports set-up
+complete. Then start with the agents that only read, then those that
+propose, one or two at a time. For each: save its settings with it off, open **Preview with
 the saved settings** (ADR-185) and adjust until the findings look right to
 the customer, then switch it on.
 
@@ -67,6 +70,7 @@ the customer, then switch it on.
 | 13  | People compliance   | HR view (training view for trainings)                         | Employees, documents with expiry dates, required trainings                      | Days ahead to report; whether to check trainings                                                    |
 | 14  | Energy & utilities  | Expenses view and POS view                                    | Utility bills as expenses (Utilities group), POS sales; meter readings optional | Share of sales, rise and meter jump limits (%); utilities budgets are used when entered             |
 | 15  | Usage variance      | Stock valuation view                                          | Sales by recipe, production, waste and posted counts                            | Days to look back, loss percent and minimum value                                                   |
+| 16  | Go-live readiness   | Organization settings manage                                  | Nothing: it checks the set-up itself                                            | Whether employees, food-safety checkpoints and business customers are part of the set-up            |
 
 Notes per agent:
 
@@ -85,6 +89,12 @@ Notes per agent:
   preferred; open orders are not changed (ADR-181).
 - **Labour vs sales** proposes a roster review per branch and week; it
   changes no shift (ADR-178).
+- **Food safety** also reports checkpoints with fewer temperature readings
+  yesterday than the readings expected per day (default 2), with a
+  follow-up to enter the paper log by upload or photo (ADR-285).
+- **Invoice matching** also follows up invoices read from a photo: lines
+  left off, prices off the supplier's price list, and drafts left
+  unposted (ADR-284).
 - **Customer win-back** proposes a segment and a draft campaign with the
   customer's message; launching waits for a messaging provider (ADR-182,
   ADR-119).

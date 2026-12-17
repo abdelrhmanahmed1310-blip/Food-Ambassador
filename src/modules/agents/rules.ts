@@ -42,6 +42,7 @@ export const AGENT_KINDS = [
   "PEOPLE_COMPLIANCE",
   "UTILITIES",
   "USAGE_VARIANCE",
+  "GO_LIVE",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -83,6 +84,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   UTILITIES: ["SUGGEST"],
   // Recounting and checking recipes stays a person's work (ADR-271).
   USAGE_VARIANCE: ["SUGGEST"],
+  // Setting up stays a person's work: the agent points to the templates (ADR-283).
+  GO_LIVE: ["SUGGEST"],
 };
 
 /**
@@ -256,6 +259,10 @@ export const invoiceMatchingSettings = z.object({
   minCreditAmount: money,
   /** Received goods not invoiced after this many days are reported. */
   uninvoicedAfterDays: z.coerce.number().int().min(1).max(365).default(14),
+  /** Invoices read from a photo (ADR-284): a draft left this many days is followed up… */
+  photoDraftDays: z.coerce.number().int().min(1).max(60).default(3),
+  /** …and a line priced this much off the supplier's price list is reported (%, 0: don't check). */
+  priceListTolerancePercent: z.coerce.number().min(0).max(100).default(2),
   /** Act within limits (ADR-187): accept with a credit request up to this (organization currency; 0: never alone)… */
   maxCreditAmount: limitAmount,
   /** …at most this many a run… */
@@ -275,6 +282,8 @@ export const foodSafetySettings = z.object({
   complianceBelowPercent: percent.default(80),
   /** Stock expiring within this many days is reported. */
   expiringWithinDays: z.coerce.number().int().min(0).max(30).default(2),
+  /** Temperature readings expected per checkpoint per day (ADR-285; 0: don't check). */
+  readingsPerDay: z.coerce.number().int().min(0).max(24).default(2),
   /** Branches that are off or use their own thresholds (ADR-190). */
   branchOverrides: branchOverride({
     complianceBelowPercent: percent.optional(),
@@ -500,6 +509,26 @@ export const usageVarianceSettings = z.object({
 });
 export type UsageVarianceSettings = z.infer<typeof usageVarianceSettings>;
 
+const checkbox = (fallback: boolean) =>
+  z
+    .preprocess(
+      (v) => (v === undefined ? fallback : v === true || v === "on" || v === "true"),
+      z.boolean(),
+    )
+    .default(fallback);
+
+export const goLiveSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Steps that apply to this organization (ADR-283). */
+  checkEmployees: checkbox(true),
+  checkFoodSafety: checkbox(true),
+  checkBusinessCustomers: checkbox(false),
+});
+export type GoLiveSettings = z.infer<typeof goLiveSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -531,6 +560,7 @@ const SETTINGS = {
   PEOPLE_COMPLIANCE: peopleComplianceSettings,
   UTILITIES: utilitiesSettings,
   USAGE_VARIANCE: usageVarianceSettings,
+  GO_LIVE: goLiveSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -548,6 +578,7 @@ type SettingsOf = {
   PEOPLE_COMPLIANCE: PeopleComplianceSettings;
   UTILITIES: UtilitiesSettings;
   USAGE_VARIANCE: UsageVarianceSettings;
+  GO_LIVE: GoLiveSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

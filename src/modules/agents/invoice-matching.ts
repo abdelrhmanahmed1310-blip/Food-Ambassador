@@ -178,14 +178,168 @@ export async function runInvoiceMatching(
       link: "purchasing/invoices",
     });
   }
+  // Invoices read from a photo (ADR-284): what was read but is not on the
+  // draft, prices off the supplier's price list, and drafts left waiting.
+  const photo = await photoDraftChecks(ctx, settings);
+  count();
+  findings.push(...photo.findings);
+  proposals.push(...photo.proposals);
+
   const rank = { CRITICAL: 0, WARNING: 1, INFO: 2 } as const;
   findings.sort((a, b) => rank[a.severity] - rank[b.severity]);
   return {
     summary: {
       exceptions: invoices.length,
       proposals: proposals.length,
+      photoDrafts: photo.drafts,
     },
     findings,
     proposals,
   };
+}
+
+/**
+ * Drafts made from a photo (ADR-273) that still need a person (ADR-284).
+ * A misread is possible, so the agent checks what the person reviews:
+ *   - lines read but not on the draft, while its total still differs from
+ *     the printed one (once they match, everything read is accounted for);
+ *   - goods lines priced beyond the tolerance from the supplier's price list
+ *     (the last price for that product, in the same unit);
+ *   - drafts not posted after the set number of days: one follow-up each,
+ *     to check against the photo and post.
+ */
+async function photoDraftChecks(ctx: TenantContext, settings: InvoiceMatchingSettings) {
+  const org = ctx.organizationId;
+  const cutoff = new Date(Date.now() - settings.photoDraftDays * 86_400_000);
+  const drafts = await withTenantTx(org, (tx) =>
+    tx.supplierInvoice.findMany({
+      where: { organizationId: org, status: "DRAFT", capture: { isNot: null } },
+      select: {
+        id: true,
+        number: true,
+        supplierId: true,
+        currency: true,
+        printedGross: true,
+        grossAmount: true,
+        createdAt: true,
+        supplier: { select: { code: true, name: true } },
+        capture: { select: { lines: true, createdAt: true } },
+        lines: {
+          where: { kind: "GOODS" },
+          select: {
+            lineNo: true,
+            productId: true,
+            uomId: true,
+            unitPrice: true,
+            product: { select: { sku: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 200,
+    }),
+  );
+  const prices = drafts.length
+    ? await withTenantTx(org, (tx) =>
+        tx.supplierProduct.findMany({
+          where: {
+            organizationId: org,
+            archivedAt: null,
+            lastUnitPrice: { not: null },
+            supplierId: { in: [...new Set(drafts.map((d) => d.supplierId))] },
+          },
+          select: { supplierId: true, productId: true, purchaseUomId: true, lastUnitPrice: true },
+        }),
+      )
+    : [];
+  const priceOf = new Map(
+    prices.map((p) => [`${p.supplierId}:${p.productId}:${p.purchaseUomId}`, p.lastUnitPrice!]),
+  );
+  const tolerance = new Decimal(settings.priceListTolerancePercent).dividedBy(100);
+  const findings: Finding[] = [];
+  const proposals: NewProposal[] = [];
+  for (const d of drafts) {
+    const base = { number: d.number, supplier: d.supplier.code, currency: d.currency };
+    const link = `purchasing/invoices/${d.id}`;
+    const read = (d.capture?.lines ?? []) as Array<{ status: string; description: string }>;
+    const left = read.filter((l) => l.status !== "ADDED");
+    const totalOk = new Decimal(d.printedGross.toString())
+      .toDecimalPlaces(2)
+      .equals(new Decimal(d.grossAmount.toString()).toDecimalPlaces(2));
+    if (left.length && !totalOk)
+      findings.push({
+        severity: "WARNING",
+        code: "PHOTO_LINES_LEFT",
+        params: {
+          ...base,
+          count: left.length,
+          examples: left
+            .slice(0, 3)
+            .map((l) => l.description)
+            .join(", "),
+        },
+        link,
+      });
+    if (tolerance.gt(0)) {
+      const off = d.lines.filter((l) => {
+        const listed =
+          l.productId && l.uomId
+            ? priceOf.get(`${d.supplierId}:${l.productId}:${l.uomId}`)
+            : undefined;
+        if (!listed || new Decimal(listed.toString()).isZero()) return false;
+        const p = new Decimal(listed.toString());
+        return new Decimal(l.unitPrice.toString()).minus(p).abs().dividedBy(p).gt(tolerance);
+      });
+      if (off.length)
+        findings.push({
+          severity: "WARNING",
+          code: "PHOTO_PRICE_OFF_LIST",
+          params: {
+            ...base,
+            count: off.length,
+            percent: settings.priceListTolerancePercent,
+            examples: off
+              .slice(0, 3)
+              .map((l) => l.product?.sku ?? `#${l.lineNo}`)
+              .join(", "),
+          },
+          link,
+        });
+    }
+    if (d.createdAt < cutoff) {
+      const days = Math.floor((Date.now() - d.createdAt.getTime()) / 86_400_000);
+      findings.push({
+        severity: "INFO",
+        code: "PHOTO_DRAFT_WAITING",
+        params: { ...base, days },
+        link,
+      });
+      proposals.push({
+        kind: "FOLLOW_UP",
+        title: `${d.number} · ${d.supplier.name} · read from a photo ${days} days ago`.slice(
+          0,
+          200,
+        ),
+        detail: {
+          agentKind: "INVOICE_MATCHING",
+          invoiceId: d.id,
+          nextStep: {
+            kind: "CHECK",
+            title: {
+              en: `Check and post ${d.number} (${d.supplier.name})`,
+              ar: `راجع ${d.number} (${d.supplier.name}) ورحّلها`,
+            },
+            body: {
+              en: `This invoice was read from a photo ${days} days ago and is still a draft. Check its lines against the photo on the invoice, add what is missing, and post it — or cancel it if it was entered twice.`,
+              ar: `قُرئت هذه الفاتورة من صورة قبل ${days} يومًا وما زالت مسودة. راجع بنودها مقابل الصورة المرفقة، وأضف الناقص، ثم رحّلها — أو ألغها إن أُدخلت مرتين.`,
+            },
+          },
+        },
+        // Apart from a credit request on the same invoice.
+        entityType: "supplier_invoice_photo",
+        entityId: d.id,
+      });
+    }
+  }
+  return { findings, proposals, drafts: drafts.length };
 }
