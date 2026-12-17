@@ -86,6 +86,8 @@ describe("settings and autonomy", () => {
       minCreditAmount: "0",
       uninvoicedAfterDays: 14,
       maxCreditAmount: "0",
+      photoDraftDays: 3,
+      priceListTolerancePercent: 2,
       maxActionsPerRun: 3,
       holdHours: 24,
     });
@@ -97,6 +99,7 @@ describe("settings and autonomy", () => {
       branchIds: [],
       complianceBelowPercent: 80,
       expiringWithinDays: 2,
+      readingsPerDay: 2,
       maxActionsPerRun: 3,
       holdHours: 4,
       branchOverrides: [],
