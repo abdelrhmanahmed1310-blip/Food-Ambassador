@@ -7481,6 +7481,33 @@ the previous system at go-live.
 - Both all-or-nothing, never changing an existing record; on Catalog → Import
   with links from B2B → Customers and Customers. No migration.
 
+### ADR-280 Set-up lists by upload — Accepted (built)
+
+Decision (2026-12-17, with the product owner): the remaining one-off lists a
+new organization keys in before go-live get the same upload as the rest
+(ADR-272 templates with Directions, all-or-nothing).
+
+- **Suppliers** (`suppliers.manage`): code, names, VAT number, contact, email,
+  phone, address, payment terms, lead time, currency — the supplier page's
+  schema. They take the organization's approval rule (ADR-091): pending, with
+  the approvers notified, when approval is required.
+- **Warehouses** (`warehouses.manage` at the branch): branch code, code, name,
+  type. **Storage locations** (`warehouses.manage` at the warehouse):
+  warehouse code, code, name, temperature zone (Dry/Fridge/Freezer work),
+  use zone (ADR-101, default STORAGE).
+- **Equipment** (`foodsafety.manage` at the branch): branch code, code, name,
+  type, serial number, location, calibration and maintenance intervals — the
+  register's schema. Checkpoint links stay on the equipment page.
+- **Minimum and maximum stock** (`purchasing.manage` at the warehouse, with
+  `catalog.view`): warehouse code, SKU, unit (converted to the stock unit),
+  min, max (max ≥ min). Unlike the rest, a level already set is replaced, as
+  the reorder page does.
+- New codes only elsewhere; a code taken or repeated in the file is an
+  error. Rows are checked against the person's right at each branch or
+  warehouse. One `*.imported` audit entry with the count per file. On Catalog
+  → Import, linked from Suppliers, Warehouses, Equipment and Reorder. No
+  migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

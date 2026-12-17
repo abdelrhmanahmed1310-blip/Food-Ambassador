@@ -284,7 +284,8 @@ Most lists have an export button: CSV or Excel.
 
 **Importing.** Every import (products, opening balances, categories,
 nutrition links, supplier price lists, recipes, menu items, employees,
-business customers, guests, sales, delivery payouts) has a
+business customers, guests, suppliers, warehouses, storage locations,
+equipment, stock levels, sales, delivery payouts) has a
 "Download template" link: an
 Excel workbook with a Data tab to fill in and a Directions tab that explains
 each column in English and Arabic. Upload the filled workbook as it is, or a
@@ -316,6 +317,11 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
 - **Business customers** (B2B → Customers) and **guests** (Customers → Import
   guests): new ones only. For guests, mark marketing consent only for those
   who agreed to receive offers.
+- **Set-up lists** (Catalog → Import, also linked from Suppliers, Warehouses,
+  Equipment and Reorder): suppliers, warehouses, storage locations, equipment
+  and minimum/maximum stock per warehouse. New records only, except stock
+  levels, which replace the level already set. Import warehouses before their
+  locations and stock levels.
 
 ## 12. For owners and administrators
 

@@ -147,3 +147,42 @@ test("employees, business customers and guests by upload (ADR-278, ADR-279)", as
   await expect(guests.getByRole("status")).toContainText("1 row imported.");
   await context.close();
 });
+
+test("set-up lists by upload: warehouses and their locations (ADR-280)", async ({ browser }) => {
+  test.setTimeout(60_000);
+  const { context, page } = await newClient(browser);
+  const slug = await signUp(page, {
+    name: "Owner",
+    email: uniqueEmail("setup-import"),
+    organization: "Setup Foods",
+  });
+  await page.goto(`/o/${slug}/branches/new`);
+  await page.getByLabel("Code", { exact: true }).fill("RYD");
+  await page.getByLabel("Name", { exact: true }).fill("Riyadh");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByRole("heading", { name: "Riyadh" })).toBeVisible();
+
+  await page.goto(`/o/${slug}/warehouses`);
+  // With no warehouses yet, the empty list offers the same buttons.
+  await page.getByRole("link", { name: "Import warehouses and locations" }).first().click();
+  for (const [id, csv] of [
+    ["warehouses", "branch_code,code,name,type\nRYD,MAIN,Main store,MAIN\n"],
+    [
+      "locations",
+      "warehouse_code,code,name,temperature_zone\nMAIN,CHILL-1,Walk-in chiller,Fridge\n",
+    ],
+  ]) {
+    const form = page.locator(`section#${id}`);
+    await form.getByLabel("CSV file").setInputFiles({
+      name: `${id}.csv`,
+      mimeType: "text/csv",
+      buffer: Buffer.from(csv),
+    });
+    await form.getByRole("button", { name: "Validate and import" }).click();
+    await expect(form.getByRole("status")).toContainText("1 row imported.");
+  }
+  await page.goto(`/o/${slug}/warehouses`);
+  await page.getByRole("link", { name: "Main store" }).click();
+  await expect(page.getByText("Walk-in chiller")).toBeVisible();
+  await context.close();
+});
