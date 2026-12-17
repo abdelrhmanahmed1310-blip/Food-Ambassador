@@ -285,7 +285,7 @@ Most lists have an export button: CSV or Excel.
 **Importing.** Every import (products, opening balances, categories,
 nutrition links, supplier price lists, recipes, menu items, employees,
 business customers, guests, suppliers, warehouses, storage locations,
-equipment, stock levels, sales, delivery payouts) has a
+equipment, stock levels, temperature logs, sales, delivery payouts) has a
 "Download template" link: an
 Excel workbook with a Data tab to fill in and a Directions tab that explains
 each column in English and Arabic. Upload the filled workbook as it is, or a
@@ -322,6 +322,13 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
   and minimum/maximum stock per warehouse. New records only, except stock
   levels, which replace the level already set. Import warehouses before their
   locations and stock levels.
+- **Temperature logs** (Food safety → Records → Import temperature logs):
+  readings taken earlier, from paper or a digital logger, at the time each was
+  taken (up to 31 days back). Out-of-range readings need the action taken.
+- **From a photo, into a file** (needs the assistant switched on): take a photo
+  of a paper temperature log or of a printed menu. Claude reads it into the
+  matching upload file, which downloads for you to check, complete and upload.
+  Nothing is saved until you upload the file.
 
 ## 12. For owners and administrators
 

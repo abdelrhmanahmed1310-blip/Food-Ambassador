@@ -5,6 +5,11 @@ import { LINKS_TEMPLATE } from "@/modules/nutrition/reference-match";
 import { CUSTOMER_TEMPLATE, MAX_CUSTOMER_ROWS } from "@/modules/b2b/import";
 import { EMPLOYEE_TEMPLATE, MAX_EMPLOYEE_ROWS } from "@/modules/hr/import";
 import { MAX_MENU_ROWS, MENU_TEMPLATE } from "@/modules/menu/import";
+import {
+  LOG_MAX_AGE_DAYS,
+  MAX_LOG_ROWS,
+  TEMPERATURE_LOG_TEMPLATE,
+} from "@/modules/foodsafety/log-import";
 import { MAX_SETUP_ROWS, SETUP_TEMPLATES } from "./setup";
 import { GUEST_TEMPLATE, MAX_GUEST_ROWS } from "@/modules/pos/customer-import";
 import { MAX_PRICE_ROWS, PRICE_LIST_TEMPLATE } from "@/modules/procurement/price-list-import";
@@ -1097,6 +1102,63 @@ export const IMPORT_TEMPLATES = {
           required: true,
           en: "Order up to this, at least the minimum, e.g. 200.",
           ar: "اطلب حتى هذا، على الأقل الحد الأدنى، مثل 200.",
+        },
+      ],
+    },
+  },
+  templog: {
+    csv: TEMPERATURE_LOG_TEMPLATE,
+    file: "temperature-log-template",
+    directions: {
+      title: { en: "Temperature log — directions", ar: "سجل درجات الحرارة — الإرشادات" },
+      intro: [
+        {
+          en: `Adds temperature readings taken earlier — from a paper log or a digital logger — one per row, at the time each was taken (at most ${LOG_MAX_AGE_DAYS} days back). The checkpoint's limits apply as when recorded by hand.`,
+          ar: `يضيف قراءات حرارة أُخذت سابقًا — من سجل ورقي أو جهاز تسجيل — قراءة في كل صف، بوقت أخذها (حتى ${LOG_MAX_AGE_DAYS} يومًا للخلف). تنطبق حدود نقطة الفحص كما عند التسجيل اليدوي.`,
+        },
+        {
+          en: "A reading out of range needs the action taken in corrective_note, and opens a non-conformance. Only enter what was really measured: the person who uploads the file records it.",
+          ar: "القراءة خارج الحدود تحتاج الإجراء المتخذ في corrective_note، وتفتح حالة عدم مطابقة. أدخل فقط ما قيس فعلًا: من يرفع الملف هو من يسجّله.",
+        },
+        ...COMMON(MAX_LOG_ROWS),
+      ],
+      columns: [
+        { column: "branch_code", required: true, en: "The branch's code.", ar: "رمز الفرع." },
+        {
+          column: "checkpoint_code",
+          required: true,
+          en: "The checkpoint's code, as on Food safety → Checkpoints, e.g. FR-01.",
+          ar: "رمز نقطة الفحص كما في سلامة الغذاء ← نقاط الفحص، مثل FR-01.",
+        },
+        {
+          column: "date",
+          required: true,
+          en: `The day it was taken: ${DATE.en}.`,
+          ar: `يوم أخذ القراءة: ${DATE.ar}.`,
+        },
+        {
+          column: "time",
+          required: true,
+          en: "The time it was taken, HH:MM in 24 hours, branch time, e.g. 08:00.",
+          ar: "وقت أخذ القراءة، HH:MM بنظام 24 ساعة بتوقيت الفرع، مثل 08:00.",
+        },
+        {
+          column: "value_celsius",
+          required: true,
+          en: "The temperature in °C, one decimal, e.g. 3.5 or -18.",
+          ar: "درجة الحرارة بالمئوية، بخانة عشرية واحدة، مثل 3.5 أو -18.",
+        },
+        {
+          column: "corrective_note",
+          required: false,
+          en: "What was done when the reading was out of range. Required then.",
+          ar: "ما تم عمله عندما كانت القراءة خارج الحدود. مطلوب حينها.",
+        },
+        {
+          column: "note",
+          required: false,
+          en: "Initials or a remark.",
+          ar: "الأحرف الأولى أو ملاحظة.",
         },
       ],
     },

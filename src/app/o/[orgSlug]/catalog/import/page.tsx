@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { PhotoToFileForm } from "@/components/imports/photo-to-file-form";
 import { ImportForm } from "@/components/inventory/forms";
+import { canReadDocuments } from "@/modules/assistant/documents";
+import { branchOptions } from "@/modules/foodsafety/service";
 import { Alert, PageHeader } from "@/components/ui/primitives";
 import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -11,6 +14,9 @@ import {
   importEquipmentAction,
   importLocationsAction,
   importStockLevelsAction,
+  importTemperatureLogAction,
+  readMenuPhotoAction,
+  readTemperatureLogPhotoAction,
   importSuppliersAction,
   importWarehousesAction,
   importGuestsAction,
@@ -36,6 +42,7 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
   const canSuppliers = hasPermission(ctx.grants, "suppliers.manage");
   const canWarehouses = holdsAnyGrant(ctx.grants, "warehouses.manage");
   const canEquipment = holdsAnyGrant(ctx.grants, "foodsafety.manage");
+  const canLog = holdsAnyGrant(ctx.grants, "foodsafety.record");
   const canLevels =
     holdsAnyGrant(ctx.grants, "purchasing.manage") && hasPermission(ctx.grants, "catalog.view");
   if (
@@ -52,6 +59,14 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
   )
     notFound();
   const t = await getTranslations("import");
+  const photos = await canReadDocuments(ctx.organizationId);
+  const logBranches =
+    canLog && photos
+      ? (await branchOptions(ctx, "foodsafety.record")).map((b) => ({
+          value: b.id,
+          label: `${b.code} — ${b.name}`,
+        }))
+      : [];
   const template = (kind: string) => `/o/${orgSlug}/catalog/import/template?kind=${kind}`;
   return (
     <>
@@ -99,6 +114,14 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
             hint={t("menuHint")}
             templateHref={template("menu")}
             id="menu"
+          />
+        ) : null}
+        {canMenu && photos ? (
+          <PhotoToFileForm
+            action={readMenuPhotoAction.bind(null, orgSlug)}
+            id="menu-photo"
+            title={t("photoMenuTitle")}
+            hint={t("photoMenuHint")}
           />
         ) : null}
         {canEmployees ? (
@@ -171,6 +194,24 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
             hint={t("levelsHint")}
             templateHref={template("levels")}
             id="levels"
+          />
+        ) : null}
+        {canLog ? (
+          <ImportForm
+            action={importTemperatureLogAction.bind(null, orgSlug)}
+            title={t("templogTitle")}
+            hint={t("templogHint")}
+            templateHref={template("templog")}
+            id="templog"
+          />
+        ) : null}
+        {canLog && photos && logBranches.length > 0 ? (
+          <PhotoToFileForm
+            action={readTemperatureLogPhotoAction.bind(null, orgSlug)}
+            id="templog-photo"
+            title={t("photoLogTitle")}
+            hint={t("photoLogHint")}
+            branches={logBranches}
           />
         ) : null}
         {canOpening ? (
