@@ -52,6 +52,9 @@ export default async function SuppliersPage({
         actions={
           hasPermission(ctx.grants, "suppliers.manage") ? (
             <span className="flex gap-2">
+              <LinkButton href={`/o/${orgSlug}/catalog/import#suppliers`} variant="secondary">
+                {t("import.suppliersTitle")}
+              </LinkButton>
               <LinkButton href={`/o/${orgSlug}/catalog/import#prices`} variant="secondary">
                 {t("import.pricesTitle")}
               </LinkButton>

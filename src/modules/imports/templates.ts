@@ -5,6 +5,7 @@ import { LINKS_TEMPLATE } from "@/modules/nutrition/reference-match";
 import { CUSTOMER_TEMPLATE, MAX_CUSTOMER_ROWS } from "@/modules/b2b/import";
 import { EMPLOYEE_TEMPLATE, MAX_EMPLOYEE_ROWS } from "@/modules/hr/import";
 import { MAX_MENU_ROWS, MENU_TEMPLATE } from "@/modules/menu/import";
+import { MAX_SETUP_ROWS, SETUP_TEMPLATES } from "./setup";
 import { GUEST_TEMPLATE, MAX_GUEST_ROWS } from "@/modules/pos/customer-import";
 import { MAX_PRICE_ROWS, PRICE_LIST_TEMPLATE } from "@/modules/procurement/price-list-import";
 import { MAX_RECIPE_ROWS, RECIPE_TEMPLATE } from "@/modules/recipes/recipe-import";
@@ -860,6 +861,242 @@ export const IMPORT_TEMPLATES = {
           required: false,
           en: "yes when the guest agreed to receive offers; no or empty otherwise.",
           ar: "yes إذا وافق الضيف على تلقي العروض؛ و no أو فارغ خلاف ذلك.",
+        },
+      ],
+    },
+  },
+  suppliers: {
+    csv: SETUP_TEMPLATES.suppliers,
+    file: "suppliers-template",
+    directions: {
+      title: { en: "Suppliers import — directions", ar: "استيراد الموردين — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new suppliers, one per row. A code already used is an error: an import never changes a record (edit it on its page). When your settings ask for supplier approval, they wait for a second person to approve them.",
+          ar: "يضيف موردين جددًا، موردًا في كل صف. الرمز المستخدم مسبقًا خطأ: لا يغيّر الاستيراد أي سجل (عدّله من صفحته). إذا كانت الإعدادات تتطلب اعتماد الموردين، ينتظرون اعتماد شخص آخر.",
+        },
+        ...COMMON(MAX_SETUP_ROWS),
+      ],
+      columns: [
+        {
+          column: "code",
+          required: true,
+          en: "The supplier's code: capital letters, digits, dash and underscore (max 20).",
+          ar: "رمز المورد: أحرف إنجليزية كبيرة وأرقام وشرطة وشرطة سفلية (20 كحد أقصى).",
+        },
+        { column: "name", required: true, en: "Name.", ar: "الاسم." },
+        { column: "name_ar", required: false, en: "Name in Arabic.", ar: "الاسم بالعربية." },
+        {
+          column: "vat_number",
+          required: false,
+          en: "VAT registration number.",
+          ar: "رقم التسجيل الضريبي.",
+        },
+        { column: "contact_name", required: false, en: "Contact person.", ar: "اسم جهة الاتصال." },
+        { column: "email", required: false, en: "Email for orders.", ar: "بريد الطلبات." },
+        { column: "phone", required: false, en: "Phone.", ar: "الهاتف." },
+        { column: "address", required: false, en: "Address.", ar: "العنوان." },
+        {
+          column: "payment_terms_days",
+          required: false,
+          en: "Days to pay an invoice, e.g. 30.",
+          ar: "أيام سداد الفاتورة، مثل 30.",
+        },
+        {
+          column: "lead_time_days",
+          required: false,
+          en: "Days from order to delivery, e.g. 2.",
+          ar: "الأيام من الطلب إلى التسليم، مثل 2.",
+        },
+        {
+          column: "currency",
+          required: false,
+          en: "Currency of their documents, e.g. USD; empty means your base currency.",
+          ar: "عملة مستنداته، مثل USD؛ الفارغ يعني عملتك الأساسية.",
+        },
+      ],
+    },
+  },
+  warehouses: {
+    csv: SETUP_TEMPLATES.warehouses,
+    file: "warehouses-template",
+    directions: {
+      title: { en: "Warehouses import — directions", ar: "استيراد المستودعات — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new warehouses (stores) to your branches, one per row. A code already used is an error: an import never changes a record (edit it on its page).",
+          ar: "يضيف مستودعات (مخازن) جديدة إلى فروعك، مستودعًا في كل صف. الرمز المستخدم مسبقًا خطأ: لا يغيّر الاستيراد أي سجل (عدّله من صفحته).",
+        },
+        ...COMMON(MAX_SETUP_ROWS),
+      ],
+      columns: [
+        {
+          column: "branch_code",
+          required: true,
+          en: "The branch's code, as on Branches.",
+          ar: "رمز الفرع كما في صفحة الفروع.",
+        },
+        {
+          column: "code",
+          required: true,
+          en: "The warehouse's code, unique in the organization, e.g. MAIN.",
+          ar: "رمز المستودع، فريد في المنظمة، مثل MAIN.",
+        },
+        {
+          column: "name",
+          required: true,
+          en: "Name, e.g. Main store.",
+          ar: "الاسم، مثل المخزن الرئيسي.",
+        },
+        {
+          column: "type",
+          required: true,
+          en: "MAIN, KITCHEN_STORE, BAR, TRANSIT or OTHER.",
+          ar: "MAIN أو KITCHEN_STORE أو BAR أو TRANSIT أو OTHER.",
+        },
+      ],
+    },
+  },
+  locations: {
+    csv: SETUP_TEMPLATES.locations,
+    file: "storage-locations-template",
+    directions: {
+      title: { en: "Storage locations — directions", ar: "مواقع التخزين — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new storage locations (shelves, chillers, freezers) inside your warehouses, one per row. A code already used is an error: an import never changes a record (edit it on its page).",
+          ar: "يضيف مواقع تخزين جديدة (رفوف وثلاجات ومجمدات) داخل مستودعاتك، موقعًا في كل صف. الرمز المستخدم مسبقًا خطأ: لا يغيّر الاستيراد أي سجل (عدّله من صفحته).",
+        },
+        ...COMMON(MAX_SETUP_ROWS),
+      ],
+      columns: [
+        {
+          column: "warehouse_code",
+          required: true,
+          en: "The warehouse's code.",
+          ar: "رمز المستودع.",
+        },
+        {
+          column: "code",
+          required: true,
+          en: "The location's code, unique in its warehouse, e.g. DRY-A.",
+          ar: "رمز الموقع، فريد في مستودعه، مثل DRY-A.",
+        },
+        {
+          column: "name",
+          required: true,
+          en: "Name, e.g. Dry store shelf A.",
+          ar: "الاسم، مثل رف المخزن الجاف A.",
+        },
+        {
+          column: "temperature_zone",
+          required: true,
+          en: "AMBIENT, CHILLED or FROZEN. Dry, Fridge and Freezer work too.",
+          ar: "AMBIENT أو CHILLED أو FROZEN. وتُقبل أيضًا: جاف، مبرد، مجمد.",
+        },
+        {
+          column: "zone",
+          required: false,
+          en: "What it is used for: RECEIVING, QUARANTINE, STORAGE (default), PICKING or DISPATCH.",
+          ar: "الاستخدام: RECEIVING أو QUARANTINE أو STORAGE (افتراضي) أو PICKING أو DISPATCH.",
+        },
+      ],
+    },
+  },
+  equipment: {
+    csv: SETUP_TEMPLATES.equipment,
+    file: "equipment-template",
+    directions: {
+      title: { en: "Equipment import — directions", ar: "استيراد المعدات — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new equipment to the food-safety register, one per row: fridges, freezers, ovens, thermometers, scales. A code already used at the branch is an error.",
+          ar: "يضيف معدات جديدة إلى سجل سلامة الغذاء، جهازًا في كل صف: ثلاجات ومجمدات وأفران وموازين حرارة وموازين. الرمز المستخدم مسبقًا في الفرع خطأ.",
+        },
+        ...COMMON(MAX_SETUP_ROWS),
+      ],
+      columns: [
+        { column: "branch_code", required: true, en: "The branch's code.", ar: "رمز الفرع." },
+        {
+          column: "code",
+          required: true,
+          en: "The equipment's code, unique at the branch, e.g. FR-01.",
+          ar: "رمز الجهاز، فريد في الفرع، مثل FR-01.",
+        },
+        {
+          column: "name",
+          required: true,
+          en: "Name, e.g. Walk-in chiller.",
+          ar: "الاسم، مثل غرفة التبريد.",
+        },
+        {
+          column: "type",
+          required: true,
+          en: "THERMOMETER, FRIDGE, FREEZER, OVEN, HOT_HOLDING, SCALE, DISHWASHER, EXTRACTION or OTHER.",
+          ar: "THERMOMETER أو FRIDGE أو FREEZER أو OVEN أو HOT_HOLDING أو SCALE أو DISHWASHER أو EXTRACTION أو OTHER.",
+        },
+        { column: "serial_number", required: false, en: "Serial number.", ar: "الرقم التسلسلي." },
+        {
+          column: "location",
+          required: false,
+          en: "Where it stands, e.g. Back kitchen.",
+          ar: "مكانه، مثل المطبخ الخلفي.",
+        },
+        {
+          column: "calibration_interval_days",
+          required: false,
+          en: "Days between calibrations (1 to 3650); empty means not calibrated.",
+          ar: "الأيام بين المعايرات (1 إلى 3650)؛ الفارغ يعني بلا معايرة.",
+        },
+        {
+          column: "maintenance_interval_days",
+          required: false,
+          en: "Days between planned maintenance (1 to 3650).",
+          ar: "الأيام بين الصيانات المخططة (1 إلى 3650).",
+        },
+      ],
+    },
+  },
+  levels: {
+    csv: SETUP_TEMPLATES.levels,
+    file: "stock-levels-template",
+    directions: {
+      title: {
+        en: "Minimum and maximum stock — directions",
+        ar: "الحد الأدنى والأقصى للمخزون — الإرشادات",
+      },
+      intro: [
+        {
+          en: "Sets each product's minimum and maximum stock in a warehouse, one per row. Reorder planning suggests an order when stock falls below the minimum, up to the maximum. A level already set is replaced.",
+          ar: "يحدد الحد الأدنى والأقصى لمخزون كل منتج في مستودع، صفًا لكل منتج. يقترح تخطيط إعادة الطلب أمر شراء عندما ينخفض المخزون عن الحد الأدنى، حتى الحد الأقصى. يحل المستوى الجديد محل المحدد سابقًا.",
+        },
+        ...COMMON(MAX_SETUP_ROWS),
+      ],
+      columns: [
+        {
+          column: "warehouse_code",
+          required: true,
+          en: "The warehouse's code.",
+          ar: "رمز المستودع.",
+        },
+        { column: "sku", required: true, en: "The product's SKU.", ar: "رمز SKU للمنتج." },
+        {
+          column: "unit",
+          required: false,
+          en: "The unit of the quantities; empty means the product's stock unit.",
+          ar: "وحدة الكميات؛ الفارغ يعني وحدة مخزون المنتج.",
+        },
+        {
+          column: "min_quantity",
+          required: true,
+          en: "Order when stock falls below this, e.g. 50 (0 is allowed).",
+          ar: "اطلب عندما ينخفض المخزون عن هذا، مثل 50 (يُسمح بـ 0).",
+        },
+        {
+          column: "max_quantity",
+          required: true,
+          en: "Order up to this, at least the minimum, e.g. 200.",
+          ar: "اطلب حتى هذا، على الأقل الحد الأدنى، مثل 200.",
         },
       ],
     },

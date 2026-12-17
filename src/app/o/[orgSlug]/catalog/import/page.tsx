@@ -8,6 +8,11 @@ import {
   importBusinessCustomersAction,
   importCategoriesAction,
   importEmployeesAction,
+  importEquipmentAction,
+  importLocationsAction,
+  importStockLevelsAction,
+  importSuppliersAction,
+  importWarehousesAction,
   importGuestsAction,
   importMenuAction,
   importOpeningBalancesAction,
@@ -28,6 +33,11 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
   const canEmployees = holdsAnyGrant(ctx.grants, "hr.manage");
   const canCustomers = hasPermission(ctx.grants, "b2b.manage");
   const canGuests = hasPermission(ctx.grants, "customers.manage");
+  const canSuppliers = hasPermission(ctx.grants, "suppliers.manage");
+  const canWarehouses = holdsAnyGrant(ctx.grants, "warehouses.manage");
+  const canEquipment = holdsAnyGrant(ctx.grants, "foodsafety.manage");
+  const canLevels =
+    holdsAnyGrant(ctx.grants, "purchasing.manage") && hasPermission(ctx.grants, "catalog.view");
   if (
     ![
       canProducts,
@@ -116,6 +126,51 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
             hint={t("guestsHint")}
             templateHref={template("guests")}
             id="guests"
+          />
+        ) : null}
+        {canSuppliers ? (
+          <ImportForm
+            action={importSuppliersAction.bind(null, orgSlug)}
+            title={t("suppliersTitle")}
+            hint={t("suppliersHint")}
+            templateHref={template("suppliers")}
+            id="suppliers"
+          />
+        ) : null}
+        {canWarehouses ? (
+          <ImportForm
+            action={importWarehousesAction.bind(null, orgSlug)}
+            title={t("warehousesTitle")}
+            hint={t("warehousesHint")}
+            templateHref={template("warehouses")}
+            id="warehouses"
+          />
+        ) : null}
+        {canWarehouses ? (
+          <ImportForm
+            action={importLocationsAction.bind(null, orgSlug)}
+            title={t("locationsTitle")}
+            hint={t("locationsHint")}
+            templateHref={template("locations")}
+            id="locations"
+          />
+        ) : null}
+        {canEquipment ? (
+          <ImportForm
+            action={importEquipmentAction.bind(null, orgSlug)}
+            title={t("equipmentTitle")}
+            hint={t("equipmentHint")}
+            templateHref={template("equipment")}
+            id="equipment"
+          />
+        ) : null}
+        {canLevels ? (
+          <ImportForm
+            action={importStockLevelsAction.bind(null, orgSlug)}
+            title={t("levelsTitle")}
+            hint={t("levelsHint")}
+            templateHref={template("levels")}
+            id="levels"
           />
         ) : null}
         {canOpening ? (

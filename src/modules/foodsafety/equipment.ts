@@ -73,7 +73,7 @@ const optionalNumber = z
     decimalString({ maxScale: 3, min: "-999999", max: "999999", allowNegative: true }).optional(),
   );
 
-const equipmentSchema = z.object({
+export const equipmentSchema = z.object({
   branchId: uuidSchema,
   code: z
     .string()

@@ -483,7 +483,10 @@
     "unknownDepartment": "Unknown department code.",
     "unknownManager": "No employee has this number, here or in the file.",
     "codeDuplicateInFile": "This code appears more than once in the file.",
-    "phoneDuplicateInFile": "This phone number appears more than once in the file."
+    "phoneDuplicateInFile": "This phone number appears more than once in the file.",
+    "branchNotYours": "You may not manage this branch.",
+    "warehouseNotYours": "You may not manage this warehouse.",
+    "levelDuplicateInFile": "This warehouse and SKU appear more than once in the file."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1196,7 +1199,8 @@
       "STORAGE": "Storage",
       "PICKING": "Picking",
       "DISPATCH": "Dispatch"
-    }
+    },
+    "importLink": "Import warehouses and locations"
   },
   "settings": {
     "organizationTitle": "Organization settings",
@@ -1569,7 +1573,17 @@
     "customersTitle": "Import business customers",
     "customersHint": "New business customers you invoice, with their VAT number, e-invoice address and payment terms.",
     "guestsTitle": "Import guests",
-    "guestsHint": "Guests for the customer list and loyalty, by name and mobile number. Mark marketing consent only for guests who agreed."
+    "guestsHint": "Guests for the customer list and loyalty, by name and mobile number. Mark marketing consent only for guests who agreed.",
+    "suppliersTitle": "Import suppliers",
+    "suppliersHint": "New suppliers with their contact, VAT number, payment terms, lead time and currency.",
+    "warehousesTitle": "Import warehouses",
+    "warehousesHint": "New warehouses (stores) for your branches, with their type.",
+    "locationsTitle": "Import storage locations",
+    "locationsHint": "New shelves, chillers and freezers inside your warehouses, with their temperature zone.",
+    "equipmentTitle": "Import equipment",
+    "equipmentHint": "New fridges, freezers, ovens, thermometers and scales for the food-safety register, with calibration and maintenance intervals.",
+    "levelsTitle": "Import minimum and maximum stock",
+    "levelsHint": "Each product's minimum and maximum stock per warehouse, for reorder planning. A level already set is replaced."
   },
   "inventory": {
     "overviewTitle": "Inventory",

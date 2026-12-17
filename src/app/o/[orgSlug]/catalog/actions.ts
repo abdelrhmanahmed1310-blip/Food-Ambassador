@@ -24,6 +24,13 @@ import { importMenu } from "@/modules/menu/import";
 import { importBusinessCustomers } from "@/modules/b2b/import";
 import { importEmployees } from "@/modules/hr/import";
 import { importGuests } from "@/modules/pos/customer-import";
+import {
+  importEquipment,
+  importLocations,
+  importStockLevels,
+  importSuppliers,
+  importWarehouses,
+} from "@/modules/imports/setup";
 import { formValues } from "@/server/actions/handle";
 import { setProductImage } from "@/modules/media/images";
 import { addExtraPhoto, removeExtraPhoto } from "@/modules/media/images";
@@ -290,6 +297,51 @@ export async function importGuestsAction(
   formData: FormData,
 ): Promise<ActionState> {
   return importAction(orgSlug, previous, formData, importGuests);
+}
+
+/** Set-up list by upload (ADR-280). */
+export async function importSuppliersAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importSuppliers);
+}
+
+/** Set-up list by upload (ADR-280). */
+export async function importWarehousesAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importWarehouses);
+}
+
+/** Set-up list by upload (ADR-280). */
+export async function importLocationsAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importLocations);
+}
+
+/** Set-up list by upload (ADR-280). */
+export async function importEquipmentAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importEquipment);
+}
+
+/** Set-up list by upload (ADR-280). */
+export async function importStockLevelsAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importStockLevels);
 }
 
 async function rejected(

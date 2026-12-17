@@ -2,7 +2,16 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { CreateOrdersForm, ReorderRuleForm } from "@/components/procurement/forms";
-import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+} from "@/components/ui/primitives";
 import { buttonClass, inputClass } from "@/components/ui/styles";
 import { isUuid } from "@/lib/uuid";
 import { holdsAnyGrant } from "@/modules/access/authorize";
@@ -54,7 +63,17 @@ export default async function ReorderPage({
 
   return (
     <>
-      <PageHeader title={t("reorder.title")} description={t("reorder.hint")} />
+      <PageHeader
+        title={t("reorder.title")}
+        description={t("reorder.hint")}
+        actions={
+          holdsAnyGrant(ctx.grants, "purchasing.manage") ? (
+            <LinkButton href={`/o/${orgSlug}/catalog/import#levels`} variant="secondary">
+              {t("import.levelsTitle")}
+            </LinkButton>
+          ) : null
+        }
+      />
       {warehouses.length === 0 || !plan ? (
         <EmptyState title={t("warehouses.empty")} />
       ) : (

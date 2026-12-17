@@ -39,7 +39,12 @@ export default async function WarehousesPage({
   const canCreate = holdsAnyGrant(ctx.grants, "warehouses.manage");
   const base = `/o/${orgSlug}/warehouses`;
   const newButton = canCreate ? (
-    <LinkButton href={`${base}/new`}>{t("new")}</LinkButton>
+    <span className="flex gap-2">
+      <LinkButton href={`/o/${orgSlug}/catalog/import#warehouses`} variant="secondary">
+        {t("importLink")}
+      </LinkButton>
+      <LinkButton href={`${base}/new`}>{t("new")}</LinkButton>
+    </span>
   ) : undefined;
 
   return (

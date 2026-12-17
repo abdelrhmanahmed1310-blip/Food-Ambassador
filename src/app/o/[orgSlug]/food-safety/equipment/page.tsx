@@ -3,7 +3,15 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { DueBadge, EquipmentStatusBadge } from "@/components/foodsafety/equipment-badges";
 import { EquipmentForm } from "@/components/foodsafety/equipment-forms";
-import { Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import {
+  Card,
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+} from "@/components/ui/primitives";
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { listEquipment } from "@/modules/foodsafety/equipment";
 import { branchOptions, listCheckpoints } from "@/modules/foodsafety/service";
@@ -28,7 +36,17 @@ export default async function EquipmentPage({
   ]);
   return (
     <>
-      <PageHeader title={t("equipment.title")} description={t("equipment.hint")} />
+      <PageHeader
+        title={t("equipment.title")}
+        description={t("equipment.hint")}
+        actions={
+          manage ? (
+            <LinkButton href={`/o/${orgSlug}/catalog/import#equipment`} variant="secondary">
+              {t("import.equipmentTitle")}
+            </LinkButton>
+          ) : null
+        }
+      />
       <div className="space-y-6">
         <p className="text-sm">
           <Link
