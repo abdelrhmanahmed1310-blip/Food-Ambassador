@@ -24,6 +24,11 @@ missing for you, ask your administrator.
    - The organization switcher at the top changes organization if you
      belong to more than one.
    - The user menu holds Account, the language and Sign out.
+6. **Setting up a new organization?** Switch on the go-live readiness agent
+   (Agents). Each day it lists the set-up steps still missing — branches,
+   warehouses, products, suppliers and prices, opening stock, recipes, the
+   menu, stock levels, employees, food safety — each linked to its upload
+   template on Catalog → Import (see "Importing" under Reports and exports).
 
 ## 2. Your day at a glance
 
