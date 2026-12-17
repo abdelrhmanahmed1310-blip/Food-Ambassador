@@ -9353,6 +9353,8 @@ enum AgentKind {
   UTILITIES
   /// Reads theoretical against actual usage; proposes a recount and checks per warehouse (ADR-271).
   USAGE_VARIANCE
+  /// Checks a new organization's set-up steps; proposes the next ones (ADR-283).
+  GO_LIVE
 }
 
 enum AgentAutonomy {

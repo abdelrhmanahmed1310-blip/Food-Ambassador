@@ -7551,6 +7551,31 @@ exists only on paper or a board.
   uploads it, where every rule of ADR-277 applies. Needs `menu.manage`; on
   Catalog → Import under the menu upload. No migration.
 
+### ADR-283 The go-live readiness agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): with an upload for every
+set-up list (ADR-272–282), a new organization needs to know what is still
+missing and where to fill it, without a consultant walking it through.
+
+- **A new agent kind, GO_LIVE** (SUGGEST only; runs as someone with
+  `org.settings.manage`). Every run checks the steps in order: branches,
+  warehouses, products, suppliers, supplier prices (done when at least 80 %
+  of bought products — raw materials, packaging, consumables — have a price
+  from an approved supplier), opening stock, active dish recipes, menu items
+  with a price, minimum/maximum stock, and, as chosen in its settings,
+  employees (default on), food-safety checkpoints (default on) and business
+  customers (default off).
+- **Findings:** the progress ("n of m steps done"), then one warning per
+  missing step with a link to its upload form on Catalog → Import (or the
+  page, for branches and checkpoints). All done: "Set-up complete", with the
+  hint to switch the agent off.
+- **One follow-up at a time** for the organization (entity `go_live`) with
+  the next three steps in English and Arabic; approving it records that a
+  person takes them on. It changes no record.
+- Needs no data to run — it is what tells an empty organization what to do —
+  so the setup check shows it ready from the start ("1 of 16 are ready").
+  Migration: `AgentKind` gains GO_LIVE.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

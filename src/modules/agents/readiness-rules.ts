@@ -156,6 +156,9 @@ export function readinessChecks(kind: AgentKindCode, f: ReadinessFacts): Readine
           has("REGISTERS", c.registers, "pos"),
           has("METER_READINGS", c.meterReadings, "finance/meters", false),
         ];
+      case "GO_LIVE":
+        // It is what tells a new organization what to set up.
+        return [];
       case "USAGE_VARIANCE":
         return [
           has("PRODUCTS", c.products, "catalog/products"),

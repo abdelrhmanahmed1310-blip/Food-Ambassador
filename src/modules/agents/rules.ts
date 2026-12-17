@@ -42,6 +42,7 @@ export const AGENT_KINDS = [
   "PEOPLE_COMPLIANCE",
   "UTILITIES",
   "USAGE_VARIANCE",
+  "GO_LIVE",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -83,6 +84,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   UTILITIES: ["SUGGEST"],
   // Recounting and checking recipes stays a person's work (ADR-271).
   USAGE_VARIANCE: ["SUGGEST"],
+  // Setting up stays a person's work: the agent points to the templates (ADR-283).
+  GO_LIVE: ["SUGGEST"],
 };
 
 /**
@@ -500,6 +503,26 @@ export const usageVarianceSettings = z.object({
 });
 export type UsageVarianceSettings = z.infer<typeof usageVarianceSettings>;
 
+const checkbox = (fallback: boolean) =>
+  z
+    .preprocess(
+      (v) => (v === undefined ? fallback : v === true || v === "on" || v === "true"),
+      z.boolean(),
+    )
+    .default(fallback);
+
+export const goLiveSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Steps that apply to this organization (ADR-283). */
+  checkEmployees: checkbox(true),
+  checkFoodSafety: checkbox(true),
+  checkBusinessCustomers: checkbox(false),
+});
+export type GoLiveSettings = z.infer<typeof goLiveSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -531,6 +554,7 @@ const SETTINGS = {
   PEOPLE_COMPLIANCE: peopleComplianceSettings,
   UTILITIES: utilitiesSettings,
   USAGE_VARIANCE: usageVarianceSettings,
+  GO_LIVE: goLiveSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -548,6 +572,7 @@ type SettingsOf = {
   PEOPLE_COMPLIANCE: PeopleComplianceSettings;
   UTILITIES: UtilitiesSettings;
   USAGE_VARIANCE: UsageVarianceSettings;
+  GO_LIVE: GoLiveSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

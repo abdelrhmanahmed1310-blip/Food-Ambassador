@@ -37,7 +37,8 @@ export function AgentForm({
     | "MASTER_DATA"
     | "PEOPLE_COMPLIANCE"
     | "UTILITIES"
-    | "USAGE_VARIANCE";
+    | "USAGE_VARIANCE"
+    | "GO_LIVE";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -79,6 +80,9 @@ export function AgentForm({
     reportUnknown?: boolean;
     forecastErrorPercent?: number;
     checkAllergens?: boolean;
+    checkEmployees?: boolean;
+    checkFoodSafety?: boolean;
+    checkBusinessCustomers?: boolean;
     proposeDuplicates?: boolean;
     withinDays?: number;
     includeTraining?: boolean;
@@ -184,6 +188,9 @@ export function AgentForm({
     | "reportUnknown"
     | "forecastErrorPercent"
     | "checkAllergens"
+    | "checkEmployees"
+    | "checkFoodSafety"
+    | "checkBusinessCustomers"
     | "proposeDuplicates"
     | "withinDays"
     | "includeTraining"
@@ -422,6 +429,25 @@ export function AgentForm({
               name="includeTraining"
               label={labels.includeTraining}
               defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "GO_LIVE" ? (
+          <>
+            <CheckboxField
+              name="checkEmployees"
+              label={labels.checkEmployees}
+              defaultChecked={defaults.checkEmployees ?? true}
+            />
+            <CheckboxField
+              name="checkFoodSafety"
+              label={labels.checkFoodSafety}
+              defaultChecked={defaults.checkFoodSafety ?? true}
+            />
+            <CheckboxField
+              name="checkBusinessCustomers"
+              label={labels.checkBusinessCustomers}
+              defaultChecked={defaults.checkBusinessCustomers ?? false}
             />
           </>
         ) : null}

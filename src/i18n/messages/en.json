@@ -8524,6 +8524,10 @@
       "USAGE_VARIANCE": {
         "name": "Usage variance agent",
         "does": "Every day it compares, for the last days, what sales (by recipe), production and deliveries should have used with what recorded waste and counts show was used, per warehouse. It reports products that lost money without a reason, products used but not counted and stock found beyond what was expected, and proposes one follow-up per warehouse with what to recount and check. It changes no record."
+      },
+      "GO_LIVE": {
+        "name": "Go-live readiness agent",
+        "does": "Every day it checks the set-up steps of a new organization — branches, warehouses, products, suppliers and their prices, opening stock, recipes, the menu, stock levels and, as you choose, employees, food-safety checkpoints and business customers. It reports each step still missing with the upload template to use, and proposes the next steps. Once everything is set up it says so, and you can switch it off. It changes no record."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8582,6 +8586,9 @@
       },
       "USAGE_VARIANCE": {
         "SUGGEST": "Report and propose a recount and checks per warehouse"
+      },
+      "GO_LIVE": {
+        "SUGGEST": "Report missing set-up steps and propose the next ones"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8749,7 +8756,10 @@
       "USAGE_LOSS_HIGH": "{warehouse}: {count, plural, one {# product lost} other {# products lost}} {loss} {currency} without a reason, more than {percent}% of what recipes used, for example {examples}.",
       "USAGE_NOT_COUNTED": "{warehouse}: {count, plural, one {# product was} other {# products were}} used but not counted, so a loss would not show, for example {examples}.",
       "USAGE_GAIN": "{warehouse}: more was found than expected for {count, plural, one {# product} other {# products}}, for example {examples} — a receipt not recorded or a recipe that uses too much.",
-      "USAGE_MISSING_RATES": "Some values are left out: no exchange rate for {currencies}."
+      "USAGE_MISSING_RATES": "Some values are left out: no exchange rate for {currencies}.",
+      "GO_LIVE_PROGRESS": "Set-up: {done} of {total} steps done.",
+      "GO_LIVE_READY": "Set-up complete: all {total} steps are done. You can switch this agent off.",
+      "GO_LIVE_STEP_MISSING": "Set-up: {step, select, BRANCHES {no branches yet} WAREHOUSES {no warehouses yet} PRODUCTS {no products yet} SUPPLIERS {no suppliers yet} SUPPLIER_PRICES {only {count}% of bought products have a supplier price} OPENING_STOCK {no opening stock yet} RECIPES {no active dish recipes yet} MENU {no menu items with a price yet} STOCK_LEVELS {no minimum and maximum stock yet} EMPLOYEES {no employees yet} FOOD_SAFETY {no temperature checkpoints yet} BUSINESS_CUSTOMERS {no business customers yet} other {a set-up step is missing}}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9424,7 +9434,10 @@
     "meterSpikePercent": "Report a jump in use between meter readings of more than (%, 0 = don't check meters)",
     "periodDays": "Days to look back (ending yesterday)",
     "variancePercent": "Report a loss above this share of recipe use (%)",
-    "minValue": "…and at least this much money"
+    "minValue": "…and at least this much money",
+    "checkEmployees": "Include employees",
+    "checkFoodSafety": "Include food-safety checkpoints",
+    "checkBusinessCustomers": "Include business customers"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

@@ -131,6 +131,11 @@ export async function saveAgentAction(
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
     }),
+    GO_LIVE: () => ({
+      checkEmployees: formData.get("checkEmployees") === "on",
+      checkFoodSafety: formData.get("checkFoodSafety") === "on",
+      checkBusinessCustomers: formData.get("checkBusinessCustomers") === "on",
+    }),
     MASTER_DATA: () => ({
       checkAllergens: formData.get("checkAllergens") === "on",
       proposeDuplicates: formData.get("proposeDuplicates") === "on",
