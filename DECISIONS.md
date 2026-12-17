@@ -7438,6 +7438,49 @@ customer or a new branch, and price changes come as spreadsheets.
 - All-or-nothing (categories made on the way are rolled back). Catalog →
   Import and a link on Menu, for `menu.manage`. No migration.
 
+### ADR-278 Employees by upload — Accepted (built)
+
+Decision (2026-12-16, with the product owner): taking on HR for an existing
+team means entering everyone at once.
+
+- **The file** (template with Directions, ADR-272): `number` (empty = the next
+  number), `first_name`, `last_name`, `name_ar`, `job_title`, `branch_code`,
+  `department_code`, `manager_number`, `employment_type` (codes or everyday
+  words in English or Arabic), `hire_date`, `email`, `phone`, `nationality`,
+  `national_id`.
+- **New employees only:** a number already used (or twice in the file) is an
+  error, so an import never changes a person's record. Each row is checked
+  with the employee page's own schema and needs `hr.manage` at its branch.
+- **Managers** may be existing (not terminated) employees or rows in the same
+  file; those are linked after everyone is created, and circles within the
+  file are refused.
+- Created through `createEmployeeInTx` in one transaction: all-or-nothing.
+  Salaries, bank accounts and app accounts are not imported (ADR-131): they
+  keep their own pages and rights. The audit keeps the count only; personal
+  identifiers are never written to it. No migration.
+- **Also:** imports now undo the formula guard of our own CSVs (a leading `'`
+  before `= + - @`, ADR-089), so "+9665…" in a template or export comes back
+  as typed; template workbooks show such values without it.
+
+### ADR-279 Business customers and guests by upload — Accepted (built)
+
+Decision (2026-12-16, with the product owner): customer lists come over from
+the previous system at go-live.
+
+- **Business customers** (`b2b.manage`): `code`, `name`, `name_ar`,
+  `vat_number`, `cr_number`, `email`, `phone`, the e-invoice address
+  (`street`, `building_number`, `district`, `city`, `postal_code`,
+  `country_code`, ADR-072), `payment_terms_days` and `currency` (ADR-054).
+  Checked with the customer page's own schema; a Saudi postal code must be 5
+  digits. New codes only.
+- **Guests** (`customers.manage`, ADR-068): `name`, `phone` (made E.164; a
+  Saudi 05… mobile works), `email`, `marketing_consent` (yes/no). A phone
+  already on file or twice in the file is an error. Consent (PDPL) is recorded
+  only where the file says yes, with the time of the import; the audit keeps
+  counts, never personal data.
+- Both all-or-nothing, never changing an existing record; on Catalog → Import
+  with links from B2B → Customers and Customers. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

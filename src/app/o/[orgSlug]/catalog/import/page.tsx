@@ -5,7 +5,10 @@ import { Alert, PageHeader } from "@/components/ui/primitives";
 import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import {
+  importBusinessCustomersAction,
   importCategoriesAction,
+  importEmployeesAction,
+  importGuestsAction,
   importMenuAction,
   importOpeningBalancesAction,
   importPriceListAction,
@@ -22,7 +25,22 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
     hasPermission(ctx.grants, "suppliers.manage") && hasPermission(ctx.grants, "catalog.view");
   const canRecipes = hasPermission(ctx.grants, "recipes.manage");
   const canMenu = hasPermission(ctx.grants, "menu.manage");
-  if (!canProducts && !canOpening && !canPrices && !canRecipes && !canMenu) notFound();
+  const canEmployees = holdsAnyGrant(ctx.grants, "hr.manage");
+  const canCustomers = hasPermission(ctx.grants, "b2b.manage");
+  const canGuests = hasPermission(ctx.grants, "customers.manage");
+  if (
+    ![
+      canProducts,
+      canOpening,
+      canPrices,
+      canRecipes,
+      canMenu,
+      canEmployees,
+      canCustomers,
+      canGuests,
+    ].some(Boolean)
+  )
+    notFound();
   const t = await getTranslations("import");
   const template = (kind: string) => `/o/${orgSlug}/catalog/import/template?kind=${kind}`;
   return (
@@ -71,6 +89,33 @@ export default async function ImportPage({ params }: PageProps<"/o/[orgSlug]/cat
             hint={t("menuHint")}
             templateHref={template("menu")}
             id="menu"
+          />
+        ) : null}
+        {canEmployees ? (
+          <ImportForm
+            action={importEmployeesAction.bind(null, orgSlug)}
+            title={t("employeesTitle")}
+            hint={t("employeesHint")}
+            templateHref={template("employees")}
+            id="employees"
+          />
+        ) : null}
+        {canCustomers ? (
+          <ImportForm
+            action={importBusinessCustomersAction.bind(null, orgSlug)}
+            title={t("customersTitle")}
+            hint={t("customersHint")}
+            templateHref={template("customers")}
+            id="customers"
+          />
+        ) : null}
+        {canGuests ? (
+          <ImportForm
+            action={importGuestsAction.bind(null, orgSlug)}
+            title={t("guestsTitle")}
+            hint={t("guestsHint")}
+            templateHref={template("guests")}
+            id="guests"
           />
         ) : null}
         {canOpening ? (

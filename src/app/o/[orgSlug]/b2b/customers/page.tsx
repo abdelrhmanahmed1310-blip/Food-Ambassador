@@ -2,7 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CustomerForm } from "@/components/b2b/forms";
-import { Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import {
+  Card,
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+} from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { listCustomers } from "@/modules/b2b/service";
 import { currencyChoices } from "@/modules/fx/rules";
@@ -20,7 +28,17 @@ export default async function CustomersPage({ params }: PageProps<"/o/[orgSlug]/
   ]);
   return (
     <>
-      <PageHeader title={t("b2b.customers")} description={t("b2b.customersHint")} />
+      <PageHeader
+        title={t("b2b.customers")}
+        description={t("b2b.customersHint")}
+        actions={
+          hasPermission(ctx.grants, "b2b.manage") ? (
+            <LinkButton href={`/o/${orgSlug}/catalog/import#customers`} variant="secondary">
+              {t("import.customersTitle")}
+            </LinkButton>
+          ) : null
+        }
+      />
       <div className="space-y-6">
         {customers.length === 0 ? (
           <EmptyState title={t("b2b.noCustomers")} />

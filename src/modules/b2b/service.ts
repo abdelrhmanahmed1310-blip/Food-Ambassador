@@ -103,7 +103,7 @@ const eInvoiceFields = {
     .transform((v) => v || "SA"),
 };
 
-const customerSchema = z.object({
+export const customerSchema = z.object({
   code: codeSchema,
   name: requiredText(160),
   nameAr: optionalText(160),

@@ -2,7 +2,10 @@ import { CATEGORY_TEMPLATE } from "@/modules/catalog/category-import";
 import { MAX_PAYOUT_ROWS, PAYOUT_TEMPLATE } from "@/modules/delivery/payout-rules";
 import { MAX_IMPORT_ROWS, OPENING_TEMPLATE, PRODUCT_TEMPLATE } from "@/modules/inventory/csv";
 import { LINKS_TEMPLATE } from "@/modules/nutrition/reference-match";
+import { CUSTOMER_TEMPLATE, MAX_CUSTOMER_ROWS } from "@/modules/b2b/import";
+import { EMPLOYEE_TEMPLATE, MAX_EMPLOYEE_ROWS } from "@/modules/hr/import";
 import { MAX_MENU_ROWS, MENU_TEMPLATE } from "@/modules/menu/import";
+import { GUEST_TEMPLATE, MAX_GUEST_ROWS } from "@/modules/pos/customer-import";
 import { MAX_PRICE_ROWS, PRICE_LIST_TEMPLATE } from "@/modules/procurement/price-list-import";
 import { MAX_RECIPE_ROWS, RECIPE_TEMPLATE } from "@/modules/recipes/recipe-import";
 import { MAX_SALES_ROWS, SALES_TEMPLATE } from "@/modules/sales/imports";
@@ -649,6 +652,214 @@ export const IMPORT_TEMPLATES = {
           required: false,
           en: `When the prices start: ${DATE.en}. Empty means today.`,
           ar: `تاريخ بدء الأسعار: ${DATE.ar}. الفارغ يعني اليوم.`,
+        },
+      ],
+    },
+  },
+  employees: {
+    csv: EMPLOYEE_TEMPLATE,
+    file: "employees-template",
+    directions: {
+      title: { en: "Employees import — directions", ar: "استيراد الموظفين — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new employees, one per row. An employee number already used is an error: an import never changes a person's record (edit it on the employee's page).",
+          ar: "يضيف موظفين جددًا، موظفًا في كل صف. رقم الموظف المستخدم مسبقًا خطأ: لا يغيّر الاستيراد سجل أي شخص (عدّله من صفحة الموظف).",
+        },
+        {
+          en: "A manager can be an existing employee or another row in this file (give that row a number). You need the HR right at each row's branch. Salaries, bank accounts and app accounts are set on each employee's page.",
+          ar: "يمكن أن يكون المدير موظفًا حاليًا أو صفًا آخر في هذا الملف (أعطِ ذلك الصف رقمًا). تحتاج صلاحية الموارد البشرية في فرع كل صف. تُضبط الرواتب والحسابات البنكية وحسابات التطبيق من صفحة كل موظف.",
+        },
+        ...COMMON(MAX_EMPLOYEE_ROWS),
+      ],
+      columns: [
+        {
+          column: "number",
+          required: false,
+          en: "Employee number: letters, digits, dot, dash, underscore (max 30). Empty: the next number is given.",
+          ar: "رقم الموظف: أحرف وأرقام ونقطة وشرطة وشرطة سفلية (30 كحد أقصى). الفارغ: يُعطى الرقم التالي.",
+        },
+        { column: "first_name", required: true, en: "First name.", ar: "الاسم الأول." },
+        { column: "last_name", required: true, en: "Last name.", ar: "اسم العائلة." },
+        {
+          column: "name_ar",
+          required: false,
+          en: "Full name in Arabic.",
+          ar: "الاسم الكامل بالعربية.",
+        },
+        {
+          column: "job_title",
+          required: true,
+          en: "Job title, e.g. Chef.",
+          ar: "المسمى الوظيفي، مثل طاهٍ.",
+        },
+        {
+          column: "branch_code",
+          required: true,
+          en: "The branch's code, as on Branches.",
+          ar: "رمز الفرع كما في صفحة الفروع.",
+        },
+        {
+          column: "department_code",
+          required: false,
+          en: "The department's code, as on HR → Departments.",
+          ar: "رمز القسم كما في الموارد البشرية ← الأقسام.",
+        },
+        {
+          column: "manager_number",
+          required: false,
+          en: "The manager's employee number: an existing employee or a row in this file.",
+          ar: "رقم موظف المدير: موظف حالي أو صف في هذا الملف.",
+        },
+        {
+          column: "employment_type",
+          required: true,
+          en: "FULL_TIME, PART_TIME, CONTRACT or TEMPORARY. Full time, Part time, Contract and Temporary work too.",
+          ar: "FULL_TIME أو PART_TIME أو CONTRACT أو TEMPORARY. وتُقبل أيضًا: دوام كامل، دوام جزئي، عقد، مؤقت.",
+        },
+        {
+          column: "hire_date",
+          required: true,
+          en: `Hire date: ${DATE.en}.`,
+          ar: `تاريخ التعيين: ${DATE.ar}.`,
+        },
+        {
+          column: "email",
+          required: false,
+          en: "Work or personal email.",
+          ar: "البريد الإلكتروني.",
+        },
+        {
+          column: "phone",
+          required: false,
+          en: "Phone, digits with + ( ) - and spaces, e.g. +966500000001.",
+          ar: "الهاتف: أرقام مع + ( ) - والمسافات، مثل +966500000001.",
+        },
+        {
+          column: "nationality",
+          required: false,
+          en: "Two-letter country code, e.g. SA, EG, IN.",
+          ar: "رمز الدولة من حرفين، مثل SA أو EG أو IN.",
+        },
+        {
+          column: "national_id",
+          required: false,
+          en: "National ID or iqama number; shown only to people who manage HR.",
+          ar: "رقم الهوية أو الإقامة؛ يظهر فقط لمن يدير الموارد البشرية.",
+        },
+      ],
+    },
+  },
+  customers: {
+    csv: CUSTOMER_TEMPLATE,
+    file: "business-customers-template",
+    directions: {
+      title: { en: "Business customers — directions", ar: "عملاء الأعمال — الإرشادات" },
+      intro: [
+        {
+          en: "Adds new business customers (the accounts you invoice), one per row. A code already used is an error: an import never changes a customer.",
+          ar: "يضيف عملاء أعمال جددًا (الحسابات التي تصدر لها الفواتير)، عميلًا في كل صف. الرمز المستخدم مسبقًا خطأ: لا يغيّر الاستيراد أي عميل.",
+        },
+        {
+          en: "For standard e-invoices in Saudi Arabia, fill the VAT number and the address columns.",
+          ar: "للفواتير الإلكترونية القياسية في السعودية، املأ الرقم الضريبي وأعمدة العنوان.",
+        },
+        ...COMMON(MAX_CUSTOMER_ROWS),
+      ],
+      columns: [
+        {
+          column: "code",
+          required: true,
+          en: "The customer's code: capital letters, digits, dash and underscore (max 20).",
+          ar: "رمز العميل: أحرف إنجليزية كبيرة وأرقام وشرطة وشرطة سفلية (20 كحد أقصى).",
+        },
+        {
+          column: "name",
+          required: true,
+          en: "Legal or trading name.",
+          ar: "الاسم القانوني أو التجاري.",
+        },
+        { column: "name_ar", required: false, en: "Name in Arabic.", ar: "الاسم بالعربية." },
+        {
+          column: "vat_number",
+          required: false,
+          en: "VAT registration number.",
+          ar: "رقم التسجيل الضريبي.",
+        },
+        {
+          column: "cr_number",
+          required: false,
+          en: "Commercial registration number.",
+          ar: "رقم السجل التجاري.",
+        },
+        { column: "email", required: false, en: "Accounts email.", ar: "بريد الحسابات." },
+        { column: "phone", required: false, en: "Phone.", ar: "الهاتف." },
+        { column: "street", required: false, en: "Street.", ar: "الشارع." },
+        {
+          column: "building_number",
+          required: false,
+          en: "Building number: 4 digits.",
+          ar: "رقم المبنى: 4 أرقام.",
+        },
+        { column: "district", required: false, en: "District.", ar: "الحي." },
+        { column: "city", required: false, en: "City.", ar: "المدينة." },
+        {
+          column: "postal_code",
+          required: false,
+          en: "Postal code: 5 digits in Saudi Arabia.",
+          ar: "الرمز البريدي: 5 أرقام في السعودية.",
+        },
+        {
+          column: "country_code",
+          required: false,
+          en: "Two-letter country code; empty means SA.",
+          ar: "رمز الدولة من حرفين؛ الفارغ يعني SA.",
+        },
+        {
+          column: "payment_terms_days",
+          required: false,
+          en: "Days to pay an invoice, 0 to 365, e.g. 30.",
+          ar: "أيام سداد الفاتورة من 0 إلى 365، مثل 30.",
+        },
+        {
+          column: "currency",
+          required: false,
+          en: "Currency of their orders and invoices, e.g. USD; empty means your base currency.",
+          ar: "عملة طلباته وفواتيره، مثل USD؛ الفارغ يعني عملتك الأساسية.",
+        },
+      ],
+    },
+  },
+  guests: {
+    csv: GUEST_TEMPLATE,
+    file: "guests-template",
+    directions: {
+      title: { en: "Guests import — directions", ar: "استيراد الضيوف — الإرشادات" },
+      intro: [
+        {
+          en: "Adds guests to your customer list and loyalty programme, one per row. A phone number already on file is an error: an import never changes a guest.",
+          ar: "يضيف ضيوفًا إلى قائمة العملاء وبرنامج الولاء، ضيفًا في كل صف. رقم الهاتف الموجود مسبقًا خطأ: لا يغيّر الاستيراد أي ضيف.",
+        },
+        {
+          en: "Put yes in marketing_consent only for guests who agreed to receive offers (PDPL); the consent is recorded with the time of the import.",
+          ar: "اكتب yes في marketing_consent فقط للضيوف الذين وافقوا على تلقي العروض (نظام حماية البيانات الشخصية)؛ وتُسجَّل الموافقة بوقت الاستيراد.",
+        },
+        ...COMMON(MAX_GUEST_ROWS),
+      ],
+      columns: [
+        { column: "name", required: true, en: "The guest's name.", ar: "اسم الضيف." },
+        {
+          column: "phone",
+          required: true,
+          en: "Mobile number in international form (+9665…) or a Saudi mobile (05…).",
+          ar: "رقم الجوال بالصيغة الدولية (+9665…) أو جوال سعودي (05…).",
+        },
+        { column: "email", required: false, en: "Email.", ar: "البريد الإلكتروني." },
+        {
+          column: "marketing_consent",
+          required: false,
+          en: "yes when the guest agreed to receive offers; no or empty otherwise.",
+          ar: "yes إذا وافق الضيف على تلقي العروض؛ و no أو فارغ خلاف ذلك.",
         },
       ],
     },

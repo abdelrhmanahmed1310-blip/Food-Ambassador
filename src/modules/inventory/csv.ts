@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { toDecimal } from "@/lib/decimal";
-import { parseCsvRecords, toCsv } from "@/lib/csv";
+import { parseCsvRecords, toCsv, unescapeFormulaGuard } from "@/lib/csv";
 import { assertPermission, hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { findProduct, loadUnits } from "@/modules/catalog/service";
@@ -77,7 +77,11 @@ export function missingColumns(headers: string[], required: string[]): ImportRes
 
 export function parseImport(text: string) {
   try {
-    return parseCsvRecords(text);
+    const parsed = parseCsvRecords(text);
+    // The formula guard of our own templates and exports is not part of the value.
+    for (const r of parsed.records)
+      for (const k of Object.keys(r)) r[k] = unescapeFormulaGuard(r[k]);
+    return parsed;
   } catch {
     return null;
   }
