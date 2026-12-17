@@ -75,6 +75,7 @@ export default async function NotificationsPage({
       targetsMet: 0,
       // Setup changes (ADR-267); older summaries have none.
       changes: 0,
+      goLiveLeft: 0,
       ...p,
       outcome: outcome ?? "",
       kind: jobKind ?? "",

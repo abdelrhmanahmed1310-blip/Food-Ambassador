@@ -32,6 +32,7 @@ export function weeklyDigestEmail(input: {
     targets: 0,
     targetsMet: 0,
     changes: 0,
+    goLiveLeft: 0,
     ...input.params,
   };
   const subject = t("emailSubjects.AGENT_WEEKLY_DIGEST", {

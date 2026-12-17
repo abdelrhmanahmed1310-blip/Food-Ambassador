@@ -7673,6 +7673,26 @@ to approve.
   recipes; stock levels optional. Migration
   `20270323090000_prep_planning_agent` adds the kind and the proposal kind.
 
+### ADR-288 AgaaS: go-live progress on the overview, in the summary and over MCP — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a new customer's set-up
+(ADR-283) should be in front of the owner wherever they look, and outside
+agents should be able to guide the customer through it.
+
+- **One reading** (`goLiveStatus`), for settings managers while the go-live
+  agent is switched on: the steps with done, count and link, done of total,
+  ready, and the next three — counted now with the agent's own settings,
+  not from its last run. Nothing for anyone else or when it is off, so an
+  established organization that never used it sees nothing.
+- **Agents → Overview:** a card with the progress and the next three steps,
+  each linked to its page or upload template.
+- **Briefing** (`agents_briefing`, and so Ask): `goLive` with the same.
+- **Weekly summary** (in the app and by email): "; 4 set-up steps left
+  before going live" (`goLiveLeft`), and a new organization with only this
+  gets a summary. Older summaries show none.
+- **MCP `get_go_live_status`:** the same reading, or `{ active: false }`.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
