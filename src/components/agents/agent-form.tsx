@@ -53,6 +53,8 @@ export function AgentForm({
     salesDropPercent?: number;
     minCreditAmount?: string;
     uninvoicedAfterDays?: number;
+    photoDraftDays?: number;
+    priceListTolerancePercent?: number;
     complianceBelowPercent?: number;
     expiringWithinDays?: number;
     effectiveInDays?: number;
@@ -141,6 +143,8 @@ export function AgentForm({
     | "salesDropPercent"
     | "minCreditAmount"
     | "uninvoicedAfterDays"
+    | "photoDraftDays"
+    | "priceListTolerancePercent"
     | "complianceBelowPercent"
     | "expiringWithinDays"
     | "effectiveInDays"
@@ -337,6 +341,20 @@ export function AgentForm({
               label={labels.uninvoicedAfterDays}
               defaultValue={String(defaults.uninvoicedAfterDays ?? 14)}
               inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="photoDraftDays"
+              label={labels.photoDraftDays}
+              defaultValue={String(defaults.photoDraftDays ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="priceListTolerancePercent"
+              label={labels.priceListTolerancePercent}
+              defaultValue={String(defaults.priceListTolerancePercent ?? 2)}
+              inputMode="decimal"
               dir="ltr"
             />
           </>

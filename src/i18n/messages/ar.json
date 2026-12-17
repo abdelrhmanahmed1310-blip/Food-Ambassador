@@ -8759,7 +8759,10 @@
       "USAGE_MISSING_RATES": "بعض القيم مستبعدة: لا يوجد سعر صرف لـ {currencies}.",
       "GO_LIVE_PROGRESS": "الإعداد: اكتملت {done} من {total} خطوات.",
       "GO_LIVE_READY": "اكتمل الإعداد: كل الخطوات وعددها {total} منجزة. يمكنك إيقاف هذا الوكيل.",
-      "GO_LIVE_STEP_MISSING": "الإعداد: {step, select, BRANCHES {لا فروع بعد} WAREHOUSES {لا مستودعات بعد} PRODUCTS {لا منتجات بعد} SUPPLIERS {لا موردين بعد} SUPPLIER_PRICES {لدى {count}% فقط من المنتجات المشتراة سعر مورد} OPENING_STOCK {لا مخزون افتتاحي بعد} RECIPES {لا وصفات أطباق مفعّلة بعد} MENU {لا أصناف قائمة بسعر بعد} STOCK_LEVELS {لا حد أدنى وأقصى للمخزون بعد} EMPLOYEES {لا موظفين بعد} FOOD_SAFETY {لا نقاط فحص حرارة بعد} BUSINESS_CUSTOMERS {لا عملاء أعمال بعد} other {خطوة إعداد ناقصة}}."
+      "GO_LIVE_STEP_MISSING": "الإعداد: {step, select, BRANCHES {لا فروع بعد} WAREHOUSES {لا مستودعات بعد} PRODUCTS {لا منتجات بعد} SUPPLIERS {لا موردين بعد} SUPPLIER_PRICES {لدى {count}% فقط من المنتجات المشتراة سعر مورد} OPENING_STOCK {لا مخزون افتتاحي بعد} RECIPES {لا وصفات أطباق مفعّلة بعد} MENU {لا أصناف قائمة بسعر بعد} STOCK_LEVELS {لا حد أدنى وأقصى للمخزون بعد} EMPLOYEES {لا موظفين بعد} FOOD_SAFETY {لا نقاط فحص حرارة بعد} BUSINESS_CUSTOMERS {لا عملاء أعمال بعد} other {خطوة إعداد ناقصة}}.",
+      "PHOTO_LINES_LEFT": "{number} ({supplier})، مقروءة من صورة: {count, plural, one {بند مقروء واحد ليس} two {بندان مقروءان ليسا} few {# بنود مقروءة ليست} many {# بندًا مقروءًا ليست} other {# بند مقروء ليست}} في المسودة وإجماليها لا يطابق بعد، مثل {examples}.",
+      "PHOTO_PRICE_OFF_LIST": "{number} ({supplier})، مقروءة من صورة: {count, plural, one {بند واحد بسعر} two {بندان بسعر} few {# بنود بسعر} many {# بندًا بسعر} other {# بند بسعر}} يختلف بأكثر من {percent}% عن قائمة أسعار المورد، مثل {examples} — راجع الصورة بحثًا عن خطأ قراءة.",
+      "PHOTO_DRAFT_WAITING": "قُرئت {number} ({supplier}) من صورة قبل {days} يومًا وما زالت مسودة."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -9437,7 +9440,9 @@
     "minValue": "…وبقيمة لا تقل عن",
     "checkEmployees": "تضمين الموظفين",
     "checkFoodSafety": "تضمين نقاط فحص سلامة الغذاء",
-    "checkBusinessCustomers": "تضمين عملاء الأعمال"
+    "checkBusinessCustomers": "تضمين عملاء الأعمال",
+    "photoDraftDays": "متابعة الفاتورة المقروءة من صورة إذا بقيت مسودة بعد (أيام)",
+    "priceListTolerancePercent": "الإبلاغ عن أسعار فواتير الصور المختلفة عن قائمة الأسعار بأكثر من (%، 0 = بلا فحص)"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

@@ -8759,7 +8759,10 @@
       "USAGE_MISSING_RATES": "Some values are left out: no exchange rate for {currencies}.",
       "GO_LIVE_PROGRESS": "Set-up: {done} of {total} steps done.",
       "GO_LIVE_READY": "Set-up complete: all {total} steps are done. You can switch this agent off.",
-      "GO_LIVE_STEP_MISSING": "Set-up: {step, select, BRANCHES {no branches yet} WAREHOUSES {no warehouses yet} PRODUCTS {no products yet} SUPPLIERS {no suppliers yet} SUPPLIER_PRICES {only {count}% of bought products have a supplier price} OPENING_STOCK {no opening stock yet} RECIPES {no active dish recipes yet} MENU {no menu items with a price yet} STOCK_LEVELS {no minimum and maximum stock yet} EMPLOYEES {no employees yet} FOOD_SAFETY {no temperature checkpoints yet} BUSINESS_CUSTOMERS {no business customers yet} other {a set-up step is missing}}."
+      "GO_LIVE_STEP_MISSING": "Set-up: {step, select, BRANCHES {no branches yet} WAREHOUSES {no warehouses yet} PRODUCTS {no products yet} SUPPLIERS {no suppliers yet} SUPPLIER_PRICES {only {count}% of bought products have a supplier price} OPENING_STOCK {no opening stock yet} RECIPES {no active dish recipes yet} MENU {no menu items with a price yet} STOCK_LEVELS {no minimum and maximum stock yet} EMPLOYEES {no employees yet} FOOD_SAFETY {no temperature checkpoints yet} BUSINESS_CUSTOMERS {no business customers yet} other {a set-up step is missing}}.",
+      "PHOTO_LINES_LEFT": "{number} ({supplier}), read from a photo: {count, plural, one {# line read is} other {# lines read are}} not on the draft and its total does not match yet, for example {examples}.",
+      "PHOTO_PRICE_OFF_LIST": "{number} ({supplier}), read from a photo: {count, plural, one {# line is} other {# lines are}} priced more than {percent}% off the supplier's price list, for example {examples} — check the photo for a misread.",
+      "PHOTO_DRAFT_WAITING": "{number} ({supplier}) was read from a photo {days} days ago and is still a draft."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9437,7 +9440,9 @@
     "minValue": "…and at least this much money",
     "checkEmployees": "Include employees",
     "checkFoodSafety": "Include food-safety checkpoints",
-    "checkBusinessCustomers": "Include business customers"
+    "checkBusinessCustomers": "Include business customers",
+    "photoDraftDays": "Follow up an invoice read from a photo still a draft after (days)",
+    "priceListTolerancePercent": "Report photo invoice prices off the price list by more than (%, 0 = don't check)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

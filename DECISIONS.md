@@ -7576,6 +7576,25 @@ missing and where to fill it, without a consultant walking it through.
   so the setup check shows it ready from the start ("1 of 16 are ready").
   Migration: `AgentKind` gains GO_LIVE.
 
+### ADR-284 Invoice photo follow-ups — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a draft made from a photo
+(ADR-273) can carry a misread or wait unposted; the invoice matching agent
+(ADR-142) watches them like its exceptions.
+
+- **Lines left off:** lines read but not on the draft (not matched, not
+  added, charges) are reported while the draft's total still differs from
+  the printed one; once they match, everything read is accounted for.
+- **Prices off the price list:** a goods line priced more than the set
+  percent (default 2 %, 0 = off) from the supplier's last price for that
+  product in the same unit (ADR-274) — the usual sign of a misread digit or
+  decimal point.
+- **Waiting drafts:** a photo draft not posted after the set days (default 3) is reported and gets one follow-up (FOLLOW_UP, entity
+  `supplier_invoice_photo`, so it sits apart from a credit request on the same
+  invoice) to check it against the photo and post or cancel it.
+- New settings on the agent: `photoDraftDays`, `priceListTolerancePercent`.
+  The agent still changes no invoice. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

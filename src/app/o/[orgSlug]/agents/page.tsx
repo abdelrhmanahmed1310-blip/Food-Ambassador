@@ -324,6 +324,8 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   salesDropPercent: t("salesDropPercent"),
                   minCreditAmount: t("minCreditAmount"),
                   uninvoicedAfterDays: t("uninvoicedAfterDays"),
+                  photoDraftDays: t("photoDraftDays"),
+                  priceListTolerancePercent: t("priceListTolerancePercent"),
                   complianceBelowPercent: t("complianceBelowPercent"),
                   expiringWithinDays: t("expiringWithinDays"),
                   effectiveInDays: t("effectiveInDays"),

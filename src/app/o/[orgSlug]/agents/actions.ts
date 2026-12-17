@@ -105,6 +105,8 @@ export async function saveAgentAction(
     INVOICE_MATCHING: () => ({
       minCreditAmount: v("minCreditAmount") || "0",
       uninvoicedAfterDays: v("uninvoicedAfterDays") || "14",
+      photoDraftDays: v("photoDraftDays") || "3",
+      priceListTolerancePercent: v("priceListTolerancePercent") || "2",
       maxCreditAmount: v("maxCreditAmount") || "0",
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "24",

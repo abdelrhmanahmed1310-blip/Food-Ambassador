@@ -259,6 +259,10 @@ export const invoiceMatchingSettings = z.object({
   minCreditAmount: money,
   /** Received goods not invoiced after this many days are reported. */
   uninvoicedAfterDays: z.coerce.number().int().min(1).max(365).default(14),
+  /** Invoices read from a photo (ADR-284): a draft left this many days is followed up… */
+  photoDraftDays: z.coerce.number().int().min(1).max(60).default(3),
+  /** …and a line priced this much off the supplier's price list is reported (%, 0: don't check). */
+  priceListTolerancePercent: z.coerce.number().min(0).max(100).default(2),
   /** Act within limits (ADR-187): accept with a credit request up to this (organization currency; 0: never alone)… */
   maxCreditAmount: limitAmount,
   /** …at most this many a run… */
