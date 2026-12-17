@@ -57,6 +57,7 @@ export function AgentForm({
     priceListTolerancePercent?: number;
     complianceBelowPercent?: number;
     expiringWithinDays?: number;
+    readingsPerDay?: number;
     effectiveInDays?: number;
     maxOrderAmount?: string;
     maxDailyAmount?: string;
@@ -147,6 +148,7 @@ export function AgentForm({
     | "priceListTolerancePercent"
     | "complianceBelowPercent"
     | "expiringWithinDays"
+    | "readingsPerDay"
     | "effectiveInDays"
     | "limitsTitle"
     | "limitsHint"
@@ -372,6 +374,13 @@ export function AgentForm({
               name="expiringWithinDays"
               label={labels.expiringWithinDays}
               defaultValue={String(defaults.expiringWithinDays ?? 2)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="readingsPerDay"
+              label={labels.readingsPerDay}
+              defaultValue={String(defaults.readingsPerDay ?? 2)}
               inputMode="numeric"
               dir="ltr"
             />

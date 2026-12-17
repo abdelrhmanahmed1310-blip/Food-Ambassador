@@ -115,6 +115,7 @@ export async function saveAgentAction(
       branchIds: formData.getAll("branchIds").map(String),
       complianceBelowPercent: v("complianceBelowPercent") || "80",
       expiringWithinDays: v("expiringWithinDays") || "2",
+      readingsPerDay: v("readingsPerDay") || "2",
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.FOOD_SAFETY),
       maxActionsPerRun: v("maxActionsPerRun") || "3",
       holdHours: v("holdHours") || "4",

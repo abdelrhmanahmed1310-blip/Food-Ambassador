@@ -7595,6 +7595,24 @@ Decision (2026-12-17, with the product owner): a draft made from a photo
 - New settings on the agent: `photoDraftDays`, `priceListTolerancePercent`.
   The agent still changes no invoice. No migration.
 
+### ADR-285 Missed food-safety checks — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a reading not taken is the
+most common food-safety gap, and often the reading was taken on paper and
+never entered. The food safety agent (ADR-142) now looks for it.
+
+- **Setting `readingsPerDay`** (default 2; 0 turns it off): temperature
+  readings expected per checkpoint per day.
+- **Each run, per branch:** the branch's yesterday (in its time zone) is
+  checked; every active checkpoint that existed before that day with fewer
+  readings than expected is listed in one warning, "FZ-01 (1/2)" style,
+  linked to Food safety → Records.
+- **One follow-up per branch** (entity `branch_readings`): if the readings
+  were written on paper, enter them with the temperature log upload or a
+  photo of the paper log (ADR-281); if they were not taken, find out why. It
+  changes no record. Readings entered later from the paper log count, as
+  they carry the time they were taken. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

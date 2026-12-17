@@ -328,6 +328,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   priceListTolerancePercent: t("priceListTolerancePercent"),
                   complianceBelowPercent: t("complianceBelowPercent"),
                   expiringWithinDays: t("expiringWithinDays"),
+                  readingsPerDay: t("readingsPerDay"),
                   effectiveInDays: t("effectiveInDays"),
                   limitsTitle: t("limitsTitle"),
                   limitsHint: t("limitsHint"),

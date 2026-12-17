@@ -282,6 +282,8 @@ export const foodSafetySettings = z.object({
   complianceBelowPercent: percent.default(80),
   /** Stock expiring within this many days is reported. */
   expiringWithinDays: z.coerce.number().int().min(0).max(30).default(2),
+  /** Temperature readings expected per checkpoint per day (ADR-285; 0: don't check). */
+  readingsPerDay: z.coerce.number().int().min(0).max(24).default(2),
   /** Branches that are off or use their own thresholds (ADR-190). */
   branchOverrides: branchOverride({
     complianceBelowPercent: percent.optional(),
