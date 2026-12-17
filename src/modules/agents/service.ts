@@ -3,6 +3,7 @@ import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance
 import { canRunUtilities, runUtilities } from "./utilities";
 import { canRunUsageVariance, runUsageVariance } from "./usage-variance";
 import { canRunGoLive, runGoLive } from "./go-live";
+import { canRunSupplierDelivery, runSupplierDelivery } from "./supplier-delivery";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
 import {
@@ -121,6 +122,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   UTILITIES: canRunUtilities,
   USAGE_VARIANCE: canRunUsageVariance,
   GO_LIVE: canRunGoLive,
+  SUPPLIER_DELIVERY: canRunSupplierDelivery,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -805,6 +807,8 @@ async function runKind(
       return runUsageVariance(ctx, readSettings("USAGE_VARIANCE", settings), count);
     case "GO_LIVE":
       return runGoLive(ctx, readSettings("GO_LIVE", settings), count);
+    case "SUPPLIER_DELIVERY":
+      return runSupplierDelivery(ctx, readSettings("SUPPLIER_DELIVERY", settings), count);
   }
 }
 

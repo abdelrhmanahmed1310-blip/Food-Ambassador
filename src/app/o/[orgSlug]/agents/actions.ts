@@ -134,6 +134,14 @@ export async function saveAgentAction(
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
     }),
+    SUPPLIER_DELIVERY: () => ({
+      periodDays: v("periodDays") || "30",
+      minReceipts: v("minReceipts") || "3",
+      onTimePercent: v("onTimePercent") || "90",
+      fillPercent: v("fillPercent") || "95",
+      rejectPercent: v("rejectPercent") || "5",
+      overdueDays: v("overdueDays") || "1",
+    }),
     GO_LIVE: () => ({
       checkEmployees: formData.get("checkEmployees") === "on",
       checkFoodSafety: formData.get("checkFoodSafety") === "on",

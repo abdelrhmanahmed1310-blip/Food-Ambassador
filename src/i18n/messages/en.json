@@ -8528,6 +8528,10 @@
       "GO_LIVE": {
         "name": "Go-live readiness agent",
         "does": "Every day it checks the set-up steps of a new organization — branches, warehouses, products, suppliers and their prices, opening stock, recipes, the menu, stock levels and, as you choose, employees, food-safety checkpoints and business customers. It reports each step still missing with the upload template to use, and proposes the next steps. Once everything is set up it says so, and you can switch it off. It changes no record."
+      },
+      "SUPPLIER_DELIVERY": {
+        "name": "Supplier delivery agent",
+        "does": "Every day it reads each supplier's deliveries over the last days — on time, filled as ordered, rejected at receiving — and the approved orders still not delivered after their expected date, in the warehouses you see. It reports suppliers below your limits and proposes one follow-up per supplier with what to agree with them and how many days earlier to order until it improves. It changes no record."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8589,6 +8593,9 @@
       },
       "GO_LIVE": {
         "SUGGEST": "Report missing set-up steps and propose the next ones"
+      },
+      "SUPPLIER_DELIVERY": {
+        "SUGGEST": "Report delivery problems and propose a follow-up per supplier"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8763,7 +8770,11 @@
       "PHOTO_LINES_LEFT": "{number} ({supplier}), read from a photo: {count, plural, one {# line read is} other {# lines read are}} not on the draft and its total does not match yet, for example {examples}.",
       "PHOTO_PRICE_OFF_LIST": "{number} ({supplier}), read from a photo: {count, plural, one {# line is} other {# lines are}} priced more than {percent}% off the supplier's price list, for example {examples} — check the photo for a misread.",
       "PHOTO_DRAFT_WAITING": "{number} ({supplier}) was read from a photo {days} days ago and is still a draft.",
-      "READINGS_MISSED": "{branch}: on {date}, {count, plural, one {# checkpoint had} other {# checkpoints had}} fewer temperature readings than expected — {checkpoints}."
+      "READINGS_MISSED": "{branch}: on {date}, {count, plural, one {# checkpoint had} other {# checkpoints had}} fewer temperature readings than expected — {checkpoints}.",
+      "DELIVERY_LATE": "{supplier}: only {percent}% of {receipts, plural, one {# delivery} other {# deliveries}} came on the expected day, {days, plural, one {# day} other {# days}} late on average.",
+      "DELIVERY_SHORT": "{supplier}: only {percent}% of what was ordered was received on finished orders.",
+      "DELIVERY_REJECTED": "{supplier}: {percent}% of what arrived was rejected at receiving.",
+      "DELIVERY_OVERDUE": "{supplier}: {count, plural, one {# approved order is} other {# approved orders are}} past the expected date and not delivered: {orders}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9444,7 +9455,12 @@
     "checkBusinessCustomers": "Include business customers",
     "photoDraftDays": "Follow up an invoice read from a photo still a draft after (days)",
     "priceListTolerancePercent": "Report photo invoice prices off the price list by more than (%, 0 = don't check)",
-    "readingsPerDay": "Temperature readings expected per checkpoint per day (0 = don't check)"
+    "readingsPerDay": "Temperature readings expected per checkpoint per day (0 = don't check)",
+    "minReceipts": "Judge a supplier from this many deliveries",
+    "onTimePercent": "Report on time below (%)",
+    "fillPercent": "Report filled below (%)",
+    "rejectPercent": "Report rejected above (%)",
+    "overdueDays": "Order overdue after its expected date by (days)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

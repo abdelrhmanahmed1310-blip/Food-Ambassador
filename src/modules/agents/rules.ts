@@ -43,6 +43,7 @@ export const AGENT_KINDS = [
   "UTILITIES",
   "USAGE_VARIANCE",
   "GO_LIVE",
+  "SUPPLIER_DELIVERY",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -86,6 +87,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   USAGE_VARIANCE: ["SUGGEST"],
   // Setting up stays a person's work: the agent points to the templates (ADR-283).
   GO_LIVE: ["SUGGEST"],
+  // Talking to a supplier stays a person's work (ADR-286).
+  SUPPLIER_DELIVERY: ["SUGGEST"],
 };
 
 /**
@@ -529,6 +532,23 @@ export const goLiveSettings = z.object({
 });
 export type GoLiveSettings = z.infer<typeof goLiveSettings>;
 
+export const supplierDeliverySettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Days of receipts looked back (ADR-286). */
+  periodDays: z.coerce.number().int().min(7).max(180).default(30),
+  /** Fewer receipts than this in the period and a supplier's rates are not judged. */
+  minReceipts: z.coerce.number().int().min(1).max(50).default(3),
+  onTimePercent: z.coerce.number().min(1).max(100).default(90),
+  fillPercent: z.coerce.number().min(1).max(100).default(95),
+  rejectPercent: z.coerce.number().min(0).max(100).default(5),
+  /** An approved order this many days past its expected date is overdue. */
+  overdueDays: z.coerce.number().int().min(0).max(30).default(1),
+});
+export type SupplierDeliverySettings = z.infer<typeof supplierDeliverySettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -561,6 +581,7 @@ const SETTINGS = {
   UTILITIES: utilitiesSettings,
   USAGE_VARIANCE: usageVarianceSettings,
   GO_LIVE: goLiveSettings,
+  SUPPLIER_DELIVERY: supplierDeliverySettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -579,6 +600,7 @@ type SettingsOf = {
   UTILITIES: UtilitiesSettings;
   USAGE_VARIANCE: UsageVarianceSettings;
   GO_LIVE: GoLiveSettings;
+  SUPPLIER_DELIVERY: SupplierDeliverySettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];

@@ -7613,6 +7613,35 @@ never entered. The food safety agent (ADR-142) now looks for it.
   changes no record. Readings entered later from the paper log count, as
   they carry the time they were taken. No migration.
 
+### ADR-286 AgaaS: the supplier delivery agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): the supplier scorecard
+(on time, filled, rejected) only helps someone who opens a supplier's page;
+an agent should read it every day and bring the suppliers that let the
+kitchen down to the inbox.
+
+- **What it reads,** per supplier, in the warehouses its person may see
+  (purchasing view): receipts posted over its last days (default 30,
+  7–180), orders finished (received or closed) with a receipt in that time,
+  and approved or partly received orders past their expected date by more
+  than its grace days (default 1). Rates use the scorecard's arithmetic
+  (`supplierPerformance`): on time against the order's expected date in the
+  warehouse branch's day, filled as accepted ÷ ordered on finished orders,
+  rejected ÷ arrived.
+- **What it reports:** `DELIVERY_LATE` (on time below its percent, default
+  90, with the average days late), `DELIVERY_SHORT` (filled below, default
+  95), `DELIVERY_REJECTED` (above, default 5) — only from at least its
+  minimum receipts (default 3) — and `DELIVERY_OVERDUE` with the order
+  numbers, always.
+- **What it proposes:** one follow-up per supplier (`FOLLOW_UP`, step
+  MESSAGE, in English and Arabic) with what to agree with them and, for late
+  deliveries, how many days earlier to order until it improves; keyed to the
+  supplier so it is not proposed again while open. Suggest only; it changes
+  no order or lead time.
+- Needs supplier view for the organization and purchasing view somewhere.
+  Setup check: purchase orders. Migration
+  `20270322090000_supplier_delivery_agent` adds the kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -125,6 +125,7 @@ export const PROPOSAL_CATALOG = {
       "UTILITIES",
       "USAGE_VARIANCE",
       "GO_LIVE",
+      "SUPPLIER_DELIVERY",
     ],
     decidedBy:
       "Whoever could do the agent's own work, or a settings manager (org.settings.manage).",
