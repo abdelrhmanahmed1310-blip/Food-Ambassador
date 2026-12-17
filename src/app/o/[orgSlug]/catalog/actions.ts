@@ -24,6 +24,11 @@ import { importMenu } from "@/modules/menu/import";
 import { importBusinessCustomers } from "@/modules/b2b/import";
 import { importEmployees } from "@/modules/hr/import";
 import { importGuests } from "@/modules/pos/customer-import";
+import { importTemperatureLog, readTemperatureLogPhoto } from "@/modules/foodsafety/log-import";
+import { IMPORT_TEMPLATES } from "@/modules/imports/templates";
+import { readMenuPhoto } from "@/modules/menu/photo";
+import { MAX_ATTACHMENT_BYTES } from "@/modules/attachments/rules";
+import { templateWorkbook } from "@/lib/xlsx";
 import {
   importEquipment,
   importLocations,
@@ -342,6 +347,81 @@ export async function importStockLevelsAction(
   formData: FormData,
 ): Promise<ActionState> {
   return importAction(orgSlug, previous, formData, importStockLevels);
+}
+
+/** Temperature readings from a file (ADR-281). */
+export async function importTemperatureLogAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return importAction(orgSlug, previous, formData, importTemperatureLog);
+}
+
+/**
+ * A photo read into an upload file (ADR-281, ADR-282): the workbook comes
+ * back to the browser to download, check and upload. Nothing is saved.
+ */
+async function photoToFile(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+  read: (
+    ctx: Parameters<typeof importProducts>[0],
+    file: { name: string; bytes: Uint8Array },
+  ) => Promise<{ csv: string; read: number; matched: number }>,
+  template: (typeof IMPORT_TEMPLATES)[keyof typeof IMPORT_TEMPLATES],
+  doneKey: "photoLogDone" | "photoMenuDone",
+): Promise<ActionState> {
+  const t = await getTranslations();
+  const seq = (previous.seq ?? 0) + 1;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0)
+    return { ok: false, seq, fieldErrors: { file: t("attachments.fileRequired") } };
+  if (file.size > MAX_ATTACHMENT_BYTES)
+    return { ok: false, seq, fieldErrors: { file: t("attachments.tooLarge") } };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return tenantMutation(orgSlug, previous, formData, async (ctx): Promise<Partial<ActionState>> => {
+    const r = await read(ctx, { name: file.name, bytes });
+    const workbook = await templateWorkbook(r.csv, template.directions);
+    return {
+      message: t(`import.${doneKey}`, { read: r.read, matched: r.matched }),
+      data: {
+        file: Buffer.from(workbook).toString("base64"),
+        fileName: `${template.file.replace(/-template$/, "")}-from-photo.xlsx`,
+      },
+    };
+  });
+}
+
+export async function readTemperatureLogPhotoAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return photoToFile(
+    orgSlug,
+    previous,
+    formData,
+    (ctx, file) => readTemperatureLogPhoto(ctx, formData.get("branchId"), file),
+    IMPORT_TEMPLATES.templog,
+    "photoLogDone",
+  );
+}
+
+export async function readMenuPhotoAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return photoToFile(
+    orgSlug,
+    previous,
+    formData,
+    readMenuPhoto,
+    IMPORT_TEMPLATES.menu,
+    "photoMenuDone",
+  );
 }
 
 async function rejected(

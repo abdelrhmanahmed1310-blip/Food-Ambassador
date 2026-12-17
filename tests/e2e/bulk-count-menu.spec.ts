@@ -186,3 +186,35 @@ test("set-up lists by upload: warehouses and their locations (ADR-280)", async (
   await expect(page.getByText("Walk-in chiller")).toBeVisible();
   await context.close();
 });
+
+test("temperature logs by upload; photo reading only with the assistant (ADR-281, ADR-282)", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const { context, page } = await newClient(browser);
+  const slug = await signUp(page, {
+    name: "Owner",
+    email: uniqueEmail("templog"),
+    organization: "Log Foods",
+  });
+  await page.goto(`/o/${slug}/food-safety/records`);
+  await page.getByRole("link", { name: "Import temperature logs" }).click();
+  const form = page.locator("section#templog");
+  await form.getByLabel("CSV file").setInputFiles({
+    name: "log.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "branch_code,checkpoint_code,date,time,value_celsius\nNOPE,FR-01,2026-12-15,08:00,3.5\n",
+    ),
+  });
+  await form.getByRole("button", { name: "Validate and import" }).click();
+  await expect(form.getByText("Unknown branch code.").first()).toBeVisible();
+  // Without the assistant, the photo readers are not offered.
+  await expect(
+    page.getByRole("heading", { name: "Read a paper temperature log from a photo" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Read a printed menu from a photo" })).toHaveCount(
+    0,
+  );
+  await context.close();
+});

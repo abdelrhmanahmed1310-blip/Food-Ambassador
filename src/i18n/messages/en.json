@@ -486,7 +486,11 @@
     "phoneDuplicateInFile": "This phone number appears more than once in the file.",
     "branchNotYours": "You may not manage this branch.",
     "warehouseNotYours": "You may not manage this warehouse.",
-    "levelDuplicateInFile": "This warehouse and SKU appear more than once in the file."
+    "levelDuplicateInFile": "This warehouse and SKU appear more than once in the file.",
+    "unknownCheckpoint": "Unknown checkpoint code at this branch.",
+    "logInFuture": "This time is still to come.",
+    "logTooOld": "Readings can be entered at most 31 days back.",
+    "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1098,7 +1102,9 @@
     "INVOICE_PHOTO_UNREADABLE": "The invoice could not be read from this file. Try a sharper photo, or enter it by hand.",
     "INVOICE_PHOTO_SUPPLIER_UNKNOWN": "The supplier on the document (“{name}”) was not recognised. Choose the supplier and read it again.",
     "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand.",
-    "COUNT_PHOTO_UNREADABLE": "The count sheet could not be read from this file. Try a sharper photo, or enter the counts by hand."
+    "COUNT_PHOTO_UNREADABLE": "The count sheet could not be read from this file. Try a sharper photo, or enter the counts by hand.",
+    "LOG_PHOTO_UNREADABLE": "The temperature log could not be read from this file. Try a sharper photo, or enter the readings by hand.",
+    "MENU_PHOTO_UNREADABLE": "The menu could not be read from this file. Try a sharper photo, or fill in the menu file by hand."
   },
   "notFound": {
     "title": "Page not found",
@@ -1583,7 +1589,19 @@
     "equipmentTitle": "Import equipment",
     "equipmentHint": "New fridges, freezers, ovens, thermometers and scales for the food-safety register, with calibration and maintenance intervals.",
     "levelsTitle": "Import minimum and maximum stock",
-    "levelsHint": "Each product's minimum and maximum stock per warehouse, for reorder planning. A level already set is replaced."
+    "levelsHint": "Each product's minimum and maximum stock per warehouse, for reorder planning. A level already set is replaced.",
+    "templogTitle": "Import temperature logs",
+    "templogHint": "Temperature readings taken earlier, from a paper log or a digital logger, at the time each was taken. Out-of-range readings need the action taken and open a non-conformance.",
+    "photoLogTitle": "Read a paper temperature log from a photo",
+    "photoLogHint": "Take a photo of the paper log. Claude reads the readings into the temperature log file, which downloads for you to check against the paper, correct and upload above. Nothing is recorded until you upload it.",
+    "photoMenuTitle": "Read a printed menu from a photo",
+    "photoMenuHint": "Take a photo of a printed menu. Claude reads the items, categories and prices into the menu file, with dishes and products matched by name where clear. Fill in the rest, check the prices, and upload it above. Nothing is added until you upload it.",
+    "photoBranch": "Branch of the log",
+    "photo": "Photo or PDF",
+    "readPhoto": "Read the photo",
+    "photoLogDone": "{read, plural, =0 {No readings read} one {# reading read} other {# readings read}}, {matched, plural, =0 {no checkpoint recognised} one {# with its checkpoint recognised} other {# with their checkpoint recognised}}. The file has downloaded: check it, then upload it.",
+    "photoMenuDone": "{read, plural, =0 {No items read} one {# item read} other {# items read}}, {matched, plural, =0 {none matched to a dish or product} one {# matched to a dish or product} other {# matched to a dish or product}}. The file has downloaded: complete it, then upload it.",
+    "downloadAgain": "Download again"
   },
   "inventory": {
     "overviewTitle": "Inventory",

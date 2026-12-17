@@ -3,7 +3,15 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { SpecBadge } from "@/components/foodsafety/badges";
 import { RecordForm } from "@/components/foodsafety/forms";
-import { Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import {
+  Card,
+  EmptyState,
+  LinkButton,
+  PageHeader,
+  Table,
+  Td,
+  Th,
+} from "@/components/ui/primitives";
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { branchOptions, listCheckpoints, listRecords } from "@/modules/foodsafety/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -36,7 +44,17 @@ export default async function RecordsPage({
           : "";
   return (
     <>
-      <PageHeader title={t("foodSafety.recordsTitle")} description={t("foodSafety.recordsHint")} />
+      <PageHeader
+        title={t("foodSafety.recordsTitle")}
+        description={t("foodSafety.recordsHint")}
+        actions={
+          canRecord ? (
+            <LinkButton href={`/o/${orgSlug}/catalog/import#templog`} variant="secondary">
+              {t("import.templogTitle")}
+            </LinkButton>
+          ) : null
+        }
+      />
       <div className="space-y-6">
         {canRecord ? (
           <Card title={t("foodSafety.newRecord")}>

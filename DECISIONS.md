@@ -7508,6 +7508,49 @@ new organization keys in before go-live get the same upload as the rest
   → Import, linked from Suppliers, Warehouses, Equipment and Reorder. No
   migration.
 
+### ADR-281 Temperature logs by upload and from a photo — Accepted (built)
+
+Decision (2026-12-17, with the product owner): kitchens keep paper
+temperature logs, and digital loggers export CSV; both should reach the
+food-safety records without retyping, without weakening them as evidence.
+
+- **Upload** (template with Directions, ADR-272): `branch_code`,
+  `checkpoint_code`, `date`, `time` (branch time), `value_celsius` (one
+  decimal), `corrective_note`, `note`. Each reading is recorded through the
+  same service as one recorded by hand (`addRecordInTx`): the checkpoint's
+  limits copied, out of range needs the action taken and opens a
+  non-conformance (ADR-035, HACCP deviations ADR-096). `recordedAt` is the
+  time read from the file — never in the future, at most 31 days back — and
+  the audit marks the source as a paper log. Needs `foodsafety.record` at
+  each row's branch. All-or-nothing.
+- **Photo:** never recorded directly. Claude (ADR-273's connection, limit,
+  metering, file checks) reads the readings of one branch's paper log —
+  legible values only, Celsius only, never estimates — into the upload file:
+  checkpoints matched by code or a clearly most similar name, anything else
+  left as written so the upload names it. The workbook downloads for the
+  person to check against the paper, correct and upload; the person who
+  uploads it records it.
+- On Catalog → Import (linked from Food safety → Records). No migration.
+
+### ADR-282 A printed menu from a photo — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a new customer's menu usually
+exists only on paper or a board.
+
+- Claude (ADR-273's connection, limit, metering, file checks) reads the
+  items: category, English and Arabic names, price, and separate takeaway
+  and delivery prices only when printed (otherwise the dine-in price is used
+  for all three). Sizes priced separately become separate items. Never
+  guesses a price.
+- The app writes them into the menu upload file of ADR-277: a new item code
+  from the name (unique, not used on the menu), and the dish recipe — or else
+  the product — filled in where one clearly matches by name (shared words ≥
+  60 %, a unique best). Items with no match stay without one, so the upload
+  flags them for the person to complete.
+- Nothing is added: the workbook downloads, and the person completes and
+  uploads it, where every rule of ADR-277 applies. Needs `menu.manage`; on
+  Catalog → Import under the menu upload. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -1,4 +1,5 @@
 import "server-only";
+import type { z } from "zod";
 import { controlPointsAtCheckpoint } from "./haccp";
 import type { NcSource, Prisma } from "@/generated/prisma/client";
 import { Decimal, toDecimal } from "@/lib/decimal";
@@ -197,8 +198,21 @@ export async function listCheckpoints(
 export async function addRecord(ctx: TenantContext, rawInput: unknown) {
   const parsed = recordSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
-  const input = parsed.data;
-  return withTenantTx(ctx.organizationId, async (tx) => {
+  return withTenantTx(ctx.organizationId, (tx) => addRecordInTx(tx, ctx, parsed.data));
+}
+
+/**
+ * Record one observation inside a caller's transaction. `recordedAt` is
+ * when it was taken, for readings copied from a paper log (ADR-281); the
+ * default is now.
+ */
+export async function addRecordInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  input: z.infer<typeof recordSchema>,
+  options: { recordedAt?: Date; source?: "PAPER_LOG" } = {},
+) {
+  {
     let branchId: string;
     let limits: { min: Decimal | null; max: Decimal | null } = { min: null, max: null };
     let checkpointName: string | null = null;
@@ -244,6 +258,7 @@ export async function addRecord(ctx: TenantContext, rawInput: unknown) {
         note: input.note,
         correctiveNote: input.correctiveNote,
         recordedByUserId: ctx.userId,
+        ...(options.recordedAt ? { recordedAt: options.recordedAt } : {}),
       },
       select: { id: true },
     });
@@ -287,10 +302,16 @@ export async function addRecord(ctx: TenantContext, rawInput: unknown) {
       action: "food_safety_record.added",
       entityType: "food_safety_record",
       entityId: record.id,
-      changes: { type: input.type, valueCelsius: input.valueCelsius, passed: input.passed, inSpec },
+      changes: {
+        type: input.type,
+        valueCelsius: input.valueCelsius,
+        passed: input.passed,
+        inSpec,
+        ...(options.source ? { source: options.source, recordedAt: options.recordedAt } : {}),
+      },
     });
     return { id: record.id, inSpec, nonConformance };
-  });
+  }
 }
 
 export async function listRecords(
