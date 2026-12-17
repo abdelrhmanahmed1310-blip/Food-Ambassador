@@ -9478,7 +9478,18 @@
     "coverDays": "Forecast cover (days)",
     "useForecast": "Also plan for the forecast",
     "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} other {as planned}}",
-    "prepOrdersMade": "Planned production orders made: {numbers}"
+    "prepOrdersMade": "Planned production orders made: {numbers}",
+    "photoTitle": "Reading from photos",
+    "photoIntro": "How the documents Claude read from photos held up: for supplier invoices since posted, the lines kept as filled in, and what people corrected, removed or added; for count sheets, the rows filled in and those left for a person. Temperature logs and menus read from a photo become a file you check before uploading, so they are not measured here.",
+    "photoMonth": "Month",
+    "photoInvoices": "Invoices",
+    "photoKept": "Kept as read",
+    "photoCounts": "Count sheets",
+    "photoInvoiceLine": "{read} read, {checked} posted and checked{waiting, plural, =0 {} other {, # still draft}}",
+    "photoKeptLine": "{percent}% of lines kept{corrected, plural, =0 {} other {; # corrected}}{removed, plural, =0 {} other {; # removed}}{added, plural, =0 {} other {; # added by hand}}{notFilled, plural, =0 {} other {; # not filled in}}{headers, plural, =0 {} one {; # header corrected} other {; # headers corrected}}",
+    "photoCountLine": "{sheets, plural, one {# sheet} other {# sheets}}: {filled} of {read} rows filled in{left, plural, =0 {} other {, # left for a person}}",
+    "photoNone": "Nothing read from a photo in the last six months.",
+    "photoBySupplier": "By supplier, the most corrected first"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

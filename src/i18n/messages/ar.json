@@ -9478,7 +9478,18 @@
     "coverDays": "تغطية التوقع (أيام)",
     "useForecast": "التخطيط للتوقعات أيضًا",
     "prepLine": "{recipe} ({sku}): {batches, plural, zero {# دفعات} one {دفعة واحدة} two {دفعتان} few {# دفعات} many {# دفعة} other {# دفعة}}، {quantity} {unit} — {reason, select, REQUESTS {لطلبات الفروع} REORDER {حتى مستوى المخزون} FORECAST {للتوقعات} other {كما خُطط}}",
-    "prepOrdersMade": "أُنشئت أوامر إنتاج مخططة: {numbers}"
+    "prepOrdersMade": "أُنشئت أوامر إنتاج مخططة: {numbers}",
+    "photoTitle": "القراءة من الصور",
+    "photoIntro": "مدى صمود المستندات التي قرأها Claude من الصور: لفواتير الموردين بعد ترحيلها، السطور التي بقيت كما مُلئت، وما صححه الأشخاص أو حذفوه أو أضافوه؛ ولأوراق الجرد، الصفوف التي مُلئت والمتروكة لشخص. سجلات الحرارة والقوائم المقروءة من صورة تصبح ملفًا تراجعه قبل الرفع، فلا تُقاس هنا.",
+    "photoMonth": "الشهر",
+    "photoInvoices": "الفواتير",
+    "photoKept": "بقيت كما قُرئت",
+    "photoCounts": "أوراق الجرد",
+    "photoInvoiceLine": "قُرئت {read}، رُحّلت وفُحصت {checked}{waiting, plural, =0 {} other {، ولا تزال # مسودة}}",
+    "photoKeptLine": "بقي {percent}% من السطور{corrected, plural, =0 {} other {؛ صُحح #}}{removed, plural, =0 {} other {؛ حُذف #}}{added, plural, =0 {} other {؛ أضيف # يدويًا}}{notFilled, plural, =0 {} other {؛ لم يُملأ #}}{headers, plural, =0 {} one {؛ صُحح رأس فاتورة واحد} two {؛ صُحح رأسا فاتورتين} few {؛ صُححت # رؤوس} many {؛ صُحح # رأسًا} other {؛ صُحح # رأس}}",
+    "photoCountLine": "{sheets, plural, zero {# أوراق} one {ورقة واحدة} two {ورقتان} few {# أوراق} many {# ورقة} other {# ورقة}}: مُلئ {filled} من {read} صفوف{left, plural, =0 {} other {، وتُرك # لشخص}}",
+    "photoNone": "لم يُقرأ شيء من صورة في الأشهر الستة الأخيرة.",
+    "photoBySupplier": "حسب المورد، الأكثر تصحيحًا أولًا"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

@@ -47,6 +47,8 @@ export type CapturedLine = ReadLine & {
   reason: string | null;
   /** The invoice lines made from it (one per receipt line it was spread over). */
   invoiceLineNos: number[];
+  /** What was filled in on each of those lines, to see later what people corrected (ADR-289). */
+  entered?: Array<{ lineNo: number; quantity: string; unitPrice: string }>;
 };
 
 /**
@@ -212,6 +214,7 @@ async function applyOutcome(
   if (outcome.status === "NOT_MATCHED")
     return { ...line, status: "NOT_MATCHED", reason: outcome.reason, invoiceLineNos: [] };
   const lineNos: number[] = [];
+  const entered: NonNullable<CapturedLine["entered"]> = [];
   for (const a of outcome.allocations) {
     try {
       await addGoodsLine(ctx, invoiceId, {
@@ -219,16 +222,18 @@ async function applyOutcome(
         quantity: a.quantity,
         unitPrice: outcome.unitPrice,
       });
-      lineNos.push(nextLineNo());
+      const lineNo = nextLineNo();
+      lineNos.push(lineNo);
+      entered.push({ lineNo, quantity: a.quantity, unitPrice: outcome.unitPrice });
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
       const rule = typeof error.details?.rule === "string" ? error.details.rule : error.code;
       if (lineNos.length === 0)
         return { ...line, status: "NOT_ADDED", reason: rule, invoiceLineNos: [] };
-      return { ...line, status: "ADDED", reason: rule, invoiceLineNos: lineNos };
+      return { ...line, status: "ADDED", reason: rule, invoiceLineNos: lineNos, entered };
     }
   }
-  return { ...line, status: "ADDED", reason: null, invoiceLineNos: lineNos };
+  return { ...line, status: "ADDED", reason: null, invoiceLineNos: lineNos, entered };
 }
 
 /** What was read for an invoice made from a photo, or null for one entered by hand. */

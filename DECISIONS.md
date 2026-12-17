@@ -7693,6 +7693,29 @@ agents should be able to guide the customer through it.
 - **MCP `get_go_live_status`:** the same reading, or `{ active: false }`.
 - No migration.
 
+### ADR-289 AgaaS: how reading from photos held up — Accepted (built)
+
+Decision (2026-12-17, with the product owner): owners paying for Claude to
+read invoices and count sheets should see whether people keep what it
+fills in, and for which suppliers it needs checking most.
+
+- **Invoices read from a photo** (ADR-273) now keep, per filled line, what
+  was filled in (`entered`: line number, quantity, unit price). Once the
+  invoice is posted, each filled line is **kept** (same quantity and price),
+  **corrected** or **removed**; lines people **added by hand**, lines read
+  but **not filled in**, and **headers corrected** (invoice number or date
+  changed from what was read) are counted. Kept percent = kept ÷ filled.
+  Drafts are counted as waiting, not judged; readings from before this
+  change are not judged.
+- **Count sheets read from a photo** (ADR-276): sheets, rows read, filled
+  and left for a person, from the reading's audit record.
+- **Agents → Performance → Reading from photos,** for settings managers:
+  the last six months in the organization's time zone, with the tokens the
+  invoice readings used, and by supplier, the most corrected first.
+- Temperature logs and menus read from a photo become a file a person
+  checks before uploading (ADR-281/282), so they are not measured.
+- No migration (the capture's lines are JSON).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
