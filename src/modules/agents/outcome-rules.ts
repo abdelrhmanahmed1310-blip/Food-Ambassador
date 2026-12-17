@@ -22,6 +22,9 @@ export const OUTCOME_STEPS = [
   "SHIPMENT_IN_TRANSIT",
   "SHIPMENT_RECEIVED",
   "SHIPMENT_CANCELLED",
+  "PRODUCTION_PLANNED",
+  "PRODUCTION_DONE",
+  "PRODUCTION_CANCELLED",
   "LABEL_IN_REVIEW",
   "LABEL_APPROVED",
   "LABEL_REJECTED",
@@ -64,6 +67,7 @@ export interface OutcomeDocs {
   ncs: Map<string, { status: string; number: string }>;
   campaigns: Map<string, { status: string }>;
   invoices: Map<string, { status: string; number: string | null }>;
+  productions: Map<string, { status: string; number: string }>;
 }
 
 export interface ProposalForOutcome {
@@ -85,6 +89,10 @@ export function outcomeRefs(p: ProposalForOutcome) {
       return { orders: Array.isArray(d.createdOrders) ? (d.createdOrders as string[]) : [] };
     case "TRANSFER":
       return { shipments: [str(d.shipmentId)].filter((x): x is string => !!x) };
+    case "PRODUCE":
+      return {
+        productions: Array.isArray(d.productionOrderIds) ? (d.productionOrderIds as string[]) : [],
+      };
     case "RELABEL":
       return { labels: [str(d.labelId)].filter((x): x is string => !!x) };
     case "RECIPE_CHANGE":
@@ -136,7 +144,7 @@ function orderOutcome(id: string, o: { status: string; number: string } | undefi
 }
 
 /** Several orders from one proposal: done when all are, stopped when all are, else the least advanced. */
-function combine(outcomes: Outcome[]): Outcome | null {
+function combine(outcomes: Outcome[], list = "purchasing/orders"): Outcome | null {
   if (outcomes.length === 0) return null;
   if (outcomes.length === 1) return outcomes[0]!;
   if (outcomes.every((o) => o.state === "DONE")) return { ...outcomes[0]!, ref: null, link: null };
@@ -146,7 +154,7 @@ function combine(outcomes: Outcome[]): Outcome | null {
   const first = open.sort(
     (a, b) => OUTCOME_STEPS.indexOf(a.step) - OUTCOME_STEPS.indexOf(b.step),
   )[0]!;
-  return { ...first, ref: null, link: "purchasing/orders" };
+  return { ...first, ref: null, link: list };
 }
 
 /**
@@ -165,6 +173,21 @@ export function proposalOutcome(
     case "PURCHASE_ORDER":
     case "REORDER":
       return combine((refs.orders ?? []).map((id) => orderOutcome(id, docs.orders.get(id))));
+    case "PRODUCE":
+      return combine(
+        (refs.productions ?? []).map((id) => {
+          const o = docs.productions.get(id);
+          if (!o) return gone();
+          const [state, step]: [OutcomeState, OutcomeStep] =
+            o.status === "PLANNED"
+              ? ["IN_PROGRESS", "PRODUCTION_PLANNED"]
+              : o.status === "COMPLETED"
+                ? ["DONE", "PRODUCTION_DONE"]
+                : ["STOPPED", "PRODUCTION_CANCELLED"];
+          return { state, step, ref: o.number, link: `production/${id}` };
+        }),
+        "production",
+      );
     case "TRANSFER": {
       const id = refs.shipments?.[0];
       if (!id) return null;
@@ -300,6 +323,8 @@ export const STUCK_AFTER_DAYS: Partial<Record<OutcomeStep, number>> = {
   ORDER_AWAITING_DELIVERY: 14,
   ORDER_PART_RECEIVED: 14,
   SHIPMENT_NOT_DISPATCHED: 7,
+  // A day's batches are made within days (ADR-287).
+  PRODUCTION_PLANNED: 3,
   SHIPMENT_IN_TRANSIT: 14,
   LABEL_IN_REVIEW: 7,
   RECIPE_DRAFT: 7,

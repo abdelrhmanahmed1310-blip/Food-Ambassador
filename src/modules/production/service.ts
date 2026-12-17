@@ -858,6 +858,7 @@ export async function productionPlan(
         need,
         batches,
         suggestedQuantity: batches.times(dec(v.yieldQuantity)),
+        yieldQuantity: dec(v.yieldQuantity),
         yieldUnit: v.yieldUom.code,
         forecast:
           predicted.status === "OK" && byForecast

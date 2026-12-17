@@ -4,6 +4,8 @@ import { canRunUtilities, runUtilities } from "./utilities";
 import { canRunUsageVariance, runUsageVariance } from "./usage-variance";
 import { canRunGoLive, runGoLive } from "./go-live";
 import { canRunSupplierDelivery, runSupplierDelivery } from "./supplier-delivery";
+import { canRunPrepPlanning, runPrepPlanning } from "./prep-planning";
+import { createProductionOrder } from "@/modules/production/service";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
 import {
@@ -123,6 +125,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   USAGE_VARIANCE: canRunUsageVariance,
   GO_LIVE: canRunGoLive,
   SUPPLIER_DELIVERY: canRunSupplierDelivery,
+  PREP_PLANNING: canRunPrepPlanning,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -363,6 +366,15 @@ export function mayDecide(
     case "ROSTER_REVIEW":
       return (
         p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
+      );
+    // Whoever may produce in the kitchen (ADR-287).
+    case "PRODUCE":
+      return (
+        p.warehouseId !== null &&
+        hasPermission(grants, "production.manage", {
+          branchId: warehouseBranch.get(p.warehouseId) ?? undefined,
+          warehouseId: p.warehouseId,
+        })
       );
     // Whoever may move stock out of the source warehouse (ADR-177).
     case "TRANSFER":
@@ -639,7 +651,8 @@ export async function runAgent(
           },
           select: { id: true, status: true, detail: true },
         });
-        if (earlier.some((e) => e.status === "APPROVED")) continue;
+        // A kitchen plans every day: an approved plan does not hold back tomorrow's (ADR-287).
+        if (p.kind !== "PRODUCE" && earlier.some((e) => e.status === "APPROVED")) continue;
         const open = earlier.filter((e) => e.status === "OPEN");
         if (open.some((e) => sameJson(e.detail, p.detail))) continue;
         if (open.length)
@@ -809,6 +822,8 @@ async function runKind(
       return runGoLive(ctx, readSettings("GO_LIVE", settings), count);
     case "SUPPLIER_DELIVERY":
       return runSupplierDelivery(ctx, readSettings("SUPPLIER_DELIVERY", settings), count);
+    case "PREP_PLANNING":
+      return runPrepPlanning(ctx, readSettings("PREP_PLANNING", settings), count);
   }
 }
 
@@ -1536,6 +1551,19 @@ export async function visibleProposalsInTx(
     });
     or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
   }
+  // Production plans, for those who may produce in the kitchen (ADR-287).
+  const production = accessibleScope(ctx.grants, "production.manage");
+  if (production.all) or.push({ kind: "PRODUCE" });
+  else if (production.branchIds.length || production.warehouseIds.length) {
+    const whs = await tx.warehouse.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        OR: [{ branchId: { in: production.branchIds } }, { id: { in: production.warehouseIds } }],
+      },
+      select: { id: true },
+    });
+    or.push({ kind: "PRODUCE", warehouseId: { in: whs.map((w) => w.id) } });
+  }
   const followKinds = AGENT_KINDS.filter(
     (k) => hasPermission(ctx.grants, "org.settings.manage") || canRun(k, ctx),
   );
@@ -1927,6 +1955,26 @@ async function applyDecision(
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
     outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "PRODUCE" && p.warehouseId) {
+    // Planned production orders for the day, for a person to complete (ADR-287).
+    const lines = Array.isArray(detail.lines)
+      ? (detail.lines as Array<{ recipeId: string; quantity: string }>)
+      : [];
+    const made: string[] = [];
+    const numbers: string[] = [];
+    for (const l of lines) {
+      const o = await createProductionOrder(ctx, {
+        recipeId: l.recipeId,
+        warehouseId: p.warehouseId,
+        plannedQuantity: l.quantity,
+        plannedFor: typeof detail.plannedFor === "string" ? detail.plannedFor : undefined,
+        note: "Prep plan (agent proposal)",
+        idempotencyKey: `agent-proposal:${p.id}:${l.recipeId}`,
+      });
+      made.push(o.id);
+      numbers.push(o.number);
+    }
+    outcome = { productionOrderIds: made, productionOrders: numbers };
   } else if (decision === "APPROVE" && p.kind === "TRANSFER" && p.warehouseId) {
     // A draft shipment with the lot, for a person to dispatch (ADR-177).
     const shipment = await withTenantTx(ctx.organizationId, async (tx) => {

@@ -9357,6 +9357,8 @@ enum AgentKind {
   GO_LIVE
   /// Reads deliveries per supplier: late, short, rejected, overdue; proposes a follow-up (ADR-286).
   SUPPLIER_DELIVERY
+  /// Reads the production plan per kitchen; proposes the day's batches (ADR-287).
+  PREP_PLANNING
 }
 
 enum AgentAutonomy {

@@ -39,7 +39,8 @@ export function AgentForm({
     | "UTILITIES"
     | "USAGE_VARIANCE"
     | "GO_LIVE"
-    | "SUPPLIER_DELIVERY";
+    | "SUPPLIER_DELIVERY"
+    | "PREP_PLANNING";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -86,6 +87,8 @@ export function AgentForm({
     checkAllergens?: boolean;
     checkEmployees?: boolean;
     minReceipts?: number;
+    coverDays?: number;
+    useForecast?: boolean;
     onTimePercent?: number;
     fillPercent?: number;
     rejectPercent?: number;
@@ -202,6 +205,8 @@ export function AgentForm({
     | "checkAllergens"
     | "checkEmployees"
     | "minReceipts"
+    | "coverDays"
+    | "useForecast"
     | "onTimePercent"
     | "fillPercent"
     | "rejectPercent"
@@ -467,6 +472,22 @@ export function AgentForm({
               name="includeTraining"
               label={labels.includeTraining}
               defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "PREP_PLANNING" ? (
+          <>
+            <TextField
+              name="coverDays"
+              label={labels.coverDays}
+              defaultValue={String(defaults.coverDays ?? 2)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <CheckboxField
+              name="useForecast"
+              label={labels.useForecast}
+              defaultChecked={defaults.useForecast ?? true}
             />
           </>
         ) : null}
@@ -851,6 +872,7 @@ export function AgentForm({
             kind === "INVOICE_MATCHING" ||
             kind === "DAILY_CLOSE" ||
             kind === "ALLERGEN_LABELS" ||
+            kind === "PREP_PLANNING" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

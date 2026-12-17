@@ -8532,6 +8532,10 @@
       "SUPPLIER_DELIVERY": {
         "name": "Supplier delivery agent",
         "does": "Every day it reads each supplier's deliveries over the last days — on time, filled as ordered, rejected at receiving — and the approved orders still not delivered after their expected date, in the warehouses you see. It reports suppliers below your limits and proposes one follow-up per supplier with what to agree with them and how many days earlier to order until it improves. It changes no record."
+      },
+      "PREP_PLANNING": {
+        "name": "Prep planning agent",
+        "does": "Every morning it reads the production plan of each kitchen you produce in — branch requests, stock levels and, as you choose, the forecast for the next days, less stock and batches already planned — and proposes one plan per kitchen with the batches to make. Approving it makes planned production orders for today; nothing is used from stock until someone completes them. Once trusted, it may make them itself within your limits."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8596,6 +8600,10 @@
       },
       "SUPPLIER_DELIVERY": {
         "SUGGEST": "Report delivery problems and propose a follow-up per supplier"
+      },
+      "PREP_PLANNING": {
+        "SUGGEST": "Propose the day's batches per kitchen",
+        "ACT": "Make planned production orders within limits"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8645,7 +8653,8 @@
       "HOLD_TILL": "Hold the till left open",
       "PAYOUT_CLAIM": "Claim on a delivery payout",
       "RELABEL": "New label for an out-of-date one",
-      "DATA_FIX": "Data fix: likely duplicates"
+      "DATA_FIX": "Data fix: likely duplicates",
+      "PRODUCE": "Prep plan"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8774,7 +8783,9 @@
       "DELIVERY_LATE": "{supplier}: only {percent}% of {receipts, plural, one {# delivery} other {# deliveries}} came on the expected day, {days, plural, one {# day} other {# days}} late on average.",
       "DELIVERY_SHORT": "{supplier}: only {percent}% of what was ordered was received on finished orders.",
       "DELIVERY_REJECTED": "{supplier}: {percent}% of what arrived was rejected at receiving.",
-      "DELIVERY_OVERDUE": "{supplier}: {count, plural, one {# approved order is} other {# approved orders are}} past the expected date and not delivered: {orders}."
+      "DELIVERY_OVERDUE": "{supplier}: {count, plural, one {# approved order is} other {# approved orders are}} past the expected date and not delivered: {orders}.",
+      "PREP_PLANNED": "{warehouse}: {count, plural, one {# preparation} other {# preparations}} to make today, {recipes}.",
+      "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, one {# preparation has} other {# preparations have}} too little history to forecast; only requests and stock levels are planned."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9359,7 +9370,10 @@
       "INVOICE_DRAFT": "Invoice {ref} is still a draft.",
       "INVOICE_POSTED": "Invoice {ref} was posted.",
       "INVOICE_CANCELLED": "Invoice {ref} was cancelled.",
-      "DOCUMENT_GONE": "The document it made no longer exists."
+      "DOCUMENT_GONE": "The document it made no longer exists.",
+      "PRODUCTION_PLANNED": "Production {ref} is planned, not made yet.",
+      "PRODUCTION_DONE": "Production {ref} is done.",
+      "PRODUCTION_CANCELLED": "Production {ref} was cancelled."
     },
     "checkAllergens": "Report raw materials with no allergen statement",
     "proposeDuplicates": "Propose a look at likely duplicate products",
@@ -9460,7 +9474,11 @@
     "onTimePercent": "Report on time below (%)",
     "fillPercent": "Report filled below (%)",
     "rejectPercent": "Report rejected above (%)",
-    "overdueDays": "Order overdue after its expected date by (days)"
+    "overdueDays": "Order overdue after its expected date by (days)",
+    "coverDays": "Forecast cover (days)",
+    "useForecast": "Also plan for the forecast",
+    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} other {as planned}}",
+    "prepOrdersMade": "Planned production orders made: {numbers}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

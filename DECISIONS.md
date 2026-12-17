@@ -7642,6 +7642,37 @@ kitchen down to the inbox.
   Setup check: purchase orders. Migration
   `20270322090000_supplier_delivery_agent` adds the kind.
 
+### ADR-287 AgaaS: the prep planning agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): the production plan
+(ADR-121) tells a kitchen what to make only when someone opens it; an agent
+should read it every morning and put the day's batches in the inbox, ready
+to approve.
+
+- **Kitchens:** the warehouses its person may produce in
+  (`production.manage`) that made a batch in the last 90 days or keep stock
+  levels (a reorder rule) for a preparation's output.
+- **What it plans,** per preparation, from the production plan on the
+  kitchen basis: the batches for open branch requests and the reorder
+  maximum, or — with "Also plan for the forecast" on (default) — the
+  forecast's batches over its cover days (default 2, 1–14) when they are
+  more, less stock and batches already planned, in whole batches. Each line
+  says why (requests, stock level, forecast). Preparations with too little
+  history to forecast are reported (`PREP_SHORT_HISTORY`).
+- **A new proposal kind, `PRODUCE`:** one plan per kitchen, keyed to the
+  warehouse, so a changed plan replaces the one not yet decided. Unlike
+  other proposals, an approved plan does not hold back the next day's.
+  Decided by whoever may produce in that kitchen. Approving makes a planned
+  production order per line for the kitchen's day (idempotent per line);
+  nothing is consumed until a person completes them. Its outcome follows
+  the orders: planned (stuck after 3 days), done, or cancelled.
+- **Act within limits:** once trusted it may make the plans itself, at most
+  its number of kitchens a run (default 0: never alone), after its hold
+  (default 2 hours), with the kill switch and monthly limit.
+- The production plan rows now carry the batch yield. Setup check: active
+  recipes; stock levels optional. Migration
+  `20270323090000_prep_planning_agent` adds the kind and the proposal kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

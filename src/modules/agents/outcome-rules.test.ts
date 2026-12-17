@@ -16,6 +16,7 @@ const empty = (): OutcomeDocs => ({
   ncs: new Map(),
   campaigns: new Map(),
   invoices: new Map(),
+  productions: new Map(),
 });
 const approved = (kind: string, detail: object = {}, entityId: string | null = null) =>
   ({ kind, status: "APPROVED", entityId, detail }) as ProposalForOutcome;

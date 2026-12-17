@@ -134,6 +134,12 @@ export async function saveAgentAction(
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
     }),
+    PREP_PLANNING: () => ({
+      coverDays: v("coverDays") || "2",
+      useForecast: formData.get("useForecast") === "on",
+      maxActionsPerRun: v("maxActionsPerRun") || "0",
+      holdHours: v("holdHours") || "2",
+    }),
     SUPPLIER_DELIVERY: () => ({
       periodDays: v("periodDays") || "30",
       minReceipts: v("minReceipts") || "3",

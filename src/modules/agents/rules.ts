@@ -23,6 +23,7 @@ export const PROPOSAL_KINDS = [
   "PAYOUT_CLAIM",
   "RELABEL",
   "DATA_FIX",
+  "PRODUCE",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -44,6 +45,7 @@ export const AGENT_KINDS = [
   "USAGE_VARIANCE",
   "GO_LIVE",
   "SUPPLIER_DELIVERY",
+  "PREP_PLANNING",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -89,6 +91,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   GO_LIVE: ["SUGGEST"],
   // Talking to a supplier stays a person's work (ADR-286).
   SUPPLIER_DELIVERY: ["SUGGEST"],
+  // Planned production orders consume nothing until a person completes them (ADR-287).
+  PREP_PLANNING: ["SUGGEST", "ACT"],
 };
 
 /**
@@ -549,6 +553,21 @@ export const supplierDeliverySettings = z.object({
 });
 export type SupplierDeliverySettings = z.infer<typeof supplierDeliverySettings>;
 
+export const prepPlanningSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Days the forecast batches cover, from today (ADR-287, as the production plan). */
+  coverDays: z.coerce.number().int().min(1).max(14).default(2),
+  /** Also plan what the forecast needs beyond requests and stock levels. */
+  useForecast: checkbox(true),
+  /** Act within limits: make at most this many kitchens' plans a run (0: never alone)… */
+  maxActionsPerRun: perRun.default(0),
+  holdHours: holdHours.default(2),
+});
+export type PrepPlanningSettings = z.infer<typeof prepPlanningSettings>;
+
 export const allergenLabelsSettings = z.object({
   investigateCritical,
   escalateAfterHours,
@@ -582,6 +601,7 @@ const SETTINGS = {
   USAGE_VARIANCE: usageVarianceSettings,
   GO_LIVE: goLiveSettings,
   SUPPLIER_DELIVERY: supplierDeliverySettings,
+  PREP_PLANNING: prepPlanningSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -601,6 +621,7 @@ type SettingsOf = {
   USAGE_VARIANCE: UsageVarianceSettings;
   GO_LIVE: GoLiveSettings;
   SUPPLIER_DELIVERY: SupplierDeliverySettings;
+  PREP_PLANNING: PrepPlanningSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];
@@ -845,6 +866,13 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "PREP_PLANNING") {
+    const s = settings as PrepPlanningSettings;
+    return candidates
+      .filter((c) => c.kind === "PRODUCE")
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }
