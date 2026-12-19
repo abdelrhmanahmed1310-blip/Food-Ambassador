@@ -5,7 +5,7 @@ import { withTenantTx } from "@/server/db/transactions";
 import { forbidden } from "@/server/errors";
 import { goLiveSteps, nextStepsFollowUp, type GoLiveFacts } from "./go-live-rules";
 import type { NewProposal } from "./replenishment";
-import type { Finding, GoLiveSettings } from "./rules";
+import { readSettings, type Finding, type GoLiveSettings } from "./rules";
 
 /**
  * The go-live readiness agent (DECISIONS.md ADR-283), for whoever sets up a
@@ -24,10 +24,10 @@ export function canRunGoLive(ctx: TenantContext) {
 
 const BOUGHT = ["RAW_MATERIAL", "PACKAGING", "CONSUMABLE"] as const;
 
-export async function runGoLive(ctx: TenantContext, settings: GoLiveSettings, count: () => void) {
-  if (!canRunGoLive(ctx)) throw forbidden();
+/** What there is now for each set-up step, counted in the organization. */
+async function goLiveFacts(ctx: TenantContext): Promise<GoLiveFacts> {
   const org = ctx.organizationId;
-  const facts: GoLiveFacts = await withTenantTx(org, async (tx) => {
+  return withTenantTx(org, async (tx) => {
     const active = { organizationId: org, archivedAt: null };
     const [
       branches,
@@ -90,6 +90,12 @@ export async function runGoLive(ctx: TenantContext, settings: GoLiveSettings, co
       businessCustomers,
     };
   });
+}
+
+export async function runGoLive(ctx: TenantContext, settings: GoLiveSettings, count: () => void) {
+  if (!canRunGoLive(ctx)) throw forbidden();
+  const org = ctx.organizationId;
+  const facts = await goLiveFacts(ctx);
   count();
 
   const steps = goLiveSteps(facts, settings);
@@ -130,3 +136,31 @@ export async function runGoLive(ctx: TenantContext, settings: GoLiveSettings, co
     proposals,
   };
 }
+
+/**
+ * Set-up progress while the go-live agent is switched on (ADR-288), for
+ * settings managers: counted now with the agent's own settings, for the
+ * overview, the briefing, the weekly summary and outside agents. Null for
+ * anyone else, or when the agent is off.
+ */
+export async function goLiveStatus(ctx: TenantContext) {
+  if (!canRunGoLive(ctx)) return null;
+  const agent = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.agent.findFirst({
+      where: { organizationId: ctx.organizationId, kind: "GO_LIVE", enabled: true },
+      select: { settings: true, lastRunAt: true },
+    }),
+  );
+  if (!agent) return null;
+  const steps = goLiveSteps(await goLiveFacts(ctx), readSettings("GO_LIVE", agent.settings));
+  const missing = steps.filter((s) => !s.done);
+  return {
+    done: steps.length - missing.length,
+    total: steps.length,
+    ready: missing.length === 0,
+    lastRunAt: agent.lastRunAt,
+    steps: steps.map((s) => ({ step: s.step, done: s.done, count: s.count, link: s.link })),
+    next: missing.slice(0, 3).map((s) => ({ step: s.step, link: s.link })),
+  };
+}
+export type GoLiveStatus = NonNullable<Awaited<ReturnType<typeof goLiveStatus>>>;

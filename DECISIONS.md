@@ -7613,6 +7613,109 @@ never entered. The food safety agent (ADR-142) now looks for it.
   changes no record. Readings entered later from the paper log count, as
   they carry the time they were taken. No migration.
 
+### ADR-286 AgaaS: the supplier delivery agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): the supplier scorecard
+(on time, filled, rejected) only helps someone who opens a supplier's page;
+an agent should read it every day and bring the suppliers that let the
+kitchen down to the inbox.
+
+- **What it reads,** per supplier, in the warehouses its person may see
+  (purchasing view): receipts posted over its last days (default 30,
+  7–180), orders finished (received or closed) with a receipt in that time,
+  and approved or partly received orders past their expected date by more
+  than its grace days (default 1). Rates use the scorecard's arithmetic
+  (`supplierPerformance`): on time against the order's expected date in the
+  warehouse branch's day, filled as accepted ÷ ordered on finished orders,
+  rejected ÷ arrived.
+- **What it reports:** `DELIVERY_LATE` (on time below its percent, default
+  90, with the average days late), `DELIVERY_SHORT` (filled below, default
+  95), `DELIVERY_REJECTED` (above, default 5) — only from at least its
+  minimum receipts (default 3) — and `DELIVERY_OVERDUE` with the order
+  numbers, always.
+- **What it proposes:** one follow-up per supplier (`FOLLOW_UP`, step
+  MESSAGE, in English and Arabic) with what to agree with them and, for late
+  deliveries, how many days earlier to order until it improves; keyed to the
+  supplier so it is not proposed again while open. Suggest only; it changes
+  no order or lead time.
+- Needs supplier view for the organization and purchasing view somewhere.
+  Setup check: purchase orders. Migration
+  `20270322090000_supplier_delivery_agent` adds the kind.
+
+### ADR-287 AgaaS: the prep planning agent — Accepted (built)
+
+Decision (2026-12-17, with the product owner): the production plan
+(ADR-121) tells a kitchen what to make only when someone opens it; an agent
+should read it every morning and put the day's batches in the inbox, ready
+to approve.
+
+- **Kitchens:** the warehouses its person may produce in
+  (`production.manage`) that made a batch in the last 90 days or keep stock
+  levels (a reorder rule) for a preparation's output.
+- **What it plans,** per preparation, from the production plan on the
+  kitchen basis: the batches for open branch requests and the reorder
+  maximum, or — with "Also plan for the forecast" on (default) — the
+  forecast's batches over its cover days (default 2, 1–14) when they are
+  more, less stock and batches already planned, in whole batches. Each line
+  says why (requests, stock level, forecast). Preparations with too little
+  history to forecast are reported (`PREP_SHORT_HISTORY`).
+- **A new proposal kind, `PRODUCE`:** one plan per kitchen, keyed to the
+  warehouse, so a changed plan replaces the one not yet decided. Unlike
+  other proposals, an approved plan does not hold back the next day's.
+  Decided by whoever may produce in that kitchen. Approving makes a planned
+  production order per line for the kitchen's day (idempotent per line);
+  nothing is consumed until a person completes them. Its outcome follows
+  the orders: planned (stuck after 3 days), done, or cancelled.
+- **Act within limits:** once trusted it may make the plans itself, at most
+  its number of kitchens a run (default 0: never alone), after its hold
+  (default 2 hours), with the kill switch and monthly limit.
+- The production plan rows now carry the batch yield. Setup check: active
+  recipes; stock levels optional. Migration
+  `20270323090000_prep_planning_agent` adds the kind and the proposal kind.
+
+### ADR-288 AgaaS: go-live progress on the overview, in the summary and over MCP — Accepted (built)
+
+Decision (2026-12-17, with the product owner): a new customer's set-up
+(ADR-283) should be in front of the owner wherever they look, and outside
+agents should be able to guide the customer through it.
+
+- **One reading** (`goLiveStatus`), for settings managers while the go-live
+  agent is switched on: the steps with done, count and link, done of total,
+  ready, and the next three — counted now with the agent's own settings,
+  not from its last run. Nothing for anyone else or when it is off, so an
+  established organization that never used it sees nothing.
+- **Agents → Overview:** a card with the progress and the next three steps,
+  each linked to its page or upload template.
+- **Briefing** (`agents_briefing`, and so Ask): `goLive` with the same.
+- **Weekly summary** (in the app and by email): "; 4 set-up steps left
+  before going live" (`goLiveLeft`), and a new organization with only this
+  gets a summary. Older summaries show none.
+- **MCP `get_go_live_status`:** the same reading, or `{ active: false }`.
+- No migration.
+
+### ADR-289 AgaaS: how reading from photos held up — Accepted (built)
+
+Decision (2026-12-17, with the product owner): owners paying for Claude to
+read invoices and count sheets should see whether people keep what it
+fills in, and for which suppliers it needs checking most.
+
+- **Invoices read from a photo** (ADR-273) now keep, per filled line, what
+  was filled in (`entered`: line number, quantity, unit price). Once the
+  invoice is posted, each filled line is **kept** (same quantity and price),
+  **corrected** or **removed**; lines people **added by hand**, lines read
+  but **not filled in**, and **headers corrected** (invoice number or date
+  changed from what was read) are counted. Kept percent = kept ÷ filled.
+  Drafts are counted as waiting, not judged; readings from before this
+  change are not judged.
+- **Count sheets read from a photo** (ADR-276): sheets, rows read, filled
+  and left for a person, from the reading's audit record.
+- **Agents → Performance → Reading from photos,** for settings managers:
+  the last six months in the organization's time zone, with the tokens the
+  invoice readings used, and by supplier, the most corrected first.
+- Temperature logs and menus read from a photo become a file a person
+  checks before uploading (ADR-281/282), so they are not measured.
+- No migration (the capture's lines are JSON).
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

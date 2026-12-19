@@ -38,7 +38,9 @@ export function AgentForm({
     | "PEOPLE_COMPLIANCE"
     | "UTILITIES"
     | "USAGE_VARIANCE"
-    | "GO_LIVE";
+    | "GO_LIVE"
+    | "SUPPLIER_DELIVERY"
+    | "PREP_PLANNING";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -84,6 +86,13 @@ export function AgentForm({
     forecastErrorPercent?: number;
     checkAllergens?: boolean;
     checkEmployees?: boolean;
+    minReceipts?: number;
+    coverDays?: number;
+    useForecast?: boolean;
+    onTimePercent?: number;
+    fillPercent?: number;
+    rejectPercent?: number;
+    overdueDays?: number;
     checkFoodSafety?: boolean;
     checkBusinessCustomers?: boolean;
     proposeDuplicates?: boolean;
@@ -195,6 +204,13 @@ export function AgentForm({
     | "forecastErrorPercent"
     | "checkAllergens"
     | "checkEmployees"
+    | "minReceipts"
+    | "coverDays"
+    | "useForecast"
+    | "onTimePercent"
+    | "fillPercent"
+    | "rejectPercent"
+    | "overdueDays"
     | "checkFoodSafety"
     | "checkBusinessCustomers"
     | "proposeDuplicates"
@@ -456,6 +472,68 @@ export function AgentForm({
               name="includeTraining"
               label={labels.includeTraining}
               defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "PREP_PLANNING" ? (
+          <>
+            <TextField
+              name="coverDays"
+              label={labels.coverDays}
+              defaultValue={String(defaults.coverDays ?? 2)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <CheckboxField
+              name="useForecast"
+              label={labels.useForecast}
+              defaultChecked={defaults.useForecast ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "SUPPLIER_DELIVERY" ? (
+          <>
+            <TextField
+              name="periodDays"
+              label={labels.periodDays}
+              defaultValue={String(defaults.periodDays ?? 30)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="minReceipts"
+              label={labels.minReceipts}
+              defaultValue={String(defaults.minReceipts ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="onTimePercent"
+              label={labels.onTimePercent}
+              defaultValue={String(defaults.onTimePercent ?? 90)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="fillPercent"
+              label={labels.fillPercent}
+              defaultValue={String(defaults.fillPercent ?? 95)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="rejectPercent"
+              label={labels.rejectPercent}
+              defaultValue={String(defaults.rejectPercent ?? 5)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="overdueDays"
+              label={labels.overdueDays}
+              defaultValue={String(defaults.overdueDays ?? 1)}
+              inputMode="numeric"
+              dir="ltr"
             />
           </>
         ) : null}
@@ -794,6 +872,7 @@ export function AgentForm({
             kind === "INVOICE_MATCHING" ||
             kind === "DAILY_CLOSE" ||
             kind === "ALLERGEN_LABELS" ||
+            kind === "PREP_PLANNING" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

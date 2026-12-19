@@ -3,6 +3,7 @@ import { shareLabel, shareOfLimit } from "@/modules/agents/usage-share";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { goLiveStatus } from "@/modules/agents/go-live";
 import { agentReadiness } from "@/modules/agents/readiness";
 import { hasPermission } from "@/modules/access/authorize";
 import { agentsOverview } from "@/modules/agents/overview";
@@ -32,6 +33,8 @@ export default async function AgentsOverviewPage({
   const setup = manager
     ? new Map((await agentReadiness(ctx)).map((r) => [r.kind, r.ready]))
     : new Map<string, boolean>();
+  // A new organization's set-up while the go-live agent is on (ADR-288).
+  const goLive = await goLiveStatus(ctx);
   const tiles: Array<{ label: string; value: string; href?: string; accent?: boolean }> = [
     {
       label: t("tileWaiting"),
@@ -66,6 +69,31 @@ export default async function AgentsOverviewPage({
     <>
       <PageHeader title={t("overviewTitle")} description={t("overviewIntro")} />
       <div className="space-y-6">
+        {goLive ? (
+          <Card title={t("kinds.GO_LIVE.name")}>
+            <div className="space-y-2 text-sm" data-testid="go-live-progress">
+              <p className="font-medium">
+                {goLive.ready
+                  ? t("findings.GO_LIVE_READY", { total: goLive.total })
+                  : t("findings.GO_LIVE_PROGRESS", { done: goLive.done, total: goLive.total })}
+              </p>
+              {goLive.next.length ? (
+                <ol className="list-decimal space-y-1 ps-5">
+                  {goLive.next.map((s) => (
+                    <li key={s.step}>
+                      <Link href={`${base}/${s.link}`} className="text-primary hover:underline">
+                        {t("findings.GO_LIVE_STEP_MISSING", {
+                          step: s.step,
+                          count: goLive.steps.find((x) => x.step === s.step)?.count ?? 0,
+                        })}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          </Card>
+        ) : null}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3" data-testid="agents-tiles">
           {tiles.map((k) => {
             const body = (

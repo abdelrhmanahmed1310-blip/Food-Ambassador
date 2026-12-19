@@ -43,6 +43,7 @@ export interface NewProposal {
     | "PAYOUT_CLAIM"
     | "RELABEL"
     | "DATA_FIX"
+    | "PRODUCE"
     | "FOLLOW_UP";
   title: string;
   detail: Record<string, unknown>;

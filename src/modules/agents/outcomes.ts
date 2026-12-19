@@ -31,6 +31,7 @@ export async function outcomesInTx(
     ncs: new Set<string>(),
     campaigns: new Set<string>(),
     invoices: new Set<string>(),
+    productions: new Set<string>(),
   };
   for (const p of proposals) {
     const refs = outcomeRefs(p) as Partial<Record<keyof typeof ids, string[]>>;
@@ -39,8 +40,8 @@ export async function outcomesInTx(
   }
   const list = (s: Set<string>) => ({ in: [...s] });
   const none = <T>() => Promise.resolve([] as T[]);
-  const [orders, shipments, labels, versions, shifts, ncs, campaigns, invoices] = await Promise.all(
-    [
+  const [orders, shipments, labels, versions, shifts, ncs, campaigns, invoices, productions] =
+    await Promise.all([
       ids.orders.size
         ? tx.purchaseOrder.findMany({
             where: { organizationId: org, id: list(ids.orders) },
@@ -89,8 +90,13 @@ export async function outcomesInTx(
             select: { id: true, status: true, number: true },
           })
         : none<{ id: string; status: string; number: string }>(),
-    ],
-  );
+      ids.productions.size
+        ? tx.productionOrder.findMany({
+            where: { organizationId: org, id: list(ids.productions) },
+            select: { id: true, status: true, number: true },
+          })
+        : none<{ id: string; status: string; number: string }>(),
+    ]);
   const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
   const docs: OutcomeDocs = {
     orders: byId(orders),
@@ -101,6 +107,7 @@ export async function outcomesInTx(
     ncs: byId(ncs),
     campaigns: byId(campaigns),
     invoices: byId(invoices),
+    productions: byId(productions),
   };
   const today = businessDate(ctx.timeZone);
   const out = new Map<string, Outcome>();

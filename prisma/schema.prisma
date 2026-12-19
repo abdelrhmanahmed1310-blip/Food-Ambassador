@@ -9355,6 +9355,10 @@ enum AgentKind {
   USAGE_VARIANCE
   /// Checks a new organization's set-up steps; proposes the next ones (ADR-283).
   GO_LIVE
+  /// Reads deliveries per supplier: late, short, rejected, overdue; proposes a follow-up (ADR-286).
+  SUPPLIER_DELIVERY
+  /// Reads the production plan per kitchen; proposes the day's batches (ADR-287).
+  PREP_PLANNING
 }
 
 enum AgentAutonomy {

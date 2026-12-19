@@ -154,10 +154,12 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
       targetsMet: targets.filter((x) => x.met).length,
       // Changes to the agents' setup last week, for settings managers (ADR-267).
       changes: (await setupChangesBetween(ctx, week.from, until)) ?? 0,
+      // A new organization's set-up steps still to do, while the go-live agent is on (ADR-288).
+      goLiveLeft: now.goLive ? now.goLive.total - now.goLive.done : 0,
     };
     const d =
       digestFor(byKind, kinds, waiting) ??
-      (extra.scheduled || extra.problems || extra.setup || extra.dataGaps
+      (extra.scheduled || extra.problems || extra.setup || extra.dataGaps || extra.goLiveLeft
         ? { ...emptyWeek(), waiting }
         : null);
     if (!d) continue;

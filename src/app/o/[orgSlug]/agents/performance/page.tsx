@@ -18,6 +18,7 @@ import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { applyLimitAction, changeTrustAction, setValueTargetsAction } from "../actions";
 import { agentLimitSuggestions } from "@/modules/agents/limit-suggestions";
 import { agentOutcomes } from "@/modules/agents/outcomes-report";
+import { photoAccuracy } from "@/modules/agents/photo-accuracy";
 import { agentValue } from "@/modules/agents/value-report";
 import { valueTargetProgress, valueTargets } from "@/modules/agents/value-targets";
 import { moneyFormatters } from "@/server/inventory-view";
@@ -43,6 +44,11 @@ export default async function AgentPerformancePage({
   const suggestions = manager ? await agentLimitSuggestions(ctx) : [];
   // What happened after approval (ADR-245), for settings managers.
   const outcomes = manager ? await agentOutcomes(ctx) : [];
+  // How documents read from photos held up (ADR-289), for settings managers; newest first.
+  const photos = manager ? await photoAccuracy(ctx) : null;
+  const photoMonths = (photos?.months ?? [])
+    .filter((m) => m.invoices.read || m.counts.sheets)
+    .reverse();
   // What the agents found or saved, month by month (ADR-252), newest first.
   const value = (await agentValue(ctx, 6)).months.filter((m) => m.total.length).reverse();
   const moneyOf = await moneyFormatters();
@@ -228,6 +234,85 @@ export default async function AgentPerformancePage({
             ) : null}
           </div>
         </Card>
+        {photos ? (
+          <Card title={t("photoTitle")}>
+            <div className="space-y-3" data-testid="photo-accuracy">
+              <p className="text-muted text-sm">{t("photoIntro")}</p>
+              {photoMonths.length ? (
+                <Table label={t("photoTitle")}>
+                  <thead>
+                    <tr>
+                      <Th>{t("photoMonth")}</Th>
+                      <Th>{t("photoInvoices")}</Th>
+                      <Th>{t("photoKept")}</Th>
+                      <Th>{t("photoCounts")}</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {photoMonths.map((m) => (
+                      <tr key={m.month}>
+                        <Td className="ltr-value">{m.month}</Td>
+                        <Td>
+                          {t("photoInvoiceLine", {
+                            read: m.invoices.read,
+                            checked: m.invoices.invoices,
+                            waiting: m.invoices.waiting,
+                          })}
+                        </Td>
+                        <Td>
+                          {m.invoices.keptPercent === null
+                            ? "—"
+                            : t("photoKeptLine", {
+                                percent: m.invoices.keptPercent,
+                                corrected: m.invoices.corrected,
+                                removed: m.invoices.removed,
+                                added: m.invoices.addedByHand,
+                                notFilled: m.invoices.notFilled,
+                                headers: m.invoices.headersCorrected,
+                              })}
+                        </Td>
+                        <Td>
+                          {m.counts.sheets
+                            ? t("photoCountLine", {
+                                sheets: m.counts.sheets,
+                                read: m.counts.read,
+                                filled: m.counts.filled,
+                                left: m.counts.left,
+                              })
+                            : "—"}
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : (
+                <p className="text-muted text-sm">{t("photoNone")}</p>
+              )}
+              {photos.suppliers.length ? (
+                <div>
+                  <p className="text-sm font-medium">{t("photoBySupplier")}</p>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {photos.suppliers.map((x) => (
+                      <li key={x.supplier} data-testid={`photo-supplier-${x.supplier}`}>
+                        <span className="ltr-value">{x.supplier}</span>:{" "}
+                        {x.keptPercent === null
+                          ? "—"
+                          : t("photoKeptLine", {
+                              percent: x.keptPercent,
+                              corrected: x.corrected,
+                              removed: x.removed,
+                              added: x.addedByHand,
+                              notFilled: x.notFilled,
+                              headers: x.headersCorrected,
+                            })}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </Card>
+        ) : null}
         {manager ? (
           <Card title={t("outcomesTitle")}>
             <div className="space-y-3" data-testid="outcomes">

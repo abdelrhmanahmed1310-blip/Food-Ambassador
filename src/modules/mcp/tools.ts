@@ -25,6 +25,7 @@ import {
 } from "@/modules/agents/service";
 import { agentActivity } from "@/modules/agents/activity";
 import { agentsBriefing } from "@/modules/agents/briefing";
+import { goLiveStatus } from "@/modules/agents/go-live";
 import { ACTIVITY_TYPES } from "@/modules/agents/activity-rules";
 import {
   assignProposals,
@@ -1293,6 +1294,24 @@ const agentTools: McpTool[] = [
       );
       if (!i) return invalid;
       return attempt(() => agentChangelog(ctx, i));
+    },
+  },
+  {
+    name: "get_go_live_status",
+    title: "A new organization's set-up progress",
+    description:
+      "For settings managers, while the go-live readiness agent is switched on (ADR-288): the organization's set-up steps in order — BRANCHES, WAREHOUSES, PRODUCTS, SUPPLIERS, SUPPLIER_PRICES (count is the percent of bought products priced; done from 80 %), OPENING_STOCK, RECIPES, MENU, STOCK_LEVELS, and as the agent is set EMPLOYEES, FOOD_SAFETY, BUSINESS_CUSTOMERS — each with done, count (what there is now) and link (the page or upload template, relative to the organization), plus done, total, ready and next (the first three still to do). Counted now, not from the last run. Use it to guide a customer through their set-up, one upload at a time. Returns { active: false } when the agent is off or the person is not a settings manager. Read only.",
+    inputSchema: strict({}),
+    scope: "mcp:read",
+    readOnly: true,
+    feature: AGENTS,
+    async run(ctx, input) {
+      const i = parse(z.object({}).strict(), input);
+      if (!i) return invalid;
+      return attempt(async () => {
+        const status = await goLiveStatus(ctx);
+        return status ? { active: true, ...status } : { active: false };
+      });
     },
   },
   {

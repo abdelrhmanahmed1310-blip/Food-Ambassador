@@ -1,5 +1,6 @@
 import "server-only";
 import { hasPermission } from "@/modules/access/authorize";
+import { goLiveStatus } from "./go-live";
 import { agentReadiness } from "./readiness";
 import { dataGaps } from "./master-data-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -105,8 +106,11 @@ export async function agentsBriefing(ctx: TenantContext, raw: { days?: number } 
         )
       : null;
   const gaps = dataQuality ? dataGaps(dataQuality.summary) : null;
+  // A new organization's set-up while the go-live agent is on (ADR-288).
+  const goLive = await goLiveStatus(ctx);
   return {
     asOf: new Date(now),
+    ...(goLive ? { goLive } : {}),
     ...(setup ? { needsSetup: setup } : {}),
     ...(gaps && dataQuality ? { dataQuality: { at: dataQuality.startedAt, ...gaps } } : {}),
     ...(yourBranches ? { yourBranches: yourBranches.map((b) => b.code) } : {}),

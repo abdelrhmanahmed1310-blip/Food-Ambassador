@@ -55,6 +55,13 @@ export const PROPOSAL_CATALOG = {
       "Makes a new draft recipe version with the cheaper same-food ingredient, for a person to check and activate.",
     mayActAlone: false,
   },
+  PRODUCE: {
+    agents: ["PREP_PLANNING"],
+    decidedBy: "Whoever may produce in the kitchen (production.manage there).",
+    onApprove:
+      "Creates a planned production order for each preparation in the plan, for today; nothing is consumed until a person completes it.",
+    mayActAlone: true,
+  },
   TRANSFER: {
     agents: ["WASTE_EXPIRY"],
     decidedBy: "Whoever may move stock out of the source warehouse (inventory.transfer there).",
@@ -125,6 +132,8 @@ export const PROPOSAL_CATALOG = {
       "UTILITIES",
       "USAGE_VARIANCE",
       "GO_LIVE",
+      "SUPPLIER_DELIVERY",
+      "PREP_PLANNING",
     ],
     decidedBy:
       "Whoever could do the agent's own work, or a settings manager (org.settings.manage).",

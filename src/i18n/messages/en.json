@@ -4882,7 +4882,7 @@
       "AGENT_ACTIONS": "{hours, plural, =0 {{count, plural, one {An agent carried out # action} other {Agents carried out # actions}} within their limits} other {{count, plural, one {An agent will carry out # action} other {Agents will carry out # actions}} in {hours} h unless stopped}}",
       "USAGE_LIMIT_NEAR": "Usage passed 80% of a limit: {used} of {cap}. See Usage & limits.",
       "USAGE_LIMIT_REACHED": "A usage limit is reached: {used} of {cap}. See Usage & limits.",
-      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}{overdue, plural, =0 {} one {; # past its reminder time} other {; # past their reminder time}}{snoozed, plural, =0 {} other {; # snoozed}}{closed, plural, =0 {} one {; # closed undecided} other {; # closed undecided}}{setup, plural, =0 {} one {; # switched-on agent needs setup} other {; # switched-on agents need setup}}{dataGaps, plural, =0 {} one {; # catalog gap} other {; # catalog gaps}}{targets, plural, =0 {} other {; monthly targets reached so far: {targetsMet} of #}}{changes, plural, =0 {} one {; # change to the agents' setup} other {; # changes to the agents' setup}}",
+      "AGENT_WEEKLY_DIGEST": "Agents last week ({from} – {to}): {runs, plural, one {# run} other {# runs}}, {critical} critical, {proposals, plural, one {# proposal} other {# proposals}}; {approved} approved, {rejected} rejected, {acted} done by agents. Now: {waiting} waiting for you{oldest, plural, =0 {} other {, the oldest for # h}}; {scheduled} to be done by agents{problems, plural, =0 {} one {; # agent with a problem} other {; # agents with problems}}{overdue, plural, =0 {} one {; # past its reminder time} other {; # past their reminder time}}{snoozed, plural, =0 {} other {; # snoozed}}{closed, plural, =0 {} one {; # closed undecided} other {; # closed undecided}}{setup, plural, =0 {} one {; # switched-on agent needs setup} other {; # switched-on agents need setup}}{dataGaps, plural, =0 {} one {; # catalog gap} other {; # catalog gaps}}{targets, plural, =0 {} other {; monthly targets reached so far: {targetsMet} of #}}{changes, plural, =0 {} one {; # change to the agents' setup} other {; # changes to the agents' setup}}{goLiveLeft, plural, =0 {} one {; # set-up step left before going live} other {; # set-up steps left before going live}}",
       "STATEMENT_ISSUED": "Statement for {month} issued: {total} {currency}{due, select, none {} other { due {due}}}",
       "STATEMENT_PAYMENT": "{voided, select, 1 {A payment of {amount} {currency} on the {month} statement was voided} other {Payment of {amount} {currency} received for {month}}}; still due {balance} {currency}",
       "STATEMENT_OVERDUE": "The {month} statement is overdue since {due}: {balance} {currency} still due",
@@ -8528,6 +8528,14 @@
       "GO_LIVE": {
         "name": "Go-live readiness agent",
         "does": "Every day it checks the set-up steps of a new organization — branches, warehouses, products, suppliers and their prices, opening stock, recipes, the menu, stock levels and, as you choose, employees, food-safety checkpoints and business customers. It reports each step still missing with the upload template to use, and proposes the next steps. Once everything is set up it says so, and you can switch it off. It changes no record."
+      },
+      "SUPPLIER_DELIVERY": {
+        "name": "Supplier delivery agent",
+        "does": "Every day it reads each supplier's deliveries over the last days — on time, filled as ordered, rejected at receiving — and the approved orders still not delivered after their expected date, in the warehouses you see. It reports suppliers below your limits and proposes one follow-up per supplier with what to agree with them and how many days earlier to order until it improves. It changes no record."
+      },
+      "PREP_PLANNING": {
+        "name": "Prep planning agent",
+        "does": "Every morning it reads the production plan of each kitchen you produce in — branch requests, stock levels and, as you choose, the forecast for the next days, less stock and batches already planned — and proposes one plan per kitchen with the batches to make. Approving it makes planned production orders for today; nothing is used from stock until someone completes them. Once trusted, it may make them itself within your limits."
       }
     },
     "autonomyLabel": "How far it may go",
@@ -8589,6 +8597,13 @@
       },
       "GO_LIVE": {
         "SUGGEST": "Report missing set-up steps and propose the next ones"
+      },
+      "SUPPLIER_DELIVERY": {
+        "SUGGEST": "Report delivery problems and propose a follow-up per supplier"
+      },
+      "PREP_PLANNING": {
+        "SUGGEST": "Propose the day's batches per kitchen",
+        "ACT": "Make planned production orders within limits"
       }
     },
     "enabled": "Switched on (runs every day)",
@@ -8638,7 +8653,8 @@
       "HOLD_TILL": "Hold the till left open",
       "PAYOUT_CLAIM": "Claim on a delivery payout",
       "RELABEL": "New label for an out-of-date one",
-      "DATA_FIX": "Data fix: likely duplicates"
+      "DATA_FIX": "Data fix: likely duplicates",
+      "PRODUCE": "Prep plan"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8763,7 +8779,13 @@
       "PHOTO_LINES_LEFT": "{number} ({supplier}), read from a photo: {count, plural, one {# line read is} other {# lines read are}} not on the draft and its total does not match yet, for example {examples}.",
       "PHOTO_PRICE_OFF_LIST": "{number} ({supplier}), read from a photo: {count, plural, one {# line is} other {# lines are}} priced more than {percent}% off the supplier's price list, for example {examples} — check the photo for a misread.",
       "PHOTO_DRAFT_WAITING": "{number} ({supplier}) was read from a photo {days} days ago and is still a draft.",
-      "READINGS_MISSED": "{branch}: on {date}, {count, plural, one {# checkpoint had} other {# checkpoints had}} fewer temperature readings than expected — {checkpoints}."
+      "READINGS_MISSED": "{branch}: on {date}, {count, plural, one {# checkpoint had} other {# checkpoints had}} fewer temperature readings than expected — {checkpoints}.",
+      "DELIVERY_LATE": "{supplier}: only {percent}% of {receipts, plural, one {# delivery} other {# deliveries}} came on the expected day, {days, plural, one {# day} other {# days}} late on average.",
+      "DELIVERY_SHORT": "{supplier}: only {percent}% of what was ordered was received on finished orders.",
+      "DELIVERY_REJECTED": "{supplier}: {percent}% of what arrived was rejected at receiving.",
+      "DELIVERY_OVERDUE": "{supplier}: {count, plural, one {# approved order is} other {# approved orders are}} past the expected date and not delivered: {orders}.",
+      "PREP_PLANNED": "{warehouse}: {count, plural, one {# preparation} other {# preparations}} to make today, {recipes}.",
+      "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, one {# preparation has} other {# preparations have}} too little history to forecast; only requests and stock levels are planned."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9348,7 +9370,10 @@
       "INVOICE_DRAFT": "Invoice {ref} is still a draft.",
       "INVOICE_POSTED": "Invoice {ref} was posted.",
       "INVOICE_CANCELLED": "Invoice {ref} was cancelled.",
-      "DOCUMENT_GONE": "The document it made no longer exists."
+      "DOCUMENT_GONE": "The document it made no longer exists.",
+      "PRODUCTION_PLANNED": "Production {ref} is planned, not made yet.",
+      "PRODUCTION_DONE": "Production {ref} is done.",
+      "PRODUCTION_CANCELLED": "Production {ref} was cancelled."
     },
     "checkAllergens": "Report raw materials with no allergen statement",
     "proposeDuplicates": "Propose a look at likely duplicate products",
@@ -9444,7 +9469,27 @@
     "checkBusinessCustomers": "Include business customers",
     "photoDraftDays": "Follow up an invoice read from a photo still a draft after (days)",
     "priceListTolerancePercent": "Report photo invoice prices off the price list by more than (%, 0 = don't check)",
-    "readingsPerDay": "Temperature readings expected per checkpoint per day (0 = don't check)"
+    "readingsPerDay": "Temperature readings expected per checkpoint per day (0 = don't check)",
+    "minReceipts": "Judge a supplier from this many deliveries",
+    "onTimePercent": "Report on time below (%)",
+    "fillPercent": "Report filled below (%)",
+    "rejectPercent": "Report rejected above (%)",
+    "overdueDays": "Order overdue after its expected date by (days)",
+    "coverDays": "Forecast cover (days)",
+    "useForecast": "Also plan for the forecast",
+    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} other {as planned}}",
+    "prepOrdersMade": "Planned production orders made: {numbers}",
+    "photoTitle": "Reading from photos",
+    "photoIntro": "How the documents Claude read from photos held up: for supplier invoices since posted, the lines kept as filled in, and what people corrected, removed or added; for count sheets, the rows filled in and those left for a person. Temperature logs and menus read from a photo become a file you check before uploading, so they are not measured here.",
+    "photoMonth": "Month",
+    "photoInvoices": "Invoices",
+    "photoKept": "Kept as read",
+    "photoCounts": "Count sheets",
+    "photoInvoiceLine": "{read} read, {checked} posted and checked{waiting, plural, =0 {} other {, # still draft}}",
+    "photoKeptLine": "{percent}% of lines kept{corrected, plural, =0 {} other {; # corrected}}{removed, plural, =0 {} other {; # removed}}{added, plural, =0 {} other {; # added by hand}}{notFilled, plural, =0 {} other {; # not filled in}}{headers, plural, =0 {} one {; # header corrected} other {; # headers corrected}}",
+    "photoCountLine": "{sheets, plural, one {# sheet} other {# sheets}}: {filled} of {read} rows filled in{left, plural, =0 {} other {, # left for a person}}",
+    "photoNone": "Nothing read from a photo in the last six months.",
+    "photoBySupplier": "By supplier, the most corrected first"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

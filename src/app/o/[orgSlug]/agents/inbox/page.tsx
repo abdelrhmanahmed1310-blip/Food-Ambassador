@@ -591,6 +591,7 @@ export default async function AgentInboxPage({
                   {p.kind === "PRICE_CHANGE" ? <PriceChange p={p} base={base} t={t} /> : null}
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
+                  {p.kind === "PRODUCE" ? <Produce p={p} base={base} t={t} /> : null}
                   {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
                   {p.kind === "HOLD_TILL" && p.entityId ? (
                     <p>
@@ -1205,6 +1206,48 @@ function RosterReview({ p, base, t }: { p: P; base: string; t: T }) {
 }
 
 /** Stock likely to expire unused, sent where it will be used; a draft shipment on approval (ADR-177). */
+function Produce({ p, base, t }: { p: P; base: string; t: T }) {
+  const d = p.detail as {
+    warehouse: string;
+    plannedFor: string;
+    lines: Array<{
+      recipe: string;
+      sku: string;
+      batches: string;
+      quantity: string;
+      unit: string;
+      reason: string;
+    }>;
+    productionOrders?: string[];
+  };
+  return (
+    <>
+      <p>
+        <span className="ltr-value">{d.warehouse}</span> · {d.plannedFor}
+      </p>
+      <ul className="text-muted list-disc ps-5">
+        {d.lines.map((l) => (
+          <li key={l.recipe} className="tabular-nums">
+            {t("prepLine", {
+              recipe: l.recipe,
+              sku: l.sku,
+              batches: Number(l.batches),
+              quantity: l.quantity,
+              unit: l.unit,
+              reason: l.reason,
+            })}
+          </li>
+        ))}
+      </ul>
+      {d.productionOrders?.length ? (
+        <Link href={`${base}/production`} className="text-primary hover:underline">
+          {t("prepOrdersMade", { numbers: d.productionOrders.join(", ") })}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
 function Transfer({ p, base, t }: { p: P; base: string; t: T }) {
   const d = p.detail as {
     from: string;

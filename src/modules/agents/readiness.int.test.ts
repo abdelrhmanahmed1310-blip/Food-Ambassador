@@ -25,7 +25,7 @@ beforeAll(async () => {
 describe("agent setup check", () => {
   it("lists every agent, none ready in an empty organization but the go-live agent", async () => {
     const all = await agentReadiness(ctx);
-    expect(all).toHaveLength(16);
+    expect(all).toHaveLength(18);
     // The go-live agent needs no data: it is what tells a new organization what to set up (ADR-283).
     expect(all.filter((a) => a.ready).map((a) => a.kind)).toEqual(["GO_LIVE"]);
     expect(all.every((a) => !a.enabled)).toBe(true);
@@ -112,7 +112,7 @@ describe("agent setup check", () => {
       result: { structuredContent: { agents: Array<{ kind: string; ready: boolean }> } };
     };
     const agents = body.result.structuredContent.agents;
-    expect(agents).toHaveLength(16);
+    expect(agents).toHaveLength(18);
     expect(agents.find((a) => a.kind === "REPLENISHMENT")).toMatchObject({ ready: false });
   });
 });

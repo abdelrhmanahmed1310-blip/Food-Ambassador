@@ -71,6 +71,8 @@ the customer, then switch it on.
 | 14  | Energy & utilities  | Expenses view and POS view                                    | Utility bills as expenses (Utilities group), POS sales; meter readings optional | Share of sales, rise and meter jump limits (%); utilities budgets are used when entered             |
 | 15  | Usage variance      | Stock valuation view                                          | Sales by recipe, production, waste and posted counts                            | Days to look back, loss percent and minimum value                                                   |
 | 16  | Go-live readiness   | Organization settings manage                                  | Nothing: it checks the set-up itself                                            | Whether employees, food-safety checkpoints and business customers are part of the set-up            |
+| 17  | Supplier delivery   | Supplier view (organization) and purchasing view              | Purchase orders with expected dates, posted receipts                            | Days to look back, minimum deliveries, on-time, filled and rejected limits (%), overdue grace days  |
+| 18  | Prep planning       | Production manage                                             | Preparations with an output product and active recipe; stock levels             | Forecast cover days, whether to plan for the forecast                                               |
 
 Notes per agent:
 
@@ -95,6 +97,16 @@ Notes per agent:
 - **Invoice matching** also follows up invoices read from a photo: lines
   left off, prices off the supplier's price list, and drafts left
   unposted (ADR-284).
+- **Go-live readiness** progress and the next three steps are also on
+  the agents overview, in the briefing and weekly summary, and over MCP
+  (`get_go_live_status`) while it is on (ADR-288).
+- **Supplier delivery** reports suppliers who deliver late, short or with
+  rejects beyond the limits, and orders overdue, with one follow-up per
+  supplier saying what to agree with them and how many days earlier to
+  order; it changes no order (ADR-286).
+- **Prep planning** proposes one plan per kitchen each morning with the
+  batches of each preparation; approving makes planned production orders
+  for the day, which consume nothing until completed (ADR-287).
 - **Customer win-back** proposes a segment and a draft campaign with the
   customer's message; launching waits for a messaging provider (ADR-182,
   ADR-119).
@@ -166,7 +178,7 @@ Notes per agent:
       credit amount (invoice matching), actions per run (food safety), price
       rise percent (menu & margin),
       transfer value (waste & expiry), acting saving percent (supplier
-      prices), and the hold hours. The limit suggestions on the Performance page
+      prices), kitchens per run (prep planning), and the hold hours. The limit suggestions on the Performance page
       (ADR-176) show what people approved; use them only if the customer
       agrees.
 - [ ] Raise the agent to "act within limits" from the Performance page.
@@ -175,6 +187,15 @@ Notes per agent:
       During the hold, scheduled actions can be stopped one by one or
       several together under "Scheduled by agents" (ADR-220); the kill
       switch stops every agent.
+
+## Reading from photos
+
+- [ ] On Agents → Performance, **Reading from photos** shows for posted
+      invoices read from a photo how many lines people kept as read,
+      corrected, removed or added, and headers corrected, by month and by
+      supplier, with the tokens used; and for count sheets, the rows
+      filled and left for a person (ADR-289). A supplier whose lines are
+      often corrected is worth a better photo or a supplier item code.
 
 ## Billing (platform operator)
 
