@@ -153,6 +153,7 @@ export async function saveAgentAction(
       fillPercent: v("fillPercent") || "95",
       rejectPercent: v("rejectPercent") || "5",
       overdueDays: v("overdueDays") || "1",
+      leadTimeGapDays: v("leadTimeGapDays") || "1",
     }),
     GO_LIVE: () => ({
       checkEmployees: formData.get("checkEmployees") === "on",

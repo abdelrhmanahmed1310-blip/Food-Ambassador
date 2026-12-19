@@ -55,6 +55,13 @@ export const PROPOSAL_CATALOG = {
       "Makes a new draft recipe version with the cheaper same-food ingredient, for a person to check and activate.",
     mayActAlone: false,
   },
+  LEAD_TIME: {
+    agents: ["SUPPLIER_DELIVERY"],
+    decidedBy: "Whoever manages suppliers (suppliers.manage).",
+    onApprove:
+      "Sets the supplier's lead time to the days its deliveries took (the median from approval to receipt); reorder planning orders that much ahead. Items with their own lead time keep it.",
+    mayActAlone: false,
+  },
   AVAILABILITY: {
     agents: ["SOLD_OUT"],
     decidedBy: "Whoever manages the menu (menu.manage), or the branch's POS (pos.manage there).",

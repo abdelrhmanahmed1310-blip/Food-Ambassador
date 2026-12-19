@@ -7,6 +7,7 @@ import { canRunSupplierDelivery, runSupplierDelivery } from "./supplier-delivery
 import { canRunPrepPlanning, runPrepPlanning } from "./prep-planning";
 import { canRunSoldOut, runSoldOut } from "./sold-out";
 import { setSoldOut } from "@/modules/menu/service";
+import { setSupplierLeadTime } from "@/modules/procurement/suppliers";
 import { createProductionOrder } from "@/modules/production/service";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
@@ -370,6 +371,9 @@ export function mayDecide(
       return (
         p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
       );
+    // Whoever manages suppliers (ADR-291).
+    case "LEAD_TIME":
+      return hasPermission(grants, "suppliers.manage");
     // Whoever manages the menu, or the branch's POS (ADR-290).
     case "AVAILABILITY":
       return (
@@ -1546,7 +1550,8 @@ export async function visibleProposalsInTx(
   // Win-back campaigns, for those who manage customers (ADR-182).
   if (hasPermission(ctx.grants, "customers.manage")) or.push({ kind: "WIN_BACK_CAMPAIGN" });
   // Supplier switches, for those who manage suppliers (ADR-181).
-  if (hasPermission(ctx.grants, "suppliers.manage")) or.push({ kind: "SUPPLIER_SWITCH" });
+  if (hasPermission(ctx.grants, "suppliers.manage"))
+    or.push({ kind: { in: ["SUPPLIER_SWITCH", "LEAD_TIME"] } });
   // Till holds, for those who manage the branch's POS (ADR-201).
   const pos = accessibleScope(ctx.grants, "pos.manage");
   if (pos.all) or.push({ kind: "HOLD_TILL" });
@@ -1976,6 +1981,10 @@ async function applyDecision(
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
     outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "LEAD_TIME" && p.entityId) {
+    // The supplier's lead time from what its deliveries took (ADR-291).
+    await setSupplierLeadTime(ctx, p.entityId, Number(detail.to));
+    outcome = { leadTimeSet: Number(detail.to) };
   } else if (decision === "APPROVE" && p.kind === "AVAILABILITY" && p.branchId && p.entityId) {
     // Off the till at the branch, or back on sale (ADR-290).
     await setSoldOut(ctx, p.entityId, p.branchId, detail.available !== true);

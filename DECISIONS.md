@@ -7748,6 +7748,27 @@ sold out at the branch, and back.
   default since service cannot wait.
 - Setup check: registers and active recipes.
 
+### ADR-291 AgaaS: supplier lead time from deliveries — Accepted (built)
+
+Decision (2026-12-19, with the product owner): reorder planning orders a
+supplier's lead time ahead, but the lead time is typed once and rarely
+true; the supplier delivery agent (ADR-286) sees what deliveries really
+take and should propose the number, for a person to approve.
+
+- **Measured:** for each receipt the agent reads, the days from the
+  order's approval (or submission) to the receipt, in the warehouse
+  branch's day; the supplier's lead time is the middle of those (median,
+  rounded up), from at least its minimum receipts.
+- **Proposed** when the supplier has no lead time or it is off by at least
+  its gap (setting "Propose the measured lead time when it is off by",
+  default 1 day, 0 = never): finding `DELIVERY_LEAD_TIME` and a new
+  proposal kind `LEAD_TIME`, one open per supplier, decided by whoever
+  manages suppliers. Approving sets only the supplier's lead time
+  (`setSupplierLeadTime`, audited as a supplier update); items with their
+  own lead time keep it. It is not proposed again for 30 days after an
+  approval. Never done by the agent alone.
+- Migration `20270325090000_lead_time_proposals` adds the proposal kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

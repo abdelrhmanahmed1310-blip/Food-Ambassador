@@ -8531,7 +8531,7 @@
       },
       "SUPPLIER_DELIVERY": {
         "name": "Supplier delivery agent",
-        "does": "Every day it reads each supplier's deliveries over the last days — on time, filled as ordered, rejected at receiving — and the approved orders still not delivered after their expected date, in the warehouses you see. It reports suppliers below your limits and proposes one follow-up per supplier with what to agree with them and how many days earlier to order until it improves. It changes no record."
+        "does": "Every day it reads each supplier's deliveries over the last days — on time, filled as ordered, rejected at receiving — and the approved orders still not delivered after their expected date, in the warehouses you see. It reports suppliers below your limits and proposes one follow-up per supplier with what to agree with them and how many days earlier to order until it improves. It also measures how many days deliveries take from approval to receipt and proposes setting the supplier's lead time when it is missing or off, which reorder planning then uses."
       },
       "PREP_PLANNING": {
         "name": "Prep planning agent",
@@ -8663,7 +8663,8 @@
       "RELABEL": "New label for an out-of-date one",
       "DATA_FIX": "Data fix: likely duplicates",
       "PRODUCE": "Prep plan",
-      "AVAILABILITY": "Sold out or back on sale"
+      "AVAILABILITY": "Sold out or back on sale",
+      "LEAD_TIME": "Supplier lead time"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8796,7 +8797,8 @@
       "PREP_PLANNED": "{warehouse}: {count, plural, one {# preparation} other {# preparations}} to make today, {recipes}.",
       "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, one {# preparation has} other {# preparations have}} too little history to forecast; only requests and stock levels are planned.",
       "SOLD_OUT_LOW": "{branch}: {count, plural, one {# item} other {# items}} can be made fewer than {min} more times, {items}.",
-      "SOLD_OUT_BACK": "{branch}: {count, plural, one {# item marked sold out can} other {# items marked sold out can}} be made again, {items}."
+      "SOLD_OUT_BACK": "{branch}: {count, plural, one {# item marked sold out can} other {# items marked sold out can}} be made again, {items}.",
+      "DELIVERY_LEAD_TIME": "{supplier}: its deliveries took {days, plural, one {# day} other {# days}} from approval to receipt (the middle of {receipts}); its recorded lead time is {current}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9503,7 +9505,9 @@
     "photoBySupplier": "By supplier, the most corrected first",
     "minUnits": "Sold out when fewer than this many can be made",
     "backUnits": "Back on sale once this many can be made",
-    "availabilityLine": "{branch} · {item}: {available, select, yes {back on sale, {units} can be made} other {sold out, {units} can be made; short of {short}}}"
+    "availabilityLine": "{branch} · {item}: {available, select, yes {back on sale, {units} can be made} other {sold out, {units} can be made; short of {short}}}",
+    "leadTimeGapDays": "Propose the measured lead time when it is off by (days, 0 = never)",
+    "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

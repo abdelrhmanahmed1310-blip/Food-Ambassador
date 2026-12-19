@@ -382,6 +382,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   fillPercent: t("fillPercent"),
                   rejectPercent: t("rejectPercent"),
                   overdueDays: t("overdueDays"),
+                  leadTimeGapDays: t("leadTimeGapDays"),
                   checkFoodSafety: t("checkFoodSafety"),
                   checkBusinessCustomers: t("checkBusinessCustomers"),
                   proposeDuplicates: t("proposeDuplicates"),

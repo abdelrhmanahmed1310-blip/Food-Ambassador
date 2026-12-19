@@ -96,6 +96,7 @@ export function AgentForm({
     fillPercent?: number;
     rejectPercent?: number;
     overdueDays?: number;
+    leadTimeGapDays?: number;
     checkFoodSafety?: boolean;
     checkBusinessCustomers?: boolean;
     proposeDuplicates?: boolean;
@@ -216,6 +217,7 @@ export function AgentForm({
     | "fillPercent"
     | "rejectPercent"
     | "overdueDays"
+    | "leadTimeGapDays"
     | "checkFoodSafety"
     | "checkBusinessCustomers"
     | "proposeDuplicates"
@@ -555,6 +557,13 @@ export function AgentForm({
               name="overdueDays"
               label={labels.overdueDays}
               defaultValue={String(defaults.overdueDays ?? 1)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="leadTimeGapDays"
+              label={labels.leadTimeGapDays}
+              defaultValue={String(defaults.leadTimeGapDays ?? 1)}
               inputMode="numeric"
               dir="ltr"
             />

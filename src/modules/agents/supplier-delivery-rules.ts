@@ -66,6 +66,29 @@ export function judgeSupplier(input: SupplierDeliveries, limits: DeliveryLimits)
 }
 export type SupplierJudgement = ReturnType<typeof judgeSupplier>;
 
+/**
+ * What deliveries took, in days from the order's approval to the receipt
+ * (ADR-291): the median, rounded up, so one very late delivery does not
+ * set it. Null without enough deliveries.
+ */
+export function measuredLeadDays(days: readonly number[], minReceipts: number): number | null {
+  const xs = days.filter((d) => d >= 0).sort((a, b) => a - b);
+  if (xs.length === 0 || xs.length < minReceipts) return null;
+  const mid = Math.floor(xs.length / 2);
+  return xs.length % 2 ? xs[mid]! : Math.ceil((xs[mid - 1]! + xs[mid]!) / 2);
+}
+
+/** Propose the measured lead time when none is set or it is off by at least `gap` days. */
+export function leadTimeChange(
+  current: number | null,
+  measured: number | null,
+  gap: number,
+): number | null {
+  if (measured === null || gap === 0) return null;
+  if (current === null || Math.abs(measured - current) >= gap) return measured;
+  return null;
+}
+
 /** The follow-up's message to agree with the supplier, in English and Arabic. */
 export function deliveryFollowUp(supplier: string, j: SupplierJudgement, periodDays: number) {
   const en: string[] = [];

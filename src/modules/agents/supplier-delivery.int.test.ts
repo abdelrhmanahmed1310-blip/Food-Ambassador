@@ -14,7 +14,9 @@ import { createBranch } from "@/modules/sites/branches";
 import { createWarehouse } from "@/modules/sites/warehouses";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { addMember, createTenant } from "../../../test/support/factories";
+import { getDb } from "@/server/db/client";
 import { readSettings } from "./rules";
+import { decideProposal, listProposals, runAgentNow, updateAgent } from "./service";
 import { runSupplierDelivery } from "./supplier-delivery";
 
 /** The supplier delivery agent (ADR-286). */
@@ -80,7 +82,9 @@ describe("supplier delivery agent (ADR-286)", () => {
     const r = await run();
     expect(r.summary).toMatchObject({ suppliers: 3, receipts: 6, flagged: 2 });
     const of = (supplier: string) =>
-      r.findings.filter((f) => f.params.supplier === supplier).map((f) => f.code);
+      r.findings
+        .filter((f) => f.params.supplier === supplier && f.code !== "DELIVERY_LEAD_TIME")
+        .map((f) => f.code);
     // The order with rejects is only partly received, so it is still overdue too.
     expect(of("MILL")).toEqual([
       "DELIVERY_LATE",
@@ -95,11 +99,9 @@ describe("supplier delivery agent (ADR-286)", () => {
       receipts: 3,
       days: 2,
     });
-    expect(r.proposals.map((p) => p.entityType)).toEqual([
-      "supplier_delivery",
-      "supplier_delivery",
-    ]);
-    const mill = r.proposals.find((p) => p.title.startsWith("MILL"))!;
+    const followUps = r.proposals.filter((p) => p.kind === "FOLLOW_UP");
+    expect(followUps.map((p) => p.entityType)).toEqual(["supplier_delivery", "supplier_delivery"]);
+    const mill = followUps.find((p) => p.title.startsWith("MILL"))!;
     expect(mill.detail).toMatchObject({
       agentKind: "SUPPLIER_DELIVERY",
       onTimePercent: "33",
@@ -119,10 +121,45 @@ describe("supplier delivery agent (ADR-286)", () => {
       fillPercent: "75",
       rejectPercent: "10",
       overdueDays: "7",
+      leadTimeGapDays: "0",
     });
     expect(lenient.findings).toEqual([]);
     expect(lenient.proposals).toEqual([]);
     const { ctx: cashier } = await addMember(ctx, "cashier");
     await expect(run(cashier)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("proposes the supplier's lead time from what its deliveries took (ADR-291)", async () => {
+    // Delivered the day they were approved: 0 days, and no lead time recorded.
+    const r = await run();
+    const lead = r.proposals.filter((p) => p.kind === "LEAD_TIME");
+    expect(lead.map((p) => [p.detail.supplier, p.detail.from, p.detail.to])).toEqual([
+      ["GOOD", null, 0],
+      ["MILL", null, 0],
+    ]);
+    expect(r.findings.find((f) => f.code === "DELIVERY_LEAD_TIME")?.params).toMatchObject({
+      supplier: "GOOD",
+      days: 0,
+      current: "none",
+      receipts: 3,
+    });
+    // Approved, it sets the lead time; then there is nothing more to propose for it.
+    await updateAgent(ctx, "SUPPLIER_DELIVERY", {
+      enabled: true,
+      autonomy: "SUGGEST",
+      runHour: "7",
+    });
+    await runAgentNow(ctx, "SUPPLIER_DELIVERY");
+    const [p] = (await listProposals(ctx, { status: "OPEN", mine: false })).items.filter(
+      (x) => x.kind === "LEAD_TIME" && x.title.startsWith("GOOD"),
+    );
+    await decideProposal(ctx, p.id, { decision: "APPROVE" });
+    const good = await getDb().supplier.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId, code: "GOOD" },
+    });
+    expect(good.leadTimeDays).toBe(0);
+    expect(
+      (await run()).proposals.filter((x) => x.kind === "LEAD_TIME").map((x) => x.detail.supplier),
+    ).toEqual(["MILL"]);
   });
 });

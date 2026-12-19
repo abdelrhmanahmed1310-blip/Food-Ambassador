@@ -25,6 +25,7 @@ export const PROPOSAL_KINDS = [
   "DATA_FIX",
   "PRODUCE",
   "AVAILABILITY",
+  "LEAD_TIME",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -554,6 +555,8 @@ export const supplierDeliverySettings = z.object({
   rejectPercent: z.coerce.number().min(0).max(100).default(5),
   /** An approved order this many days past its expected date is overdue. */
   overdueDays: z.coerce.number().int().min(0).max(30).default(1),
+  /** Propose the measured lead time when it is off by at least this many days (0 = never, ADR-291). */
+  leadTimeGapDays: z.coerce.number().int().min(0).max(30).default(1),
 });
 export type SupplierDeliverySettings = z.infer<typeof supplierDeliverySettings>;
 
