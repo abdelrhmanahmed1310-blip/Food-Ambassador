@@ -44,6 +44,7 @@ export interface NewProposal {
     | "RELABEL"
     | "DATA_FIX"
     | "PRODUCE"
+    | "AVAILABILITY"
     | "FOLLOW_UP";
   title: string;
   detail: Record<string, unknown>;

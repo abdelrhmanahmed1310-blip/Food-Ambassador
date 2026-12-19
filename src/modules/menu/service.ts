@@ -3,7 +3,7 @@ import { companyContext } from "@/modules/fx/service";
 import { z } from "zod";
 import { isCalendarDate } from "@/lib/dates";
 import { Decimal, decimalString } from "@/lib/decimal";
-import { assertPermission } from "@/modules/access/authorize";
+import { assertPermission, hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { businessDate } from "@/modules/inventory/rules";
 import {
@@ -17,7 +17,13 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { hasValidGs1CheckDigit } from "@/modules/catalog/barcodes";
 import { isUniqueViolation } from "@/server/db/errors";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
-import { businessRuleViolation, conflict, notFound, validationFailed } from "@/server/errors";
+import {
+  businessRuleViolation,
+  conflict,
+  forbidden,
+  notFound,
+  validationFailed,
+} from "@/server/errors";
 import { SALES_CHANNELS, resolvePrice, type PriceRow, type SalesChannel } from "./rules";
 
 /**
@@ -620,6 +626,45 @@ export async function setItemAvailability(
         update: {},
       });
     await audit(tx, ctx, "menu_item", item.id, available ? "made_available" : "made_unavailable", {
+      branchId,
+    });
+  });
+}
+
+/**
+ * Mark an item sold out at a branch for now, or back on sale (ADR-290). For
+ * whoever manages the menu, or the branch's POS. Back on sale lifts only a
+ * sold-out mark: an item not offered at the branch stays so.
+ */
+export async function setSoldOut(
+  ctx: TenantContext,
+  itemId: string,
+  branchId: string,
+  soldOut: boolean,
+) {
+  if (
+    !hasPermission(ctx.grants, "menu.manage") &&
+    !hasPermission(ctx.grants, "pos.manage", { branchId })
+  )
+    throw forbidden();
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const org = ctx.organizationId;
+    const item = await tx.menuItem.findFirst({ where: { organizationId: org, id: itemId } });
+    if (!item) throw notFound("Menu item");
+    const b = await tx.branch.findFirst({ where: { organizationId: org, id: branchId } });
+    if (!b) throw notFound("Branch");
+    if (soldOut)
+      await tx.menuItemUnavailable.upsert({
+        where: { organizationId_itemId_branchId: { organizationId: org, itemId, branchId } },
+        create: { organizationId: org, itemId, branchId, soldOut: true },
+        // Already not offered there: it stays that way.
+        update: {},
+      });
+    else
+      await tx.menuItemUnavailable.deleteMany({
+        where: { organizationId: org, itemId, branchId, soldOut: true },
+      });
+    await audit(tx, ctx, "menu_item", item.id, soldOut ? "sold_out" : "back_on_sale", {
       branchId,
     });
   });

@@ -5468,6 +5468,8 @@ model MenuItemUnavailable {
   organizationId String   @map("organization_id") @db.Uuid
   itemId         String   @map("item_id") @db.Uuid
   branchId       String   @map("branch_id") @db.Uuid
+  /// Sold out for now (ADR-290), not "not offered here": made available again when stock is back.
+  soldOut        Boolean  @default(false) @map("sold_out")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -9359,6 +9361,8 @@ enum AgentKind {
   SUPPLIER_DELIVERY
   /// Reads the production plan per kitchen; proposes the day's batches (ADR-287).
   PREP_PLANNING
+  /// Marks dishes sold out at a branch when stock cannot make them, and back (ADR-290).
+  SOLD_OUT
 }
 
 enum AgentAutonomy {

@@ -40,7 +40,8 @@ export function AgentForm({
     | "USAGE_VARIANCE"
     | "GO_LIVE"
     | "SUPPLIER_DELIVERY"
-    | "PREP_PLANNING";
+    | "PREP_PLANNING"
+    | "SOLD_OUT";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -88,6 +89,8 @@ export function AgentForm({
     checkEmployees?: boolean;
     minReceipts?: number;
     coverDays?: number;
+    minUnits?: number;
+    backUnits?: number;
     useForecast?: boolean;
     onTimePercent?: number;
     fillPercent?: number;
@@ -206,6 +209,8 @@ export function AgentForm({
     | "checkEmployees"
     | "minReceipts"
     | "coverDays"
+    | "minUnits"
+    | "backUnits"
     | "useForecast"
     | "onTimePercent"
     | "fillPercent"
@@ -472,6 +477,24 @@ export function AgentForm({
               name="includeTraining"
               label={labels.includeTraining}
               defaultChecked={defaults.includeTraining ?? true}
+            />
+          </>
+        ) : null}
+        {kind === "SOLD_OUT" ? (
+          <>
+            <TextField
+              name="minUnits"
+              label={labels.minUnits}
+              defaultValue={String(defaults.minUnits ?? 1)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="backUnits"
+              label={labels.backUnits}
+              defaultValue={String(defaults.backUnits ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
             />
           </>
         ) : null}
@@ -873,6 +896,7 @@ export function AgentForm({
             kind === "DAILY_CLOSE" ||
             kind === "ALLERGEN_LABELS" ||
             kind === "PREP_PLANNING" ||
+            kind === "SOLD_OUT" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

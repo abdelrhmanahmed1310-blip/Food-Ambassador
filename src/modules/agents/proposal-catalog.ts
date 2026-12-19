@@ -55,6 +55,13 @@ export const PROPOSAL_CATALOG = {
       "Makes a new draft recipe version with the cheaper same-food ingredient, for a person to check and activate.",
     mayActAlone: false,
   },
+  AVAILABILITY: {
+    agents: ["SOLD_OUT"],
+    decidedBy: "Whoever manages the menu (menu.manage), or the branch's POS (pos.manage there).",
+    onApprove:
+      "Marks the menu item sold out on the till at that branch, or puts an item marked sold out back on sale; an item not offered at the branch is not changed.",
+    mayActAlone: true,
+  },
   PRODUCE: {
     agents: ["PREP_PLANNING"],
     decidedBy: "Whoever may produce in the kitchen (production.manage there).",
@@ -134,6 +141,7 @@ export const PROPOSAL_CATALOG = {
       "GO_LIVE",
       "SUPPLIER_DELIVERY",
       "PREP_PLANNING",
+      "SOLD_OUT",
     ],
     decidedBy:
       "Whoever could do the agent's own work, or a settings manager (org.settings.manage).",

@@ -714,6 +714,46 @@ function itemUsage(item: MenuLoad[number]) {
   return { recipes, products };
 }
 
+/**
+ * What one unit of each menu item uses from stock at a branch now, exploded to
+ * products in their base unit (ADR-290). Null for an item whose recipe cannot
+ * be used, or that uses nothing from stock. Reads only.
+ */
+export async function unitUseInTx(tx: Tx, ctx: TenantContext, itemIds: string[], branchId: string) {
+  const items = await loadMenuItems(tx, ctx, itemIds, branchId, new Date());
+  const usage = new Map(items.map((i) => [i.id, itemUsage(i)]));
+  const versions = [
+    ...new Set(
+      [...usage.values()].flatMap((u) =>
+        u.recipes.flatMap((r) => (r.recipe.versions[0] ? [r.recipe.versions[0].id] : [])),
+      ),
+    ),
+  ];
+  const structures = versions.length ? await loadRecipeStructureInTx(tx, ctx, versions) : new Map();
+  const out = new Map<string, Map<string, Decimal> | null>();
+  for (const [id, u] of usage) {
+    const use = new Map<string, Decimal>();
+    let ok = true;
+    for (const r of u.recipes) {
+      const st = r.recipe.versions[0] ? structures.get(r.recipe.versions[0].id) : undefined;
+      if (!st) {
+        ok = false;
+        break;
+      }
+      const e = explodeRecipe(st.root, st.world, r.quantity, r.recipe.type === "DISH");
+      if (e.problems.length) {
+        ok = false;
+        break;
+      }
+      for (const [pid, q] of e.usage) use.set(pid, (use.get(pid) ?? zero()).plus(q));
+    }
+    for (const p of u.products)
+      use.set(p.productId, (use.get(p.productId) ?? zero()).plus(p.quantity));
+    out.set(id, ok && use.size ? use : null);
+  }
+  return out;
+}
+
 export interface LineInput {
   itemId: string;
   quantity: string;

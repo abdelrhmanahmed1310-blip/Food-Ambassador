@@ -5,6 +5,8 @@ import { canRunUsageVariance, runUsageVariance } from "./usage-variance";
 import { canRunGoLive, runGoLive } from "./go-live";
 import { canRunSupplierDelivery, runSupplierDelivery } from "./supplier-delivery";
 import { canRunPrepPlanning, runPrepPlanning } from "./prep-planning";
+import { canRunSoldOut, runSoldOut } from "./sold-out";
+import { setSoldOut } from "@/modules/menu/service";
 import { createProductionOrder } from "@/modules/production/service";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
@@ -126,6 +128,7 @@ const CAN_RUN: Record<AgentKindCode, (ctx: TenantContext) => boolean> = {
   GO_LIVE: canRunGoLive,
   SUPPLIER_DELIVERY: canRunSupplierDelivery,
   PREP_PLANNING: canRunPrepPlanning,
+  SOLD_OUT: canRunSoldOut,
 };
 const canRun = (kind: AgentKindCode, ctx: TenantContext) => CAN_RUN[kind](ctx);
 /** Whether this person can do the agent's work, and so lend it their access. */
@@ -366,6 +369,13 @@ export function mayDecide(
     case "ROSTER_REVIEW":
       return (
         p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
+      );
+    // Whoever manages the menu, or the branch's POS (ADR-290).
+    case "AVAILABILITY":
+      return (
+        p.branchId !== null &&
+        (hasPermission(grants, "menu.manage") ||
+          hasPermission(grants, "pos.manage", { branchId: p.branchId }))
       );
     // Whoever may produce in the kitchen (ADR-287).
     case "PRODUCE":
@@ -652,7 +662,13 @@ export async function runAgent(
           select: { id: true, status: true, detail: true },
         });
         // A kitchen plans every day: an approved plan does not hold back tomorrow's (ADR-287).
-        if (p.kind !== "PRODUCE" && earlier.some((e) => e.status === "APPROVED")) continue;
+        // Nor does a dish sold out yesterday stay off today's proposals (ADR-290).
+        if (
+          p.kind !== "PRODUCE" &&
+          p.kind !== "AVAILABILITY" &&
+          earlier.some((e) => e.status === "APPROVED")
+        )
+          continue;
         const open = earlier.filter((e) => e.status === "OPEN");
         if (open.some((e) => sameJson(e.detail, p.detail))) continue;
         if (open.length)
@@ -824,6 +840,8 @@ async function runKind(
       return runSupplierDelivery(ctx, readSettings("SUPPLIER_DELIVERY", settings), count);
     case "PREP_PLANNING":
       return runPrepPlanning(ctx, readSettings("PREP_PLANNING", settings), count);
+    case "SOLD_OUT":
+      return runSoldOut(ctx, readSettings("SOLD_OUT", settings), count);
   }
 }
 
@@ -1551,6 +1569,9 @@ export async function visibleProposalsInTx(
     });
     or.push({ kind: "TRANSFER", warehouseId: { in: whs.map((w) => w.id) } });
   }
+  // Sold out and back on sale, for the menu's or the branch POS's managers (ADR-290).
+  if (hasPermission(ctx.grants, "menu.manage") || pos.all) or.push({ kind: "AVAILABILITY" });
+  else if (pos.branchIds.length) or.push({ kind: "AVAILABILITY", branchId: { in: pos.branchIds } });
   // Production plans, for those who may produce in the kitchen (ADR-287).
   const production = accessibleScope(ctx.grants, "production.manage");
   if (production.all) or.push({ kind: "PRODUCE" });
@@ -1955,6 +1976,10 @@ async function applyDecision(
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
     outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "AVAILABILITY" && p.branchId && p.entityId) {
+    // Off the till at the branch, or back on sale (ADR-290).
+    await setSoldOut(ctx, p.entityId, p.branchId, detail.available !== true);
+    outcome = { done: detail.available === true ? "BACK" : "SOLD_OUT" };
   } else if (decision === "APPROVE" && p.kind === "PRODUCE" && p.warehouseId) {
     // Planned production orders for the day, for a person to complete (ADR-287).
     const lines = Array.isArray(detail.lines)

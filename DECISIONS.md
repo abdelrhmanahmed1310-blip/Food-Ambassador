@@ -7716,6 +7716,38 @@ fills in, and for which suppliers it needs checking most.
   checks before uploading (ADR-281/282), so they are not measured.
 - No migration (the capture's lines are JSON).
 
+### ADR-290 AgaaS: the sold-out agent — Accepted (built)
+
+Decision (2026-12-19, with the product owner): a till keeps selling a dish
+the kitchen can no longer make, and nobody puts it back once the delivery
+arrives; an agent should watch the stock during service and mark dishes
+sold out at the branch, and back.
+
+- **What it reads,** per branch: the warehouses its tills sell from, and
+  for each menu item what one unit uses (`unitUseInTx` in the POS module,
+  the same use as a sale: recipe exploded to products, combos by their
+  items, product items by their quantity). Usable stock is available,
+  unexpired, not on recall hold, less reserved. The units an item can
+  still make are the fewest any product allows, at the best of the
+  branch's warehouses.
+- **What it proposes,** with a new proposal kind `AVAILABILITY`: sold out
+  at the branch below its minimum (default 1), and back on sale once an
+  item it marked sold out can make its "back" number again (default 3).
+  Keyed to the item and branch; like prep plans, an approval does not hold
+  back the next proposal. Items not offered at a branch are left alone.
+  Findings `SOLD_OUT_LOW` and `SOLD_OUT_BACK` name the items; proposals
+  name the products that ran short.
+- **The sold-out mark:** `menu_item_unavailable.sold_out` (migration
+  `20270324090000_sold_out_agent`, which also adds the agent kind and the
+  proposal kind). `setSoldOut` in the menu module — for menu managers or
+  the branch's POS managers — marks an item sold out, or lifts only a
+  sold-out mark; the till refuses an item with either mark, as before.
+- **Decided by** whoever manages the menu or the branch's POS. It may run
+  several times a day (ADR-191). Once trusted it may mark items itself,
+  at most its number a run (default 0: never alone), hold 0 hours by
+  default since service cannot wait.
+- Setup check: registers and active recipes.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

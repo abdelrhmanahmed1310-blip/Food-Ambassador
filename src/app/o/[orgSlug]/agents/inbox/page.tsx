@@ -592,6 +592,7 @@ export default async function AgentInboxPage({
                   {p.kind === "RECIPE_CHANGE" ? <RecipeChange p={p} base={base} t={t} /> : null}
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "PRODUCE" ? <Produce p={p} base={base} t={t} /> : null}
+                  {p.kind === "AVAILABILITY" ? <Availability p={p} t={t} /> : null}
                   {p.kind === "ROSTER_REVIEW" ? <RosterReview p={p} base={base} t={t} /> : null}
                   {p.kind === "HOLD_TILL" && p.entityId ? (
                     <p>
@@ -1206,6 +1207,27 @@ function RosterReview({ p, base, t }: { p: P; base: string; t: T }) {
 }
 
 /** Stock likely to expire unused, sent where it will be used; a draft shipment on approval (ADR-177). */
+function Availability({ p, t }: { p: P; t: T }) {
+  const d = p.detail as {
+    branch: string;
+    item: string;
+    available: boolean;
+    units: number;
+    short: string[];
+  };
+  return (
+    <p>
+      {t("availabilityLine", {
+        branch: d.branch,
+        item: d.item,
+        available: d.available ? "yes" : "no",
+        units: d.units,
+        short: d.short.join(", "),
+      })}
+    </p>
+  );
+}
+
 function Produce({ p, base, t }: { p: P; base: string; t: T }) {
   const d = p.detail as {
     warehouse: string;
