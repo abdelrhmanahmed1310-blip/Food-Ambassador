@@ -282,6 +282,8 @@ export type OpenReceiptLine = {
   nameEn: string;
   nameAr: string | null;
   supplierSku: string | null;
+  /** How this supplier's documents named the product before (ADR-292). */
+  readNames?: readonly string[];
   uomCode: string;
   open: Decimal;
 };
@@ -351,8 +353,13 @@ export function matchReadLines(
           (p) => sameCode(line.supplierCode, p.supplierSku) || sameCode(line.supplierCode, p.sku),
         )
       : [];
+    // A wording this supplier used before for one product (ADR-292).
+    const byName = productList.filter((p) =>
+      (p.readNames ?? []).some((n) => normalizeName(n) === normalizeName(line.description)),
+    );
     if (byCode.length === 1) productId = byCode[0].productId;
     else if (byCode.length > 1) return { status: "NOT_MATCHED", reason: "AMBIGUOUS" };
+    else if (byName.length === 1) productId = byName[0].productId;
     else {
       const scored = productList
         .map((p) => ({

@@ -7769,6 +7769,30 @@ take and should propose the number, for a person to approve.
   approval. Never done by the agent alone.
 - Migration `20270325090000_lead_time_proposals` adds the proposal kind.
 
+### ADR-292 Learning from corrected invoices read from a photo — Accepted (built)
+
+Decision (2026-12-19, with the product owner): when a person fills in by
+hand a line Claude could not match, the next photo from the same supplier
+should not need the same fix.
+
+- **When:** an invoice read from a photo (ADR-273) is posted, in the same
+  transaction.
+- **What is paired:** a read line not matched to a product (no product, or
+  more than one) and a goods line the person added by hand are the same
+  goods when their quantities are equal and no other line on either side
+  has that quantity. Anything less certain is not learned.
+- **What is learned,** on the supplier's item for that product: the
+  supplier's code on the read line, when the item has no code and no other
+  item of that supplier uses it; otherwise the line's wording, kept in
+  `supplier_products.read_names` (up to 10, newest kept; migration
+  `20270326090000_supplier_read_names`). Audited as
+  `supplier.learned_from_photo`.
+- **Used:** matching a read line now tries the supplier's codes, then a
+  wording learned before (the same words, ignoring case, spacing and
+  Arabic letter forms), then name similarity as before.
+- Nothing is learned from invoices typed by hand, or for products the
+  supplier has no item for.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -1704,6 +1704,8 @@ model SupplierProduct {
   supplierId       String    @map("supplier_id") @db.Uuid
   productId        String    @map("product_id") @db.Uuid
   supplierSku      String?   @map("supplier_sku")
+  /// How the supplier's documents named this product, learned from invoices read from a photo (ADR-292).
+  readNames        String[]  @default([]) @map("read_names")
   purchaseUomId    String    @map("purchase_uom_id") @db.Uuid
   /// Per purchase unit, in the supplier's currency (ADR-050). Updated from posted receipts.
   lastUnitPrice    Decimal?  @map("last_unit_price") @db.Decimal(20, 6)
