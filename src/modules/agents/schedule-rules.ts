@@ -8,7 +8,13 @@ import type { AgentKindCode } from "./rules";
  * once. Pure rules here.
  */
 
-export const MULTI_RUN_KINDS = ["REPLENISHMENT", "FOOD_SAFETY", "WASTE_EXPIRY"] as const;
+export const MULTI_RUN_KINDS = [
+  "REPLENISHMENT",
+  "FOOD_SAFETY",
+  "WASTE_EXPIRY",
+  // Through service, as stock runs out (ADR-290).
+  "SOLD_OUT",
+] as const;
 export const MAX_EXTRA_RUN_HOURS = 3;
 
 export const mayRunSeveralTimes = (k: AgentKindCode) =>

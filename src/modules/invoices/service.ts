@@ -1,4 +1,5 @@
 import "server-only";
+import { learnFromPostedInvoiceInTx } from "./capture-learning";
 import { assertDocumentCurrency, baseAmount, companyContext, rateFor } from "@/modules/fx/service";
 import { Decimal, toDecimal } from "@/lib/decimal";
 import { assertPermission, hasPermission } from "@/modules/access/authorize";
@@ -590,6 +591,8 @@ async function postInvoiceInTx(
       grossBase: netBase.plus(taxBase).toFixed(),
       matchStatus,
     });
+    // What the person corrected on an invoice read from a photo is remembered (ADR-292).
+    await learnFromPostedInvoiceInTx(tx, ctx, inv.id);
   });
 }
 

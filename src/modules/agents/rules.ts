@@ -24,6 +24,8 @@ export const PROPOSAL_KINDS = [
   "RELABEL",
   "DATA_FIX",
   "PRODUCE",
+  "AVAILABILITY",
+  "LEAD_TIME",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -46,6 +48,7 @@ export const AGENT_KINDS = [
   "GO_LIVE",
   "SUPPLIER_DELIVERY",
   "PREP_PLANNING",
+  "SOLD_OUT",
 ] as const;
 export type AgentKindCode = (typeof AGENT_KINDS)[number];
 /** Phase 0 stops at drafts: nothing an agent prepares takes effect without a person. */
@@ -93,6 +96,8 @@ export const AUTONOMY_FOR: Record<AgentKindCode, ReadonlyArray<AutonomyCode>> = 
   SUPPLIER_DELIVERY: ["SUGGEST"],
   // Planned production orders consume nothing until a person completes them (ADR-287).
   PREP_PLANNING: ["SUGGEST", "ACT"],
+  // Marking a dish sold out is quick to undo, and needed fast during service (ADR-290).
+  SOLD_OUT: ["SUGGEST", "ACT"],
 };
 
 /**
@@ -550,6 +555,8 @@ export const supplierDeliverySettings = z.object({
   rejectPercent: z.coerce.number().min(0).max(100).default(5),
   /** An approved order this many days past its expected date is overdue. */
   overdueDays: z.coerce.number().int().min(0).max(30).default(1),
+  /** Propose the measured lead time when it is off by at least this many days (0 = never, ADR-291). */
+  leadTimeGapDays: z.coerce.number().int().min(0).max(30).default(1),
 });
 export type SupplierDeliverySettings = z.infer<typeof supplierDeliverySettings>;
 
@@ -567,6 +574,21 @@ export const prepPlanningSettings = z.object({
   holdHours: holdHours.default(2),
 });
 export type PrepPlanningSettings = z.infer<typeof prepPlanningSettings>;
+
+export const soldOutSettings = z.object({
+  investigateCritical,
+  escalateAfterHours,
+  expireAfterDays,
+  escalateBackupUserId,
+  /** Off the till when the stock can make fewer units than this (ADR-290). */
+  minUnits: z.coerce.number().int().min(1).max(100).default(1),
+  /** Back on sale once it can make this many again. */
+  backUnits: z.coerce.number().int().min(1).max(500).default(3),
+  /** Act within limits: mark at most this many items a run (0: never alone)… */
+  maxActionsPerRun: perRun.default(0),
+  holdHours: holdHours.default(0),
+});
+export type SoldOutSettings = z.infer<typeof soldOutSettings>;
 
 export const allergenLabelsSettings = z.object({
   investigateCritical,
@@ -602,6 +624,7 @@ const SETTINGS = {
   GO_LIVE: goLiveSettings,
   SUPPLIER_DELIVERY: supplierDeliverySettings,
   PREP_PLANNING: prepPlanningSettings,
+  SOLD_OUT: soldOutSettings,
 } as const;
 type SettingsOf = {
   REPLENISHMENT: ReplenishmentSettings;
@@ -622,6 +645,7 @@ type SettingsOf = {
   GO_LIVE: GoLiveSettings;
   SUPPLIER_DELIVERY: SupplierDeliverySettings;
   PREP_PLANNING: PrepPlanningSettings;
+  SOLD_OUT: SoldOutSettings;
 };
 
 export const settingsSchema = (kind: AgentKindCode) => SETTINGS[kind];
@@ -866,6 +890,13 @@ export function actionsWithinLimits(
     const s = settings as FoodSafetySettings;
     return candidates
       .filter((c) => c.kind === "RAISE_NC")
+      .slice(0, s.maxActionsPerRun)
+      .map((c) => c.index);
+  }
+  if (kind === "SOLD_OUT") {
+    const s = settings as SoldOutSettings;
+    return candidates
+      .filter((c) => c.kind === "AVAILABILITY")
       .slice(0, s.maxActionsPerRun)
       .map((c) => c.index);
   }

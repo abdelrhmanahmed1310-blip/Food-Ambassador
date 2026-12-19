@@ -8,8 +8,11 @@ import { forbidden } from "@/server/errors";
 import type { NewProposal } from "./replenishment";
 import type { Finding, SupplierDeliverySettings } from "./rules";
 import {
+  daysBetween,
   deliveryFollowUp,
   judgeSupplier,
+  leadTimeChange,
+  measuredLeadDays,
   type SupplierDeliveries,
 } from "./supplier-delivery-rules";
 
@@ -63,7 +66,7 @@ export async function runSupplierDelivery(
       select: {
         supplierId: true,
         receivedAt: true,
-        purchaseOrder: { select: { expectedOn: true } },
+        purchaseOrder: { select: { expectedOn: true, approvedAt: true, submittedAt: true } },
         warehouse: { select: { branch: { select: { timeZone: true } } } },
         lines: { select: { acceptedQuantityBase: true, rejectedQuantityBase: true } },
       },
@@ -102,7 +105,7 @@ export async function runSupplierDelivery(
     ];
     const suppliers = await tx.supplier.findMany({
       where: { organizationId: org, id: { in: ids } },
-      select: { id: true, code: true, name: true },
+      select: { id: true, code: true, name: true, leadTimeDays: true },
       orderBy: { code: "asc" },
     });
     return { suppliers, receipts, finished, overdue };
@@ -143,6 +146,44 @@ export async function runSupplierDelivery(
         .map((o) => ({ number: o.number, expectedOn: o.expectedOn!.toISOString().slice(0, 10) })),
     };
     const j = judgeSupplier(input, settings);
+    // What its deliveries took, against its recorded lead time (ADR-291).
+    const leadDays = receipts
+      .filter((r) => r.supplierId === s.id)
+      .flatMap((r) => {
+        const from = r.purchaseOrder.approvedAt ?? r.purchaseOrder.submittedAt;
+        const tz = r.warehouse.branch.timeZone ?? ctx.timeZone;
+        return from ? [daysBetween(dateIn(from, tz), dateIn(r.receivedAt, tz))] : [];
+      });
+    const measured = measuredLeadDays(leadDays, settings.minReceipts);
+    const newLead = leadTimeChange(s.leadTimeDays, measured, settings.leadTimeGapDays);
+    if (newLead !== null) {
+      findings.push({
+        severity: "INFO",
+        code: "DELIVERY_LEAD_TIME",
+        params: {
+          supplier: s.code,
+          days: newLead,
+          current: s.leadTimeDays === null ? "none" : String(s.leadTimeDays),
+          receipts: leadDays.length,
+        },
+        link: `suppliers/${s.id}`,
+      });
+      proposals.push({
+        kind: "LEAD_TIME",
+        title: `${s.code} · lead time ${s.leadTimeDays ?? "—"} → ${newLead} day(s)`.slice(0, 200),
+        detail: {
+          agentKind: "SUPPLIER_DELIVERY",
+          supplier: s.code,
+          supplierId: s.id,
+          from: s.leadTimeDays,
+          to: newLead,
+          receipts: leadDays.length,
+        },
+        // One open lead time change per supplier.
+        entityType: "supplier_lead_time",
+        entityId: s.id,
+      });
+    }
     if (!j.flagged) continue;
     flagged++;
     const link = `suppliers/${s.id}`;

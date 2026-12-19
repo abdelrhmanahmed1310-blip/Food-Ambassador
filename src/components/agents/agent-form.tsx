@@ -40,7 +40,8 @@ export function AgentForm({
     | "USAGE_VARIANCE"
     | "GO_LIVE"
     | "SUPPLIER_DELIVERY"
-    | "PREP_PLANNING";
+    | "PREP_PLANNING"
+    | "SOLD_OUT";
   defaults: {
     enabled: boolean;
     autonomy: string;
@@ -88,11 +89,14 @@ export function AgentForm({
     checkEmployees?: boolean;
     minReceipts?: number;
     coverDays?: number;
+    minUnits?: number;
+    backUnits?: number;
     useForecast?: boolean;
     onTimePercent?: number;
     fillPercent?: number;
     rejectPercent?: number;
     overdueDays?: number;
+    leadTimeGapDays?: number;
     checkFoodSafety?: boolean;
     checkBusinessCustomers?: boolean;
     proposeDuplicates?: boolean;
@@ -206,11 +210,14 @@ export function AgentForm({
     | "checkEmployees"
     | "minReceipts"
     | "coverDays"
+    | "minUnits"
+    | "backUnits"
     | "useForecast"
     | "onTimePercent"
     | "fillPercent"
     | "rejectPercent"
     | "overdueDays"
+    | "leadTimeGapDays"
     | "checkFoodSafety"
     | "checkBusinessCustomers"
     | "proposeDuplicates"
@@ -475,6 +482,24 @@ export function AgentForm({
             />
           </>
         ) : null}
+        {kind === "SOLD_OUT" ? (
+          <>
+            <TextField
+              name="minUnits"
+              label={labels.minUnits}
+              defaultValue={String(defaults.minUnits ?? 1)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="backUnits"
+              label={labels.backUnits}
+              defaultValue={String(defaults.backUnits ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          </>
+        ) : null}
         {kind === "PREP_PLANNING" ? (
           <>
             <TextField
@@ -532,6 +557,13 @@ export function AgentForm({
               name="overdueDays"
               label={labels.overdueDays}
               defaultValue={String(defaults.overdueDays ?? 1)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="leadTimeGapDays"
+              label={labels.leadTimeGapDays}
+              defaultValue={String(defaults.leadTimeGapDays ?? 1)}
               inputMode="numeric"
               dir="ltr"
             />
@@ -873,6 +905,7 @@ export function AgentForm({
             kind === "DAILY_CLOSE" ||
             kind === "ALLERGEN_LABELS" ||
             kind === "PREP_PLANNING" ||
+            kind === "SOLD_OUT" ||
             kind === "WASTE_EXPIRY" ||
             kind === "SUPPLIER_PRICES" ? (
               <TextField

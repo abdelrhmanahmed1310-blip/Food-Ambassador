@@ -7716,6 +7716,83 @@ fills in, and for which suppliers it needs checking most.
   checks before uploading (ADR-281/282), so they are not measured.
 - No migration (the capture's lines are JSON).
 
+### ADR-290 AgaaS: the sold-out agent — Accepted (built)
+
+Decision (2026-12-19, with the product owner): a till keeps selling a dish
+the kitchen can no longer make, and nobody puts it back once the delivery
+arrives; an agent should watch the stock during service and mark dishes
+sold out at the branch, and back.
+
+- **What it reads,** per branch: the warehouses its tills sell from, and
+  for each menu item what one unit uses (`unitUseInTx` in the POS module,
+  the same use as a sale: recipe exploded to products, combos by their
+  items, product items by their quantity). Usable stock is available,
+  unexpired, not on recall hold, less reserved. The units an item can
+  still make are the fewest any product allows, at the best of the
+  branch's warehouses.
+- **What it proposes,** with a new proposal kind `AVAILABILITY`: sold out
+  at the branch below its minimum (default 1), and back on sale once an
+  item it marked sold out can make its "back" number again (default 3).
+  Keyed to the item and branch; like prep plans, an approval does not hold
+  back the next proposal. Items not offered at a branch are left alone.
+  Findings `SOLD_OUT_LOW` and `SOLD_OUT_BACK` name the items; proposals
+  name the products that ran short.
+- **The sold-out mark:** `menu_item_unavailable.sold_out` (migration
+  `20270324090000_sold_out_agent`, which also adds the agent kind and the
+  proposal kind). `setSoldOut` in the menu module — for menu managers or
+  the branch's POS managers — marks an item sold out, or lifts only a
+  sold-out mark; the till refuses an item with either mark, as before.
+- **Decided by** whoever manages the menu or the branch's POS. It may run
+  several times a day (ADR-191). Once trusted it may mark items itself,
+  at most its number a run (default 0: never alone), hold 0 hours by
+  default since service cannot wait.
+- Setup check: registers and active recipes.
+
+### ADR-291 AgaaS: supplier lead time from deliveries — Accepted (built)
+
+Decision (2026-12-19, with the product owner): reorder planning orders a
+supplier's lead time ahead, but the lead time is typed once and rarely
+true; the supplier delivery agent (ADR-286) sees what deliveries really
+take and should propose the number, for a person to approve.
+
+- **Measured:** for each receipt the agent reads, the days from the
+  order's approval (or submission) to the receipt, in the warehouse
+  branch's day; the supplier's lead time is the middle of those (median,
+  rounded up), from at least its minimum receipts.
+- **Proposed** when the supplier has no lead time or it is off by at least
+  its gap (setting "Propose the measured lead time when it is off by",
+  default 1 day, 0 = never): finding `DELIVERY_LEAD_TIME` and a new
+  proposal kind `LEAD_TIME`, one open per supplier, decided by whoever
+  manages suppliers. Approving sets only the supplier's lead time
+  (`setSupplierLeadTime`, audited as a supplier update); items with their
+  own lead time keep it. It is not proposed again for 30 days after an
+  approval. Never done by the agent alone.
+- Migration `20270325090000_lead_time_proposals` adds the proposal kind.
+
+### ADR-292 Learning from corrected invoices read from a photo — Accepted (built)
+
+Decision (2026-12-19, with the product owner): when a person fills in by
+hand a line Claude could not match, the next photo from the same supplier
+should not need the same fix.
+
+- **When:** an invoice read from a photo (ADR-273) is posted, in the same
+  transaction.
+- **What is paired:** a read line not matched to a product (no product, or
+  more than one) and a goods line the person added by hand are the same
+  goods when their quantities are equal and no other line on either side
+  has that quantity. Anything less certain is not learned.
+- **What is learned,** on the supplier's item for that product: the
+  supplier's code on the read line, when the item has no code and no other
+  item of that supplier uses it; otherwise the line's wording, kept in
+  `supplier_products.read_names` (up to 10, newest kept; migration
+  `20270326090000_supplier_read_names`). Audited as
+  `supplier.learned_from_photo`.
+- **Used:** matching a read line now tries the supplier's codes, then a
+  wording learned before (the same words, ignoring case, spacing and
+  Arabic letter forms), then name similarity as before.
+- Nothing is learned from invoices typed by hand, or for products the
+  supplier has no item for.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -156,6 +156,7 @@ describe("agent performance (ADR-150)", () => {
       "GO_LIVE",
       "SUPPLIER_DELIVERY",
       "PREP_PLANNING",
+      "SOLD_OUT",
     ]);
   });
 

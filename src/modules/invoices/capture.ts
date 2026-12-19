@@ -142,11 +142,13 @@ export async function captureInvoice(
   );
   const supplierSkus = await withTenantTx(ctx.organizationId, (tx) =>
     tx.supplierProduct.findMany({
-      where: { organizationId: ctx.organizationId, supplierId, supplierSku: { not: null } },
-      select: { productId: true, supplierSku: true },
+      where: { organizationId: ctx.organizationId, supplierId, archivedAt: null },
+      select: { productId: true, supplierSku: true, readNames: true },
     }),
   );
   const skuOf = new Map(supplierSkus.map((s) => [s.productId, s.supplierSku]));
+  // Wordings learned from this supplier's earlier invoices (ADR-292).
+  const namesOf = new Map(supplierSkus.map((s) => [s.productId, s.readNames]));
   const outcomes = matchReadLines(
     lines,
     open.map((l) => ({
@@ -156,6 +158,7 @@ export async function captureInvoice(
       nameEn: l.product.nameEn,
       nameAr: l.product.nameAr,
       supplierSku: skuOf.get(l.productId) ?? null,
+      readNames: namesOf.get(l.productId) ?? [],
       uomCode: l.uom.code,
       open: new Decimal(l.open.toString()),
     })),

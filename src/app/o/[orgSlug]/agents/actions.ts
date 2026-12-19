@@ -134,6 +134,12 @@ export async function saveAgentAction(
       withinDays: v("withinDays") || "30",
       includeTraining: formData.get("includeTraining") === "on",
     }),
+    SOLD_OUT: () => ({
+      minUnits: v("minUnits") || "1",
+      backUnits: v("backUnits") || "3",
+      maxActionsPerRun: v("maxActionsPerRun") || "0",
+      holdHours: v("holdHours") || "0",
+    }),
     PREP_PLANNING: () => ({
       coverDays: v("coverDays") || "2",
       useForecast: formData.get("useForecast") === "on",
@@ -147,6 +153,7 @@ export async function saveAgentAction(
       fillPercent: v("fillPercent") || "95",
       rejectPercent: v("rejectPercent") || "5",
       overdueDays: v("overdueDays") || "1",
+      leadTimeGapDays: v("leadTimeGapDays") || "1",
     }),
     GO_LIVE: () => ({
       checkEmployees: formData.get("checkEmployees") === "on",

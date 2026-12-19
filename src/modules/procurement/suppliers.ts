@@ -209,6 +209,30 @@ export async function updateSupplier(ctx: TenantContext, supplierId: string, raw
   }
 }
 
+/**
+ * Set a supplier's lead time from what its deliveries took (ADR-291): only
+ * that field, for whoever manages suppliers; reorder planning orders that
+ * many days ahead. Items with their own lead time keep it.
+ */
+export async function setSupplierLeadTime(ctx: TenantContext, supplierId: string, days: number) {
+  assertPermission(ctx.grants, "suppliers.manage");
+  if (!Number.isInteger(days) || days < 0 || days > 3650)
+    throw businessRuleViolation("INVALID_LEAD_TIME", "Lead time must be 0 to 3650 days", {
+      field: "leadTimeDays",
+    });
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const before = await loadSupplier(tx, ctx, supplierId);
+    if (before.leadTimeDays === days) return;
+    await tx.supplier.update({ where: { id: before.id }, data: { leadTimeDays: days } });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "supplier.updated",
+      entityType: "supplier",
+      entityId: before.id,
+      changes: { leadTimeDays: { from: before.leadTimeDays, to: days } },
+    });
+  });
+}
+
 export async function setSupplierArchived(
   ctx: TenantContext,
   supplierId: string,

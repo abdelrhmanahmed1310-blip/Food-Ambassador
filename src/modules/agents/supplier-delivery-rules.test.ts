@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { Decimal } from "@/lib/decimal";
-import { daysBetween, deliveryFollowUp, judgeSupplier } from "./supplier-delivery-rules";
+import {
+  daysBetween,
+  deliveryFollowUp,
+  judgeSupplier,
+  leadTimeChange,
+  measuredLeadDays,
+} from "./supplier-delivery-rules";
 
 /** Rules of the supplier delivery agent (ADR-286). */
 
@@ -61,5 +67,16 @@ describe("supplier delivery rules (ADR-286)", () => {
     );
     expect(good.flagged).toBe(false);
     expect(daysBetween("2026-11-30", "2026-12-02")).toBe(2);
+  });
+
+  it("measures the lead time as the middle delivery, and proposes it when off (ADR-291)", () => {
+    expect(measuredLeadDays([2, 9, 3], 3)).toBe(3);
+    expect(measuredLeadDays([2, 3, 4, 7], 3)).toBe(4);
+    expect(measuredLeadDays([2, 3], 3)).toBeNull();
+    expect(leadTimeChange(null, 3, 1)).toBe(3);
+    expect(leadTimeChange(3, 3, 1)).toBeNull();
+    expect(leadTimeChange(1, 3, 2)).toBe(3);
+    expect(leadTimeChange(2, 3, 2)).toBeNull();
+    expect(leadTimeChange(null, 3, 0)).toBeNull();
   });
 });

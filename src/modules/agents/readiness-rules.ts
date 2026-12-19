@@ -156,6 +156,11 @@ export function readinessChecks(kind: AgentKindCode, f: ReadinessFacts): Readine
           has("REGISTERS", c.registers, "pos"),
           has("METER_READINGS", c.meterReadings, "finance/meters", false),
         ];
+      case "SOLD_OUT":
+        return [
+          has("REGISTERS", c.registers, "pos"),
+          has("ACTIVE_RECIPES", c.activeRecipes, "recipes"),
+        ];
       case "PREP_PLANNING":
         return [
           has("ACTIVE_RECIPES", c.activeRecipes, "recipes"),

@@ -73,6 +73,7 @@ the customer, then switch it on.
 | 16  | Go-live readiness   | Organization settings manage                                  | Nothing: it checks the set-up itself                                            | Whether employees, food-safety checkpoints and business customers are part of the set-up            |
 | 17  | Supplier delivery   | Supplier view (organization) and purchasing view              | Purchase orders with expected dates, posted receipts                            | Days to look back, minimum deliveries, on-time, filled and rejected limits (%), overdue grace days  |
 | 18  | Prep planning       | Production manage                                             | Preparations with an output product and active recipe; stock levels             | Forecast cover days, whether to plan for the forecast                                               |
+| 19  | Sold out            | Menu manage, or POS manage at the branch; inventory view      | Tills with their warehouses, menu items with recipes or products, stock         | Sold out below (units), back on sale from (units)                                                   |
 
 Notes per agent:
 
@@ -103,10 +104,18 @@ Notes per agent:
 - **Supplier delivery** reports suppliers who deliver late, short or with
   rejects beyond the limits, and orders overdue, with one follow-up per
   supplier saying what to agree with them and how many days earlier to
-  order; it changes no order (ADR-286).
+  order; it changes no order (ADR-286). It also measures the days from
+  approval to receipt and proposes setting the supplier's lead time when
+  it is missing or off; approving updates the supplier, and reorder
+  planning then orders that far ahead (ADR-291).
 - **Prep planning** proposes one plan per kitchen each morning with the
   batches of each preparation; approving makes planned production orders
   for the day, which consume nothing until completed (ADR-287).
+- **Sold out** works out during service how many of each menu item each
+  branch's stock can still make, and proposes taking items off the till
+  at that branch, and back on sale once there is enough again; items the
+  branch doesn't offer are left alone. It can run several times a day
+  (ADR-290).
 - **Customer win-back** proposes a segment and a draft campaign with the
   customer's message; launching waits for a messaging provider (ADR-182,
   ADR-119).
@@ -178,7 +187,8 @@ Notes per agent:
       credit amount (invoice matching), actions per run (food safety), price
       rise percent (menu & margin),
       transfer value (waste & expiry), acting saving percent (supplier
-      prices), kitchens per run (prep planning), and the hold hours. The limit suggestions on the Performance page
+      prices), kitchens per run (prep planning), items per run (sold out),
+      and the hold hours. The limit suggestions on the Performance page
       (ADR-176) show what people approved; use them only if the customer
       agrees.
 - [ ] Raise the agent to "act within limits" from the Performance page.
@@ -196,6 +206,11 @@ Notes per agent:
       supplier, with the tokens used; and for count sheets, the rows
       filled and left for a person (ADR-289). A supplier whose lines are
       often corrected is worth a better photo or a supplier item code.
+- [ ] Corrections teach the reading: when an invoice read from a photo is
+      posted, a line Claude could not match and a line the person added by
+      hand with the same quantity are paired, and the supplier's code or
+      wording is remembered on its item, so the next photo matches by
+      itself (ADR-292).
 
 ## Billing (platform operator)
 
