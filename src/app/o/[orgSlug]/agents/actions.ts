@@ -137,6 +137,7 @@ export async function saveAgentAction(
     SOLD_OUT: () => ({
       minUnits: v("minUnits") || "1",
       backUnits: v("backUnits") || "3",
+      showLeftBelow: v("showLeftBelow") || "0",
       maxActionsPerRun: v("maxActionsPerRun") || "0",
       holdHours: v("holdHours") || "0",
     }),

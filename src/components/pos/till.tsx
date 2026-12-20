@@ -503,6 +503,17 @@ export function Till({ orgSlug, data }: { orgSlug: string; data: TillData }) {
                 <span className="ltr-value text-primary text-base font-bold tabular-nums">
                   {fmt(new Decimal(i.price))}
                 </span>
+                {data.unitsLeft[i.id] !== undefined ? (
+                  // What the stock can still make, less what is in this order (ADR-293).
+                  <span
+                    className="bg-warning-surface text-foreground mt-1 rounded px-1.5 text-xs font-semibold"
+                    data-testid={`units-left-${i.id}`}
+                  >
+                    {t("pos.unitsLeft", {
+                      count: Math.max(data.unitsLeft[i.id]! - inCart(i.id), 0),
+                    })}
+                  </span>
+                ) : null}
                 {inCart(i.id) > 0 ? (
                   // How many are in the order already; not part of the button's name.
                   <span

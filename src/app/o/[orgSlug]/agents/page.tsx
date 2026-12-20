@@ -377,6 +377,7 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                   coverDays: t("coverDays"),
                   minUnits: t("minUnits"),
                   backUnits: t("backUnits"),
+                  showLeftBelow: t("showLeftBelow"),
                   useForecast: t("useForecast"),
                   onTimePercent: t("onTimePercent"),
                   fillPercent: t("fillPercent"),

@@ -91,6 +91,7 @@ export function AgentForm({
     coverDays?: number;
     minUnits?: number;
     backUnits?: number;
+    showLeftBelow?: number;
     useForecast?: boolean;
     onTimePercent?: number;
     fillPercent?: number;
@@ -212,6 +213,7 @@ export function AgentForm({
     | "coverDays"
     | "minUnits"
     | "backUnits"
+    | "showLeftBelow"
     | "useForecast"
     | "onTimePercent"
     | "fillPercent"
@@ -495,6 +497,13 @@ export function AgentForm({
               name="backUnits"
               label={labels.backUnits}
               defaultValue={String(defaults.backUnits ?? 3)}
+              inputMode="numeric"
+              dir="ltr"
+            />
+            <TextField
+              name="showLeftBelow"
+              label={labels.showLeftBelow}
+              defaultValue={String(defaults.showLeftBelow ?? 5)}
               inputMode="numeric"
               dir="ltr"
             />

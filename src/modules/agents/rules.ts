@@ -584,6 +584,8 @@ export const soldOutSettings = z.object({
   minUnits: z.coerce.number().int().min(1).max(100).default(1),
   /** Back on sale once it can make this many again. */
   backUnits: z.coerce.number().int().min(1).max(500).default(3),
+  /** The till shows "N left" on items the stock can make fewer than this of (0 = off, ADR-293). */
+  showLeftBelow: z.coerce.number().int().min(0).max(100).default(5),
   /** Act within limits: mark at most this many items a run (0: never alone)… */
   maxActionsPerRun: perRun.default(0),
   holdHours: holdHours.default(0),

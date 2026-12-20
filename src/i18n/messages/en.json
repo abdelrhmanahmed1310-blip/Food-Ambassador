@@ -3982,7 +3982,8 @@
     "holdingTill": "Holding…",
     "holdReason": "Why",
     "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released.",
-    "itemOutsideHours": "{item} is sold only between {from} and {to}."
+    "itemOutsideHours": "{item} is sold only between {from} and {to}.",
+    "unitsLeft": "{count, plural, =0 {none left} one {# left} other {# left}}"
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",
@@ -9507,7 +9508,8 @@
     "backUnits": "Back on sale once this many can be made",
     "availabilityLine": "{branch} · {item}: {available, select, yes {back on sale, {units} can be made} other {sold out, {units} can be made; short of {short}}}",
     "leadTimeGapDays": "Propose the measured lead time when it is off by (days, 0 = never)",
-    "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries"
+    "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries",
+    "showLeftBelow": "Show \"N left\" on the till below (units, 0 = off)"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

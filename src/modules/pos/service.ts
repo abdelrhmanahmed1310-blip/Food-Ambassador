@@ -20,6 +20,8 @@ import {
 import { menuForBranch } from "@/modules/menu/service";
 import { loadRecipeStructureInTx } from "@/modules/recipes/costs";
 import { explodeRecipe } from "@/modules/recipes/explode";
+import { readSettings } from "@/modules/agents/rules";
+import { unitsLeft } from "@/modules/agents/sold-out-rules";
 import { codeSchema, optionalText, requiredText, uuidSchema } from "@/modules/shared/schemas";
 import { loadTaxContextInTx } from "@/modules/tax/service";
 import { issueCreditNoteInTx, issueOrderInvoiceInTx, receiptQrInTx } from "@/modules/zatca/service";
@@ -750,6 +752,57 @@ export async function unitUseInTx(tx: Tx, ctx: TenantContext, itemIds: string[],
     for (const p of u.products)
       use.set(p.productId, (use.get(p.productId) ?? zero()).plus(p.quantity));
     out.set(id, ok && use.size ? use : null);
+  }
+  return out;
+}
+
+/**
+ * How many units of each item a warehouse's usable stock can still make
+ * (ADR-293): available, unexpired, not on recall hold, less reserved. Only
+ * items below `below` are returned; items with no stock use are left out.
+ */
+export async function unitsLeftInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  a: { branchId: string; warehouseId: string; itemIds: string[]; today: string; below: number },
+) {
+  const out: Record<string, number> = {};
+  if (a.below <= 0 || a.itemIds.length === 0) return out;
+  const uses = await unitUseInTx(tx, ctx, a.itemIds, a.branchId);
+  const productIds = [...new Set([...uses.values()].flatMap((u) => (u ? [...u.keys()] : [])))];
+  const stock = new Map<string, Decimal>();
+  for (const b of productIds.length
+    ? await tx.stockBalance.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          warehouseId: a.warehouseId,
+          productId: { in: productIds },
+          stockStatus: "AVAILABLE",
+          onHandQuantity: { gt: 0 },
+        },
+        select: {
+          productId: true,
+          onHandQuantity: true,
+          reservedQuantity: true,
+          lot: { select: { expiresOn: true, recallHold: true } },
+        },
+      })
+    : []) {
+    if (
+      b.lot &&
+      (b.lot.recallHold ||
+        (b.lot.expiresOn && b.lot.expiresOn.toISOString().slice(0, 10) < a.today))
+    )
+      continue;
+    stock.set(
+      b.productId,
+      (stock.get(b.productId) ?? zero()).plus(dec(b.onHandQuantity)).minus(dec(b.reservedQuantity)),
+    );
+  }
+  for (const [id, use] of uses) {
+    if (!use) continue;
+    const { units } = unitsLeft(use, [stock]);
+    if (units < a.below) out[id] = units;
   }
   return out;
 }
@@ -1919,11 +1972,26 @@ export async function tillData(ctx: TenantContext, registerId: string) {
     const loyalty = await loyaltySettingsInTx(tx, ctx);
     // The till sells in its branch's company's currency (ADR-086).
     const company = await companyContext(tx, ctx, { branchId: r.branchId });
-    return { ...r, shift, promotions, loyalty, currency: company.currency };
+    // "Only N left" below the sold-out agent's setting, whether or not it is on (ADR-293).
+    const soldOut = await tx.agent.findFirst({
+      where: { organizationId: ctx.organizationId, kind: "SOLD_OUT" },
+      select: { settings: true },
+    });
+    const showLeftBelow = readSettings("SOLD_OUT", soldOut?.settings ?? {}).showLeftBelow;
+    return { ...r, shift, promotions, loyalty, currency: company.currency, showLeftBelow };
   });
   const timeZone = reg.branch.timeZone ?? ctx.timeZone;
   const date = businessDate(timeZone);
   const channels = await sellableMenu(ctx, reg.branchId, date);
+  const unitsLeft = await withTenantTx(ctx.organizationId, (tx) =>
+    unitsLeftInTx(tx, ctx, {
+      branchId: reg.branchId,
+      warehouseId: reg.warehouseId,
+      itemIds: [...new Set(channels.flatMap((c) => c.items.map((i) => i.id)))],
+      today: date,
+      below: reg.showLeftBelow,
+    }),
+  );
   return {
     register: {
       id: reg.id,
@@ -1939,6 +2007,8 @@ export async function tillData(ctx: TenantContext, registerId: string) {
     menuAsOf: new Date().toISOString(),
     cashierUserId: ctx.userId,
     channels,
+    /** Items the stock can make fewer than the threshold of, as the menu was read (ADR-293). */
+    unitsLeft,
     /** Promotions the server applies (ADR-067), evaluated on the till at the branch's time. */
     timeZone,
     promotions: reg.promotions.map(promotionForClient),

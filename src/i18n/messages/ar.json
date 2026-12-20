@@ -3982,7 +3982,8 @@
     "holdingTill": "جارٍ الإيقاف…",
     "holdReason": "السبب",
     "holdHint": "لا تقبل نقطة البيع طلبات جديدة حتى تُعد الوردية وتُغلق، أو يُرفع الإيقاف.",
-    "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}."
+    "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}.",
+    "unitsLeft": "{count, plural, =0 {لم يتبقَّ شيء} zero {تبقى #} one {تبقى واحدة} two {تبقى اثنتان} few {تبقى #} many {تبقى #} other {تبقى #}}"
   },
   "zatca": {
     "title": "الفوترة الإلكترونية (هيئة الزكاة)",
@@ -9507,7 +9508,8 @@
     "backUnits": "يعود للبيع عندما يمكن تحضير هذا العدد",
     "availabilityLine": "{branch} · {item}: {available, select, yes {يعود للبيع، ويمكن تحضير {units}} other {نافد، ويمكن تحضير {units}؛ نقص في {short}}}",
     "leadTimeGapDays": "اقترح المهلة المقيسة عندما تختلف بـ (أيام، 0 = أبدًا)",
-    "leadTimeLine": "{supplier}: مهلة التوريد {from} ← {to, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، مقيسة على {receipts} توريدات"
+    "leadTimeLine": "{supplier}: مهلة التوريد {from} ← {to, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، مقيسة على {receipts} توريدات",
+    "showLeftBelow": "اعرض \"المتبقي N\" في نقطة البيع تحت (وحدات، 0 = إيقاف)"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

@@ -7793,6 +7793,24 @@ should not need the same fix.
 - Nothing is learned from invoices typed by hand, or for products the
   supplier has no item for.
 
+### ADR-293 "Only N left" on the till — Accepted (built)
+
+Decision (2026-12-20, with the product owner): cashiers should see a dish
+running low before it is taken off the till (ADR-290), to warn guests and
+suggest something else.
+
+- **When the till loads its menu** (`tillData`), it reads how many units of
+  each item its register's warehouse can still make (`unitsLeftInTx`: the
+  same per-unit use as a sale, against available, unexpired stock not on
+  recall hold, less reserved) and returns those below the threshold as
+  `unitsLeft`.
+- **The till** shows a "3 left" badge on those items, less what is already
+  in the order being rung up. It is as of when the menu was read; the
+  server still checks stock at the sale as before.
+- **The threshold** is the sold-out agent's "Show N left on the till below"
+  (default 5, 0 = off), read whether or not the agent is switched on.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
