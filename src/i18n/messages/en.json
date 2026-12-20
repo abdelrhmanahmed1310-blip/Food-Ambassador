@@ -3982,7 +3982,8 @@
     "holdingTill": "Holding…",
     "holdReason": "Why",
     "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released.",
-    "itemOutsideHours": "{item} is sold only between {from} and {to}."
+    "itemOutsideHours": "{item} is sold only between {from} and {to}.",
+    "unitsLeft": "{count, plural, =0 {none left} one {# left} other {# left}}"
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",
@@ -8664,7 +8665,9 @@
       "DATA_FIX": "Data fix: likely duplicates",
       "PRODUCE": "Prep plan",
       "AVAILABILITY": "Sold out or back on sale",
-      "LEAD_TIME": "Supplier lead time"
+      "LEAD_TIME": "Supplier lead time",
+      "RFQ": "Quotes from other suppliers",
+      "ROSTER_DRAFT": "Draft roster for next week"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -8798,7 +8801,8 @@
       "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, one {# preparation has} other {# preparations have}} too little history to forecast; only requests and stock levels are planned.",
       "SOLD_OUT_LOW": "{branch}: {count, plural, one {# item} other {# items}} can be made fewer than {min} more times, {items}.",
       "SOLD_OUT_BACK": "{branch}: {count, plural, one {# item marked sold out can} other {# items marked sold out can}} be made again, {items}.",
-      "DELIVERY_LEAD_TIME": "{supplier}: its deliveries took {days, plural, one {# day} other {# days}} from approval to receipt (the middle of {receipts}); its recorded lead time is {current}."
+      "DELIVERY_LEAD_TIME": "{supplier}: its deliveries took {days, plural, one {# day} other {# days}} from approval to receipt (the middle of {receipts}); its recorded lead time is {current}.",
+      "SOLD_OUT_PREP": "{warehouse}: {count, plural, one {# preparation} other {# preparations}} can be made from stock to put {items} back on sale: {recipes}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9490,7 +9494,7 @@
     "overdueDays": "Order overdue after its expected date by (days)",
     "coverDays": "Forecast cover (days)",
     "useForecast": "Also plan for the forecast",
-    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} other {as planned}}",
+    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} SOLD_OUT {to put a sold-out dish back} other {as planned}}",
     "prepOrdersMade": "Planned production orders made: {numbers}",
     "photoTitle": "Reading from photos",
     "photoIntro": "How the documents Claude read from photos held up: for supplier invoices since posted, the lines kept as filled in, and what people corrected, removed or added; for count sheets, the rows filled in and those left for a person. Temperature logs and menus read from a photo become a file you check before uploading, so they are not measured here.",
@@ -9507,7 +9511,12 @@
     "backUnits": "Back on sale once this many can be made",
     "availabilityLine": "{branch} · {item}: {available, select, yes {back on sale, {units} can be made} other {sold out, {units} can be made; short of {short}}}",
     "leadTimeGapDays": "Propose the measured lead time when it is off by (days, 0 = never)",
-    "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries"
+    "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries",
+    "showLeftBelow": "Show \"N left\" on the till below (units, 0 = off)",
+    "rfqRisePercent": "Ask other suppliers to quote when a price rises by more than (%, 0 = never)",
+    "rfqLine": "{supplier} raised {items}; ask {invite} to quote",
+    "draftRoster": "Also propose next week's draft roster from the forecast",
+    "rosterDraftLine": "{day}: forecast {forecast} {currency}; {shifts, plural, one {# shift} other {# shifts}}, {planned} of {needed} h needed{gap, plural, =0 {} other {; # h still to cover}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

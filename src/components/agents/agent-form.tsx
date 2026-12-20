@@ -76,6 +76,8 @@ export function AgentForm({
     weeks?: number;
     priceRisePercent?: number;
     switchSavingPercent?: number;
+    rfqRisePercent?: number;
+    draftRoster?: boolean;
     priceAgeDays?: number;
     maxTransferValue?: string;
     maxCreditAmount?: string;
@@ -91,6 +93,7 @@ export function AgentForm({
     coverDays?: number;
     minUnits?: number;
     backUnits?: number;
+    showLeftBelow?: number;
     useForecast?: boolean;
     onTimePercent?: number;
     fillPercent?: number;
@@ -197,6 +200,8 @@ export function AgentForm({
     | "labourTargetsHint"
     | "priceRisePercent"
     | "switchSavingPercent"
+    | "rfqRisePercent"
+    | "draftRoster"
     | "priceAgeDays"
     | "maxTransferValue"
     | "maxCreditAmount"
@@ -212,6 +217,7 @@ export function AgentForm({
     | "coverDays"
     | "minUnits"
     | "backUnits"
+    | "showLeftBelow"
     | "useForecast"
     | "onTimePercent"
     | "fillPercent"
@@ -498,6 +504,13 @@ export function AgentForm({
               inputMode="numeric"
               dir="ltr"
             />
+            <TextField
+              name="showLeftBelow"
+              label={labels.showLeftBelow}
+              defaultValue={String(defaults.showLeftBelow ?? 5)}
+              inputMode="numeric"
+              dir="ltr"
+            />
           </>
         ) : null}
         {kind === "PREP_PLANNING" ? (
@@ -719,6 +732,13 @@ export function AgentForm({
               dir="ltr"
             />
             <TextField
+              name="rfqRisePercent"
+              label={labels.rfqRisePercent}
+              defaultValue={String(defaults.rfqRisePercent ?? 15)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
               name="priceAgeDays"
               label={labels.priceAgeDays}
               defaultValue={String(defaults.priceAgeDays ?? 90)}
@@ -760,6 +780,11 @@ export function AgentForm({
               defaultValue={String(defaults.weeks ?? 4)}
               inputMode="numeric"
               dir="ltr"
+            />
+            <CheckboxField
+              name="draftRoster"
+              label={labels.draftRoster}
+              defaultChecked={defaults.draftRoster ?? false}
             />
             <p className="text-muted text-xs sm:col-span-2">{labels.labourTargetsHint}</p>
           </>

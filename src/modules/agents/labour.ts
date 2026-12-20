@@ -9,6 +9,7 @@ import { rosterWeek } from "@/modules/rosters/service";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx } from "@/server/db/transactions";
 import { labourShare, minutesBySlot, staffingBands } from "./labour-rules";
+import { draftRosterProposal } from "./roster-draft";
 import type { NewProposal } from "./replenishment";
 import type { Finding, LabourSalesSettings } from "./rules";
 
@@ -120,6 +121,20 @@ export async function runLabourSales(
     }
 
     if (!range) continue;
+    // Next week's draft roster from the forecast, when chosen (ADR-296).
+    if (settings.draftRoster) {
+      const draft = await draftRosterProposal(
+        ctx,
+        { id: b.id, code: b.code, currency },
+        {
+          thisWeek: weekStart(today),
+          weeks: settings.weeks,
+          perHour: range.min.plus(range.max).dividedBy(2),
+        },
+      );
+      count();
+      if (draft) proposals.push(draft);
+    }
     const from = addDays(lastWeek, -7 * (settings.weeks - 1));
     const { punches, sales } = await withTenantTx(org, async (tx) => ({
       punches: await tx.attendancePunch.findMany({

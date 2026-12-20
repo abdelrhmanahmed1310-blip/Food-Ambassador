@@ -7793,6 +7793,88 @@ should not need the same fix.
 - Nothing is learned from invoices typed by hand, or for products the
   supplier has no item for.
 
+### ADR-293 "Only N left" on the till — Accepted (built)
+
+Decision (2026-12-20, with the product owner): cashiers should see a dish
+running low before it is taken off the till (ADR-290), to warn guests and
+suggest something else.
+
+- **When the till loads its menu** (`tillData`), it reads how many units of
+  each item its register's warehouse can still make (`unitsLeftInTx`: the
+  same per-unit use as a sale, against available, unexpired stock not on
+  recall hold, less reserved) and returns those below the threshold as
+  `unitsLeft`.
+- **The till** shows a "3 left" badge on those items, less what is already
+  in the order being rung up. It is as of when the menu was read; the
+  server still checks stock at the sale as before.
+- **The threshold** is the sold-out agent's "Show N left on the till below"
+  (default 5, 0 = off), read whether or not the agent is switched on.
+- No migration.
+
+### ADR-294 AgaaS: a prep batch for a dish that sold out — Accepted (built)
+
+Decision (2026-12-20, with the product owner): a dish often sells out
+because a preparation (a sauce, a dough) ran out while its ingredients are
+on the shelf; the sold-out agent should propose making a batch, not only
+taking the dish off.
+
+- **When** the sold-out agent (ADR-290) proposes an item sold out, each
+  product that ran short is checked: an active preparation that makes it
+  (`batchesToCover` in the production module) gets whole batches enough
+  for the agent's "back" number of units, less what is in stock — when the
+  usable stock of the branch's first warehouse the person may produce in
+  holds every ingredient those batches use.
+- **It proposes** a `PRODUCE` plan per warehouse, the same kind as prep
+  planning (ADR-287): lines with the reason "to put a sold-out dish back"
+  and the dishes it is for; approving makes planned production orders for
+  the day, followed as outcomes. Finding `SOLD_OUT_PREP`. Never made by the
+  agent alone; the sold-out mark itself may still be, within limits.
+- No migration.
+
+### ADR-295 AgaaS: quotes from other suppliers after a price rise — Accepted (built)
+
+Decision (2026-12-20, with the product owner): when a supplier raises its
+prices and no cheaper price is on file, the buyer should ask the others to
+quote; the supplier prices agent (ADR-181) should prepare that request.
+
+- **When:** a price rise it reports (latest receipt against the 90-day
+  average) is above its quote limit (setting "Ask other suppliers to quote
+  when a price rises by more than", default 15 %, 0 = never) and no cheaper
+  supplier switch is proposed for that product.
+- **What it proposes,** with a new proposal kind `RFQ`, one per raising
+  supplier: the products that rose, each with the quantity and unit of its
+  latest receipt and the rise, the other approved suppliers of those
+  products to invite, for the warehouse of the largest rise. Nothing is
+  proposed when no other approved supplier carries the products.
+- **Decided by** whoever may order for that warehouse. Approving makes a
+  draft request for quotation (lines and invited suppliers) for a person
+  to check and send; nothing is ordered. Never done by the agent alone.
+- Migration `20270327090000_rfq_proposals` adds the proposal kind.
+
+### ADR-296 AgaaS: next week's draft roster from the forecast — Accepted (built)
+
+Decision (2026-12-20, with the product owner): the labour vs sales agent
+(ADR-178) says where staffing was off; it should also hand the manager a
+starting point for next week — a draft roster fitted to expected sales.
+
+- **When:** the labour vs sales agent is set to ("Also propose next week's
+  draft roster from the forecast", off by default) and has its
+  sales-per-staff-hour range, for each branch where next week has no
+  shifts yet.
+- **How:** the pattern is the most recent of its last weeks (this week
+  included) that has shifts, from employees not terminated. Each day of
+  next week is forecast as the average POS net sales of that weekday over
+  the weeks looked at; it needs forecast ÷ the middle of the range
+  staff-hours, to the half hour. The pattern day's shifts are kept, the
+  latest-starting dropped while the rest still cover the need (never below
+  one); a day still short shows the hours to cover.
+- **A new proposal kind `ROSTER_DRAFT`,** one open per branch, decided by
+  whoever manages the branch's rosters. Approving adds the shifts as drafts
+  (`addShift`); a shift that no longer fits (an overlap, someone on leave)
+  is left out and counted; nothing is published. An approved draft does not
+  hold back next week's.
+- Migration `20270328090000_roster_draft_proposals` adds the proposal kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

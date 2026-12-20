@@ -653,6 +653,97 @@ export async function producibleRecipes(ctx: TenantContext) {
   );
 }
 
+/**
+ * Batches of the preparation that makes `productId`, enough to cover
+ * `needBase` (in the product's base unit), when the warehouse's usable stock
+ * holds every ingredient they use (ADR-294). Null when no active preparation
+ * makes the product, or an ingredient is short. Reads only.
+ */
+export async function batchesToCover(
+  ctx: TenantContext,
+  a: { warehouseId: string; productId: string; needBase: Decimal; today: string },
+) {
+  if (!a.needBase.gt(0)) return null;
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const recipe = await tx.recipe.findFirst({
+      where: {
+        organizationId: ctx.organizationId,
+        archivedAt: null,
+        outputProductId: a.productId,
+        versions: { some: { status: "ACTIVE" } },
+      },
+      select: {
+        id: true,
+        code: true,
+        versions: {
+          where: { status: "ACTIVE" },
+          select: {
+            id: true,
+            yieldQuantity: true,
+            yieldUomId: true,
+            yieldUom: { select: { code: true } },
+          },
+        },
+      },
+      orderBy: { code: "asc" },
+    });
+    const v = recipe?.versions[0];
+    if (!recipe || !v) return null;
+    const product = await loadProductForPosting(tx, ctx, a.productId);
+    const batchBase = await quantityInBaseUnit(
+      tx,
+      ctx,
+      product,
+      v.yieldUomId,
+      dec(v.yieldQuantity).toFixed(),
+    );
+    if (!batchBase.gt(0)) return null;
+    const batches = a.needBase.dividedBy(batchBase).ceil();
+    const quantity = batches.times(dec(v.yieldQuantity));
+    const e = await ingredientsFor(tx, ctx, v.id, quantity);
+    if (e.problems.length) return null;
+    const ids = [...e.usage.keys()];
+    const stock = new Map<string, Decimal>();
+    for (const b of await tx.stockBalance.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        warehouseId: a.warehouseId,
+        productId: { in: ids },
+        stockStatus: "AVAILABLE",
+        onHandQuantity: { gt: 0 },
+      },
+      select: {
+        productId: true,
+        onHandQuantity: true,
+        reservedQuantity: true,
+        lot: { select: { expiresOn: true, recallHold: true } },
+      },
+    })) {
+      if (
+        b.lot &&
+        (b.lot.recallHold ||
+          (b.lot.expiresOn && b.lot.expiresOn.toISOString().slice(0, 10) < a.today))
+      )
+        continue;
+      stock.set(
+        b.productId,
+        (stock.get(b.productId) ?? new Decimal(0))
+          .plus(dec(b.onHandQuantity))
+          .minus(dec(b.reservedQuantity)),
+      );
+    }
+    for (const [id, q] of e.usage) if ((stock.get(id) ?? new Decimal(0)).lt(q)) return null;
+    return {
+      recipeId: recipe.id,
+      recipe: recipe.code,
+      sku: product.sku,
+      batches: batches.toFixed(0),
+      quantity: quantity.toFixed(),
+      unit: v.yieldUom.code,
+    };
+  });
+}
+
 export const PLAN_BASES = ["KITCHEN", "BRANCHES"] as const;
 export type PlanBasis = (typeof PLAN_BASES)[number];
 

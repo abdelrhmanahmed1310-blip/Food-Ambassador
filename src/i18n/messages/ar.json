@@ -3982,7 +3982,8 @@
     "holdingTill": "جارٍ الإيقاف…",
     "holdReason": "السبب",
     "holdHint": "لا تقبل نقطة البيع طلبات جديدة حتى تُعد الوردية وتُغلق، أو يُرفع الإيقاف.",
-    "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}."
+    "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}.",
+    "unitsLeft": "{count, plural, =0 {لم يتبقَّ شيء} zero {تبقى #} one {تبقى واحدة} two {تبقى اثنتان} few {تبقى #} many {تبقى #} other {تبقى #}}"
   },
   "zatca": {
     "title": "الفوترة الإلكترونية (هيئة الزكاة)",
@@ -8664,7 +8665,9 @@
       "DATA_FIX": "تصحيح بيانات: منتجات مكررة على الأرجح",
       "PRODUCE": "خطة تحضير",
       "AVAILABILITY": "نفاد أو عودة للبيع",
-      "LEAD_TIME": "مهلة توريد المورد"
+      "LEAD_TIME": "مهلة توريد المورد",
+      "RFQ": "عروض من موردين آخرين",
+      "ROSTER_DRAFT": "مسودة جدول الأسبوع القادم"
     },
     "draftOrder": "مسودة الطلب {number}",
     "linesTotal": "{lines, plural, one {بند واحد} two {بندان} few {# بنود} many {# بندًا} other {# بند}}، {total} {currency}",
@@ -8798,7 +8801,8 @@
       "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, zero {# مستحضرات ليس لها} one {مستحضر واحد ليس له} two {مستحضران ليس لهما} few {# مستحضرات ليس لها} many {# مستحضرًا ليس لها} other {# مستحضر ليس لها}} سجل كافٍ للتوقع؛ تُخطط الطلبات ومستويات المخزون فقط.",
       "SOLD_OUT_LOW": "{branch}: {count, plural, zero {# أصناف} one {صنف واحد} two {صنفان} few {# أصناف} many {# صنفًا} other {# صنف}} يمكن تحضيرها أقل من {min} مرات أخرى، {items}.",
       "SOLD_OUT_BACK": "{branch}: {count, plural, zero {# أصناف موقوفة} one {صنف موقوف واحد} two {صنفان موقوفان} few {# أصناف موقوفة} many {# صنفًا موقوفًا} other {# صنف موقوف}} يمكن تحضيرها من جديد، {items}.",
-      "DELIVERY_LEAD_TIME": "{supplier}: استغرقت توريداته {days, plural, zero {# أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الاعتماد إلى الاستلام (الوسيط من {receipts})؛ ومهلة التوريد المسجلة له {current}."
+      "DELIVERY_LEAD_TIME": "{supplier}: استغرقت توريداته {days, plural, zero {# أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الاعتماد إلى الاستلام (الوسيط من {receipts})؛ ومهلة التوريد المسجلة له {current}.",
+      "SOLD_OUT_PREP": "{warehouse}: {count, plural, zero {# مستحضرات} one {مستحضر واحد} two {مستحضران} few {# مستحضرات} many {# مستحضرًا} other {# مستحضر}} يمكن تحضيرها من المخزون لإعادة {items} للبيع: {recipes}."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -9490,7 +9494,7 @@
     "overdueDays": "يُعد الطلب متأخرًا بعد موعده المتوقع بـ (أيام)",
     "coverDays": "تغطية التوقع (أيام)",
     "useForecast": "التخطيط للتوقعات أيضًا",
-    "prepLine": "{recipe} ({sku}): {batches, plural, zero {# دفعات} one {دفعة واحدة} two {دفعتان} few {# دفعات} many {# دفعة} other {# دفعة}}، {quantity} {unit} — {reason, select, REQUESTS {لطلبات الفروع} REORDER {حتى مستوى المخزون} FORECAST {للتوقعات} other {كما خُطط}}",
+    "prepLine": "{recipe} ({sku}): {batches, plural, zero {# دفعات} one {دفعة واحدة} two {دفعتان} few {# دفعات} many {# دفعة} other {# دفعة}}، {quantity} {unit} — {reason, select, REQUESTS {لطلبات الفروع} REORDER {حتى مستوى المخزون} FORECAST {للتوقعات} SOLD_OUT {لإعادة طبق نافد} other {كما خُطط}}",
     "prepOrdersMade": "أُنشئت أوامر إنتاج مخططة: {numbers}",
     "photoTitle": "القراءة من الصور",
     "photoIntro": "مدى صمود المستندات التي قرأها Claude من الصور: لفواتير الموردين بعد ترحيلها، السطور التي بقيت كما مُلئت، وما صححه الأشخاص أو حذفوه أو أضافوه؛ ولأوراق الجرد، الصفوف التي مُلئت والمتروكة لشخص. سجلات الحرارة والقوائم المقروءة من صورة تصبح ملفًا تراجعه قبل الرفع، فلا تُقاس هنا.",
@@ -9507,7 +9511,12 @@
     "backUnits": "يعود للبيع عندما يمكن تحضير هذا العدد",
     "availabilityLine": "{branch} · {item}: {available, select, yes {يعود للبيع، ويمكن تحضير {units}} other {نافد، ويمكن تحضير {units}؛ نقص في {short}}}",
     "leadTimeGapDays": "اقترح المهلة المقيسة عندما تختلف بـ (أيام، 0 = أبدًا)",
-    "leadTimeLine": "{supplier}: مهلة التوريد {from} ← {to, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، مقيسة على {receipts} توريدات"
+    "leadTimeLine": "{supplier}: مهلة التوريد {from} ← {to, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، مقيسة على {receipts} توريدات",
+    "showLeftBelow": "اعرض \"المتبقي N\" في نقطة البيع تحت (وحدات، 0 = إيقاف)",
+    "rfqRisePercent": "اطلب عروض أسعار من موردين آخرين عندما يرتفع السعر بأكثر من (%، 0 = أبدًا)",
+    "rfqLine": "رفع {supplier} أسعار {items}؛ اطلب عروضًا من {invite}",
+    "draftRoster": "اقترح أيضًا مسودة جدول الأسبوع القادم من التوقعات",
+    "rosterDraftLine": "{day}: التوقع {forecast} {currency}؛ {shifts, plural, zero {# مناوبات} one {مناوبة واحدة} two {مناوبتان} few {# مناوبات} many {# مناوبة} other {# مناوبة}}، {planned} من {needed} ساعة مطلوبة{gap, plural, =0 {} other {؛ وتبقى # ساعة للتغطية}}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

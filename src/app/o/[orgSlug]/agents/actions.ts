@@ -137,6 +137,7 @@ export async function saveAgentAction(
     SOLD_OUT: () => ({
       minUnits: v("minUnits") || "1",
       backUnits: v("backUnits") || "3",
+      showLeftBelow: v("showLeftBelow") || "0",
       maxActionsPerRun: v("maxActionsPerRun") || "0",
       holdHours: v("holdHours") || "0",
     }),
@@ -196,6 +197,7 @@ export async function saveAgentAction(
     SUPPLIER_PRICES: () => ({
       priceRisePercent: v("priceRisePercent") || "10",
       switchSavingPercent: v("switchSavingPercent") || "5",
+      rfqRisePercent: v("rfqRisePercent") || "0",
       priceAgeDays: v("priceAgeDays") || "90",
       actSavingPercent: v("actSavingPercent") || "10",
       maxActionsPerRun: v("maxActionsPerRun") || "1",
@@ -207,6 +209,7 @@ export async function saveAgentAction(
       minSalesPerLabourHour: v("minSalesPerLabourHour"),
       maxSalesPerLabourHour: v("maxSalesPerLabourHour"),
       weeks: v("weeks") || "4",
+      draftRoster: formData.get("draftRoster") === "on",
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.LABOUR_SALES),
     }),
     WASTE_EXPIRY: () => ({

@@ -55,6 +55,20 @@ export const PROPOSAL_CATALOG = {
       "Makes a new draft recipe version with the cheaper same-food ingredient, for a person to check and activate.",
     mayActAlone: false,
   },
+  ROSTER_DRAFT: {
+    agents: ["LABOUR_SALES"],
+    decidedBy: "Whoever manages the branch's rosters (rosters.manage there).",
+    onApprove:
+      "Adds next week's shifts as drafts from the proposal (a recent week's pattern trimmed to the forecast), for the manager to adjust and publish; shifts that no longer fit are left out; nothing is published.",
+    mayActAlone: false,
+  },
+  RFQ: {
+    agents: ["SUPPLIER_PRICES"],
+    decidedBy: "Whoever may order for the warehouse (purchasing.manage there).",
+    onApprove:
+      "Creates a draft request for quotation with the products whose prices rose and the other approved suppliers of them invited, for a person to send; nothing is ordered.",
+    mayActAlone: false,
+  },
   LEAD_TIME: {
     agents: ["SUPPLIER_DELIVERY"],
     decidedBy: "Whoever manages suppliers (suppliers.manage).",
@@ -70,7 +84,7 @@ export const PROPOSAL_CATALOG = {
     mayActAlone: true,
   },
   PRODUCE: {
-    agents: ["PREP_PLANNING"],
+    agents: ["PREP_PLANNING", "SOLD_OUT"],
     decidedBy: "Whoever may produce in the kitchen (production.manage there).",
     onApprove:
       "Creates a planned production order for each preparation in the plan, for today; nothing is consumed until a person completes it.",
