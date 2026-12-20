@@ -27,6 +27,7 @@ export const PROPOSAL_KINDS = [
   "AVAILABILITY",
   "LEAD_TIME",
   "RFQ",
+  "ROSTER_DRAFT",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -382,6 +383,10 @@ export const labourSalesSettings = z.object({
   maxSalesPerLabourHour: optionalAmount,
   /** Weeks of clock-ins and sales the hourly pattern is averaged over. */
   weeks: z.coerce.number().int().min(1).max(8).default(4),
+  /** Also propose next week's draft roster from the forecast (ADR-296). */
+  draftRoster: z
+    .preprocess((v) => v === true || v === "on" || v === "true", z.boolean())
+    .default(false),
   /** Branches that are off or use their own targets (ADR-190). */
   branchOverrides: branchOverride({
     labourTargetPercent: z.coerce.number().min(0).max(100).optional(),

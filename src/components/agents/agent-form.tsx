@@ -77,6 +77,7 @@ export function AgentForm({
     priceRisePercent?: number;
     switchSavingPercent?: number;
     rfqRisePercent?: number;
+    draftRoster?: boolean;
     priceAgeDays?: number;
     maxTransferValue?: string;
     maxCreditAmount?: string;
@@ -200,6 +201,7 @@ export function AgentForm({
     | "priceRisePercent"
     | "switchSavingPercent"
     | "rfqRisePercent"
+    | "draftRoster"
     | "priceAgeDays"
     | "maxTransferValue"
     | "maxCreditAmount"
@@ -778,6 +780,11 @@ export function AgentForm({
               defaultValue={String(defaults.weeks ?? 4)}
               inputMode="numeric"
               dir="ltr"
+            />
+            <CheckboxField
+              name="draftRoster"
+              label={labels.draftRoster}
+              defaultChecked={defaults.draftRoster ?? false}
             />
             <p className="text-muted text-xs sm:col-span-2">{labels.labourTargetsHint}</p>
           </>

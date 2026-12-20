@@ -47,6 +47,7 @@ export interface NewProposal {
     | "AVAILABILITY"
     | "LEAD_TIME"
     | "RFQ"
+    | "ROSTER_DRAFT"
     | "FOLLOW_UP";
   title: string;
   detail: Record<string, unknown>;

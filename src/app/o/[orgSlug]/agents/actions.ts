@@ -209,6 +209,7 @@ export async function saveAgentAction(
       minSalesPerLabourHour: v("minSalesPerLabourHour"),
       maxSalesPerLabourHour: v("maxSalesPerLabourHour"),
       weeks: v("weeks") || "4",
+      draftRoster: formData.get("draftRoster") === "on",
       branchOverrides: branchOverrides(OVERRIDE_FIELDS.LABOUR_SALES),
     }),
     WASTE_EXPIRY: () => ({

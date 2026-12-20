@@ -593,6 +593,7 @@ export default async function AgentInboxPage({
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "PRODUCE" ? <Produce p={p} base={base} t={t} /> : null}
                   {p.kind === "AVAILABILITY" ? <Availability p={p} t={t} /> : null}
+                  {p.kind === "ROSTER_DRAFT" ? <RosterDraft p={p} t={t} /> : null}
                   {p.kind === "RFQ" ? (
                     <p>
                       {t("rfqLine", {
@@ -1232,6 +1233,44 @@ function RosterReview({ p, base, t }: { p: P; base: string; t: T }) {
 }
 
 /** Stock likely to expire unused, sent where it will be used; a draft shipment on approval (ADR-177). */
+function RosterDraft({ p, t }: { p: P; t: T }) {
+  const d = p.detail as {
+    branch: string;
+    week: string;
+    currency: string;
+    days: Array<{
+      day: string;
+      forecast: string;
+      neededHours: number;
+      plannedHours: number;
+      gapHours: number;
+      shifts: unknown[];
+    }>;
+  };
+  return (
+    <>
+      <p>
+        <span className="ltr-value">{d.branch}</span> · {d.week}
+      </p>
+      <ul className="text-muted list-disc ps-5">
+        {d.days.map((x) => (
+          <li key={x.day} className="tabular-nums">
+            {t("rosterDraftLine", {
+              day: x.day,
+              forecast: x.forecast,
+              currency: d.currency,
+              shifts: x.shifts.length,
+              planned: x.plannedHours,
+              needed: x.neededHours,
+              gap: x.gapHours,
+            })}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function Availability({ p, t }: { p: P; t: T }) {
   const d = p.detail as {
     branch: string;

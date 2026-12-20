@@ -8666,7 +8666,8 @@
       "PRODUCE": "Prep plan",
       "AVAILABILITY": "Sold out or back on sale",
       "LEAD_TIME": "Supplier lead time",
-      "RFQ": "Quotes from other suppliers"
+      "RFQ": "Quotes from other suppliers",
+      "ROSTER_DRAFT": "Draft roster for next week"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -9513,7 +9514,9 @@
     "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries",
     "showLeftBelow": "Show \"N left\" on the till below (units, 0 = off)",
     "rfqRisePercent": "Ask other suppliers to quote when a price rises by more than (%, 0 = never)",
-    "rfqLine": "{supplier} raised {items}; ask {invite} to quote"
+    "rfqLine": "{supplier} raised {items}; ask {invite} to quote",
+    "draftRoster": "Also propose next week's draft roster from the forecast",
+    "rosterDraftLine": "{day}: forecast {forecast} {currency}; {shifts, plural, one {# shift} other {# shifts}}, {planned} of {needed} h needed{gap, plural, =0 {} other {; # h still to cover}}"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

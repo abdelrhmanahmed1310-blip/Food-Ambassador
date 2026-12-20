@@ -7851,6 +7851,30 @@ quote; the supplier prices agent (ADR-181) should prepare that request.
   to check and send; nothing is ordered. Never done by the agent alone.
 - Migration `20270327090000_rfq_proposals` adds the proposal kind.
 
+### ADR-296 AgaaS: next week's draft roster from the forecast — Accepted (built)
+
+Decision (2026-12-20, with the product owner): the labour vs sales agent
+(ADR-178) says where staffing was off; it should also hand the manager a
+starting point for next week — a draft roster fitted to expected sales.
+
+- **When:** the labour vs sales agent is set to ("Also propose next week's
+  draft roster from the forecast", off by default) and has its
+  sales-per-staff-hour range, for each branch where next week has no
+  shifts yet.
+- **How:** the pattern is the most recent of its last weeks (this week
+  included) that has shifts, from employees not terminated. Each day of
+  next week is forecast as the average POS net sales of that weekday over
+  the weeks looked at; it needs forecast ÷ the middle of the range
+  staff-hours, to the half hour. The pattern day's shifts are kept, the
+  latest-starting dropped while the rest still cover the need (never below
+  one); a day still short shows the hours to cover.
+- **A new proposal kind `ROSTER_DRAFT`,** one open per branch, decided by
+  whoever manages the branch's rosters. Approving adds the shifts as drafts
+  (`addShift`); a shift that no longer fits (an overlap, someone on leave)
+  is left out and counted; nothing is published. An approved draft does not
+  hold back next week's.
+- Migration `20270328090000_roster_draft_proposals` adds the proposal kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

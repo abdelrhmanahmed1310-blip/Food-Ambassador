@@ -9,6 +9,7 @@ import { canRunSoldOut, runSoldOut } from "./sold-out";
 import { setSoldOut } from "@/modules/menu/service";
 import { setSupplierLeadTime } from "@/modules/procurement/suppliers";
 import { addRfqLine, createRfq, inviteRfqSupplier } from "@/modules/procurement/rfqs";
+import { addShift } from "@/modules/rosters/service";
 import { createProductionOrder } from "@/modules/production/service";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
@@ -35,7 +36,13 @@ import { runForReach } from "./reach-rules";
 import { isRetryable } from "./retry-rules";
 import { compareFindings } from "./run-compare-rules";
 import { changedFields } from "./changelog-rules";
-import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
+import {
+  AppError,
+  businessRuleViolation,
+  forbidden,
+  notFound,
+  validationFailed,
+} from "@/server/errors";
 import { approveException } from "@/modules/invoices/service";
 import { raiseNonConformance } from "@/modules/foodsafety/nonconformances";
 import { addDays, businessDate } from "@/modules/inventory/rules";
@@ -371,6 +378,8 @@ export function mayDecide(
       return p.branchId !== null && hasPermission(grants, "pos.manage", { branchId: p.branchId });
     // Whoever manages the branch's rosters (ADR-178).
     case "ROSTER_REVIEW":
+    // A draft roster too (ADR-296).
+    case "ROSTER_DRAFT":
       return (
         p.branchId !== null && hasPermission(grants, "rosters.manage", { branchId: p.branchId })
       );
@@ -673,6 +682,8 @@ export async function runAgent(
         if (
           p.kind !== "PRODUCE" &&
           p.kind !== "AVAILABILITY" &&
+          // A roster is drafted every week (ADR-296).
+          p.kind !== "ROSTER_DRAFT" &&
           earlier.some((e) => e.status === "APPROVED")
         )
           continue;
@@ -1561,9 +1572,12 @@ export async function visibleProposalsInTx(
   else if (pos.branchIds.length) or.push({ kind: "HOLD_TILL", branchId: { in: pos.branchIds } });
   // Roster reviews, for those who manage the branch's rosters (ADR-178).
   const rosters = accessibleScope(ctx.grants, "rosters.manage");
-  if (rosters.all) or.push({ kind: "ROSTER_REVIEW" });
+  if (rosters.all) or.push({ kind: { in: ["ROSTER_REVIEW", "ROSTER_DRAFT"] } });
   else if (rosters.branchIds.length)
-    or.push({ kind: "ROSTER_REVIEW", branchId: { in: rosters.branchIds } });
+    or.push({
+      kind: { in: ["ROSTER_REVIEW", "ROSTER_DRAFT"] },
+      branchId: { in: rosters.branchIds },
+    });
   // Transfers, for those who may move stock out of the source warehouse (ADR-177).
   const transfer = accessibleScope(ctx.grants, "inventory.transfer");
   if (transfer.all) or.push({ kind: "TRANSFER" });
@@ -1984,6 +1998,39 @@ async function applyDecision(
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
     outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "ROSTER_DRAFT" && p.branchId) {
+    // Next week's shifts as drafts, for the manager to adjust and publish (ADR-296).
+    const days = (detail.days ?? []) as Array<{
+      day: string;
+      shifts: Array<{
+        employeeId: string;
+        startTime: string;
+        endTime: string;
+        breakMinutes: number;
+        templateId: string | null;
+      }>;
+    }>;
+    let drafted = 0;
+    let skipped = 0;
+    for (const d of days)
+      for (const s of d.shifts)
+        try {
+          await addShift(ctx, {
+            employeeId: s.employeeId,
+            branchId: p.branchId,
+            day: d.day,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            breakMinutes: String(s.breakMinutes),
+            note: "Drafted from the forecast (agent proposal)",
+          });
+          drafted++;
+        } catch (error) {
+          // A shift the person may no longer have (overlap, left, on leave) is left out.
+          if (!(error instanceof AppError)) throw error;
+          skipped++;
+        }
+    outcome = { drafted, skipped };
   } else if (decision === "APPROVE" && p.kind === "RFQ" && p.warehouseId) {
     // A draft request for quotation to the other suppliers, for a person to send (ADR-295).
     const lines = (detail.lines ?? []) as Array<{
