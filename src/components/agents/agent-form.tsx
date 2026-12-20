@@ -76,6 +76,7 @@ export function AgentForm({
     weeks?: number;
     priceRisePercent?: number;
     switchSavingPercent?: number;
+    rfqRisePercent?: number;
     priceAgeDays?: number;
     maxTransferValue?: string;
     maxCreditAmount?: string;
@@ -198,6 +199,7 @@ export function AgentForm({
     | "labourTargetsHint"
     | "priceRisePercent"
     | "switchSavingPercent"
+    | "rfqRisePercent"
     | "priceAgeDays"
     | "maxTransferValue"
     | "maxCreditAmount"
@@ -724,6 +726,13 @@ export function AgentForm({
               name="switchSavingPercent"
               label={labels.switchSavingPercent}
               defaultValue={String(defaults.switchSavingPercent ?? 5)}
+              inputMode="decimal"
+              dir="ltr"
+            />
+            <TextField
+              name="rfqRisePercent"
+              label={labels.rfqRisePercent}
+              defaultValue={String(defaults.rfqRisePercent ?? 15)}
               inputMode="decimal"
               dir="ltr"
             />

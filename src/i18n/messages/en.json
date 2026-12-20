@@ -8665,7 +8665,8 @@
       "DATA_FIX": "Data fix: likely duplicates",
       "PRODUCE": "Prep plan",
       "AVAILABILITY": "Sold out or back on sale",
-      "LEAD_TIME": "Supplier lead time"
+      "LEAD_TIME": "Supplier lead time",
+      "RFQ": "Quotes from other suppliers"
     },
     "draftOrder": "Draft order {number}",
     "linesTotal": "{lines, plural, one {# line} other {# lines}}, {total} {currency}",
@@ -9510,7 +9511,9 @@
     "availabilityLine": "{branch} · {item}: {available, select, yes {back on sale, {units} can be made} other {sold out, {units} can be made; short of {short}}}",
     "leadTimeGapDays": "Propose the measured lead time when it is off by (days, 0 = never)",
     "leadTimeLine": "{supplier}: lead time {from} → {to, plural, one {# day} other {# days}}, measured over {receipts} deliveries",
-    "showLeftBelow": "Show \"N left\" on the till below (units, 0 = off)"
+    "showLeftBelow": "Show \"N left\" on the till below (units, 0 = off)",
+    "rfqRisePercent": "Ask other suppliers to quote when a price rises by more than (%, 0 = never)",
+    "rfqLine": "{supplier} raised {items}; ask {invite} to quote"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",

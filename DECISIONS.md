@@ -7831,6 +7831,26 @@ taking the dish off.
   agent alone; the sold-out mark itself may still be, within limits.
 - No migration.
 
+### ADR-295 AgaaS: quotes from other suppliers after a price rise — Accepted (built)
+
+Decision (2026-12-20, with the product owner): when a supplier raises its
+prices and no cheaper price is on file, the buyer should ask the others to
+quote; the supplier prices agent (ADR-181) should prepare that request.
+
+- **When:** a price rise it reports (latest receipt against the 90-day
+  average) is above its quote limit (setting "Ask other suppliers to quote
+  when a price rises by more than", default 15 %, 0 = never) and no cheaper
+  supplier switch is proposed for that product.
+- **What it proposes,** with a new proposal kind `RFQ`, one per raising
+  supplier: the products that rose, each with the quantity and unit of its
+  latest receipt and the rise, the other approved suppliers of those
+  products to invite, for the warehouse of the largest rise. Nothing is
+  proposed when no other approved supplier carries the products.
+- **Decided by** whoever may order for that warehouse. Approving makes a
+  draft request for quotation (lines and invited suppliers) for a person
+  to check and send; nothing is ordered. Never done by the agent alone.
+- Migration `20270327090000_rfq_proposals` adds the proposal kind.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

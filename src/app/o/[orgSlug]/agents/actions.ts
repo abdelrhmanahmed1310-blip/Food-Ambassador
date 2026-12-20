@@ -197,6 +197,7 @@ export async function saveAgentAction(
     SUPPLIER_PRICES: () => ({
       priceRisePercent: v("priceRisePercent") || "10",
       switchSavingPercent: v("switchSavingPercent") || "5",
+      rfqRisePercent: v("rfqRisePercent") || "0",
       priceAgeDays: v("priceAgeDays") || "90",
       actSavingPercent: v("actSavingPercent") || "10",
       maxActionsPerRun: v("maxActionsPerRun") || "1",

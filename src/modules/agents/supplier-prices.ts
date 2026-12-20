@@ -52,9 +52,13 @@ export async function runSupplierPrices(
         currency: string;
         unit_base: unknown;
         qty: unknown;
+        warehouse_id: string;
+        quantity: unknown;
+        uom_id: string;
       }>
     >`
       SELECT r."supplier_id", l."product_id", r."received_at", r."number", r."currency",
+        r."warehouse_id", l."accepted_quantity" AS quantity, l."uom_id",
         (l."accepted_quantity" * l."unit_price" / l."accepted_quantity_base") AS unit_base,
         l."accepted_quantity_base" AS qty
       FROM "goods_receipt_lines" l
@@ -76,6 +80,7 @@ export async function runSupplierPrices(
         supplierId: string;
         productId: string;
       };
+      ask: { warehouseId: string; quantity: string; uomId: string };
     }> = [];
     for (const list of bySource.values()) {
       const latest = list.at(-1)!;
@@ -111,6 +116,12 @@ export async function runSupplierPrices(
           link: "suppliers",
           supplierId: latest.supplier_id,
           productId: latest.product_id,
+        },
+        // What the latest receipt brought in, to ask others to quote for (ADR-295).
+        ask: {
+          warehouseId: latest.warehouse_id,
+          quantity: new Decimal(String(latest.quantity)).toDecimalPlaces(6).toFixed(),
+          uomId: latest.uom_id,
         },
       });
     }
@@ -225,6 +236,68 @@ export async function runSupplierPrices(
     for (const s of switches.slice(0, MAX)) {
       findings.push(s.finding);
       proposals.push(s.proposal);
+    }
+
+    // Quotes from the others where a supplier's prices rose by more than the limit
+    // (ADR-295): one draft request per raising supplier, for the warehouse of its largest
+    // rise, to the other
+    // approved suppliers of those products; products with a cheaper switch proposed
+    // are left out.
+    const switched = new Set(switches.map((x) => x.proposal.entityId));
+    const groups = new Map<string, typeof rises>();
+    if (settings.rfqRisePercent > 0)
+      for (const r of rises) {
+        if (r.value.lte(settings.rfqRisePercent) || switched.has(r.f.productId)) continue;
+        const k = r.f.supplierId;
+        groups.set(k, [...(groups.get(k) ?? []), r]);
+      }
+    if (groups.size) {
+      const others = await tx.supplierProduct.findMany({
+        where: {
+          organizationId: org,
+          archivedAt: null,
+          productId: { in: [...new Set(rises.map((r) => r.f.productId))] },
+          supplier: { archivedAt: null, status: "APPROVED" },
+        },
+        select: { productId: true, supplierId: true, supplier: { select: { code: true } } },
+      });
+      const uoms = await tx.unitOfMeasure.findMany({
+        where: { id: { in: [...new Set(rises.map((r) => r.ask.uomId))] } },
+        select: { id: true, code: true },
+      });
+      let rfqs = 0;
+      for (const [, list] of groups) {
+        const supplierId = list[0]!.f.supplierId;
+        const invite = new Map<string, string>();
+        for (const o of others)
+          if (o.supplierId !== supplierId && list.some((r) => r.f.productId === o.productId))
+            invite.set(o.supplierId, o.supplier.code);
+        if (invite.size === 0 || rfqs >= MAX) continue;
+        rfqs++;
+        const code = sup.find((x) => x.id === supplierId)?.code ?? "";
+        proposals.push({
+          kind: "RFQ",
+          title: `${code} prices up · ask ${invite.size} other supplier(s) to quote`.slice(0, 200),
+          detail: {
+            agentKind: "SUPPLIER_PRICES",
+            supplier: code,
+            supplierId,
+            lines: list.map((r) => ({
+              productId: r.f.productId,
+              sku: prod.find((x) => x.id === r.f.productId)?.sku ?? "",
+              quantity: r.ask.quantity,
+              uomId: r.ask.uomId,
+              unit: uoms.find((u) => u.id === r.ask.uomId)?.code ?? "",
+              percent: r.value.toFixed(1),
+            })),
+            invite: [...invite].map(([id, c]) => ({ supplierId: id, code: c })),
+          },
+          warehouseId: list[0]!.ask.warehouseId,
+          // One open request per raising supplier (rises are sorted largest first).
+          entityType: "supplier_rfq",
+          entityId: supplierId,
+        });
+      }
     }
     return {
       summary: { priceRises: rises.length, cheaperSuppliers: switches.length },

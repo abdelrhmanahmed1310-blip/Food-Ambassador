@@ -55,6 +55,13 @@ export const PROPOSAL_CATALOG = {
       "Makes a new draft recipe version with the cheaper same-food ingredient, for a person to check and activate.",
     mayActAlone: false,
   },
+  RFQ: {
+    agents: ["SUPPLIER_PRICES"],
+    decidedBy: "Whoever may order for the warehouse (purchasing.manage there).",
+    onApprove:
+      "Creates a draft request for quotation with the products whose prices rose and the other approved suppliers of them invited, for a person to send; nothing is ordered.",
+    mayActAlone: false,
+  },
   LEAD_TIME: {
     agents: ["SUPPLIER_DELIVERY"],
     decidedBy: "Whoever manages suppliers (suppliers.manage).",

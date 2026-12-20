@@ -26,6 +26,7 @@ export const PROPOSAL_KINDS = [
   "PRODUCE",
   "AVAILABILITY",
   "LEAD_TIME",
+  "RFQ",
 ] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
@@ -405,6 +406,8 @@ export const supplierPricesSettings = z.object({
   priceRisePercent: z.coerce.number().min(0).max(1000).default(10),
   /** Another approved supplier cheaper by at least this percent is proposed as preferred. */
   switchSavingPercent: z.coerce.number().min(0).max(100).default(5),
+  /** A rise above this percent proposes asking the other approved suppliers to quote (0 = never, ADR-295). */
+  rfqRisePercent: z.coerce.number().min(0).max(1000).default(15),
   /** Prices older than this are not compared. */
   priceAgeDays: z.coerce.number().int().min(7).max(365).default(90),
   /** Act within limits (ADR-186): switch only when the saving is at least this percent… */

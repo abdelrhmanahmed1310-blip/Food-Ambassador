@@ -8665,7 +8665,8 @@
       "DATA_FIX": "تصحيح بيانات: منتجات مكررة على الأرجح",
       "PRODUCE": "خطة تحضير",
       "AVAILABILITY": "نفاد أو عودة للبيع",
-      "LEAD_TIME": "مهلة توريد المورد"
+      "LEAD_TIME": "مهلة توريد المورد",
+      "RFQ": "عروض من موردين آخرين"
     },
     "draftOrder": "مسودة الطلب {number}",
     "linesTotal": "{lines, plural, one {بند واحد} two {بندان} few {# بنود} many {# بندًا} other {# بند}}، {total} {currency}",
@@ -9510,7 +9511,9 @@
     "availabilityLine": "{branch} · {item}: {available, select, yes {يعود للبيع، ويمكن تحضير {units}} other {نافد، ويمكن تحضير {units}؛ نقص في {short}}}",
     "leadTimeGapDays": "اقترح المهلة المقيسة عندما تختلف بـ (أيام، 0 = أبدًا)",
     "leadTimeLine": "{supplier}: مهلة التوريد {from} ← {to, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، مقيسة على {receipts} توريدات",
-    "showLeftBelow": "اعرض \"المتبقي N\" في نقطة البيع تحت (وحدات، 0 = إيقاف)"
+    "showLeftBelow": "اعرض \"المتبقي N\" في نقطة البيع تحت (وحدات، 0 = إيقاف)",
+    "rfqRisePercent": "اطلب عروض أسعار من موردين آخرين عندما يرتفع السعر بأكثر من (%، 0 = أبدًا)",
+    "rfqLine": "رفع {supplier} أسعار {items}؛ اطلب عروضًا من {invite}"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",

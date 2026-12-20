@@ -593,6 +593,21 @@ export default async function AgentInboxPage({
                   {p.kind === "TRANSFER" ? <Transfer p={p} base={base} t={t} /> : null}
                   {p.kind === "PRODUCE" ? <Produce p={p} base={base} t={t} /> : null}
                   {p.kind === "AVAILABILITY" ? <Availability p={p} t={t} /> : null}
+                  {p.kind === "RFQ" ? (
+                    <p>
+                      {t("rfqLine", {
+                        supplier: String((p.detail as { supplier: string }).supplier),
+                        items: (
+                          p.detail as { lines: Array<{ sku: string; percent: string }> }
+                        ).lines
+                          .map((l) => `${l.sku} +${l.percent}%`)
+                          .join(", "),
+                        invite: (p.detail as { invite: Array<{ code: string }> }).invite
+                          .map((i) => i.code)
+                          .join(", "),
+                      })}
+                    </p>
+                  ) : null}
                   {p.kind === "LEAD_TIME" ? (
                     <p>
                       {t("leadTimeLine", {

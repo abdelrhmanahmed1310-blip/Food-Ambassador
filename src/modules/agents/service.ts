@@ -8,6 +8,7 @@ import { canRunPrepPlanning, runPrepPlanning } from "./prep-planning";
 import { canRunSoldOut, runSoldOut } from "./sold-out";
 import { setSoldOut } from "@/modules/menu/service";
 import { setSupplierLeadTime } from "@/modules/procurement/suppliers";
+import { addRfqLine, createRfq, inviteRfqSupplier } from "@/modules/procurement/rfqs";
 import { createProductionOrder } from "@/modules/production/service";
 import { canRunMasterData, runMasterData } from "./master-data";
 import { outcomesInTx } from "./outcomes";
@@ -332,6 +333,8 @@ export function mayDecide(
   switch (p.kind) {
     case "PURCHASE_ORDER":
     case "REORDER":
+    // Whoever may order for the warehouse asks for quotes too (ADR-295).
+    case "RFQ":
       return (
         p.warehouseId !== null &&
         hasPermission(grants, "purchasing.manage", {
@@ -1520,7 +1523,7 @@ export async function visibleProposalsInTx(
   const foodSafety = accessibleScope(ctx.grants, "foodsafety.record");
   // Each person sees the proposals they could decide (ADR-142).
   const or: Prisma.AgentProposalWhereInput[] = [];
-  if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER"] } });
+  if (purchasing.all) or.push({ kind: { in: ["PURCHASE_ORDER", "REORDER", "RFQ"] } });
   else if (purchasing.branchIds.length || purchasing.warehouseIds.length) {
     const whs = await tx.warehouse.findMany({
       where: {
@@ -1530,7 +1533,7 @@ export async function visibleProposalsInTx(
       select: { id: true },
     });
     or.push({
-      kind: { in: ["PURCHASE_ORDER", "REORDER"] },
+      kind: { in: ["PURCHASE_ORDER", "REORDER", "RFQ"] },
       warehouseId: { in: whs.map((w) => w.id) },
     });
   }
@@ -1981,6 +1984,28 @@ async function applyDecision(
     // The cheaper supplier becomes the product's preferred source (ADR-181).
     await setPreferredSupplier(ctx, p.entityId, String(detail.toSupplierId));
     outcome = { preferredSet: true };
+  } else if (decision === "APPROVE" && p.kind === "RFQ" && p.warehouseId) {
+    // A draft request for quotation to the other suppliers, for a person to send (ADR-295).
+    const lines = (detail.lines ?? []) as Array<{
+      productId: string;
+      quantity: string;
+      uomId: string;
+    }>;
+    const invite = (detail.invite ?? []) as Array<{ supplierId: string }>;
+    const rfq = await createRfq(ctx, {
+      warehouseId: p.warehouseId,
+      title: `Quotes after ${String(detail.supplier)} raised prices`.slice(0, 160),
+      note: "Prepared from an agent proposal (supplier prices).",
+      idempotencyKey: `agent-proposal:${p.id}`,
+    });
+    for (const l of lines)
+      await addRfqLine(ctx, rfq.id, {
+        productId: l.productId,
+        quantity: l.quantity,
+        uomId: l.uomId,
+      });
+    for (const i of invite) await inviteRfqSupplier(ctx, rfq.id, { supplierId: i.supplierId });
+    outcome = { rfqId: rfq.id, rfq: rfq.number };
   } else if (decision === "APPROVE" && p.kind === "LEAD_TIME" && p.entityId) {
     // The supplier's lead time from what its deliveries took (ADR-291).
     await setSupplierLeadTime(ctx, p.entityId, Number(detail.to));
