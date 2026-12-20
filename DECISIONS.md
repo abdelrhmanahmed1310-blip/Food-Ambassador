@@ -7811,6 +7811,26 @@ suggest something else.
   (default 5, 0 = off), read whether or not the agent is switched on.
 - No migration.
 
+### ADR-294 AgaaS: a prep batch for a dish that sold out — Accepted (built)
+
+Decision (2026-12-20, with the product owner): a dish often sells out
+because a preparation (a sauce, a dough) ran out while its ingredients are
+on the shelf; the sold-out agent should propose making a batch, not only
+taking the dish off.
+
+- **When** the sold-out agent (ADR-290) proposes an item sold out, each
+  product that ran short is checked: an active preparation that makes it
+  (`batchesToCover` in the production module) gets whole batches enough
+  for the agent's "back" number of units, less what is in stock — when the
+  usable stock of the branch's first warehouse the person may produce in
+  holds every ingredient those batches use.
+- **It proposes** a `PRODUCE` plan per warehouse, the same kind as prep
+  planning (ADR-287): lines with the reason "to put a sold-out dish back"
+  and the dishes it is for; approving makes planned production orders for
+  the day, followed as outcomes. Finding `SOLD_OUT_PREP`. Never made by the
+  agent alone; the sold-out mark itself may still be, within limits.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -8799,7 +8799,8 @@
       "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, one {# preparation has} other {# preparations have}} too little history to forecast; only requests and stock levels are planned.",
       "SOLD_OUT_LOW": "{branch}: {count, plural, one {# item} other {# items}} can be made fewer than {min} more times, {items}.",
       "SOLD_OUT_BACK": "{branch}: {count, plural, one {# item marked sold out can} other {# items marked sold out can}} be made again, {items}.",
-      "DELIVERY_LEAD_TIME": "{supplier}: its deliveries took {days, plural, one {# day} other {# days}} from approval to receipt (the middle of {receipts}); its recorded lead time is {current}."
+      "DELIVERY_LEAD_TIME": "{supplier}: its deliveries took {days, plural, one {# day} other {# days}} from approval to receipt (the middle of {receipts}); its recorded lead time is {current}.",
+      "SOLD_OUT_PREP": "{warehouse}: {count, plural, one {# preparation} other {# preparations}} can be made from stock to put {items} back on sale: {recipes}."
     },
     "explanationTitle": "What this run means",
     "explanationBy": "Written by Claude ({model}) from this run's figures. Check the figures below before acting.",
@@ -9491,7 +9492,7 @@
     "overdueDays": "Order overdue after its expected date by (days)",
     "coverDays": "Forecast cover (days)",
     "useForecast": "Also plan for the forecast",
-    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} other {as planned}}",
+    "prepLine": "{recipe} ({sku}): {batches, plural, one {# batch} other {# batches}}, {quantity} {unit} — {reason, select, REQUESTS {for branch requests} REORDER {up to the stock level} FORECAST {for the forecast} SOLD_OUT {to put a sold-out dish back} other {as planned}}",
     "prepOrdersMade": "Planned production orders made: {numbers}",
     "photoTitle": "Reading from photos",
     "photoIntro": "How the documents Claude read from photos held up: for supplier invoices since posted, the lines kept as filled in, and what people corrected, removed or added; for count sheets, the rows filled in and those left for a person. Temperature logs and menus read from a photo become a file you check before uploading, so they are not measured here.",

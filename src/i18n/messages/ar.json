@@ -8799,7 +8799,8 @@
       "PREP_SHORT_HISTORY": "{warehouse}: {count, plural, zero {# مستحضرات ليس لها} one {مستحضر واحد ليس له} two {مستحضران ليس لهما} few {# مستحضرات ليس لها} many {# مستحضرًا ليس لها} other {# مستحضر ليس لها}} سجل كافٍ للتوقع؛ تُخطط الطلبات ومستويات المخزون فقط.",
       "SOLD_OUT_LOW": "{branch}: {count, plural, zero {# أصناف} one {صنف واحد} two {صنفان} few {# أصناف} many {# صنفًا} other {# صنف}} يمكن تحضيرها أقل من {min} مرات أخرى، {items}.",
       "SOLD_OUT_BACK": "{branch}: {count, plural, zero {# أصناف موقوفة} one {صنف موقوف واحد} two {صنفان موقوفان} few {# أصناف موقوفة} many {# صنفًا موقوفًا} other {# صنف موقوف}} يمكن تحضيرها من جديد، {items}.",
-      "DELIVERY_LEAD_TIME": "{supplier}: استغرقت توريداته {days, plural, zero {# أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الاعتماد إلى الاستلام (الوسيط من {receipts})؛ ومهلة التوريد المسجلة له {current}."
+      "DELIVERY_LEAD_TIME": "{supplier}: استغرقت توريداته {days, plural, zero {# أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الاعتماد إلى الاستلام (الوسيط من {receipts})؛ ومهلة التوريد المسجلة له {current}.",
+      "SOLD_OUT_PREP": "{warehouse}: {count, plural, zero {# مستحضرات} one {مستحضر واحد} two {مستحضران} few {# مستحضرات} many {# مستحضرًا} other {# مستحضر}} يمكن تحضيرها من المخزون لإعادة {items} للبيع: {recipes}."
     },
     "explanationTitle": "ماذا تعني هذه الدورة",
     "explanationBy": "كتبه Claude ‏({model}) من أرقام هذه الدورة. راجع الأرقام أدناه قبل اتخاذ أي إجراء.",
@@ -9491,7 +9492,7 @@
     "overdueDays": "يُعد الطلب متأخرًا بعد موعده المتوقع بـ (أيام)",
     "coverDays": "تغطية التوقع (أيام)",
     "useForecast": "التخطيط للتوقعات أيضًا",
-    "prepLine": "{recipe} ({sku}): {batches, plural, zero {# دفعات} one {دفعة واحدة} two {دفعتان} few {# دفعات} many {# دفعة} other {# دفعة}}، {quantity} {unit} — {reason, select, REQUESTS {لطلبات الفروع} REORDER {حتى مستوى المخزون} FORECAST {للتوقعات} other {كما خُطط}}",
+    "prepLine": "{recipe} ({sku}): {batches, plural, zero {# دفعات} one {دفعة واحدة} two {دفعتان} few {# دفعات} many {# دفعة} other {# دفعة}}، {quantity} {unit} — {reason, select, REQUESTS {لطلبات الفروع} REORDER {حتى مستوى المخزون} FORECAST {للتوقعات} SOLD_OUT {لإعادة طبق نافد} other {كما خُطط}}",
     "prepOrdersMade": "أُنشئت أوامر إنتاج مخططة: {numbers}",
     "photoTitle": "القراءة من الصور",
     "photoIntro": "مدى صمود المستندات التي قرأها Claude من الصور: لفواتير الموردين بعد ترحيلها، السطور التي بقيت كما مُلئت، وما صححه الأشخاص أو حذفوه أو أضافوه؛ ولأوراق الجرد، الصفوف التي مُلئت والمتروكة لشخص. سجلات الحرارة والقوائم المقروءة من صورة تصبح ملفًا تراجعه قبل الرفع، فلا تُقاس هنا.",

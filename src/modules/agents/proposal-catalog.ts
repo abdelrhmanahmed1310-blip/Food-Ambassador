@@ -70,7 +70,7 @@ export const PROPOSAL_CATALOG = {
     mayActAlone: true,
   },
   PRODUCE: {
-    agents: ["PREP_PLANNING"],
+    agents: ["PREP_PLANNING", "SOLD_OUT"],
     decidedBy: "Whoever may produce in the kitchen (production.manage there).",
     onApprove:
       "Creates a planned production order for each preparation in the plan, for today; nothing is consumed until a person completes it.",
