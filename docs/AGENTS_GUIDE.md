@@ -89,9 +89,15 @@ Notes per agent:
 - **Waste & expiry** proposes transfers to a warehouse that uses the
   product; approving makes a draft shipment someone dispatches (ADR-177).
 - **Supplier prices** proposes making a cheaper approved supplier
-  preferred; open orders are not changed (ADR-181).
+  preferred; open orders are not changed (ADR-181). Where a price rose
+  beyond the quote limit (default 15 %) and nothing cheaper is on file, it
+  proposes asking the other approved suppliers to quote; approving makes a
+  draft request for quotation (ADR-295).
 - **Labour vs sales** proposes a roster review per branch and week; it
-  changes no shift (ADR-178).
+  changes no shift (ADR-178). When "Also propose next week's draft roster"
+  is ticked, it proposes next week's shifts from a recent week, each day
+  trimmed to what forecast sales need, with hours still short shown;
+  approving adds them as drafts to adjust and publish (ADR-296).
 - **Food safety** also reports checkpoints with fewer temperature readings
   yesterday than the readings expected per day (default 2), with a
   follow-up to enter the paper log by upload or photo (ADR-285).
@@ -115,7 +121,10 @@ Notes per agent:
   branch's stock can still make, and proposes taking items off the till
   at that branch, and back on sale once there is enough again; items the
   branch doesn't offer are left alone. It can run several times a day
-  (ADR-290).
+  (ADR-290). When a preparation ran short and its ingredients are in
+  stock, it also proposes a batch (ADR-294). The till shows "N left" on
+  items below its threshold (default 5), even while the agent is off
+  (ADR-293).
 - **Customer win-back** proposes a segment and a draft campaign with the
   customer's message; launching waits for a messaging provider (ADR-182,
   ADR-119).
