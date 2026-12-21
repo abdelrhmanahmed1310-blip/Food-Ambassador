@@ -117,6 +117,8 @@ Notes per agent:
 - **Prep planning** proposes one plan per kitchen each morning with the
   batches of each preparation; approving makes planned production orders
   for the day, which consume nothing until completed (ADR-287).
+  The day's batches then show on that branch's kitchen screens, where
+  cooks mark them made (ADR-297).
 - **Sold out** works out during service how many of each menu item each
   branch's stock can still make, and proposes taking items off the till
   at that branch, and back on sale once there is enough again; items the
