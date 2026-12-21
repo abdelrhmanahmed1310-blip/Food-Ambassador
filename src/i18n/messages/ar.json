@@ -3983,7 +3983,9 @@
     "holdReason": "السبب",
     "holdHint": "لا تقبل نقطة البيع طلبات جديدة حتى تُعد الوردية وتُغلق، أو يُرفع الإيقاف.",
     "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}.",
-    "unitsLeft": "{count, plural, =0 {لم يتبقَّ شيء} zero {تبقى #} one {تبقى واحدة} two {تبقى اثنتان} few {تبقى #} many {تبقى #} other {تبقى #}}"
+    "unitsLeft": "{count, plural, =0 {لم يتبقَّ شيء} zero {تبقى #} one {تبقى واحدة} two {تبقى اثنتان} few {تبقى #} many {تبقى #} other {تبقى #}}",
+    "prepListTitle": "قائمة التحضير لليوم",
+    "prepDone": "حُضّرت كما خُطط"
   },
   "zatca": {
     "title": "الفوترة الإلكترونية (هيئة الزكاة)",

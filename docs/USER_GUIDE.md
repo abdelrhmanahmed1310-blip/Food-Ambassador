@@ -160,7 +160,12 @@ label must be redone.
 5. In Saudi Arabia, every receipt carries a ZATCA QR code automatically.
 
 **Kitchen screen:** orders arrive by station; mark each item or order as
-done when ready.
+done when ready. Today's batches to prepare (planned by the prep planning
+or sold-out agents, or by hand) are listed above the stats; tap "Made as
+planned" when a batch is done and the ingredients are used from stock.
+
+**"N left" on the till:** a dish running low shows how many can still be
+made, so you can warn guests before it is taken off.
 
 **Online, kiosk and delivery orders** arrive in the same flow. Delivery
 platforms' orders are accepted from POS → Delivery. Own deliveries are
