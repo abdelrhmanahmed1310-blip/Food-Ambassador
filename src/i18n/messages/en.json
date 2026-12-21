@@ -3983,7 +3983,9 @@
     "holdReason": "Why",
     "holdHint": "The till takes no new orders until the shift is counted and closed, or the hold is released.",
     "itemOutsideHours": "{item} is sold only between {from} and {to}.",
-    "unitsLeft": "{count, plural, =0 {none left} one {# left} other {# left}}"
+    "unitsLeft": "{count, plural, =0 {none left} one {# left} other {# left}}",
+    "prepListTitle": "Prep list for today",
+    "prepDone": "Made as planned"
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",

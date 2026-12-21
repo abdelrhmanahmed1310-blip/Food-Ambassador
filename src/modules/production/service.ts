@@ -626,6 +626,56 @@ export async function getProductionOrder(ctx: TenantContext, orderId: string) {
   });
 }
 
+/**
+ * The day's prep list for a branch's kitchen screen (ADR-297): planned
+ * production orders in the branch's warehouses that are due today or
+ * earlier, or have no day, oldest first, for whoever may see production
+ * there. Each says whether this person may mark it done.
+ */
+export async function prepList(ctx: TenantContext, branchId: string, today: string) {
+  const s = accessibleScope(ctx.grants, "production.view");
+  // Branch-wide, or only the warehouses a person may see.
+  const wholeBranch = s.all || s.branchIds.includes(branchId);
+  if (!wholeBranch && s.warehouseIds.length === 0) return [];
+  const rows = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.productionOrder.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        status: "PLANNED",
+        warehouse: { branchId },
+        ...(wholeBranch ? {} : { warehouseId: { in: s.warehouseIds } }),
+        OR: [{ plannedFor: null }, { plannedFor: { lte: new Date(`${today}T00:00:00Z`) } }],
+      },
+      select: {
+        id: true,
+        number: true,
+        plannedFor: true,
+        plannedQuantity: true,
+        note: true,
+        warehouse: { select: { id: true, code: true } },
+        recipe: { select: { code: true, name: true, nameAr: true } },
+        plannedUom: { select: { code: true } },
+      },
+      orderBy: [{ plannedFor: "asc" }, { createdAt: "asc" }],
+      take: 50,
+    }),
+  );
+  return rows.map((o) => ({
+    id: o.id,
+    number: o.number,
+    plannedFor: o.plannedFor?.toISOString().slice(0, 10) ?? null,
+    recipe: o.recipe,
+    quantity: dec(o.plannedQuantity).toFixed(),
+    unit: o.plannedUom.code,
+    warehouse: o.warehouse.code,
+    note: o.note,
+    canComplete: hasPermission(ctx.grants, "production.manage", {
+      branchId,
+      warehouseId: o.warehouse.id,
+    }),
+  }));
+}
+
 /** Preparations that can be produced (have an output product and an active version). */
 export async function producibleRecipes(ctx: TenantContext) {
   scopeWhere(ctx);

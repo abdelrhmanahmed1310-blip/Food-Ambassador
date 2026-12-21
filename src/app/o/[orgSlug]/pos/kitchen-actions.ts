@@ -8,6 +8,7 @@ import {
   removeRoute,
   setRoute,
 } from "@/modules/pos/kitchen";
+import { completeProduction } from "@/modules/production/service";
 import { formValues } from "@/server/actions/handle";
 import { tenantMutation } from "@/server/actions/tenant";
 
@@ -46,6 +47,18 @@ export async function bumpAction(
   formData: FormData,
 ) {
   return tenantMutation(orgSlug, previous, formData, (ctx) => bumpTicket(ctx, ticketId));
+}
+
+/** A batch on the prep list is made as planned (ADR-297). */
+export async function prepDoneAction(
+  orgSlug: string,
+  orderId: string,
+  previous: S,
+  formData: FormData,
+) {
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await completeProduction(ctx, orderId, { idempotencyKey: `prep-list:${orderId}` });
+  });
 }
 
 export async function recallAction(

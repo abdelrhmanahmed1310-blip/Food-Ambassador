@@ -7875,6 +7875,25 @@ starting point for next week — a draft roster fitted to expected sales.
   hold back next week's.
 - Migration `20270328090000_roster_draft_proposals` adds the proposal kind.
 
+### ADR-297 The day's prep list on the kitchen screen — Accepted (built)
+
+Decision (2026-12-21, with the product owner): batches planned by prep
+planning (ADR-287) or for a sold-out dish (ADR-294) are approved in the
+office; the cooks should see them where they work, and mark them made.
+
+- **Shown** on each kitchen station's screen (ADR-063) when there is
+  something to make: planned production orders in the station's branch's
+  warehouses, due today (the branch's day) or earlier, or with no day,
+  oldest first, at most 50 — for whoever may see production there (the
+  branch, or only the warehouses a person is given).
+- **"Made as planned"** completes the order as planned (`completeProduction`
+  with an idempotency key per order, so a double tap records it once): the
+  ingredients are used and the batch goes into stock, as on the production
+  page. Offered only to whoever may manage production in that warehouse;
+  a shortfall or other refusal shows its reason. Anything else (another
+  quantity, a lot code) stays on the production page.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
