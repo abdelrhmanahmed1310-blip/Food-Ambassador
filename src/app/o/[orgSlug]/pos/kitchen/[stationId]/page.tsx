@@ -8,9 +8,16 @@ import { isUuid } from "@/lib/uuid";
 import { businessDate } from "@/modules/inventory/rules";
 import { prepTimes, stationBoard } from "@/modules/pos/kitchen";
 import { prepList } from "@/modules/production/service";
+import { KITCHEN_WASTE_REASONS, kitchenWasteOptions } from "@/modules/pos/kitchen-waste";
+import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
-import { bumpAction, prepDoneAction, recallAction } from "../../kitchen-actions";
+import {
+  bumpAction,
+  kitchenWasteAction,
+  prepDoneAction,
+  recallAction,
+} from "../../kitchen-actions";
 
 /** A station's kitchen screen: tickets oldest first, bump when ready (ADR-063). */
 export default async function StationPage({
@@ -22,7 +29,7 @@ export default async function StationPage({
   const board = await notFoundOnAppError(stationBoard(ctx, stationId));
   // Preparation times over the last 24 hours.
   const to = new Date();
-  const [t, format, stats, prep] = await Promise.all([
+  const [t, format, stats, prep, waste] = await Promise.all([
     getTranslations(),
     getFormatter(),
     prepTimes(ctx, stationId, { from: new Date(to.getTime() - 86_400_000), to }),
@@ -32,6 +39,8 @@ export default async function StationPage({
       board.station.branchId,
       businessDate(board.station.branch.timeZone ?? ctx.timeZone),
     ),
+    // What can be recorded as waste here (ADR-298).
+    kitchenWasteOptions(ctx, stationId),
   ]);
   return (
     <div className="space-y-4">
@@ -109,6 +118,47 @@ export default async function StationPage({
             ))}
           </ul>
         </section>
+      ) : null}
+      {waste.items.length ? (
+        <details
+          className="border-border bg-surface rounded-xl border p-4"
+          data-testid="kitchen-waste"
+        >
+          <summary className="cursor-pointer font-semibold">{t("pos.wasteTitle")}</summary>
+          <p className="text-muted mt-1 text-sm">{t("pos.wasteHint")}</p>
+          <ActionForm
+            action={kitchenWasteAction.bind(null, orgSlug, stationId)}
+            submitLabel={t("pos.wasteRecord")}
+            idempotent
+            className="mt-3 grid gap-3 sm:grid-cols-2"
+          >
+            <SelectField
+              name="itemId"
+              label={t("pos.wasteItem")}
+              required
+              placeholder=""
+              options={waste.items.map((i) => ({ value: i.id, label: i.name }))}
+            />
+            <TextField
+              name="quantity"
+              label={t("pos.wasteQuantity")}
+              defaultValue="1"
+              inputMode="decimal"
+              dir="ltr"
+              required
+            />
+            <SelectField
+              name="reason"
+              label={t("pos.wasteReason")}
+              defaultValue="SPOILED"
+              options={KITCHEN_WASTE_REASONS.map((r) => ({
+                value: r,
+                label: t(`pos.wasteReasons.${r}`),
+              }))}
+            />
+            <TextField name="note" label={t("pos.wasteNote")} />
+          </ActionForm>
+        </details>
       ) : null}
       <p className="text-muted text-sm" data-testid="prep-stats">
         {stats.count === 0

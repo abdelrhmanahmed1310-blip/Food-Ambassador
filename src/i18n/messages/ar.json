@@ -3985,7 +3985,21 @@
     "itemOutsideHours": "{item} يُباع فقط بين {from} و{to}.",
     "unitsLeft": "{count, plural, =0 {لم يتبقَّ شيء} zero {تبقى #} one {تبقى واحدة} two {تبقى اثنتان} few {تبقى #} many {تبقى #} other {تبقى #}}",
     "prepListTitle": "قائمة التحضير لليوم",
-    "prepDone": "حُضّرت كما خُطط"
+    "prepDone": "حُضّرت كما خُطط",
+    "wasteTitle": "تسجيل هدر",
+    "wasteHint": "طبق أو مشروب أُتلف: يُشطب ما يستخدمه من مخزون الفرع، فيراه وكيل الهدر والصلاحية اليوم.",
+    "wasteRecord": "تسجيل الهدر",
+    "wasteItem": "الصنف",
+    "wasteQuantity": "الكمية",
+    "wasteReason": "السبب",
+    "wasteNote": "ملاحظة (مطلوبة لسبب آخر)",
+    "wasteReasons": {
+      "SPOILED": "تالف",
+      "DAMAGED": "سقط أو تضرر",
+      "CONTAMINATED": "ملوث",
+      "PREPARED_NOT_SOLD": "حُضّر ولم يُبع",
+      "OTHER": "سبب آخر"
+    }
   },
   "zatca": {
     "title": "الفوترة الإلكترونية (هيئة الزكاة)",

@@ -7894,6 +7894,30 @@ office; the cooks should see them where they work, and mark them made.
   quantity, a lot code) stays on the production page.
 - No migration.
 
+### ADR-298 Waste recorded at the kitchen screen — Accepted (built)
+
+Decision (2026-12-22, with the product owner): food thrown away in the
+kitchen (a burnt burger, a dropped tray of fries) is rarely written off,
+because the inventory page is far from the line; the waste & expiry agent
+then sees it only at the next count. Cooks should record it where they
+work.
+
+- **"Record waste"** on each kitchen station's screen, for the branch's
+  kitchen staff (`pos.kitchen` there): a menu item on sale at the branch,
+  a quantity (up to 100) and a reason — spoiled, dropped or damaged,
+  contaminated, made but not sold, or other with a note.
+- **What it does** (`recordKitchenWaste`, POS module): the item is priced and
+  exploded to what it uses as a sale would be (recipe, combo items,
+  product quantity), and that is written off — a `WRITE_OFF` posting with
+  the chosen reason — from the warehouse the branch's tills sell from (the
+  first register by code). Only what stock shows is written off, as for a
+  voided kitchen item (ADR-062); with nothing in stock it is refused. One
+  submission records once (idempotency key). Audited as
+  `kitchen.waste_recorded`.
+- Ingredients thrown away on their own are still written off on the
+  inventory page. Items sold out or not offered at the branch are not in
+  the list. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

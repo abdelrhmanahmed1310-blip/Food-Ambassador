@@ -88,6 +88,8 @@ Notes per agent:
   chef checks and activates.
 - **Waste & expiry** proposes transfers to a warehouse that uses the
   product; approving makes a draft shipment someone dispatches (ADR-177).
+  Waste cooks record on the kitchen screen is written off the same day, so
+  it counts in its next run (ADR-298).
 - **Supplier prices** proposes making a cheaper approved supplier
   preferred; open orders are not changed (ADR-181). Where a price rose
   beyond the quote limit (default 15 %) and nothing cheaper is on file, it
