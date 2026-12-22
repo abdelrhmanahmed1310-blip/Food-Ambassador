@@ -77,9 +77,11 @@ beforeAll(async () => {
 describe("waste from the kitchen screen (ADR-298)", () => {
   it("writes off what a thrown-away item uses, with the reason given", async () => {
     const cook = (await addMember(ctx, "kitchen", { scopeType: "BRANCH", branchId })).ctx;
-    expect((await kitchenWasteOptions(cook, station)).items.map((i) => i.name)).toEqual(["Fries"]);
+    const options = await kitchenWasteOptions(cook, station);
+    expect(options.items.map((i) => i.name)).toEqual(["Fries"]);
+    expect(options.products.map((p) => [p.sku, p.unit])).toEqual([["FRIES", "each"]]);
     const r = await recordKitchenWaste(cook, station, {
-      itemId: fries,
+      item: `menu:${fries}`,
       quantity: "2",
       reason: "DAMAGED",
       idempotencyKey: KEY,
@@ -92,7 +94,7 @@ describe("waste from the kitchen screen (ADR-298)", () => {
     expect(moves).toEqual([{ movementType: "WRITE_OFF", reasonCode: "DAMAGED" }]);
     // The same tap twice records it once.
     await recordKitchenWaste(cook, station, {
-      itemId: fries,
+      item: `menu:${fries}`,
       quantity: "2",
       reason: "DAMAGED",
       idempotencyKey: KEY,
@@ -102,13 +104,31 @@ describe("waste from the kitchen screen (ADR-298)", () => {
 
   it("asks why for other reasons, and is for the branch's kitchen only", async () => {
     await expectAppError(
-      recordKitchenWaste(ctx, station, { itemId: fries, quantity: "1", reason: "OTHER" }),
+      recordKitchenWaste(ctx, station, { item: `menu:${fries}`, quantity: "1", reason: "OTHER" }),
       "VALIDATION_FAILED",
     );
     const cashier = (await addMember(ctx, "cashier", { scopeType: "BRANCH", branchId })).ctx;
     await expectAppError(
-      recordKitchenWaste(cashier, station, { itemId: fries, quantity: "1", reason: "SPOILED" }),
+      recordKitchenWaste(cashier, station, {
+        item: `menu:${fries}`,
+        quantity: "1",
+        reason: "SPOILED",
+      }),
       "NOT_FOUND",
+    );
+  });
+
+  it("writes off an ingredient on its own, in its base unit (ADR-299)", async () => {
+    const cook = (await addMember(ctx, "kitchen", { scopeType: "BRANCH", branchId }, "cook-2")).ctx;
+    await recordKitchenWaste(cook, station, {
+      item: `product:${friesProduct}`,
+      quantity: "1",
+      reason: "CONTAMINATED",
+    });
+    expect(await stock()).toBe(2);
+    await expectAppError(
+      recordKitchenWaste(cook, station, { item: "dish:nope", quantity: "1", reason: "SPOILED" }),
+      "VALIDATION_FAILED",
     );
   });
 });
