@@ -7918,6 +7918,22 @@ work.
   inventory page. Items sold out or not offered at the branch are not in
   the list. No migration.
 
+### ADR-299 Ingredients in the kitchen screen's waste form — Accepted (built)
+
+Decision (2026-12-22, with the product owner): waste at the kitchen screen
+(ADR-298) took only menu items, so a dropped tray of chicken still needed
+someone with inventory access; kitchen staff should record ingredients too.
+
+- **The same form** now offers, after the menu items, the products the
+  branch's selling warehouse holds (available stock), shown as
+  "Ingredient: name (unit)". The choice is sent as `menu:<id>` or
+  `product:<id>`.
+- **An ingredient** is written off on its own, in its base unit (up to
+  10,000, for grams), from the same warehouse, with the reason given —
+  only what stock shows, as for a dish. A dish is exploded as before.
+- Same access (`pos.kitchen` at the branch), idempotency and audit
+  (`kitchen.waste_recorded`, now naming `menu:` or `product:`). No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -165,7 +165,8 @@ or sold-out agents, or by hand) are listed above the stats; tap "Made as
 planned" when a batch is done and the ingredients are used from stock. Food
 thrown away (a burnt dish, a dropped tray) is recorded with "Record waste"
 on the same screen: pick the item, the quantity and why, and what it uses
-is written off.
+is written off. Ingredients (a dropped tray of chicken) can be picked
+too; they are counted in the unit shown.
 
 **"N left" on the till:** a dish running low shows how many can still be
 made, so you can warn guests before it is taken off.

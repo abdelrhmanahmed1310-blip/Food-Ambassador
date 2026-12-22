@@ -3987,7 +3987,7 @@
     "prepListTitle": "Prep list for today",
     "prepDone": "Made as planned",
     "wasteTitle": "Record waste",
-    "wasteHint": "A dish or drink thrown away: what it uses is written off from the branch's stock, so the waste & expiry agent sees it today.",
+    "wasteHint": "A dish, drink or ingredient thrown away: it is written off from the branch's stock, so the waste & expiry agent sees it today. Ingredients are counted in the unit shown.",
     "wasteRecord": "Record waste",
     "wasteItem": "Item",
     "wasteQuantity": "Quantity",
@@ -3999,7 +3999,8 @@
       "CONTAMINATED": "Contaminated",
       "PREPARED_NOT_SOLD": "Made but not sold",
       "OTHER": "Other reason"
-    }
+    },
+    "wasteIngredient": "Ingredient: {name} ({unit})"
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",

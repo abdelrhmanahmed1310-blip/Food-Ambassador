@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { decimalString } from "@/lib/decimal";
+import { Decimal, decimalString } from "@/lib/decimal";
 import { hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { planConsumptionInTx, postConsumptionInTx } from "@/modules/inventory/consumption";
@@ -30,10 +30,24 @@ export const KITCHEN_WASTE_REASONS = [
   "OTHER",
 ] as const;
 
+/** A menu item (`menu:<id>`) or an ingredient in stock (`product:<id>`, ADR-299). */
+const itemRef = z
+  .string()
+  .trim()
+  .transform((v, c) => {
+    const [kind, id] = v.split(":");
+    if ((kind !== "menu" && kind !== "product") || !uuidSchema.safeParse(id).success) {
+      c.addIssue({ code: "custom", message: "invalidOption" });
+      return z.NEVER;
+    }
+    return { kind: kind as "menu" | "product", id: id! };
+  });
+
 const wasteSchema = z
   .object({
-    itemId: uuidSchema,
-    quantity: decimalString({ maxScale: 3, min: "0.001" }).refine((v) => Number(v) <= 100, {
+    item: itemRef,
+    // Units of a menu item, or the ingredient's base unit (grams can run high).
+    quantity: decimalString({ maxScale: 3, min: "0.001" }).refine((v) => Number(v) <= 10000, {
       error: "invalidNumber",
     }),
     reason: z.enum(KITCHEN_WASTE_REASONS, { error: "invalidOption" }),
@@ -65,11 +79,15 @@ async function sellingWarehouseInTx(tx: Tx, ctx: TenantContext, branchId: string
   return reg?.warehouseId ?? null;
 }
 
-/** What the waste form offers: the menu items on sale at the branch, by name. */
+/**
+ * What the waste form offers: the menu items on sale at the branch, and the
+ * products the selling warehouse holds (ADR-299), each by name.
+ */
 export async function kitchenWasteOptions(ctx: TenantContext, stationId: string) {
   return withTenantTx(ctx.organizationId, async (tx) => {
     const s = await loadStationInTx(tx, ctx, stationId);
-    if (!(await sellingWarehouseInTx(tx, ctx, s.branchId))) return { items: [] };
+    const warehouseId = await sellingWarehouseInTx(tx, ctx, s.branchId);
+    if (!warehouseId) return { items: [], products: [] };
     const items = await tx.menuItem.findMany({
       where: {
         organizationId: ctx.organizationId,
@@ -82,7 +100,34 @@ export async function kitchenWasteOptions(ctx: TenantContext, stationId: string)
       orderBy: { name: "asc" },
       take: 500,
     });
-    return { items };
+    const products = await tx.product.findMany({
+      where: {
+        organizationId: ctx.organizationId,
+        archivedAt: null,
+        balances: {
+          some: { warehouseId, stockStatus: "AVAILABLE", onHandQuantity: { gt: 0 } },
+        },
+      },
+      select: {
+        id: true,
+        sku: true,
+        nameEn: true,
+        nameAr: true,
+        baseUom: { select: { code: true } },
+      },
+      orderBy: { nameEn: "asc" },
+      take: 500,
+    });
+    return {
+      items,
+      products: products.map((p) => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.nameEn,
+        nameAr: p.nameAr,
+        unit: p.baseUom.code,
+      })),
+    };
   });
 }
 
@@ -101,32 +146,49 @@ export async function recordKitchenWaste(ctx: TenantContext, stationId: string, 
           "KITCHEN_WASTE_NO_TILL",
           "The branch has no till to take stock from",
         );
-      const priced = await priceLinesInTx(tx, ctx, {
-        lines: [{ itemId: input.itemId, quantity: input.quantity, optionIds: [] }],
-        channel: "DINE_IN",
-        branchId: s.branchId,
-        date: businessDate(s.branch.timeZone ?? ctx.timeZone),
-        asOf: new Date(),
-      }).catch(() => {
-        throw businessRuleViolation("KITCHEN_WASTE_ITEM", "This item cannot be recorded here", {
-          field: "itemId",
+      let use: Map<string, Decimal>;
+      let label: string;
+      if (input.item.kind === "menu") {
+        const priced = await priceLinesInTx(tx, ctx, {
+          lines: [{ itemId: input.item.id, quantity: input.quantity, optionIds: [] }],
+          channel: "DINE_IN",
+          branchId: s.branchId,
+          date: businessDate(s.branch.timeZone ?? ctx.timeZone),
+          asOf: new Date(),
+        }).catch(() => {
+          throw businessRuleViolation("KITCHEN_WASTE_ITEM", "This item cannot be recorded here", {
+            field: "item",
+          });
         });
-      });
-      const use = await explodeUseInTx(tx, ctx, priced.recipeUse, priced.productUse);
+        use = await explodeUseInTx(tx, ctx, priced.recipeUse, priced.productUse);
+        label = priced.lines[0]!.name;
+      } else {
+        // An ingredient on its own, in its base unit (ADR-299).
+        const product = await tx.product.findFirst({
+          where: { organizationId: ctx.organizationId, id: input.item.id, archivedAt: null },
+          select: { id: true, sku: true },
+        });
+        if (!product)
+          throw businessRuleViolation("KITCHEN_WASTE_ITEM", "This item cannot be recorded here", {
+            field: "item",
+          });
+        use = new Map([[product.id, new Decimal(input.quantity)]]);
+        label = product.sku;
+      }
       const wh = await loadWarehouse(tx, ctx, warehouseId, "pos.kitchen");
       const plan = await planConsumptionInTx(tx, ctx, wh, use, { partial: true });
       if (plan.picks.length === 0)
         throw businessRuleViolation(
           "KITCHEN_WASTE_NO_STOCK",
           "Nothing this item uses is in stock to write off",
-          { field: "itemId" },
+          { field: "item" },
         );
       const doc = await postConsumptionInTx(
         tx,
         ctx,
         wh,
         plan.picks,
-        `${s.code}: ${priced.lines[0]!.name} ×${input.quantity}${input.note ? ` — ${input.note}` : ""}`,
+        `${s.code}: ${label} ×${input.quantity}${input.note ? ` — ${input.note}` : ""}`,
         { waste: true, reason: input.reason },
       );
       await recordAudit(tx, actorOf(ctx), {
@@ -134,7 +196,7 @@ export async function recordKitchenWaste(ctx: TenantContext, stationId: string, 
         entityType: "kitchen_station",
         entityId: s.id,
         changes: {
-          itemId: input.itemId,
+          item: `${input.item.kind}:${input.item.id}`,
           quantity: input.quantity,
           reason: input.reason,
           documentId: doc.documentId,

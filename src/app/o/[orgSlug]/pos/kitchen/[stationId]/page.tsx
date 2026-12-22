@@ -119,7 +119,7 @@ export default async function StationPage({
           </ul>
         </section>
       ) : null}
-      {waste.items.length ? (
+      {waste.items.length || waste.products.length ? (
         <details
           className="border-border bg-surface rounded-xl border p-4"
           data-testid="kitchen-waste"
@@ -133,11 +133,18 @@ export default async function StationPage({
             className="mt-3 grid gap-3 sm:grid-cols-2"
           >
             <SelectField
-              name="itemId"
+              name="item"
               label={t("pos.wasteItem")}
               required
               placeholder=""
-              options={waste.items.map((i) => ({ value: i.id, label: i.name }))}
+              options={[
+                ...waste.items.map((i) => ({ value: `menu:${i.id}`, label: i.name })),
+                // Ingredients on their own, in their base unit (ADR-299).
+                ...waste.products.map((p) => ({
+                  value: `product:${p.id}`,
+                  label: t("pos.wasteIngredient", { name: p.name, unit: p.unit }),
+                })),
+              ]}
             />
             <TextField
               name="quantity"
