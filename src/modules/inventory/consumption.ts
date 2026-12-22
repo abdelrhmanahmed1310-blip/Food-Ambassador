@@ -109,11 +109,12 @@ export async function postConsumptionInTx(
   warehouse: WarehouseInfo,
   picks: Awaited<ReturnType<typeof planConsumptionInTx>>["picks"],
   note: string,
-  as: { waste?: boolean } = {},
+  as: { waste?: boolean; reason?: string } = {},
 ) {
   const id = uuidv7();
   const movementType = as.waste ? ("WRITE_OFF" as const) : ("CONSUMPTION" as const);
-  const reasonCode = as.waste ? "PREPARED_NOT_SOLD" : "SALES";
+  // Kitchen waste may give its own reason (ADR-298); a voided item is prepared, not sold.
+  const reasonCode = as.waste ? (as.reason ?? "PREPARED_NOT_SOLD") : "SALES";
   const lines: PostingLine[] = picks.map((p, i) => ({
     movementType,
     warehouseId: warehouse.id,

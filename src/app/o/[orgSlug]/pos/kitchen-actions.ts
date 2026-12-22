@@ -9,6 +9,7 @@ import {
   setRoute,
 } from "@/modules/pos/kitchen";
 import { completeProduction } from "@/modules/production/service";
+import { recordKitchenWaste } from "@/modules/pos/kitchen-waste";
 import { formValues } from "@/server/actions/handle";
 import { tenantMutation } from "@/server/actions/tenant";
 
@@ -58,6 +59,18 @@ export async function prepDoneAction(
 ) {
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await completeProduction(ctx, orderId, { idempotencyKey: `prep-list:${orderId}` });
+  });
+}
+
+/** Food thrown away, written off from the branch's selling warehouse (ADR-298). */
+export async function kitchenWasteAction(
+  orgSlug: string,
+  stationId: string,
+  previous: S,
+  formData: FormData,
+) {
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await recordKitchenWaste(ctx, stationId, formValues(formData));
   });
 }
 

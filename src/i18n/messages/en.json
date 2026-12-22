@@ -3985,7 +3985,21 @@
     "itemOutsideHours": "{item} is sold only between {from} and {to}.",
     "unitsLeft": "{count, plural, =0 {none left} one {# left} other {# left}}",
     "prepListTitle": "Prep list for today",
-    "prepDone": "Made as planned"
+    "prepDone": "Made as planned",
+    "wasteTitle": "Record waste",
+    "wasteHint": "A dish or drink thrown away: what it uses is written off from the branch's stock, so the waste & expiry agent sees it today.",
+    "wasteRecord": "Record waste",
+    "wasteItem": "Item",
+    "wasteQuantity": "Quantity",
+    "wasteReason": "Why",
+    "wasteNote": "Note (needed for other)",
+    "wasteReasons": {
+      "SPOILED": "Spoiled",
+      "DAMAGED": "Dropped or damaged",
+      "CONTAMINATED": "Contaminated",
+      "PREPARED_NOT_SOLD": "Made but not sold",
+      "OTHER": "Other reason"
+    }
   },
   "zatca": {
     "title": "E-invoicing (ZATCA)",
