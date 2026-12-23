@@ -46,6 +46,8 @@ export const NOTIFICATION_KINDS = [
   // Risk priority (ADR-301): a P1 raised, and issues past their response targets.
   "NC_CRITICAL_RAISED",
   "NC_ESCALATED",
+  // A P1 closure waiting for a second person's approval (ADR-302).
+  "NC_CLOSURE_REQUESTED",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

@@ -8002,6 +8002,47 @@ Agent plan.
 - Migration `20270329090000_nc_risk_priority`: two columns with defaults and
   one new table; nothing removed or rewritten.
 
+### ADR-302 The CAPA record — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 3 of the AI Food
+Quality & Operations Agent plan. The brief asks for containment, root-cause
+methods, preventive action, an effectiveness check and authorized closure,
+with human approval to close critical CAPAs and no automatic closing. These
+are built on the existing non-conformance (ADR-035), not as a second record.
+
+- **Containment** (what was done at once), with who and when. Recording it
+  moves an OPEN issue to INVESTIGATING, so it counts as the response
+  (ADR-301).
+- **Root-cause analysis by method**: 5 Whys (1–5 whys), Fishbone (the six
+  usual headings), Pareto, FMEA, PDCA, DMAIC or other (notes). Each records
+  the root cause it led to. Stored as `rca_method` and `rca_detail`. The
+  plain root cause (ADR-035) still works.
+- **Corrective or preventive** on each action (`corrective_actions.kind`,
+  corrective by default). Same done-by-one, verified-by-another rule.
+- **Effectiveness check**: only once every action is verified.
+  - _Effective_ is recorded.
+  - _Not effective_ sends the issue back to INVESTIGATING and withdraws any
+    closure request.
+  - A new action clears an earlier check and request.
+- **P1 (critical) closure needs a second person**:
+  - The full record must be complete: at least one action, all verified;
+    containment; root cause; a verified preventive action; effectiveness
+    confirmed.
+  - A manager requests closure, which notifies the branch's other food
+    safety managers (`NC_CLOSURE_REQUESTED`).
+  - Someone other than the requester approves, which closes it. Either may
+    send the request back with a reason.
+  - Direct closing of a P1 is refused (`NC_CLOSURE_NEEDS_APPROVAL`). Nothing
+    in the system closes an issue by itself.
+- **P2–P4** close as before once actions are verified; the extra record is
+  optional for them.
+- Audited: `non_conformance.contained`, `root_cause_analysis`,
+  `effectiveness_checked`, `closure_requested`, `closure_returned`, `closed`
+  (with the requester and approval).
+- Migration `20270330090000_capa_record`: nullable columns on
+  `non_conformances` and a defaulted `kind` on `corrective_actions`, with
+  checks. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

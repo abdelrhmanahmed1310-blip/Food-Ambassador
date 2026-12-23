@@ -337,10 +337,19 @@ export function CorrectiveActionForm({ action, members }: { action: Action; memb
       pendingLabel={t("common.saving")}
       submitVariant="secondary"
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="sm:col-span-3">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <div className="sm:col-span-4">
           <TextField name="description" label={t("foodSafety.actionDescription")} required />
         </div>
+        <SelectField
+          name="kind"
+          label={t("foodSafety.actionKind")}
+          options={["CORRECTIVE", "PREVENTIVE"].map((k) => ({
+            value: k,
+            label: t(`foodSafety.actionKinds.${k}`),
+          }))}
+          defaultValue="CORRECTIVE"
+        />
         <SelectField
           name="ownerUserId"
           label={t("foodSafety.owner")}
@@ -395,6 +404,99 @@ export function ResponseTargetsForm({
             </div>
           </fieldset>
         ))}
+      </div>
+    </ActionForm>
+  );
+}
+
+const RCA_METHODS = ["FIVE_WHYS", "FISHBONE", "PARETO", "FMEA", "PDCA", "DMAIC", "OTHER"] as const;
+const FISHBONE = [
+  "PEOPLE",
+  "EQUIPMENT",
+  "METHOD",
+  "MATERIAL",
+  "MEASUREMENT",
+  "ENVIRONMENT",
+] as const;
+
+/** Root-cause analysis by method (ADR-302): five whys, a fishbone, or notes. */
+export function RootCauseForm({ action, method: initial }: { action: Action; method?: string }) {
+  const t = useTranslations("foodSafety");
+  const tc = useTranslations("common");
+  const [method, setMethod] = useState<string>(initial ?? "FIVE_WHYS");
+  return (
+    <ActionForm action={action} submitLabel={tc("save")} pendingLabel={tc("saving")}>
+      <div className="grid gap-4">
+        <label className="text-sm">
+          <span className="mb-1 block font-medium">{t("rcaMethod")}</span>
+          <select
+            name="method"
+            value={method}
+            onChange={(e) => setMethod(e.target.value)}
+            className="border-border bg-surface w-full rounded-md border px-3 py-2"
+          >
+            {RCA_METHODS.map((m) => (
+              <option key={m} value={m}>
+                {t(`rcaMethods.${m}`)}
+              </option>
+            ))}
+          </select>
+          <span className="text-muted mt-1 block text-xs">{t(`rcaHints.${method}`)}</span>
+        </label>
+        {method === "FIVE_WHYS" ? (
+          <div className="grid gap-3" data-testid="rca-whys">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <TextField
+                key={i}
+                name={`why${i}`}
+                label={t("whyN", { n: i })}
+                required={i === 1}
+                optionalLabel={i === 1 ? undefined : tc("optional")}
+                errorKeys={i === 1 ? ["whys"] : []}
+              />
+            ))}
+          </div>
+        ) : method === "FISHBONE" ? (
+          <div className="grid gap-3 sm:grid-cols-2" data-testid="rca-fishbone">
+            {FISHBONE.map((c) => (
+              <TextField
+                key={c}
+                name={`cause.${c}`}
+                label={t(`fishbone.${c}`)}
+                optionalLabel={tc("optional")}
+                errorKeys={c === "PEOPLE" ? ["causes"] : []}
+              />
+            ))}
+          </div>
+        ) : (
+          <TextField name="notes" label={t("rcaNotes")} required />
+        )}
+        <TextField name="rootCause" label={t("rootCause")} hint={t("rootCauseHint")} required />
+      </div>
+    </ActionForm>
+  );
+}
+
+/** Did the actions work? (ADR-302) */
+export function EffectivenessForm({ action }: { action: Action }) {
+  const t = useTranslations("foodSafety");
+  const tc = useTranslations("common");
+  return (
+    <ActionForm action={action} submitLabel={tc("save")} pendingLabel={tc("saving")}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SelectField
+          name="result"
+          label={t("effectivenessResult")}
+          options={["EFFECTIVE", "NOT_EFFECTIVE"].map((r) => ({
+            value: r,
+            label: t(`effectivenessResults.${r}`),
+          }))}
+          placeholder={tc("select")}
+          required
+        />
+        <div className="sm:col-span-2">
+          <TextField name="note" label={t("effectivenessEvidence")} required />
+        </div>
       </div>
     </ActionForm>
   );

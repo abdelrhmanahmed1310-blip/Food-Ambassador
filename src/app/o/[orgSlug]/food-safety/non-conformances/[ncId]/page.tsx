@@ -2,7 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { NcStatusBadge, PriorityBadge, ResponseBadge } from "@/components/foodsafety/badges";
-import { CorrectiveActionForm, SingleTextForm } from "@/components/foodsafety/forms";
+import {
+  CorrectiveActionForm,
+  EffectivenessForm,
+  RootCauseForm,
+  SingleTextForm,
+} from "@/components/foodsafety/forms";
 import { Alert, Badge, Card, DescriptionList, PageHeader } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { getNonConformance } from "@/modules/foodsafety/nonconformances";
@@ -10,11 +15,24 @@ import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import {
   addActionAction,
+  approveClosureAction,
   closeNcAction,
   completeActionAction,
-  investigateAction,
+  containAction,
+  effectivenessAction,
+  requestClosureAction,
+  returnClosureAction,
+  rootCauseAction,
   verifyActionAction,
 } from "../../actions";
+
+const CHECKS = [
+  "ACTIONS_NOT_VERIFIED",
+  "NO_CONTAINMENT",
+  "NO_ROOT_CAUSE",
+  "NO_PREVENTIVE_ACTION",
+  "EFFECTIVENESS_NOT_CONFIRMED",
+] as const;
 
 export default async function NonConformancePage({
   params,
@@ -29,6 +47,15 @@ export default async function NonConformancePage({
       ? format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.timeZone })
       : "—";
   const tone = { OPEN: "neutral", DONE: "warning", VERIFIED: "success" } as const;
+  // The analysis as recorded for its method (ADR-302).
+  const detail = (nc.rcaDetail ?? {}) as {
+    whys?: string[];
+    causes?: Record<string, string>;
+    notes?: string;
+  };
+  const whys = detail.whys ?? [];
+  const causes = Object.entries(detail.causes ?? {});
+  const notes = detail.notes ?? null;
   return (
     <>
       <PageHeader
@@ -112,6 +139,62 @@ export default async function NonConformancePage({
           />
         </Card>
 
+        <Card title={t("foodSafety.containment")}>
+          {nc.containment ? (
+            <p className="text-sm" data-testid="nc-containment">
+              <span className="whitespace-pre-line">{nc.containment}</span>
+              <span className="text-muted block text-xs">
+                <bdi>{nc.names.containedBy ?? "—"}</bdi> · <bdi>{dt(nc.containedAt)}</bdi>
+              </span>
+            </p>
+          ) : (
+            <p className="text-muted text-sm">{t("foodSafety.noContainment")}</p>
+          )}
+          {nc.can.manage ? (
+            <div className="mt-3">
+              <SingleTextForm
+                action={containAction.bind(null, orgSlug, nc.id)}
+                name="containment"
+                label={t("foodSafety.containmentLabel")}
+                submitLabel={t("common.save")}
+              />
+            </div>
+          ) : null}
+        </Card>
+
+        <Card title={t("foodSafety.investigation")}>
+          {nc.rcaMethod ? (
+            <div className="mb-3 space-y-1 text-sm" data-testid="nc-rca">
+              <p className="font-medium">{t(`foodSafety.rcaMethods.${nc.rcaMethod}`)}</p>
+              {whys.length ? (
+                <ol className="list-decimal space-y-0.5 ps-5">
+                  {whys.map((w, i) => (
+                    <li key={i}>{w}</li>
+                  ))}
+                </ol>
+              ) : null}
+              {causes.length ? (
+                <ul className="space-y-0.5">
+                  {causes.map(([c, v]) => (
+                    <li key={c}>
+                      <span className="text-muted">{t(`foodSafety.fishbone.${c}`)}:</span> {v}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {notes ? <p className="whitespace-pre-line">{notes}</p> : null}
+            </div>
+          ) : null}
+          {nc.can.manage ? (
+            <RootCauseForm
+              action={rootCauseAction.bind(null, orgSlug, nc.id)}
+              method={nc.rcaMethod ?? undefined}
+            />
+          ) : nc.rcaMethod ? null : (
+            <p className="text-muted text-sm">{t("foodSafety.noRca")}</p>
+          )}
+        </Card>
+
         <Card title={t("foodSafety.correctiveActions")}>
           {nc.actions.length === 0 ? (
             <p className="text-muted text-sm">{t("foodSafety.noActions")}</p>
@@ -126,6 +209,7 @@ export default async function NonConformancePage({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium">{a.description}</p>
                     <span className="flex gap-2">
+                      <Badge tone="muted">{t(`foodSafety.actionKinds.${a.kind}`)}</Badge>
                       <Badge tone={tone[a.status]}>
                         {t(`foodSafety.actionStatuses.${a.status}`)}
                       </Badge>
@@ -185,17 +269,86 @@ export default async function NonConformancePage({
           ) : null}
         </Card>
 
-        {nc.can.manage ? (
-          <Card title={t("foodSafety.investigation")}>
-            <SingleTextForm
-              action={investigateAction.bind(null, orgSlug, nc.id)}
-              name="rootCause"
-              label={t("foodSafety.rootCause")}
-              submitLabel={t("common.save")}
-            />
+        <Card title={t("foodSafety.effectiveness")}>
+          {nc.effectivenessResult ? (
+            <p className="text-sm" data-testid="nc-effectiveness">
+              <Badge tone={nc.effectivenessResult === "EFFECTIVE" ? "success" : "danger"}>
+                {t(`foodSafety.effectivenessResults.${nc.effectivenessResult}`)}
+              </Badge>{" "}
+              <bdi>{nc.effectivenessNote}</bdi>
+              <span className="text-muted block text-xs">
+                <bdi>{nc.names.checkedBy ?? "—"}</bdi> · <bdi>{dt(nc.effectivenessCheckedAt)}</bdi>
+              </span>
+            </p>
+          ) : (
+            <p className="text-muted text-sm">{t("foodSafety.effectivenessHint")}</p>
+          )}
+          {nc.can.checkEffectiveness ? (
+            <div className="mt-3">
+              <EffectivenessForm action={effectivenessAction.bind(null, orgSlug, nc.id)} />
+            </div>
+          ) : null}
+        </Card>
+
+        {nc.status === "CLOSED" ? null : nc.approvalNeeded ? (
+          <Card title={t("foodSafety.closureApproval")}>
+            <p className="text-muted mb-3 text-sm">{t("foodSafety.closureApprovalHint")}</p>
+            <ul className="mb-3 space-y-1 text-sm" data-testid="closure-checklist">
+              {CHECKS.map((c) => {
+                const missing =
+                  nc.blockers.includes(c) ||
+                  (c === "ACTIONS_NOT_VERIFIED" && nc.blockers.includes("NO_ACTIONS_VERIFIED"));
+                return (
+                  <li key={c} data-check={c} data-ok={!missing}>
+                    <Badge tone={missing ? "warning" : "success"}>
+                      {missing ? t("foodSafety.checkMissing") : t("foodSafety.checkDone")}
+                    </Badge>{" "}
+                    {t(`foodSafety.closureChecks.${c}`)}
+                  </li>
+                );
+              })}
+            </ul>
+            {nc.closureRequestedAt ? (
+              <Alert tone="info">
+                {t("foodSafety.closureRequestedBy", {
+                  name: nc.names.requestedBy ?? "—",
+                  at: dt(nc.closureRequestedAt),
+                })}{" "}
+                <bdi>{nc.closureRequestNote}</bdi>
+              </Alert>
+            ) : null}
+            <div className="mt-3 space-y-3">
+              {nc.can.requestClosure ? (
+                <SingleTextForm
+                  action={requestClosureAction.bind(null, orgSlug, nc.id)}
+                  name="note"
+                  label={t("foodSafety.closeNote")}
+                  submitLabel={t("foodSafety.requestClosure")}
+                  variant="primary"
+                />
+              ) : null}
+              {nc.can.approveClosure ? (
+                <SingleTextForm
+                  action={approveClosureAction.bind(null, orgSlug, nc.id)}
+                  name="note"
+                  label={t("foodSafety.approvalNote")}
+                  submitLabel={t("foodSafety.approveClosure")}
+                  variant="primary"
+                />
+              ) : nc.closureRequestedAt && nc.can.manage ? (
+                <p className="text-muted text-sm">{t("foodSafety.approveByOther")}</p>
+              ) : null}
+              {nc.can.returnClosure ? (
+                <SingleTextForm
+                  action={returnClosureAction.bind(null, orgSlug, nc.id)}
+                  name="note"
+                  label={t("foodSafety.returnNote")}
+                  submitLabel={t("foodSafety.returnClosure")}
+                />
+              ) : null}
+            </div>
           </Card>
-        ) : null}
-        {nc.can.close ? (
+        ) : nc.can.close ? (
           <Card title={t("foodSafety.closeNc")}>
             <SingleTextForm
               action={closeNcAction.bind(null, orgSlug, nc.id)}

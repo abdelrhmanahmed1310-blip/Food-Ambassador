@@ -147,6 +147,20 @@ label must be redone.
   each item, add a note or photo where something fails.
 - **Non-conformances:** raise one for any failure; record the cause and the
   corrective action, then close it.
+- **The CAPA record** on each non-conformance:
+  - **Containment:** what was done at once to stop the problem spreading.
+  - **Root-cause analysis** by method: 5 Whys, Fishbone, Pareto, FMEA,
+    PDCA, DMAIC or other. Each ends in the root cause written out.
+  - **Corrective and preventive actions:** each is done by one person and
+    verified by another.
+  - **Effectiveness check:** once every action is verified, record whether
+    it worked. "Not effective" sends the issue back to investigation.
+  - Adding an action later clears the check, so it has to be done again.
+  - **A critical (P1) issue** closes only when all of this is complete and a
+    _second_ person approves the closure request; it cannot be closed
+    directly. The checklist on the page shows what is still missing.
+  - Lower priorities close as before once their actions are verified; the
+    rest of the record is optional for them.
 - **Priority and response targets:** each non-conformance gets a priority
   from its severity: Critical is **P1**, High P2, Medium P3, Low P4. A P1
   alerts the branch's food safety managers at once. Each priority has a time

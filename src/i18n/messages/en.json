@@ -2630,7 +2630,72 @@
     "respondHours": "Respond within (hours)",
     "resolveDays": "Resolve within (days)",
     "targetLine": "respond within {hours, plural, one {# hour} other {# hours}}, resolve within {days, plural, one {# day} other {# days}}",
-    "targetsSaved": "Response targets saved."
+    "targetsSaved": "Response targets saved.",
+    "actionKind": "Type",
+    "actionKinds": {
+      "CORRECTIVE": "Corrective",
+      "PREVENTIVE": "Preventive"
+    },
+    "containment": "Containment",
+    "noContainment": "Nothing recorded yet: what was done at once to stop the problem spreading (hold the product, stop using the equipment, segregate stock).",
+    "containmentLabel": "Containment taken at once (hold, stop use, segregate)",
+    "rcaMethod": "Analysis method",
+    "rcaMethods": {
+      "FIVE_WHYS": "5 Whys",
+      "FISHBONE": "Fishbone (Ishikawa)",
+      "PARETO": "Pareto analysis",
+      "FMEA": "FMEA",
+      "PDCA": "PDCA",
+      "DMAIC": "DMAIC",
+      "OTHER": "Other"
+    },
+    "rcaHints": {
+      "FIVE_WHYS": "Ask why the problem happened, then why that happened, until you reach a cause you can act on.",
+      "FISHBONE": "Note possible causes under each heading; leave empty what doesn't apply.",
+      "PARETO": "Note which few causes account for most occurrences, and the counts behind them.",
+      "FMEA": "Note the failure modes, their effects, and how severe, likely and detectable each is.",
+      "PDCA": "Note what you planned, did and checked, and what you will act on.",
+      "DMAIC": "Note how the problem was defined, measured and analysed, and what will improve and control it.",
+      "OTHER": "Describe how the cause was found."
+    },
+    "whyN": "Why {n}",
+    "fishbone": {
+      "PEOPLE": "People",
+      "EQUIPMENT": "Equipment",
+      "METHOD": "Method",
+      "MATERIAL": "Material",
+      "MEASUREMENT": "Measurement",
+      "ENVIRONMENT": "Environment"
+    },
+    "rcaNotes": "Analysis",
+    "rootCauseHint": "The cause the analysis led to, in one or two sentences.",
+    "noRca": "No root-cause analysis recorded yet.",
+    "effectiveness": "Effectiveness check",
+    "effectivenessHint": "Once every action is verified, check that they worked: the problem has not come back.",
+    "effectivenessResult": "Result",
+    "effectivenessResults": {
+      "EFFECTIVE": "Effective",
+      "NOT_EFFECTIVE": "Not effective"
+    },
+    "effectivenessEvidence": "Evidence (what was checked, over what period)",
+    "closureApproval": "Closure (needs a second person)",
+    "closureApprovalHint": "A critical (P1) issue closes only when the record is complete and a second person approves. Nothing closes it automatically.",
+    "checkMissing": "Missing",
+    "checkDone": "Done",
+    "closureChecks": {
+      "ACTIONS_NOT_VERIFIED": "At least one action, every action done and verified",
+      "NO_CONTAINMENT": "Containment recorded",
+      "NO_ROOT_CAUSE": "Root cause recorded",
+      "NO_PREVENTIVE_ACTION": "A preventive action verified",
+      "EFFECTIVENESS_NOT_CONFIRMED": "Effectiveness confirmed"
+    },
+    "closureRequestedBy": "Closure requested by {name} on {at}:",
+    "requestClosure": "Request closure",
+    "approvalNote": "Approval note",
+    "approveClosure": "Approve and close",
+    "approveByOther": "Someone else who manages food safety at this branch must approve.",
+    "returnNote": "Why it goes back",
+    "returnClosure": "Send back"
   },
   "sales": {
     "title": "Sales",
@@ -4935,7 +5000,8 @@
       "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {# agent proposal is} other {# agent proposals are}} waiting for a decision{agents, plural, one {} other { from # agents}}, the longest for over {hours} hours{undecided, plural, =0 {} other {; # still undecided after twice the time}}.",
       "AGENT_OUTCOME_STUCK": "“{title}” was approved {days} days ago and isn't done yet{ref, select, other { ({ref})} none {}}.",
       "NC_CRITICAL_RAISED": "Critical issue {number} raised: {title}",
-      "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}"
+      "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
+      "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4967,7 +5033,8 @@
       "AGENT_PROPOSALS_WAITING_DAILY": "Agent proposals waiting (daily)",
       "AGENT_OUTCOME_STUCK": "Approved agent proposal not done yet",
       "NC_CRITICAL_RAISED": "Critical food safety issues raised",
-      "NC_ESCALATED": "Food safety issues past their response targets"
+      "NC_ESCALATED": "Food safety issues past their response targets",
+      "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval"
     },
     "outcomes": {
       "POSTED": "posted",

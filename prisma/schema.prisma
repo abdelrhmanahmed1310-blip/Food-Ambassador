@@ -3070,27 +3070,40 @@ enum NcStatus {
 }
 
 model NonConformance {
-  id              String     @id @default(uuid(7)) @db.Uuid
-  organizationId  String     @map("organization_id") @db.Uuid
-  number          String
-  branchId        String     @map("branch_id") @db.Uuid
-  title           String
-  description     String
-  severity        NcSeverity
-  source          NcSource
-  status          NcStatus   @default(OPEN)
-  rootCause       String?    @map("root_cause")
-  raisedAt        DateTime   @default(now()) @map("raised_at") @db.Timestamptz(3)
-  raisedByUserId  String     @map("raised_by_user_id") @db.Uuid
-  closedAt        DateTime?  @map("closed_at") @db.Timestamptz(3)
-  closedByUserId  String?    @map("closed_by_user_id") @db.Uuid
-  closeNote       String?    @map("close_note")
+  id                       String     @id @default(uuid(7)) @db.Uuid
+  organizationId           String     @map("organization_id") @db.Uuid
+  number                   String
+  branchId                 String     @map("branch_id") @db.Uuid
+  title                    String
+  description              String
+  severity                 NcSeverity
+  source                   NcSource
+  status                   NcStatus   @default(OPEN)
+  rootCause                String?    @map("root_cause")
+  raisedAt                 DateTime   @default(now()) @map("raised_at") @db.Timestamptz(3)
+  raisedByUserId           String     @map("raised_by_user_id") @db.Uuid
+  closedAt                 DateTime?  @map("closed_at") @db.Timestamptz(3)
+  closedByUserId           String?    @map("closed_by_user_id") @db.Uuid
+  closeNote                String?    @map("close_note")
   /// Raised by a reading out of a HACCP control point's limits (ADR-096).
-  controlPointId  String?    @map("control_point_id") @db.Uuid
+  controlPointId           String?    @map("control_point_id") @db.Uuid
   /// How far the response escalation has gone (ADR-301): 0 none, 1 past respond-by, 2 past resolve-by.
-  escalationLevel Int        @default(0) @map("escalation_level") @db.SmallInt
-  escalatedAt     DateTime?  @map("escalated_at") @db.Timestamptz(3)
-  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  escalationLevel          Int        @default(0) @map("escalation_level") @db.SmallInt
+  escalatedAt              DateTime?  @map("escalated_at") @db.Timestamptz(3)
+  /// CAPA record (ADR-302): containment, root-cause method, effectiveness, closure approval.
+  containment              String?
+  containedAt              DateTime?  @map("contained_at") @db.Timestamptz(3)
+  containedByUserId        String?    @map("contained_by_user_id") @db.Uuid
+  rcaMethod                String?    @map("rca_method") @db.VarChar(16)
+  rcaDetail                Json?      @map("rca_detail")
+  effectivenessResult      String?    @map("effectiveness_result") @db.VarChar(16)
+  effectivenessNote        String?    @map("effectiveness_note")
+  effectivenessCheckedAt   DateTime?  @map("effectiveness_checked_at") @db.Timestamptz(3)
+  effectivenessCheckedById String?    @map("effectiveness_checked_by_user_id") @db.Uuid
+  closureRequestedAt       DateTime?  @map("closure_requested_at") @db.Timestamptz(3)
+  closureRequestedByUserId String?    @map("closure_requested_by_user_id") @db.Uuid
+  closureRequestNote       String?    @map("closure_request_note")
+  updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch        Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -3120,6 +3133,8 @@ model CorrectiveAction {
   organizationId   String                 @map("organization_id") @db.Uuid
   nonConformanceId String                 @map("non_conformance_id") @db.Uuid
   description      String
+  /// CORRECTIVE fixes this occurrence; PREVENTIVE stops it happening again (ADR-302).
+  kind             String                 @default("CORRECTIVE") @db.VarChar(12)
   ownerUserId      String?                @map("owner_user_id") @db.Uuid
   dueOn            DateTime?              @map("due_on") @db.Date
   status           CorrectiveActionStatus @default(OPEN)

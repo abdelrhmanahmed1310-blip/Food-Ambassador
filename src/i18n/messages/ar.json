@@ -2630,7 +2630,72 @@
     "respondHours": "الاستجابة خلال (ساعات)",
     "resolveDays": "الحل خلال (أيام)",
     "targetLine": "الاستجابة خلال {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}، والحل خلال {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
-    "targetsSaved": "حُفظت أهداف الاستجابة."
+    "targetsSaved": "حُفظت أهداف الاستجابة.",
+    "actionKind": "النوع",
+    "actionKinds": {
+      "CORRECTIVE": "تصحيحي",
+      "PREVENTIVE": "وقائي"
+    },
+    "containment": "الاحتواء",
+    "noContainment": "لم يُسجل شيء بعد: ما الذي فُعل فورًا لمنع انتشار المشكلة (حجز المنتج، إيقاف استخدام المعدة، عزل المخزون).",
+    "containmentLabel": "الاحتواء الفوري (حجز، إيقاف الاستخدام، عزل)",
+    "rcaMethod": "طريقة التحليل",
+    "rcaMethods": {
+      "FIVE_WHYS": "الأسئلة الخمسة (لماذا)",
+      "FISHBONE": "مخطط عظم السمكة (إيشيكاوا)",
+      "PARETO": "تحليل باريتو",
+      "FMEA": "تحليل أنماط الفشل وآثارها (FMEA)",
+      "PDCA": "دورة خطط-نفذ-افحص-صحح (PDCA)",
+      "DMAIC": "منهجية DMAIC",
+      "OTHER": "أخرى"
+    },
+    "rcaHints": {
+      "FIVE_WHYS": "اسأل لماذا حدثت المشكلة، ثم لماذا حدث ذلك، حتى تصل إلى سبب يمكنك معالجته.",
+      "FISHBONE": "دوّن الأسباب المحتملة تحت كل عنوان؛ واترك فارغًا ما لا ينطبق.",
+      "PARETO": "دوّن الأسباب القليلة التي تفسر معظم الحالات، والأعداد التي تدعمها.",
+      "FMEA": "دوّن أنماط الفشل وآثارها، ومدى خطورة كل منها واحتماله وسهولة اكتشافه.",
+      "PDCA": "دوّن ما خططت له ونفذته وفحصته، وما ستصححه.",
+      "DMAIC": "دوّن كيف عُرّفت المشكلة وقيست وحُللت، وما الذي سيحسنها ويضبطها.",
+      "OTHER": "صف كيف وُجد السبب."
+    },
+    "whyN": "لماذا {n}",
+    "fishbone": {
+      "PEOPLE": "الأفراد",
+      "EQUIPMENT": "المعدات",
+      "METHOD": "الطريقة",
+      "MATERIAL": "المواد",
+      "MEASUREMENT": "القياس",
+      "ENVIRONMENT": "البيئة"
+    },
+    "rcaNotes": "التحليل",
+    "rootCauseHint": "السبب الذي أوصل إليه التحليل، في جملة أو جملتين.",
+    "noRca": "لم يُسجل تحليل للسبب الجذري بعد.",
+    "effectiveness": "التحقق من الفعالية",
+    "effectivenessHint": "بعد التحقق من كل الإجراءات، تأكد أنها نجحت: لم تعد المشكلة.",
+    "effectivenessResult": "النتيجة",
+    "effectivenessResults": {
+      "EFFECTIVE": "فعّال",
+      "NOT_EFFECTIVE": "غير فعّال"
+    },
+    "effectivenessEvidence": "الدليل (ما الذي فُحص وعلى مدى أي فترة)",
+    "closureApproval": "الإغلاق (يحتاج شخصًا ثانيًا)",
+    "closureApprovalHint": "لا تُغلق الحالة الحرجة (P1) إلا عند اكتمال السجل وموافقة شخص ثانٍ. لا شيء يغلقها تلقائيًا.",
+    "checkMissing": "ناقص",
+    "checkDone": "مكتمل",
+    "closureChecks": {
+      "ACTIONS_NOT_VERIFIED": "إجراء واحد على الأقل، وكل إجراء منفّذ ومتحقق منه",
+      "NO_CONTAINMENT": "تسجيل الاحتواء",
+      "NO_ROOT_CAUSE": "تسجيل السبب الجذري",
+      "NO_PREVENTIVE_ACTION": "التحقق من إجراء وقائي",
+      "EFFECTIVENESS_NOT_CONFIRMED": "تأكيد الفعالية"
+    },
+    "closureRequestedBy": "طلب {name} الإغلاق في {at}:",
+    "requestClosure": "طلب الإغلاق",
+    "approvalNote": "ملاحظة الموافقة",
+    "approveClosure": "الموافقة والإغلاق",
+    "approveByOther": "يجب أن يوافق شخص آخر يدير سلامة الغذاء في هذا الفرع.",
+    "returnNote": "سبب الإعادة",
+    "returnClosure": "إعادة"
   },
   "sales": {
     "title": "المبيعات",
@@ -4935,7 +5000,8 @@
       "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {اقتراح وكيل واحد ينتظر} two {اقتراحان من الوكلاء ينتظران} few {# اقتراحات من الوكلاء تنتظر} many {# اقتراحًا من الوكلاء تنتظر} other {# اقتراح من الوكلاء تنتظر}} القرار{agents, plural, one {} two { من وكيلين} few { من # وكلاء} many { من # وكيلًا} other { من # وكيل}}، أطولها منذ أكثر من {hours} ساعة{undecided, plural, =0 {} other {؛ # لم يُبتّ فيها بعد ضعف المدة}}.",
       "AGENT_OUTCOME_STUCK": "اعتُمد “{title}” قبل {days} يومًا ولم يكتمل بعد{ref, select, other { ({ref})} none {}}.",
       "NC_CRITICAL_RAISED": "سُجلت حالة حرجة {number}: {title}",
-      "NC_ESCALATED": "الحالة {number} ذات الأولوية {priority} تجاوزت وقت {step, select, resolve {الحل وتم تصعيدها} other {الاستجابة وتم تصعيدها}}: {title}"
+      "NC_ESCALATED": "الحالة {number} ذات الأولوية {priority} تجاوزت وقت {step, select, resolve {الحل وتم تصعيدها} other {الاستجابة وتم تصعيدها}}: {title}",
+      "NC_CLOSURE_REQUESTED": "إغلاق الحالة الحرجة {number} يحتاج موافقتك: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4967,7 +5033,8 @@
       "AGENT_PROPOSALS_WAITING_DAILY": "مقترحات الوكلاء المنتظرة (يوميًا)",
       "AGENT_OUTCOME_STUCK": "مقترح وكيل معتمد لم يكتمل بعد",
       "NC_CRITICAL_RAISED": "تسجيل حالات سلامة غذاء حرجة",
-      "NC_ESCALATED": "حالات سلامة غذاء تجاوزت أهداف الاستجابة"
+      "NC_ESCALATED": "حالات سلامة غذاء تجاوزت أهداف الاستجابة",
+      "NC_CLOSURE_REQUESTED": "حالات حرجة بانتظار الموافقة على الإغلاق"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",

@@ -139,6 +139,8 @@ export const investigateSchema = z.object({ rootCause: requiredText(2000) });
 
 export const actionSchema = z.object({
   description: requiredText(1000),
+  /** Corrective or preventive (ADR-302); corrective when not given. */
+  kind: z.enum(["CORRECTIVE", "PREVENTIVE"], { error: "invalidOption" }).default("CORRECTIVE"),
   ownerUserId: optionalUuidSchema,
   dueOn: dateSchema,
 });
