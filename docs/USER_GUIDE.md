@@ -45,6 +45,12 @@ missing for you, ask your administrator.
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.
 
+**Ask about this page:** the sparkle button at the top opens the assistant
+about the page you are on. It starts from that part of the app, your roles
+and your branch. It suggests questions for that area, and from your own
+figures that need attention (for example open critical incidents). It still
+answers only from what you are allowed to see.
+
 **AI Control Tower** (Overview → AI Control Tower) gathers the figures the
 modules already keep: compliance score, monitoring records in spec, open and
 critical non-conformances, overdue corrective actions, audits, complaints,

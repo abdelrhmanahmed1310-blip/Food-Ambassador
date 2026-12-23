@@ -17,6 +17,7 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { withSystemTx, withTenantTx, type Tx } from "@/server/db/transactions";
 import { getEnv } from "@/server/env";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
+import { areaForPath, contextBlock, homeBranchId } from "./context-rules";
 import { recordUsage, withinLimit } from "@/modules/usage/service";
 import { assistantClient, describeProviderError } from "./client";
 import {
@@ -251,7 +252,10 @@ interface ToolCallRecord {
 export async function askAssistant(
   ctx: TenantContext,
   rawInput: unknown,
-  options: { locale?: "en" | "ar" } = {},
+  options: {
+    locale?: "en" | "ar";
+    /** The page asked from, below /o/<slug>/ (ADR-306). */ from?: string;
+  } = {},
 ) {
   if (!canUseAssistant(ctx) && !canUseConsultant(ctx)) throw forbidden();
   const parsed = askSchema.safeParse(rawInput);
@@ -317,10 +321,29 @@ export async function askAssistant(
         text: question,
       },
     });
+    // Where the person is (ADR-306): the page, their roles and their branch.
+    const roleKeys = [...new Set(ctx.grants.map((g) => g.roleKey))];
+    const roles = await tx.role.findMany({
+      where: { organizationId: ctx.organizationId, key: { in: roleKeys } },
+      select: { name: true },
+      orderBy: { name: "asc" },
+    });
+    const branchId = homeBranchId(ctx.grants);
+    const branch = branchId
+      ? await tx.branch.findFirst({
+          where: { organizationId: ctx.organizationId, id: branchId },
+          select: { code: true },
+        })
+      : null;
     return {
       settings,
       conversation,
       history: history.reverse(),
+      context: contextBlock({
+        area: areaForPath(options.from ?? null),
+        roles: roles.map((r) => r.name),
+        branch: branch?.code ?? null,
+      }),
     };
   });
 
@@ -369,6 +392,8 @@ export async function askAssistant(
         }),
         cache_control: { type: "ephemeral" },
       },
+      // After the cached prompt: it changes per person and page.
+      { type: "text", text: start.context },
     ],
     tools: toolDefinitions,
     tool_choice: { type: "auto" },

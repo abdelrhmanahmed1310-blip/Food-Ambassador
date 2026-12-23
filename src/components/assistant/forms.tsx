@@ -1,6 +1,8 @@
 "use client";
 
+import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { initialActionState } from "@/components/forms/action-state";
 import type { ActionState } from "@/components/forms/action-state";
 import { ActionForm, SelectField, TextField, useFormState } from "@/components/forms/fields";
 
@@ -30,12 +32,40 @@ function QuestionBox({ hint }: { hint?: string }) {
   );
 }
 
-export function AskForm({ action, hint }: { action: Action; hint?: string }) {
+export function AskForm({ action, hint, from }: { action: Action; hint?: string; from?: string }) {
   const t = useTranslations("assistant");
   return (
     <ActionForm action={action} submitLabel={t("ask")} pendingLabel={t("thinking")}>
+      {from !== undefined ? <input type="hidden" name="from" value={from} /> : null}
       <QuestionBox hint={hint} />
     </ActionForm>
+  );
+}
+
+/** One click asks a suggested question, with the page it is asked from (ADR-306). */
+export function SuggestedPrompt({
+  action,
+  question,
+  from,
+}: {
+  action: Action;
+  question: string;
+  from?: string;
+}) {
+  const [, formAction, pending] = useActionState(action, initialActionState);
+  return (
+    <form action={formAction}>
+      <input type="hidden" name="question" value={question} />
+      {from !== undefined ? <input type="hidden" name="from" value={from} /> : null}
+      <button
+        type="submit"
+        disabled={pending}
+        dir="auto"
+        className="border-border hover:bg-surface-muted w-full rounded-lg border px-3 py-2 text-start text-sm disabled:opacity-60"
+      >
+        {question}
+      </button>
+    </form>
   );
 }
 

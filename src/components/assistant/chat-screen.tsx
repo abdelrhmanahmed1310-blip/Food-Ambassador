@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { AskForm } from "@/components/assistant/forms";
+import { AskForm, SuggestedPrompt } from "@/components/assistant/forms";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { Alert, Card, EmptyState } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/styles";
@@ -22,6 +22,8 @@ export async function ChatScreen({
   chosenId,
   examples = [],
   intro,
+  from,
+  context,
 }: {
   ctx: TenantContext;
   orgSlug: string;
@@ -29,6 +31,10 @@ export async function ChatScreen({
   chosenId: unknown;
   examples?: string[];
   intro?: string;
+  /** The page asked from, below /o/<slug>/ (ADR-306). */
+  from?: string;
+  /** Where the person is asking from, and questions suggested for it. */
+  context?: { label: string; prompts: string[] };
 }) {
   const t = await getTranslations("assistant");
   const page =
@@ -122,7 +128,11 @@ export async function ChatScreen({
               ))}
             </ol>
             <Card>
-              <AskForm action={askAction.bind(null, orgSlug, mode, conversation.id)} hint={hint} />
+              <AskForm
+                action={askAction.bind(null, orgSlug, mode, conversation.id)}
+                hint={hint}
+                from={from}
+              />
             </Card>
             <ConfirmActionButton
               action={deleteConversationAction.bind(null, orgSlug, mode, conversation.id)}
@@ -134,6 +144,20 @@ export async function ChatScreen({
         ) : (
           <>
             {intro ? <p className="text-muted text-sm">{intro}</p> : null}
+            {context ? (
+              <Card title={context.label}>
+                <div className="grid gap-2 sm:grid-cols-2" data-testid="suggested-prompts">
+                  {context.prompts.map((q) => (
+                    <SuggestedPrompt
+                      key={q}
+                      action={askAction.bind(null, orgSlug, mode, null)}
+                      question={q}
+                      from={from}
+                    />
+                  ))}
+                </div>
+              </Card>
+            ) : null}
             {examples.length ? (
               <Card title={t("tryAsking")}>
                 <ul className="list-disc space-y-1 ps-5 text-sm" data-testid="consultant-examples">
@@ -146,7 +170,7 @@ export async function ChatScreen({
               </Card>
             ) : null}
             <Card>
-              <AskForm action={askAction.bind(null, orgSlug, mode, null)} hint={hint} />
+              <AskForm action={askAction.bind(null, orgSlug, mode, null)} hint={hint} from={from} />
             </Card>
           </>
         )}

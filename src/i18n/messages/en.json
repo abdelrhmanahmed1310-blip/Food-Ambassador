@@ -290,7 +290,8 @@
     "agentsChanges": "Changes",
     "meterReadings": "Meter readings",
     "usageReport": "Usage: theoretical vs actual",
-    "controlTower": "AI Control Tower"
+    "controlTower": "AI Control Tower",
+    "askHere": "Ask the assistant about this page"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -10113,5 +10114,141 @@
       "EXPIRED": "This read was not confirmed within two days; its file was removed."
     },
     "back": "Back to the supplier"
+  },
+  "assistantContext": {
+    "askingFrom": "Asking from {area}: suggested questions",
+    "areas": {
+      "OVERVIEW": {
+        "name": "the overview",
+        "prompts": {
+          "q1": "What needs my attention most today?",
+          "q2": "Which branch is doing worst on food safety, and why?",
+          "q3": "Summarise this week's open issues by priority."
+        }
+      },
+      "NON_CONFORMANCES": {
+        "name": "non-conformances",
+        "prompts": {
+          "q1": "Which open issues are past their response targets?",
+          "q2": "What root causes keep coming back this quarter?",
+          "q3": "Which corrective actions are overdue, and who owns them?"
+        }
+      },
+      "MONITORING": {
+        "name": "food safety monitoring",
+        "prompts": {
+          "q1": "Which checkpoints had readings out of limits this week?",
+          "q2": "Which scheduled checklists were missed or late?",
+          "q3": "Which equipment is due for calibration?"
+        }
+      },
+      "HACCP": {
+        "name": "HACCP plans",
+        "prompts": {
+          "q1": "Which HACCP plans are due for review?",
+          "q2": "Which control points had deviations this month?",
+          "q3": "Which plans are still drafts waiting for approval?"
+        }
+      },
+      "AUDITS": {
+        "name": "audits and complaints",
+        "prompts": {
+          "q1": "What were the critical findings in recent audits?",
+          "q2": "Which complaint categories are rising?",
+          "q3": "Which audits are overdue?"
+        }
+      },
+      "DOCUMENTS": {
+        "name": "food safety documents",
+        "prompts": {
+          "q1": "Which documents are due for review?",
+          "q2": "Who hasn't confirmed reading the latest SOPs?",
+          "q3": "Which documents are drafts waiting for approval?"
+        }
+      },
+      "FOOD_SAFETY": {
+        "name": "food safety",
+        "prompts": {
+          "q1": "How is our compliance score trending by branch?",
+          "q2": "What are the biggest food safety risks right now?",
+          "q3": "Which issues are open at my branch?"
+        }
+      },
+      "PURCHASING": {
+        "name": "suppliers and purchasing",
+        "prompts": {
+          "q1": "Which supplier documents are expired or expiring soon?",
+          "q2": "Which suppliers delivered late or short this month?",
+          "q3": "Which prices rose most in the last 30 days?"
+        }
+      },
+      "STOCK": {
+        "name": "stock",
+        "prompts": {
+          "q1": "What stock expires in the next 7 days?",
+          "q2": "Where is usage above what recipes explain?",
+          "q3": "Which items are below their reorder level?"
+        }
+      },
+      "RECIPES": {
+        "name": "recipes and menu",
+        "prompts": {
+          "q1": "Which dishes are above their food cost target?",
+          "q2": "Which recipes are missing allergen information?",
+          "q3": "Which menu items sell well but earn little?"
+        }
+      },
+      "SALES": {
+        "name": "sales",
+        "prompts": {
+          "q1": "How did sales compare with last week, by branch?",
+          "q2": "What were the top sellers yesterday?",
+          "q3": "Which items sold out most often?"
+        }
+      },
+      "PEOPLE": {
+        "name": "people",
+        "prompts": {
+          "q1": "Whose required training has lapsed or expires soon?",
+          "q2": "How do labour hours compare with sales this week?",
+          "q3": "Who is rostered tomorrow at my branch?"
+        }
+      },
+      "REPORTS": {
+        "name": "reports",
+        "prompts": {
+          "q1": "What drove food cost up or down this month?",
+          "q2": "Where did waste come from in the last 30 days?",
+          "q3": "Explain the gap between theoretical and actual usage."
+        }
+      },
+      "AGENTS": {
+        "name": "the agents",
+        "prompts": {
+          "q1": "Which agent proposals are waiting for a decision?",
+          "q2": "What have the agents saved this month?",
+          "q3": "Which agents need setting up?"
+        }
+      },
+      "GENERAL": {
+        "name": "the app",
+        "prompts": {
+          "q1": "What needs my attention today?",
+          "q2": "How are sales this week?",
+          "q3": "What stock expires soon?"
+        }
+      }
+    },
+    "fromTiles": {
+      "CRITICAL_NCS": "There are {value} critical incidents open. What should we do first?",
+      "PAST_TARGET": "{value} issues are past their response targets. Which ones, and who should act?",
+      "OVERDUE_CAPA": "{value} non-conformances have overdue actions. Which are most urgent?",
+      "RECORDS_IN_SPEC": "Monitoring records in spec are at {value}. Where are readings failing?",
+      "CHECKLISTS_ON_TIME": "Checklists done on time are at {value} over {days} days. Which are missed?",
+      "AUDIT_CRITICAL_FINDINGS": "Recent audits had {value} critical findings. What were they?",
+      "OPEN_COMPLAINTS": "There are {value} open complaints. What are they about?",
+      "TRAINING_COMPLIANCE": "Training compliance is at {value}. Whose training has lapsed?",
+      "EXPIRING_STOCK": "Some stock expires within {days} days. What is it, and where?"
+    }
   }
 }

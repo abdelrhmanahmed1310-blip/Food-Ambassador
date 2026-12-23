@@ -8167,6 +8167,37 @@ approval, certificate or lab result. Supplier documents with expiry
 - Migration `20270402090000_document_intake`: an enum value and one table.
   Nothing removed.
 
+### ADR-306 The assistant in context — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 7, the last, of
+the AI Food Quality & Operations Agent plan. The brief asks for an embedded
+assistant that knows the module, branch and permissions, with suggested
+prompts per module and from open issues. The assistant (ADR-122) answers
+through tools with the person's own access; this adds where they are.
+
+- **Ask about this page**: a button in the header (for `assistant.use`)
+  opens the assistant with the page asked from (`from`, below
+  `/o/{org}/`). The page is kept on the question form and through the
+  conversation's address.
+- **Context for Claude**, as a second, uncached system block after the
+  cached prompt:
+  - the area of the app, from a fixed path map (overview, non-conformances,
+    monitoring, HACCP, audits, documents, purchasing, stock, recipes, sales,
+    people, reports, agents, general);
+  - the person's role names;
+  - their branch, when all their roles are held at one branch.
+    Organization-wide read grants (ADR-027) don't count.
+  - The block is facts from the app, never from the person. The tools still
+    enforce access, so context steers and never widens.
+- **Suggested questions**, one click to ask:
+  - up to three from the person's own Control Tower figures (ADR-300)
+    marked _Needs action_ or _Watch_ (critical incidents, issues past
+    target, overdue actions, records in spec, checklists on time, audit
+    findings, complaints, training, expiring stock), shown only to those
+    who may see them;
+  - three per area. Written in English and Arabic; no figures invented.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
