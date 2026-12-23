@@ -358,6 +358,7 @@ model Organization {
   agentInboxViews              AgentInboxView[]
   agentValueTargets            AgentValueTarget[]
   ncResponseTargets            NcResponseTarget[]
+  checklistSchedules           ChecklistSchedule[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -638,15 +639,16 @@ model Branch {
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  warehouses        Warehouse[]
-  membershipRoles   MembershipRole[]
-  invitations       Invitation[]
-  safetyCheckpoints SafetyCheckpoint[]
-  safetyRecords     FoodSafetyRecord[]
-  checklistRuns     ChecklistRun[]
-  agentRuns         AgentRun[]
-  nonConformances   NonConformance[]
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouses         Warehouse[]
+  membershipRoles    MembershipRole[]
+  invitations        Invitation[]
+  safetyCheckpoints  SafetyCheckpoint[]
+  safetyRecords      FoodSafetyRecord[]
+  checklistRuns      ChecklistRun[]
+  checklistSchedules ChecklistSchedule[]
+  agentRuns          AgentRun[]
+  nonConformances    NonConformance[]
 
   menuItemPrices      MenuItemPrice[]
   menuItemUnavailable MenuItemUnavailable[]
@@ -2971,12 +2973,40 @@ model ChecklistTemplate {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   items        ChecklistItem[]
   runs         ChecklistRun[]
+  schedules    ChecklistSchedule[]
 
   @@unique([organizationId, id])
   @@map("checklist_templates")
+}
+
+/// When a checklist is due at a branch (ADR-303): shift, local due time, weekdays, who does it.
+model ChecklistSchedule {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  templateId      String    @map("template_id") @db.Uuid
+  branchId        String    @map("branch_id") @db.Uuid
+  /// OPENING, MIDDAY, CLOSING or OTHER.
+  shift           String    @db.VarChar(10)
+  /// Local time at the branch, HH:MM.
+  dueTime         String    @map("due_time") @db.VarChar(5)
+  /// ISO weekdays as bits: Monday 1, Tuesday 2, … Sunday 64.
+  days            Int       @db.SmallInt
+  /// The role whose holders do it; empty: anyone who records food safety at the branch.
+  roleKey         String?   @map("role_key") @db.VarChar(64)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template     ChecklistTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("checklist_schedules")
 }
 
 model ChecklistItem {

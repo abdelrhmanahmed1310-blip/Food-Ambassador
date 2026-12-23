@@ -8043,6 +8043,44 @@ are built on the existing non-conformance (ADR-035), not as a second record.
   `non_conformances` and a defaulted `kind` on `corrective_actions`, with
   checks. Nothing removed.
 
+### ADR-303 Checklists by shift — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 4 of the AI Food
+Quality & Operations Agent plan. Opening and closing checklists (ADR-035)
+were run when someone remembered; the brief asks for them by shift and role,
+with due and missed status.
+
+- **A schedule** (`checklist_schedules`, RLS) puts a checklist at a branch:
+  - shift: OPENING, MIDDAY, CLOSING or OTHER;
+  - a local due time (HH:MM, branch time zone);
+  - weekdays, stored as bits;
+  - optionally, the organization role whose holders do it. Otherwise anyone
+    with `foodsafety.record` at the branch does it.
+  - One live schedule per checklist and branch (partial unique index), so a
+    day's run answers exactly one schedule. Opening and closing are separate
+    checklists. Removing a schedule archives it.
+  - Set by `foodsafety.manage` at the branch; audited
+    `checklist_schedule.created` / `removed`.
+- **Status per scheduled day**, from the runs of that checklist at that
+  branch on that local date, the earliest counting:
+  - _Done_ (by the due time) or _Done late_;
+  - before the due time _Due_, after it _Overdue_, and once the day is over
+    _Missed_.
+  - Days before the schedule existed are not counted. Doing a checklist is
+    unchanged.
+- **Today's checklists** on the Checklists page, in the branches the person
+  can see: shift, due time, status, "For you" for their own, and **Start**,
+  which opens the checklist with the branch chosen.
+- **Overdue notice**: a job every 15 minutes (`foodsafety.checklistsOverdue`)
+  tells, once per schedule and day (`CHECKLIST_OVERDUE`), the people whose
+  job it is and the branch's food safety managers. A role is matched by
+  where it is held; organization-wide read grants (ADR-027) don't count. It
+  fills in or changes nothing.
+- **Control Tower** (ADR-300): "Checklists done on time" over the last 7
+  full days, calculated; no schedule means no data.
+- Migration `20270331090000_checklist_schedules`: one new table; nothing
+  changed or removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

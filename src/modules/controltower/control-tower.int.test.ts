@@ -70,6 +70,7 @@ describe("control tower (ADR-300)", () => {
     // Nothing recorded: no data, never a clean result.
     expect(tile("AUDIT_CRITICAL_FINDINGS")).toMatchObject({ value: null, band: "NONE" });
     expect(tile("FOOD_COST").value).toBeNull();
+    expect(tile("CHECKLISTS_ON_TIME")).toMatchObject({ value: null, band: "NONE", days: 7 });
     expect(tile("EXPIRING_STOCK")).toMatchObject({ value: "0", unit: "MONEY", band: "GOOD" });
     expect(tower.tiles[0].band).toBe("POOR");
     expect(tower.tiles.at(-1)!.band).toBe("NONE");

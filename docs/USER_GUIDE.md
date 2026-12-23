@@ -145,6 +145,20 @@ label must be redone.
   monitoring point (Food safety → Records). Out-of-range values are flagged.
 - **Checklists:** open today's checklist (opening, closing, cleaning), tick
   each item, add a note or photo where something fails.
+- **Checklists by shift:** on the Checklists page, schedule each checklist
+  for a branch:
+  - its shift (opening, midday, closing, other);
+  - the local time it is due by;
+  - the days it runs;
+  - optionally, the role that does it.
+
+  **Today's checklists** lists what is due, with _Due_, _Overdue_, _Done_,
+  _Done late_ or _Missed_. "For you" marks your own, and **Start** opens the
+  checklist with the branch filled in. A checklist not done by its time is
+  told once that day to whoever does it and the branch's food safety
+  managers. The Control Tower shows the share done on time over the last 7
+  days.
+
 - **Non-conformances:** raise one for any failure; record the cause and the
   corrective action, then close it.
 - **The CAPA record** on each non-conformance:

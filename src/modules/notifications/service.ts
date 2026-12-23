@@ -48,6 +48,8 @@ export const NOTIFICATION_KINDS = [
   "NC_ESCALATED",
   // A P1 closure waiting for a second person's approval (ADR-302).
   "NC_CLOSURE_REQUESTED",
+  // A scheduled checklist past its due time (ADR-303).
+  "CHECKLIST_OVERDUE",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

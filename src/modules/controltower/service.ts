@@ -10,6 +10,7 @@ import { agentValue } from "@/modules/agents/value-report";
 import { branchCompliance } from "@/modules/foodsafety/compliance";
 import { listNonConformances } from "@/modules/foodsafety/nonconformances";
 import { listAudits, listComplaints } from "@/modules/foodsafety/quality";
+import { checklistsOnTime } from "@/modules/foodsafety/schedules";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { canViewTraining, trainingCompliance } from "@/modules/learning/service";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -27,6 +28,8 @@ import {
 export const TOWER_DAYS = 30;
 /** Days ahead that count as near expiry. */
 export const EXPIRY_DAYS = 7;
+/** Full days back for checklists done on time. */
+export const CHECKLIST_DAYS = 7;
 /** Days back for audit results. */
 export const AUDIT_DAYS = 90;
 
@@ -54,12 +57,24 @@ export async function controlTower(ctx: TenantContext) {
   const tiles: Tile[] = [];
 
   if (holdsAnyGrant(ctx.grants, "foodsafety.view")) {
-    const [compliance, ncs, audits, complaints] = await Promise.all([
+    const [compliance, ncs, audits, complaints, checklists] = await Promise.all([
       branchCompliance(ctx, { days: TOWER_DAYS }),
       listNonConformances(ctx, { open: true }),
       listAudits(ctx),
       listComplaints(ctx, { open: true }),
+      checklistsOnTime(ctx, CHECKLIST_DAYS),
     ]);
+    // Scheduled checklists done by their due time (ADR-303); no schedule, no data.
+    const onTime = share(checklists.onTime, checklists.due);
+    tiles.push({
+      key: "CHECKLISTS_ON_TIME",
+      unit: "PERCENT",
+      value: onTime === null ? null : String(onTime),
+      provenance: "CALCULATED",
+      band: scoreBand(onTime),
+      link: "food-safety/checklists",
+      days: CHECKLIST_DAYS,
+    });
     const score = meanScore(compliance.branches.map((b) => b.overall));
     tiles.push({
       key: "FOOD_SAFETY_SCORE",

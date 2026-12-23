@@ -17,6 +17,7 @@ import {
   verifyAction,
 } from "@/modules/foodsafety/nonconformances";
 import { setResponseTargets } from "@/modules/foodsafety/priority";
+import { createSchedule, removeSchedule } from "@/modules/foodsafety/schedules";
 import {
   addChecklistItem,
   addRecord,
@@ -287,4 +288,30 @@ export async function returnClosureAction(
   return tenantMutation(orgSlug, previous, formData, (ctx) =>
     returnClosure(ctx, ncId, formValues(formData)),
   );
+}
+
+// ─── Checklists by shift (ADR-303) ───
+
+export async function createScheduleAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations("foodSafety");
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await createSchedule(ctx, {
+      ...formValues(formData),
+      days: formData.getAll("days").map(String),
+    });
+    return { message: t("scheduleAdded") };
+  });
+}
+
+export async function removeScheduleAction(
+  orgSlug: string,
+  scheduleId: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return tenantMutation(orgSlug, previous, formData, (ctx) => removeSchedule(ctx, scheduleId));
 }

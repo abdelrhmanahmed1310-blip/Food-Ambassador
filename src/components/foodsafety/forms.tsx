@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/components/forms/action-state";
-import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
+import { ActionForm, CheckboxGroup, SelectField, TextField } from "@/components/forms/fields";
 
 type Option = { value: string; label: string };
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -208,10 +208,13 @@ export function RunForm({
   action,
   branches,
   items,
+  defaultBranch,
 }: {
   action: Action;
   branches: Option[];
   items: RunItem[];
+  /** Started from today's scheduled list (ADR-303). */
+  defaultBranch?: string;
 }) {
   const t = useTranslations();
   return (
@@ -226,7 +229,7 @@ export function RunForm({
         label={t("foodSafety.branch")}
         options={branches}
         placeholder={t("common.select")}
-        defaultValue={branches.length === 1 ? branches[0].value : undefined}
+        defaultValue={defaultBranch ?? (branches.length === 1 ? branches[0].value : undefined)}
         required
       />
       {items.map((item, i) => (
@@ -496,6 +499,71 @@ export function EffectivenessForm({ action }: { action: Action }) {
         />
         <div className="sm:col-span-2">
           <TextField name="note" label={t("effectivenessEvidence")} required />
+        </div>
+      </div>
+    </ActionForm>
+  );
+}
+
+/** When a checklist is due at a branch (ADR-303). */
+export function ScheduleForm({
+  action,
+  templates,
+  branches,
+  roles,
+}: {
+  action: Action;
+  templates: Option[];
+  branches: Option[];
+  roles: Option[];
+}) {
+  const t = useTranslations("foodSafety");
+  const tc = useTranslations("common");
+  return (
+    <ActionForm action={action} submitLabel={t("addSchedule")} pendingLabel={tc("saving")}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField
+          name="templateId"
+          label={t("checklist")}
+          options={templates}
+          placeholder={tc("select")}
+          required
+        />
+        <SelectField
+          name="branchId"
+          label={t("branch")}
+          options={branches}
+          placeholder={tc("select")}
+          required
+        />
+        <SelectField
+          name="shift"
+          label={t("shift")}
+          options={["OPENING", "MIDDAY", "CLOSING", "OTHER"].map((v) => ({
+            value: v,
+            label: t(`shifts.${v}`),
+          }))}
+          defaultValue="OPENING"
+          required
+        />
+        <TextField name="dueTime" type="time" label={t("dueTime")} required />
+        <SelectField
+          name="roleKey"
+          label={t("doneBy")}
+          options={roles}
+          placeholder={t("anyoneRecording")}
+          optionalLabel={tc("optional")}
+        />
+        <div className="sm:col-span-2">
+          <CheckboxGroup
+            name="days"
+            legend={t("weekdays")}
+            options={[1, 2, 3, 4, 5, 6, 7].map((d) => ({
+              value: String(d),
+              label: t(`weekdayNames.${d}`),
+            }))}
+            defaultValues={["1", "2", "3", "4", "5", "6", "7"]}
+          />
         </div>
       </div>
     </ActionForm>

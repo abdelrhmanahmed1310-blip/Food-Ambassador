@@ -493,7 +493,8 @@
     "logTooOld": "Readings can be entered at most 31 days back.",
     "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18.",
     "respondAfterResolve": "The time to respond must fit within the time to resolve.",
-    "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one."
+    "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one.",
+    "pickADay": "Choose at least one day."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -2595,7 +2596,7 @@
     "actionDescription": "Action",
     "owner": "Owner",
     "dueOn": "Due",
-    "doneBy": "Done by",
+    "doneBy": "Done by (role)",
     "verifiedBy": "Verified by",
     "markDone": "Mark done",
     "whatWasDone": "What was done",
@@ -2695,7 +2696,52 @@
     "approveClosure": "Approve and close",
     "approveByOther": "Someone else who manages food safety at this branch must approve.",
     "returnNote": "Why it goes back",
-    "returnClosure": "Send back"
+    "returnClosure": "Send back",
+    "todayTitle": "Today's checklists",
+    "todayNone": "No checklist is scheduled today in your branches. Schedule opening and closing checklists below.",
+    "shift": "Shift",
+    "shifts": {
+      "OPENING": "Opening",
+      "MIDDAY": "Midday",
+      "CLOSING": "Closing",
+      "OTHER": "Other"
+    },
+    "dueTime": "Due by",
+    "forYou": "For you",
+    "dayStatuses": {
+      "DONE": "Done at {at}",
+      "DONE_LATE": "Done late at {at}",
+      "DUE": "Due",
+      "OVERDUE": "Overdue",
+      "MISSED": "Missed"
+    },
+    "startChecklist": "Start",
+    "schedulesTitle": "When checklists are due",
+    "schedulesHint": "Each checklist can be scheduled once per branch: its shift, the local time it is due by, the days, and optionally the role that does it. A checklist not done by its time is marked overdue and the people whose job it is, and the branch's food safety managers, are told once that day.",
+    "noSchedules": "No checklist is scheduled yet.",
+    "everyDay": "every day",
+    "weekdayShort": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "weekdayNames": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "weekdays": "Days",
+    "addSchedule": "Add schedule",
+    "anyoneRecording": "Anyone who records food safety there",
+    "scheduleAdded": "Schedule added."
   },
   "sales": {
     "title": "Sales",
@@ -5001,7 +5047,8 @@
       "AGENT_OUTCOME_STUCK": "“{title}” was approved {days} days ago and isn't done yet{ref, select, other { ({ref})} none {}}.",
       "NC_CRITICAL_RAISED": "Critical issue {number} raised: {title}",
       "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
-      "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}"
+      "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}",
+      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -5034,7 +5081,8 @@
       "AGENT_OUTCOME_STUCK": "Approved agent proposal not done yet",
       "NC_CRITICAL_RAISED": "Critical food safety issues raised",
       "NC_ESCALATED": "Food safety issues past their response targets",
-      "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval"
+      "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval",
+      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -5047,7 +5095,8 @@
       "attachments_purge": "Attachment clean-up",
       "attention_digest": "Daily attention summary",
       "agents_run": "Agent run",
-      "foodsafety_escalate": "Food safety escalation"
+      "foodsafety_escalate": "Food safety escalation",
+      "foodsafety_checklistsOverdue": "Overdue checklist notices"
     },
     "decideInInbox": "Details in the inbox",
     "emailSubjects": {
@@ -9956,6 +10005,10 @@
       "PAST_TARGET": {
         "label": "Issues past their target",
         "hint": "Open non-conformances past their time to respond or resolve"
+      },
+      "CHECKLISTS_ON_TIME": {
+        "label": "Checklists done on time",
+        "hint": "Scheduled checklists done by their due time, last {days} days"
       }
     },
     "valueTitle": "What the agents found this month",

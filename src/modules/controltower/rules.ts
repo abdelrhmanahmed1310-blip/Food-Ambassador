@@ -12,6 +12,7 @@ export type Provenance = (typeof PROVENANCES)[number];
 export const TILE_KEYS = [
   "FOOD_SAFETY_SCORE",
   "RECORDS_IN_SPEC",
+  "CHECKLISTS_ON_TIME",
   "OPEN_NCS",
   "CRITICAL_NCS",
   "OVERDUE_CAPA",
