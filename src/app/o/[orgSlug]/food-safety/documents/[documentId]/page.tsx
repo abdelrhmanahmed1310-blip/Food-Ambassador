@@ -4,11 +4,13 @@ import { AttachmentsCard } from "@/components/attachments/attachments-card";
 import { ApproveDocumentForm, DraftForm } from "@/components/foodsafety/document-forms";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { ReasonForm } from "@/components/procurement/forms";
+import { AiDraftNotice } from "@/components/foodsafety/ai-draft-notice";
 import { Alert, Badge, Card, DescriptionList, PageHeader } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { getFsDocument } from "@/modules/foodsafety/documents";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
+import { aiDraftFor } from "@/modules/foodsafety/ai-drafts";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import {
   approveDocumentAction,
@@ -25,6 +27,7 @@ export default async function DocumentPage({
   if (!isUuid(documentId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const view = await notFoundOnAppError(getFsDocument(ctx, documentId));
+  const aiDraft = await aiDraftFor(ctx, "SOP", documentId);
   const { document: doc, current, draft, history, can } = view;
   const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
   const when = (d: Date | null) =>
@@ -49,6 +52,7 @@ export default async function DocumentPage({
         }
       />
       <div className="space-y-6">
+        <AiDraftNotice draft={aiDraft} timeZone={ctx.timeZone} />
         {doc.withdrawnAt ? (
           <Alert tone="info">
             {t("fsDocs.withdrawnNote", {

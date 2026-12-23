@@ -10,12 +10,14 @@ import {
   LinkCheckpointForm,
 } from "@/components/foodsafety/haccp-forms";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
+import { AiDraftNotice } from "@/components/foodsafety/ai-draft-notice";
 import { Alert, Card, DescriptionList, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/styles";
 import { isUuid } from "@/lib/uuid";
 import { checkpointsForPlan, getHaccpPlan } from "@/modules/foodsafety/haccp";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
+import { aiDraftFor } from "@/modules/foodsafety/ai-drafts";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import {
   addHazardAction,
@@ -36,6 +38,7 @@ export default async function HaccpPlanPage({
   if (!isUuid(planId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const view = await notFoundOnAppError(getHaccpPlan(ctx, planId));
+  const aiDraft = await aiDraftFor(ctx, "HACCP_PLAN", planId);
   const { plan, steps, problems, versions, deviations, can } = view;
   const [t, format, checkpoints] = await Promise.all([
     getTranslations(),
@@ -68,6 +71,7 @@ export default async function HaccpPlanPage({
         }
       />
       <div className="space-y-6">
+        <AiDraftNotice draft={aiDraft} timeZone={ctx.timeZone} />
         {plan.reviewOverdue ? <Alert tone="error">{t("haccp.reviewOverdue")}</Alert> : null}
         <Card>
           <DescriptionList

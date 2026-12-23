@@ -359,6 +359,7 @@ model Organization {
   agentValueTargets            AgentValueTarget[]
   ncResponseTargets            NcResponseTarget[]
   checklistSchedules           ChecklistSchedule[]
+  aiDrafts                     AiDraft[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -9902,6 +9903,28 @@ model AgentRunBranchExplanation {
 
 /// A person's saved set of Agents inbox filters (ADR-227): agent, kind, branch, for me.
 /// A monthly target for what an agent recovers or saves, in the base currency when set (ADR-261).
+/// A draft Claude wrote for people to review (ADR-304): what was asked, by whom, with which model.
+model AiDraft {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  /// SOP (a food safety document) or HACCP_PLAN.
+  kind            String   @db.VarChar(16)
+  entityId        String   @map("entity_id") @db.Uuid
+  request         String
+  model           String
+  inputTokens     Int      @default(0) @map("input_tokens")
+  outputTokens    Int      @default(0) @map("output_tokens")
+  /// What the draft says must be checked against local rules and the site.
+  verifyPoints    Json     @default("[]") @map("verify_points")
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, kind, entityId])
+  @@map("ai_drafts")
+}
+
 /// Response targets per risk priority (ADR-301); defaults apply where no row exists.
 model NcResponseTarget {
   organizationId String   @map("organization_id") @db.Uuid

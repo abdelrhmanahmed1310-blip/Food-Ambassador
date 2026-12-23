@@ -187,6 +187,18 @@ label must be redone.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Draft with AI** (when the assistant is switched on): on _New document_
+  or _New HACCP plan_, describe what you need and Claude writes a first
+  draft.
+  - An SOP becomes version 1 of a new document. A HACCP plan gets its scope,
+    process steps and the hazards to assess.
+  - Values that depend on local rules or your site are left as **[to be set]**
+    and listed as _points to verify_.
+  - For HACCP, the decision tree, control points and critical limits stay
+    with your team.
+  - The draft carries an "AI draft" notice and is approved by someone other
+    than you, as usual. It uses your organization's own Claude connection
+    and monthly AI limit.
 - **Traceability:** open a lot to see where it came from and where it went.
 - **Recalls:** start a recall from a lot; the system lists every affected
   stock line, order and customer, and tracks the recall to closure.

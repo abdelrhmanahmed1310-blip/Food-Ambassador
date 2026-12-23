@@ -1108,7 +1108,16 @@
     "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand.",
     "COUNT_PHOTO_UNREADABLE": "The count sheet could not be read from this file. Try a sharper photo, or enter the counts by hand.",
     "LOG_PHOTO_UNREADABLE": "The temperature log could not be read from this file. Try a sharper photo, or enter the readings by hand.",
-    "MENU_PHOTO_UNREADABLE": "The menu could not be read from this file. Try a sharper photo, or fill in the menu file by hand."
+    "MENU_PHOTO_UNREADABLE": "The menu could not be read from this file. Try a sharper photo, or fill in the menu file by hand.",
+    "AI_DRAFT_FAILED": "No draft could be written. Try again, or describe it in other words.",
+    "NC_CAPA_INCOMPLETE": "The CAPA record isn't complete yet: see the checklist on this page.",
+    "NC_CLOSURE_NEEDS_APPROVAL": "A critical issue is closed by a second person approving the closure request.",
+    "NC_CLOSE_DIRECTLY": "Only critical issues need a closure request; close this one directly.",
+    "NC_CLOSURE_REQUESTED": "Closure was already requested.",
+    "NC_NO_CLOSURE_REQUEST": "Closure has not been requested.",
+    "EFFECTIVENESS_TOO_EARLY": "Verify every action before checking that they worked.",
+    "SCHEDULE_EXISTS": "This checklist is already scheduled at this branch.",
+    "ROLE_NOT_FOUND": "Choose one of the organization's roles."
   },
   "notFound": {
     "title": "Page not found",
@@ -10015,5 +10024,34 @@
     "valueNone": "No agent proposal was approved this month yet.",
     "valueHint": "Calculated from approved proposals; what was actually recovered shows on each record.",
     "attentionTitle": "Needs attention"
+  },
+  "aiDrafts": {
+    "sopTitle": "Draft with AI",
+    "haccpTitle": "Draft with AI",
+    "sopHint": "Describe the procedure and Claude writes a first draft as version 1 of a new document. Values that depend on local rules or your site are left as [to be set] and listed as points to verify. Someone other than you approves it, as for any document.",
+    "haccpHint": "Describe the product or process and Claude drafts the scope, the process steps and the hazards to assess at each. Significance, the decision tree, control points and critical limits are left to your HACCP team. Someone other than you approves the plan.",
+    "off": "Switch on the assistant in Settings to draft with AI. It uses your organization's own Claude connection and counts towards your monthly AI limit.",
+    "draftSop": "Draft the SOP",
+    "draftHaccp": "Draft the plan",
+    "drafting": "Drafting…",
+    "code": "Code",
+    "codeHint": "Letters, digits, dot, dash, underscore.",
+    "type": "Type",
+    "types": {
+      "SOP": "SOP",
+      "WORK_INSTRUCTION": "Work instruction",
+      "POLICY": "Policy"
+    },
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "topic": "What should it cover?",
+    "topicHint": "For example: cleaning and sanitising the meat slicer after each use.",
+    "planName": "Plan name",
+    "process": "Product or process",
+    "processHint": "For example: grilled chicken sandwich, chilled chicken breast grilled to order.",
+    "noticeTitle": "AI draft: review before approval",
+    "noticeBody": "Drafted by {model} on {at}. It has not been checked against local regulations; correct it before approving.",
+    "requested": "Requested",
+    "verifyTitle": "Points to verify"
   }
 }
