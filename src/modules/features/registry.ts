@@ -38,6 +38,8 @@ export const MODULES: ModuleDef[] = [
         core: true,
       },
       { key: "general.attention", paths: ["attention"] },
+      // The AI Control Tower (ADR-300).
+      { key: "general.controlTower", paths: ["control-tower"] },
       { key: "general.consultant", paths: ["consultant"] },
       { key: "general.approvals", paths: ["settings/approvals"] },
     ],

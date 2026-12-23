@@ -19,6 +19,7 @@ import {
   Clock,
   Handshake,
   LayoutDashboard,
+  RadioTower,
   Landmark,
   Menu,
   GraduationCap,
@@ -69,6 +70,7 @@ const ICONS = {
   consultant: Salad,
   finance: Landmark,
   agents: Bot,
+  tower: RadioTower,
 } satisfies Record<string, LucideIcon>;
 export type NavIcon = keyof typeof ICONS;
 

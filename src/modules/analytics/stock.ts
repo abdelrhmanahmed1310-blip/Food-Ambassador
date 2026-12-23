@@ -6,7 +6,7 @@ import { isCalendarDate } from "@/lib/dates";
 import { Decimal } from "@/lib/decimal";
 import { accessibleScope, holdsAnyGrant } from "@/modules/access/authorize";
 import { currencyConverter, warehouseCurrencies } from "@/modules/fx/service";
-import { businessDate } from "@/modules/inventory/rules";
+import { addDays, businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { forbidden, validationFailed } from "@/server/errors";
@@ -111,6 +111,75 @@ async function valuationWarehouses(
     },
     select: { id: true, code: true, name: true, branch: { select: { timeZone: true } } },
     orderBy: { code: "asc" },
+  });
+}
+
+/**
+ * Usable stock that expires within the next days, valued at average cost in
+ * the group's currency (ADR-300): available lots, not yet expired, not on
+ * recall hold, in the warehouses whose stock value the person may see.
+ * Stock without a cost is counted but not valued.
+ */
+export async function expiringStockValue(ctx: TenantContext, withinDays = 7) {
+  const today = businessDate(ctx.timeZone);
+  const until = addDays(today, Math.max(Math.trunc(withinDays), 0));
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const warehouses = await valuationWarehouses(tx, ctx, {});
+    const ids = warehouses.map((w) => w.id);
+    const conv = await currencyConverter(tx, ctx, { date: today });
+    const currencies = await warehouseCurrencies(tx, ctx, ids);
+    const balances = ids.length
+      ? await tx.stockBalance.findMany({
+          where: {
+            organizationId: ctx.organizationId,
+            warehouseId: { in: ids },
+            stockStatus: "AVAILABLE",
+            onHandQuantity: { gt: 0 },
+            lot: {
+              recallHold: false,
+              expiresOn: {
+                gte: new Date(`${today}T00:00:00Z`),
+                lte: new Date(`${until}T00:00:00Z`),
+              },
+            },
+          },
+          select: { warehouseId: true, productId: true, lotId: true, onHandQuantity: true },
+        })
+      : [];
+    const costs = balances.length
+      ? await tx.stockValuation.findMany({
+          where: {
+            organizationId: ctx.organizationId,
+            warehouseId: { in: [...new Set(balances.map((b) => b.warehouseId))] },
+            productId: { in: [...new Set(balances.map((b) => b.productId))] },
+          },
+          select: { warehouseId: true, productId: true, averageUnitCost: true, costMissing: true },
+        })
+      : [];
+    const costOf = new Map(costs.map((c) => [`${c.warehouseId}|${c.productId}`, c]));
+    let value = new Decimal(0);
+    let unvalued = 0;
+    for (const b of balances) {
+      const c = costOf.get(`${b.warehouseId}|${b.productId}`);
+      if (!c?.averageUnitCost || c.costMissing) {
+        unvalued++;
+        continue;
+      }
+      const v = await conv.convert(
+        dec(b.onHandQuantity).times(dec(c.averageUnitCost)),
+        currencies.get(b.warehouseId)!,
+      );
+      if (v) value = value.plus(v);
+      else unvalued++;
+    }
+    return {
+      withinDays,
+      currency: ctx.groupCurrency,
+      value: value.toDecimalPlaces(2),
+      lots: new Set(balances.map((b) => b.lotId)).size,
+      unvalued,
+      missingRates: conv.missing(),
+    };
   });
 }
 

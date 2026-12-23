@@ -32,17 +32,28 @@ missing for you, ask your administrator.
 
 ## 2. Your day at a glance
 
-| Screen          | What it shows                                                                             | Use it to                              |
-| --------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- |
-| Overview        | Counts and shortcuts for your organization                                                | Jump to the areas you use most         |
-| Needs attention | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing |
-| Notifications   | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to       |
-| Search          | Products, suppliers, orders, employees and more                                           | Find a record by name or number        |
-| Scan            | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor      |
-| My              | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee            |
+| Screen           | What it shows                                                                             | Use it to                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Overview         | Counts and shortcuts for your organization                                                | Jump to the areas you use most             |
+| Needs attention  | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing     |
+| AI Control Tower | Food safety, quality, training, stock, cost and agent figures in one place, worst first   | See where the business stands each morning |
+| Notifications    | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to           |
+| Search           | Products, suppliers, orders, employees and more                                           | Find a record by name or number            |
+| Scan             | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor          |
+| My               | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee                |
 
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.
+
+**AI Control Tower** (Overview → AI Control Tower) gathers the figures the
+modules already keep: compliance score, monitoring records in spec, open and
+critical non-conformances, overdue corrective actions, audits, complaints,
+training compliance, stock expiring within 7 days, food cost, waste, usage
+above theoretical, and what the agents found. Each tile says whether it is
+**Actual** (counted from your records) or **Calculated** (a score or ratio
+worked out from them), and opens the page behind it. Where nothing has been
+recorded it says **No data** rather than showing a perfect score. You see only
+the figures and branches your role allows.
 
 ## 3. Stock
 

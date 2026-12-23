@@ -289,7 +289,8 @@
     "agentsSetup": "Setup check",
     "agentsChanges": "Changes",
     "meterReadings": "Meter readings",
-    "usageReport": "Usage: theoretical vs actual"
+    "usageReport": "Usage: theoretical vs actual",
+    "controlTower": "AI Control Tower"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -8324,6 +8325,7 @@
       "general": {
         "sites": "Branches and warehouses",
         "attention": "Needs attention",
+        "controlTower": "AI Control Tower",
         "consultant": "Food Consultant Chatbot",
         "approvals": "Approval rules"
       },
@@ -9784,5 +9786,83 @@
     "read": "Read the sheet",
     "photoDone": "{read, plural, =0 {No counted items read} one {# item read} other {# items read}}: {counted, plural, =0 {no lines filled in} one {# line filled in} other {# lines filled in}}{added, plural, =0 {} one {, # item added} other {, # items added}}.",
     "notMatched": "Read but not filled in — enter these yourself"
+  },
+  "controlTower": {
+    "title": "AI Control Tower",
+    "intro": "Food safety, quality, people, stock, cost and agent figures from your own records, each linked to the page behind it.",
+    "legend": "Actual: counted from your records. Calculated: worked out from your records, such as a score or a cost ratio. No demonstration figures are shown; where nothing is recorded the tile says no data.",
+    "empty": "You have no access to the figures shown here. Ask an administrator for food safety, training, stock value or agent access.",
+    "noData": "No data",
+    "provenance": {
+      "ACTUAL": "Actual",
+      "CALCULATED": "Calculated"
+    },
+    "bands": {
+      "POOR": "Needs action",
+      "FAIR": "Watch",
+      "GOOD": "On track"
+    },
+    "tiles": {
+      "FOOD_SAFETY_SCORE": {
+        "label": "Food safety compliance",
+        "hint": "Average compliance score of your branches, last {days} days"
+      },
+      "RECORDS_IN_SPEC": {
+        "label": "Monitoring records in spec",
+        "hint": "Temperature and other checks within limits, last {days} days"
+      },
+      "OPEN_NCS": {
+        "label": "Open non-conformances",
+        "hint": "Not yet closed, any severity"
+      },
+      "CRITICAL_NCS": {
+        "label": "Critical incidents open",
+        "hint": "Critical non-conformances not yet closed"
+      },
+      "OVERDUE_CAPA": {
+        "label": "Overdue corrective actions",
+        "hint": "Open non-conformances with an action past its due date"
+      },
+      "AUDITS_OVERDUE": {
+        "label": "Audits overdue",
+        "hint": "Planned audits past their date"
+      },
+      "AUDIT_CRITICAL_FINDINGS": {
+        "label": "Critical audit findings",
+        "hint": "In audits completed in the last {days} days"
+      },
+      "OPEN_COMPLAINTS": {
+        "label": "Open complaints",
+        "hint": "Customer complaints not yet resolved"
+      },
+      "TRAINING_COMPLIANCE": {
+        "label": "Training compliance",
+        "hint": "Required training valid today"
+      },
+      "EXPIRING_STOCK": {
+        "label": "Stock near expiry",
+        "hint": "Available lots expiring in the next {days} days, at average cost"
+      },
+      "FOOD_COST": {
+        "label": "Food cost",
+        "hint": "Cost of sales over net sales, last {days} days"
+      },
+      "WASTE_SHARE": {
+        "label": "Waste",
+        "hint": "Waste written off over net sales, last {days} days"
+      },
+      "USAGE_VARIANCE": {
+        "label": "Actual vs theoretical usage",
+        "hint": "Usage above what recipes and sales explain, last {days} days"
+      },
+      "AGENT_PROPOSALS_WAITING": {
+        "label": "Agent proposals waiting",
+        "hint": "Waiting for a person to decide"
+      }
+    },
+    "valueTitle": "What the agents found this month",
+    "valueNone": "No agent proposal was approved this month yet.",
+    "valueHint": "Calculated from approved proposals; what was actually recovered shows on each record.",
+    "attentionTitle": "Needs attention"
   }
 }

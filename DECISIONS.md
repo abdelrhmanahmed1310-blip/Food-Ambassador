@@ -7934,6 +7934,36 @@ someone with inventory access; kitchen staff should record ingredients too.
 - Same access (`pos.kitchen` at the branch), idempotency and audit
   (`kitchen.waste_recorded`, now naming `menu:` or `product:`). No migration.
 
+### ADR-300 The AI Control Tower — Accepted (built)
+
+Decision (2026-12-23, with the product owner): the AI Food Quality &
+Operations Agent brief asks for one dashboard across food safety, quality,
+people, stock, cost and the agents. The figures already exist in their
+modules; this page brings them together without new tables or copies.
+
+- **One page**, `/o/{org}/control-tower`, a tab of the Overview group (the
+  menu keeps its size, ADR-139). It reads the services that own each figure,
+  with the person's own access there: compliance score (ADR-100), monitoring
+  records in spec, open and critical non-conformances, non-conformances with
+  an overdue corrective action, overdue audits and critical findings in the
+  last 90 days (ADR-098), open complaints, required training valid today
+  (ADR-125), available stock expiring in 7 days at average cost, food cost
+  and waste over net sales and usage above theoretical for the last 30 days
+  (ADR-107, ADR-269), agent proposals waiting and the value report for the
+  month (ADR-252), and the needs-attention list.
+- **Every figure says where it comes from**: _Actual_ (counted from records)
+  or _Calculated_ (a score, ratio or value at cost from records). Nothing is
+  a demonstration figure; where nothing is recorded the tile shows _No data_,
+  never 100 % or a clean result (an audit result needs an audit completed).
+- **Bands** (_Needs action_, _Watch_, _On track_) use the compliance score's
+  display bands for percentages; a critical count above zero is _Needs
+  action_. Cost ratios carry no band: targets are the organization's to set.
+  Tiles are sorted worst first; each links to the page behind it.
+- **Access**: shown to those who may see food safety, training, stock value
+  or food cost; a tile they may not see is left out. Agent figures join for
+  those who see agents but do not open the page alone. Branch-scoped people
+  see their branches only. Read only; nothing stored. No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

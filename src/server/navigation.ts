@@ -9,6 +9,7 @@ import { canSeeStockHealth } from "@/modules/analytics/stock";
 import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { pathEnabled } from "@/modules/features/access";
 import { canSeeAgents } from "@/modules/agents/service";
+import { canSeeControlTower } from "@/modules/controltower/service";
 import { hasEmployeeRecord } from "@/modules/hr/attendance";
 import { canViewValuation } from "@/modules/inventory/valuation-queries";
 import { canSeeSpend } from "@/modules/procurement/spend";
@@ -27,6 +28,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
     items: [
       { href: base, label: t("overview"), exact: true, icon: "overview" },
       { href: `${base}/attention`, label: t("attention"), icon: "attention" },
+      ...(canSeeControlTower(ctx)
+        ? [{ href: `${base}/control-tower`, label: t("controlTower"), icon: "tower" as const }]
+        : []),
       ...(isEmployee
         ? [
             { href: `${base}/my/attendance`, label: t("myAttendance"), icon: "clock" as const },
