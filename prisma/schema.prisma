@@ -360,6 +360,7 @@ model Organization {
   ncResponseTargets            NcResponseTarget[]
   checklistSchedules           ChecklistSchedule[]
   aiDrafts                     AiDraft[]
+  documentIntakes              DocumentIntake[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -1598,6 +1599,7 @@ model Supplier {
 
   organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   documents          SupplierDocument[]
+  documentIntakes    DocumentIntake[]
   bankAccounts       SupplierBankAccount[]
   rfqInvitations     RfqSupplier[]
   returns            SupplierReturn[]
@@ -1634,6 +1636,8 @@ enum SupplierDocumentType {
   ISO_CERTIFICATE
   INSURANCE
   CONTRACT
+  /// A laboratory report the supplier sent (ADR-305); results as the lab wrote them.
+  LAB_REPORT
   OTHER
 }
 
@@ -9903,6 +9907,37 @@ model AgentRunBranchExplanation {
 
 /// A person's saved set of Agents inbox filters (ADR-227): agent, kind, branch, for me.
 /// A monthly target for what an agent recovers or saves, in the base currency when set (ADR-261).
+/// A photo or PDF read by Claude, waiting for a person to confirm it (ADR-305).
+/// The file is kept here only until it is confirmed (then it becomes the
+/// document's attachment) or discarded, and at most two days.
+model DocumentIntake {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  supplierId      String    @map("supplier_id") @db.Uuid
+  fileName        String    @map("file_name")
+  contentType     String    @map("content_type")
+  content         Bytes?
+  /// What was read, field by field with its confidence; never trusted as it comes.
+  read            Json
+  model           String
+  inputTokens     Int       @default(0) @map("input_tokens")
+  outputTokens    Int       @default(0) @map("output_tokens")
+  /// READ, CONFIRMED, DISCARDED or EXPIRED.
+  status          String    @default("READ") @db.VarChar(12)
+  documentId      String?   @map("document_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt       DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedByUserId String?   @map("decided_by_user_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplier     Supplier     @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@map("document_intakes")
+}
+
 /// A draft Claude wrote for people to review (ADR-304): what was asked, by whom, with which model.
 model AiDraft {
   id              String   @id @default(uuid(7)) @db.Uuid

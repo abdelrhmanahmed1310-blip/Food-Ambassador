@@ -1,5 +1,6 @@
 import { escalateNonConformances } from "@/modules/foodsafety/priority";
 import { alertOverdueChecklists } from "@/modules/foodsafety/schedules";
+import { expireIntakes } from "@/modules/procurement/intake";
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import {
@@ -200,6 +201,8 @@ const HANDLERS = {
     // Approved proposals whose document is stuck (ADR-249).
     ...(await remindStuckOutcomes()),
   }),
+  // Supplier documents read but never confirmed lose their file (ADR-305), daily.
+  "intakes.expire": async () => expireIntakes(),
   // Scheduled checklists past their due time (ADR-303), every 15 minutes.
   "foodsafety.checklistsOverdue": async () => alertOverdueChecklists(),
   // Non-conformances past their response targets (ADR-301), hourly.
@@ -293,6 +296,10 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "agents.retention",
       dedupeKey: `agents.retention:${now.toISOString().slice(0, 10)}`,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "intakes.expire",
+      dedupeKey: `intakes.expire:${now.toISOString().slice(0, 10)}`,
     });
     // Assistant conversations untouched for 90 days (ADR-122).
     added += await enqueueJobInTx(tx, {

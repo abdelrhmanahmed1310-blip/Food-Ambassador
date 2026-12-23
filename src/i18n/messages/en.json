@@ -1117,7 +1117,9 @@
     "NC_NO_CLOSURE_REQUEST": "Closure has not been requested.",
     "EFFECTIVENESS_TOO_EARLY": "Verify every action before checking that they worked.",
     "SCHEDULE_EXISTS": "This checklist is already scheduled at this branch.",
-    "ROLE_NOT_FOUND": "Choose one of the organization's roles."
+    "ROLE_NOT_FOUND": "Choose one of the organization's roles.",
+    "INTAKE_UNREADABLE": "The document could not be read. Try a sharper photo or the PDF.",
+    "INTAKE_DECIDED": "This read was already confirmed or discarded."
   },
   "notFound": {
     "title": "Page not found",
@@ -1920,6 +1922,7 @@
         "ISO_CERTIFICATE": "ISO certificate",
         "INSURANCE": "Insurance",
         "CONTRACT": "Contract",
+        "LAB_REPORT": "Lab report",
         "OTHER": "Other"
       },
       "documentStates": {
@@ -5105,7 +5108,8 @@
       "attention_digest": "Daily attention summary",
       "agents_run": "Agent run",
       "foodsafety_escalate": "Food safety escalation",
-      "foodsafety_checklistsOverdue": "Overdue checklist notices"
+      "foodsafety_checklistsOverdue": "Overdue checklist notices",
+      "intakes_expire": "Expire unconfirmed document reads"
     },
     "decideInInbox": "Details in the inbox",
     "emailSubjects": {
@@ -10053,5 +10057,61 @@
     "noticeBody": "Drafted by {model} on {at}. It has not been checked against local regulations; correct it before approving.",
     "requested": "Requested",
     "verifyTitle": "Points to verify"
+  },
+  "intake": {
+    "title": "Read from a photo or PDF",
+    "hint": "Photograph or upload a licence, certificate (food safety, halal, ISO) or lab report. Claude transcribes what is printed; you check every field and confirm before anything is saved.",
+    "needsAssistant": "Switch on the assistant in Settings to read supplier documents from a photo or PDF.",
+    "file": "Photo or PDF",
+    "fileHint": "JPEG, PNG, WebP or PDF, up to 3 MB.",
+    "read": "Read the document",
+    "reading": "Reading…",
+    "waiting": "{file}, read {at}: waiting for review",
+    "reviewTitle": "Check the document read for {supplier}",
+    "reviewHint": "{file}, read by {model} on {at}. Compare each field with the document; nothing is saved until you confirm.",
+    "readTitle": "What was read",
+    "field": "Field",
+    "value": "As printed",
+    "confidence": "Confidence",
+    "fields": {
+      "documentType": "Document type",
+      "title": "Title",
+      "number": "Number",
+      "issuer": "Issued by",
+      "holderName": "Issued to",
+      "issuedOn": "Issued on",
+      "expiresOn": "Expires on",
+      "scope": "Scope"
+    },
+    "confidences": {
+      "HIGH": "Clear",
+      "MEDIUM": "Partly unclear",
+      "LOW": "Check carefully"
+    },
+    "notOnDocument": "Not on the document",
+    "labTests": "Laboratory results as printed",
+    "parameter": "Parameter",
+    "result": "Result",
+    "limit": "Limit",
+    "outcome": "Outcome",
+    "noOutcome": "Not stated",
+    "labHint": "These are the laboratory's own results, transcribed. The system does not judge them.",
+    "warnings": {
+      "NO_EXPIRY": "No expiry date was read: check the document; most licences and certificates have one.",
+      "EXPIRED": "The expiry date read is in the past.",
+      "HOLDER_DIFFERS": "The name it was issued to doesn't look like this supplier.",
+      "LOW_CONFIDENCE": "Some fields were hard to read: check them against the document.",
+      "NO_NUMBER": "No document number was read."
+    },
+    "confirmTitle": "Confirm and save",
+    "confirmHint": "Correct anything that differs from the document. What you save here becomes the supplier's document, with the file attached, and its expiry is tracked.",
+    "confirm": "Save the document",
+    "discard": "Discard",
+    "statuses": {
+      "CONFIRMED": "This read was confirmed and saved.",
+      "DISCARDED": "This read was discarded.",
+      "EXPIRED": "This read was not confirmed within two days; its file was removed."
+    },
+    "back": "Back to the supplier"
   }
 }

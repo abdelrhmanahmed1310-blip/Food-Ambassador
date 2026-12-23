@@ -7,13 +7,18 @@ import {
   SupplierDocumentForm,
 } from "@/components/procurement/compliance-forms";
 import { ReasonForm } from "@/components/procurement/forms";
+import { IntakeForm } from "@/components/procurement/intake-form";
+import Link from "next/link";
 import { Badge, Card, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
+import { canReadDocuments } from "@/modules/assistant/documents";
 import type { supplierCompliance } from "@/modules/procurement/compliance";
+import { openIntakes } from "@/modules/procurement/intake";
 import type { TenantContext } from "@/modules/tenancy/context";
 import {
   addSupplierBankAccountAction,
   addSupplierDocumentAction,
+  readIntakeAction,
   approveSupplierAction,
   archiveSupplierBankAccountAction,
   archiveSupplierDocumentAction,
@@ -58,6 +63,10 @@ export async function ComplianceSection({
   const canApprove = hasPermission(ctx.grants, "suppliers.approve");
   const canManage = hasPermission(ctx.grants, "suppliers.manage");
   const canBank = hasPermission(ctx.grants, "suppliers.bank.manage");
+  // Certificates and lab reports read from a photo or PDF (ADR-305).
+  const [canRead, waiting] = canManage
+    ? await Promise.all([canReadDocuments(ctx.organizationId), openIntakes(ctx, supplierId)])
+    : [false, []];
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : "—";
   const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeZone: ctx.timeZone });
@@ -219,6 +228,33 @@ export async function ComplianceSection({
               submitLabel={tc("addDocument")}
             />
             <p className="text-muted mt-2 text-xs">{tc("attachHint")}</p>
+          </div>
+        ) : null}
+        {canManage ? (
+          <div className="border-border mt-6 border-t pt-4" data-testid="intake">
+            <h3 className="mb-1 text-sm font-semibold">{t("intake.title")}</h3>
+            {canRead ? (
+              <>
+                <p className="text-muted mb-3 text-xs">{t("intake.hint")}</p>
+                <IntakeForm action={readIntakeAction.bind(null, orgSlug, supplierId)} />
+              </>
+            ) : (
+              <p className="text-muted text-xs">{t("intake.needsAssistant")}</p>
+            )}
+            {waiting.length ? (
+              <ul className="mt-3 space-y-1 text-sm">
+                {waiting.map((w) => (
+                  <li key={w.id}>
+                    <Link
+                      href={`/o/${orgSlug}/suppliers/${supplierId}/intake/${w.id}`}
+                      className="text-primary hover:underline"
+                    >
+                      {t("intake.waiting", { file: w.fileName, at: when(w.createdAt) })}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
       </Card>

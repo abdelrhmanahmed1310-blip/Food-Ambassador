@@ -109,6 +109,18 @@ import a CSV. Enter lots and expiry dates.
    - You can receive more than ordered only within the allowed tolerance.
 6. **Suppliers:** Purchasing → Suppliers holds contacts, payment terms,
    supplier items with prices and the supplier performance view.
+7. **Supplier documents from a photo** (when the assistant is switched
+   on): on a supplier's page, under Documents, use **Read from a photo or
+   PDF** for a licence, a certificate (food safety, halal, ISO) or a lab
+   report.
+   - Claude transcribes what is printed, field by field, with how clearly
+     each could be read, and warns you about anything to check: expired, no
+     expiry, issued to another name, hard to read.
+   - Correct anything that differs and **Save the document**. Only then is
+     it saved, with the file attached and its expiry tracked as usual.
+   - A lab report keeps the laboratory's own results as printed; the system
+     does not judge them.
+   - An unconfirmed read is removed after two days.
 
 ## 5. Recipes, production, nutrition and labels
 

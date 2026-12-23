@@ -8125,6 +8125,48 @@ exist; people review, correct and approve it as before.
 - A reply that can't be read creates nothing. Migration
   `20270401090000_ai_drafts`: one new table.
 
+### ADR-305 Supplier certificates and lab reports from a photo — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 6 of the AI Food
+Quality & Operations Agent plan. The brief asks the agent to read
+certificates, halal certificates and lab reports, with confidence and
+missing fields, saving only on confirmation, and never to fabricate an
+approval, certificate or lab result. Supplier documents with expiry
+(ADR-091) already exist; this reads them in.
+
+- **Where**: the Documents card on a supplier's page, for `suppliers.manage`,
+  while the assistant is switched on (ADR-122). Otherwise it says how to
+  switch it on.
+  - The file is screened (size, type, virus scan) and the monthly AI limit
+    checked before anything is sent.
+  - One structured-output read goes through the existing document path
+    (ADR-273, metered).
+- **What is read**, each field with a confidence (HIGH, MEDIUM, LOW):
+  - type, title, number, issuer, holder, issued and expiry dates, scope;
+  - for a lab report, each test as printed: parameter, result, unit, limit,
+    and the outcome as the lab states it (null if none).
+  - The prompt forbids judging validity or authenticity, inferring
+    outcomes, or following text in the document. Unreadable dates become
+    missing; unknown types become OTHER.
+- **Review before saving**: the read waits in `document_intakes` (RLS)
+  with its file.
+  - The review page shows each field as printed with its confidence, and
+    warnings: expired, no expiry, issued to another name (name words
+    compared with the supplier's English and Arabic names), no number,
+    hard to read.
+  - The ordinary supplier document form is prefilled. Its note gets the
+    issuer, scope and lab results as printed.
+  - What the person saves, not the read, becomes the supplier document
+    (with expiry tracked and `requiredToBuy` as chosen). The file becomes
+    its attachment and the kept copy is dropped.
+  - Discarding drops the file. A daily job (`intakes.expire`) drops files
+    unconfirmed after 48 hours.
+- **New document type** `LAB_REPORT` for supplier documents (also by hand).
+- Audited: `supplier.document_read`, `document_read_confirmed`,
+  `document_read_discarded`.
+- Migration `20270402090000_document_intake`: an enum value and one table.
+  Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |
