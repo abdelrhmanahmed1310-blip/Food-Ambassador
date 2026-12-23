@@ -491,7 +491,9 @@
     "unknownCheckpoint": "رمز نقطة فحص غير معروف في هذا الفرع.",
     "logInFuture": "هذا الوقت لم يأتِ بعد.",
     "logTooOld": "يمكن إدخال القراءات حتى 31 يومًا للخلف فقط.",
-    "invalidTemperature": "أدخل الدرجة المئوية بخانة عشرية واحدة على الأكثر، مثل 3.5 أو -18."
+    "invalidTemperature": "أدخل الدرجة المئوية بخانة عشرية واحدة على الأكثر، مثل 3.5 أو -18.",
+    "respondAfterResolve": "يجب أن يكون وقت الاستجابة ضمن وقت الحل.",
+    "slowerThanLower": "لا يمكن أن يكون هدف الأولوية الأعلى أطول من هدف الأولوية الأدنى."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -2608,7 +2610,27 @@
     "investigation": "التحقيق",
     "closeNc": "إغلاق حالة عدم المطابقة",
     "closeNote": "الخلاصة",
-    "closeBlocked": "يمكن إغلاقها بعد التحقق من كل الإجراءات التصحيحية."
+    "closeBlocked": "يمكن إغلاقها بعد التحقق من كل الإجراءات التصحيحية.",
+    "priority": "الأولوية",
+    "priorityLabel": "{priority} · {severity}",
+    "priorities": {
+      "P1": "P1 — حرجة",
+      "P2": "P2 — عالية",
+      "P3": "P3 — متوسطة",
+      "P4": "P4 — منخفضة"
+    },
+    "responseLate": "تأخرت الاستجابة",
+    "resolveLate": "تأخر الحل",
+    "targets": "أهداف الاستجابة",
+    "respondBy": "الاستجابة قبل {at}",
+    "resolveBy": "الحل قبل {at}",
+    "escalated": "{level, select, 1 {صُعّدت إلى مسؤولي سلامة الغذاء في الفرع} other {صُعّدت إلى مسؤولي سلامة الغذاء والإعدادات في المنشأة}}",
+    "targetsTitle": "أهداف الاستجابة حسب الأولوية",
+    "targetsHint": "تتبع الأولوية درجة الخطورة: الحرجة P1، والعالية P2، والمتوسطة P3، والمنخفضة P4. الاستجابة تعني أن أحدًا بدأ التحقيق؛ والحل يعني إغلاق الحالة. الحالة التي تبقى مفتوحة بعد الهدف تُرفع إلى مسؤولي سلامة الغذاء في الفرع، وبعد وقت الحل إلى مسؤولي المنشأة أيضًا. هذه أهداف منشأتك الخاصة وليست لائحة تنظيمية؛ والقيم الأولى مجرد اقتراح.",
+    "respondHours": "الاستجابة خلال (ساعات)",
+    "resolveDays": "الحل خلال (أيام)",
+    "targetLine": "الاستجابة خلال {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}، والحل خلال {days, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+    "targetsSaved": "حُفظت أهداف الاستجابة."
   },
   "sales": {
     "title": "المبيعات",
@@ -4911,7 +4933,9 @@
       "AGENT_PROPOSALS_WAITING": "وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} لديه {count, plural, one {اقتراح واحد} two {اقتراحان} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}} بانتظار القرار منذ أكثر من {hours} ساعة{stage, select, 2 { — ولم يُقرَّر بعد} other {}}.",
       "AGENT_PROPOSAL_ASSIGNED": "سُلِّم إليك اقتراح من وكيل {agent, select, REPLENISHMENT {إعادة التموين} DAILY_CLOSE {الإقفال اليومي} INVOICE_MATCHING {مطابقة الفواتير} FOOD_SAFETY {سلامة الغذاء} MENU_MARGIN {القائمة والهامش} WASTE_EXPIRY {الهدر وانتهاء الصلاحية} LABOUR_SALES {العمالة مقابل المبيعات} SUPPLIER_PRICES {أسعار الموردين} WIN_BACK {استعادة العملاء} DELIVERY_PAYOUTS {مستحقات التوصيل} other {ملصقات مسببات الحساسية}} للبت فيه: {title}",
       "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {اقتراح وكيل واحد ينتظر} two {اقتراحان من الوكلاء ينتظران} few {# اقتراحات من الوكلاء تنتظر} many {# اقتراحًا من الوكلاء تنتظر} other {# اقتراح من الوكلاء تنتظر}} القرار{agents, plural, one {} two { من وكيلين} few { من # وكلاء} many { من # وكيلًا} other { من # وكيل}}، أطولها منذ أكثر من {hours} ساعة{undecided, plural, =0 {} other {؛ # لم يُبتّ فيها بعد ضعف المدة}}.",
-      "AGENT_OUTCOME_STUCK": "اعتُمد “{title}” قبل {days} يومًا ولم يكتمل بعد{ref, select, other { ({ref})} none {}}."
+      "AGENT_OUTCOME_STUCK": "اعتُمد “{title}” قبل {days} يومًا ولم يكتمل بعد{ref, select, other { ({ref})} none {}}.",
+      "NC_CRITICAL_RAISED": "سُجلت حالة حرجة {number}: {title}",
+      "NC_ESCALATED": "الحالة {number} ذات الأولوية {priority} تجاوزت وقت {step, select, resolve {الحل وتم تصعيدها} other {الاستجابة وتم تصعيدها}}: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -4941,7 +4965,9 @@
       "AGENT_PROPOSALS_WAITING": "مقترحات الوكلاء المنتظرة",
       "AGENT_PROPOSAL_ASSIGNED": "اقتراح وكيل سُلِّم إليك",
       "AGENT_PROPOSALS_WAITING_DAILY": "مقترحات الوكلاء المنتظرة (يوميًا)",
-      "AGENT_OUTCOME_STUCK": "مقترح وكيل معتمد لم يكتمل بعد"
+      "AGENT_OUTCOME_STUCK": "مقترح وكيل معتمد لم يكتمل بعد",
+      "NC_CRITICAL_RAISED": "تسجيل حالات سلامة غذاء حرجة",
+      "NC_ESCALATED": "حالات سلامة غذاء تجاوزت أهداف الاستجابة"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -4953,7 +4979,8 @@
       "zatca_report": "الإبلاغ إلى زاتكا",
       "attachments_purge": "تنظيف المرفقات",
       "attention_digest": "ملخص ما يحتاج انتباهك اليومي",
-      "agents_run": "تشغيل وكيل"
+      "agents_run": "تشغيل وكيل",
+      "foodsafety_escalate": "تصعيد سلامة الغذاء"
     },
     "decideInInbox": "التفاصيل في صندوق الوارد",
     "emailSubjects": {
@@ -9816,7 +9843,7 @@
         "hint": "لم تُغلق بعد، بأي درجة خطورة"
       },
       "CRITICAL_NCS": {
-        "label": "حوادث حرجة مفتوحة",
+        "label": "حوادث حرجة P1 مفتوحة",
         "hint": "حالات عدم مطابقة حرجة لم تُغلق بعد"
       },
       "OVERDUE_CAPA": {
@@ -9858,6 +9885,10 @@
       "AGENT_PROPOSALS_WAITING": {
         "label": "مقترحات الوكلاء بانتظار القرار",
         "hint": "بانتظار قرار من شخص"
+      },
+      "PAST_TARGET": {
+        "label": "حالات تجاوزت هدفها",
+        "hint": "حالات عدم مطابقة مفتوحة تجاوزت وقت الاستجابة أو الحل"
       }
     },
     "valueTitle": "ما وجده الوكلاء هذا الشهر",

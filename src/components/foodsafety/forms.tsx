@@ -358,3 +358,44 @@ export function CorrectiveActionForm({ action, members }: { action: Action; memb
     </ActionForm>
   );
 }
+
+const PRIORITY_KEYS = ["P1", "P2", "P3", "P4"] as const;
+
+/** Response targets per risk priority (ADR-301). */
+export function ResponseTargetsForm({
+  action,
+  targets,
+}: {
+  action: Action;
+  targets: Record<(typeof PRIORITY_KEYS)[number], { respondHours: number; resolveDays: number }>;
+}) {
+  const t = useTranslations("foodSafety");
+  const tc = useTranslations("common");
+  return (
+    <ActionForm action={action} submitLabel={tc("save")} pendingLabel={tc("saving")}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {PRIORITY_KEYS.map((p) => (
+          <fieldset key={p} className="border-border rounded-lg border p-3" data-priority={p}>
+            <legend className="px-1 text-sm font-medium">{t(`priorities.${p}`)}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              <TextField
+                name={`${p}.respondHours`}
+                label={t("respondHours")}
+                inputMode="numeric"
+                defaultValue={String(targets[p].respondHours)}
+                required
+              />
+              <TextField
+                name={`${p}.resolveDays`}
+                label={t("resolveDays")}
+                inputMode="numeric"
+                defaultValue={String(targets[p].resolveDays)}
+                required
+              />
+            </div>
+          </fieldset>
+        ))}
+      </div>
+    </ActionForm>
+  );
+}

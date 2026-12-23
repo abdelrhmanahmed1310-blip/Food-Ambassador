@@ -11,6 +11,7 @@ import {
 } from "@/modules/access/authorize";
 import type { Permission } from "@/modules/access/permissions";
 import { actorOf, recordAudit } from "@/modules/audit/service";
+import { alertCriticalInTx } from "./priority";
 import { nextDocumentNumber } from "@/modules/inventory/posting";
 import { businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -104,6 +105,9 @@ export async function openNonConformanceInTx(
     entityId: nc.id,
     changes: { number, source: input.source, severity: input.severity, title: input.title },
   });
+  // A P1 (critical) issue is told at once to the branch's food safety managers (ADR-301).
+  if (input.severity === "CRITICAL")
+    await alertCriticalInTx(tx, ctx, { ...nc, branchId: input.branchId, title: input.title });
   return nc;
 }
 

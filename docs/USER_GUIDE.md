@@ -147,6 +147,15 @@ label must be redone.
   each item, add a note or photo where something fails.
 - **Non-conformances:** raise one for any failure; record the cause and the
   corrective action, then close it.
+- **Priority and response targets:** each non-conformance gets a priority
+  from its severity: Critical is **P1**, High P2, Medium P3, Low P4. A P1
+  alerts the branch's food safety managers at once. Each priority has a time
+  to respond (someone starts investigating) and a time to resolve (the issue
+  is closed). An issue past either target is marked overdue and brought to
+  the branch's food safety managers. Past the time to resolve it also goes to
+  the organization's managers. Organization-wide food safety managers set the
+  targets at the foot of the Non-conformances page. The starting values are a
+  suggestion, not a regulation. Nothing is ever closed for you.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.

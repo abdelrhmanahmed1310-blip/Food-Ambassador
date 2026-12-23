@@ -90,6 +90,8 @@ export async function controlTower(ctx: TenantContext) {
     });
     const critical = ncs.filter((n) => n.severity === "CRITICAL").length;
     const overdue = ncs.filter((n) => n.overdue > 0).length;
+    // Past the time to respond or resolve for its priority (ADR-301).
+    const pastTarget = ncs.filter((n) => n.response.responseLate || n.response.resolveLate).length;
     tiles.push(
       {
         key: "CRITICAL_NCS",
@@ -105,6 +107,14 @@ export async function controlTower(ctx: TenantContext) {
         value: String(ncs.length),
         provenance: "ACTUAL",
         band: countBand(ncs.length),
+        link: "food-safety/non-conformances",
+      },
+      {
+        key: "PAST_TARGET",
+        unit: "COUNT",
+        value: String(pastTarget),
+        provenance: "ACTUAL",
+        band: countBand(pastTarget, true),
         link: "food-safety/non-conformances",
       },
       {

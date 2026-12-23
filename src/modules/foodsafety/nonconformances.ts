@@ -5,6 +5,8 @@ import { businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
+import { responseTargetsInTx } from "./priority";
+import { responseState } from "./priority-rules";
 import { canClose, isOverdue, statusAfterActionAdded } from "./rules";
 import { actionSchema, investigateSchema, nonConformanceSchema, noteSchema } from "./schemas";
 import { branchScope, loadBranch, openNonConformanceInTx, requireAnywhere } from "./service";
@@ -214,10 +216,14 @@ export async function listNonConformances(ctx: TenantContext, options: { open?: 
       orderBy: { raisedAt: "desc" },
       take: 200,
     });
+    const targets = await responseTargetsInTx(tx, ctx.organizationId);
+    const now = new Date();
     return rows.map((r) => {
       const today = businessDate(r.branch.timeZone ?? ctx.timeZone);
       return {
         ...r,
+        // Priority and where it stands against its response targets (ADR-301).
+        response: responseState(r, targets, now),
         overdue: r.actions.filter((a) =>
           isOverdue(a.dueOn?.toISOString().slice(0, 10) ?? null, a.status, today),
         ).length,
@@ -259,8 +265,10 @@ export async function getNonConformance(ctx: TenantContext, ncId: string) {
     const manage =
       nc.status !== "CLOSED" &&
       hasPermission(ctx.grants, "foodsafety.manage", { branchId: nc.branchId });
+    const targets = await responseTargetsInTx(tx, ctx.organizationId);
     return {
       ...nc,
+      response: responseState(nc, targets, new Date()),
       names: { raisedBy: name(nc.raisedByUserId), closedBy: name(nc.closedByUserId) },
       actions: nc.actions.map((a) => ({
         ...a,

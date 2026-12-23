@@ -7964,6 +7964,44 @@ modules; this page brings them together without new tables or copies.
   those who see agents but do not open the page alone. Branch-scoped people
   see their branches only. Read only; nothing stored. No migration.
 
+### ADR-301 Risk priority P1–P4, response targets and escalation — Accepted (built)
+
+Decision (2026-12-23, with the product owner): the brief asks for P1–P4 risk
+classification with response times and escalation, and for immediate alerts
+on critical incidents. Phase 1 step 2 of the AI Food Quality & Operations
+Agent plan.
+
+- **Priority follows severity**, so people judge an issue once: CRITICAL is
+  P1, HIGH P2, MEDIUM P3, LOW P4. It is derived, not stored.
+- **Response targets per priority**, per organization: hours to respond
+  (the issue moves past OPEN) and days to resolve (it is closed). The
+  defaults (P1 1 h / 1 d, P2 4 h / 3 d, P3 24 h / 7 d, P4 72 h / 30 d) are
+  this product's starting values, not a regulation. Organization-wide
+  `foodsafety.manage` sets them. Checks: respond within resolve, ranges
+  1–720 h and 1–365 d, and a more urgent priority never slower than a less
+  urgent one. Stored in `nc_response_targets` (RLS); audited
+  `non_conformance.response_targets_set`.
+- **A P1 alerts at once**: raising a CRITICAL non-conformance by any route
+  (manual, a reading out of limits, a HACCP deviation, an audit finding, a
+  complaint) notifies everyone with `foodsafety.manage` at its branch,
+  except the person who raised it (`NC_CRITICAL_RAISED`).
+- **Escalation**: an hourly job (`foodsafety.escalate`) finds open issues
+  past their targets.
+  - Past the time to respond while still OPEN → step 1, to the branch's food
+    safety managers.
+  - Past the time to resolve while not closed → step 2, also to the
+    organization-wide food safety and settings managers.
+  - Each step is sent once (`escalation_level` 0–2, `escalated_at` on
+    `non_conformances`); notifications `NC_ESCALATED`; audited
+    `non_conformance.escalated`.
+  - It changes nothing else: no issue is closed, reassigned or re-graded by
+    the system.
+- **Shown** on the non-conformance list (priority, "Response overdue" /
+  "Resolution overdue") and page (respond by, resolve by, escalation), and in
+  the Control Tower (ADR-300) as "Issues past their target".
+- Migration `20270329090000_nc_risk_priority`: two columns with defaults and
+  one new table; nothing removed or rewritten.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

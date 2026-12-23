@@ -1,3 +1,4 @@
+import { escalateNonConformances } from "@/modules/foodsafety/priority";
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import {
@@ -198,6 +199,8 @@ const HANDLERS = {
     // Approved proposals whose document is stuck (ADR-249).
     ...(await remindStuckOutcomes()),
   }),
+  // Non-conformances past their response targets (ADR-301), hourly.
+  "foodsafety.escalate": async () => escalateNonConformances(),
   // A hand-on notice held back to the organization's notice hours (ADR-225).
   "agents.notifyAssigned": async (payload) => notifyAssignedLater(payload),
   // One agent-day for each agent switched on, once a day (ADR-179).
@@ -243,6 +246,11 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "agents.escalate",
       dedupeKey: `agents.escalate:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "foodsafety.escalate",
+      dedupeKey: `foodsafety.escalate:${now.toISOString().slice(0, 13)}`,
       maxAttempts: 1,
     });
     added += await enqueueJobInTx(tx, {

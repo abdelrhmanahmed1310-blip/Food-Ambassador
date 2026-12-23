@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { NcStatusBadge, SeverityBadge } from "@/components/foodsafety/badges";
+import { NcStatusBadge, PriorityBadge, ResponseBadge } from "@/components/foodsafety/badges";
 import { CorrectiveActionForm, SingleTextForm } from "@/components/foodsafety/forms";
 import { Alert, Badge, Card, DescriptionList, PageHeader } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
@@ -36,7 +36,8 @@ export default async function NonConformancePage({
         description={`${nc.branch.code} — ${nc.branch.name}`}
         actions={
           <>
-            <SeverityBadge severity={nc.severity} />
+            <PriorityBadge severity={nc.severity} />
+            <ResponseBadge response={nc.response} />
             <NcStatusBadge status={nc.status} />
           </>
         }
@@ -58,6 +59,25 @@ export default async function NonConformancePage({
                   </>
                 ),
               },
+              // Response targets for its priority (ADR-301).
+              ...(nc.status === "CLOSED"
+                ? []
+                : [
+                    {
+                      label: t("foodSafety.targets"),
+                      value: (
+                        <span data-testid="nc-targets">
+                          {t("foodSafety.respondBy", { at: dt(nc.response.respondBy) })} ·{" "}
+                          {t("foodSafety.resolveBy", { at: dt(nc.response.resolveBy) })}
+                          {nc.escalationLevel > 0 ? (
+                            <span className="text-muted block text-xs">
+                              {t("foodSafety.escalated", { level: nc.escalationLevel })}
+                            </span>
+                          ) : null}
+                        </span>
+                      ),
+                    },
+                  ]),
               { label: t("foodSafety.rootCause"), value: nc.rootCause ?? "—" },
               ...(nc.closedAt
                 ? [

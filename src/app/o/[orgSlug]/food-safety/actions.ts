@@ -11,6 +11,7 @@ import {
   startInvestigation,
   verifyAction,
 } from "@/modules/foodsafety/nonconformances";
+import { setResponseTargets } from "@/modules/foodsafety/priority";
 import {
   addChecklistItem,
   addRecord,
@@ -121,6 +122,26 @@ export async function completeChecklistAction(
   });
   if (state.ok) redirect(`/o/${orgSlug}/food-safety/runs/${id}`);
   return state;
+}
+
+/** Response targets per risk priority (ADR-301). */
+export async function setResponseTargetsAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const t = await getTranslations("foodSafety");
+  const v = formValues(formData);
+  const input = Object.fromEntries(
+    ["P1", "P2", "P3", "P4"].map((p) => [
+      p,
+      { respondHours: v[`${p}.respondHours`], resolveDays: v[`${p}.resolveDays`] },
+    ]),
+  );
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await setResponseTargets(ctx, input);
+    return { message: t("targetsSaved") };
+  });
 }
 
 export async function raiseNonConformanceAction(
