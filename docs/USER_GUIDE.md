@@ -115,7 +115,19 @@ import a CSV. Enter lots and expiry dates.
    - You can receive more than ordered only within the allowed tolerance.
 6. **Suppliers:** Purchasing → Suppliers holds contacts, payment terms,
    supplier items with prices and the supplier performance view.
-7. **Supplier documents from a photo** (when the assistant is switched
+7. **Supplier corrective action requests (SCARs):** when a supplier causes
+   a problem, ask them to find and fix the cause.
+   - Raise one from the supplier's page, from a non-conformance or from a
+     supplier audit, with an answer date.
+   - Record the supplier's answer (root cause, corrective and preventive
+     action). Then someone else verifies it and closes the request, or sends
+     it back with a reason and a new date.
+   - Requests past their date are marked overdue and the person who raised
+     them is reminded.
+   - All requests: Suppliers → Corrective action requests.
+   - A **supplier audit** is an audit planned with "Supplier audited" chosen
+     (it can use an audit template); it shows on the supplier's page.
+8. **Supplier documents from a photo** (when the assistant is switched
    on): on a supplier's page, under Documents, use **Read from a photo or
    PDF** for a licence, a certificate (food safety, halal, ISO) or a lab
    report.
@@ -205,6 +217,30 @@ label must be redone.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Lab samples** (Food safety → Daily records → Lab samples): plan a
+  sample (product, surface or hand swab, water, ice, air) at a branch, mark
+  it sent to the laboratory, then enter each result as printed on the
+  report.
+  - For a number, enter your own limits and it is compared with them.
+    Otherwise choose the laboratory's own verdict, or leave it as not
+    stated.
+  - Any result out of specification opens one non-conformance listing what
+    failed.
+  - A planned sample not sent by its date is marked "Not sent".
+  - The system never fills in a result or a limit for you.
+- **Audit templates** (Food safety → Audits → Audit templates): build
+  reusable checklists.
+  - A template has sections, questions weighted 1–10 and optional
+    **knock-out** questions. Set your own pass mark.
+  - Plan an audit with a template, then answer each question Yes / No / N/A
+    with a note. The score so far shows as you go.
+  - Completing the audit needs every question answered. The score is the
+    weight answered "yes" over the weight answered "yes" or "no"; N/A
+    counts for neither.
+  - A "no" on a knock-out question fails the audit whatever the score.
+  - Each "no" becomes a finding (knock-out: critical, others: minor), which
+    opens a non-conformance as usual.
+  - Changing a template later doesn't change audits already answered.
 - **Draft with AI** (when the assistant is switched on): on _New document_
   or _New HACCP plan_, describe what you need and Claude writes a first
   draft.

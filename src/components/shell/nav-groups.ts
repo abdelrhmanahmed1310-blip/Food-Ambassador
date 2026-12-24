@@ -185,7 +185,12 @@ export const NAV_SECTIONS: NavSectionDef[] = [
       { key: "safetyOverview", paths: ["food-safety", "food-safety/compliance"] },
       {
         key: "dailyRecords",
-        paths: ["food-safety/records", "food-safety/checklists", "food-safety/checkpoints"],
+        paths: [
+          "food-safety/records",
+          "food-safety/checklists",
+          "food-safety/checkpoints",
+          "food-safety/lab-samples",
+        ],
       },
       {
         key: "plansDocuments",

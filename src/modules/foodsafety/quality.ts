@@ -16,6 +16,8 @@ import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { businessRuleViolation, forbidden, notFound, validationFailed } from "@/server/errors";
 import { findingCounts, isFoodSafetyComplaint, ncSeverityForFinding } from "./quality-rules";
+import { findingForNo, scoreAudit, type Answer } from "./audit-score-rules";
+import { activeQuestionsInTx } from "./audit-templates";
 import { loadBranch, openNonConformanceInTx } from "./service";
 
 /**
@@ -63,6 +65,10 @@ const auditSchema = z.object({
   auditor: requiredText(160),
   scope: requiredText(1000),
   plannedOn: date,
+  /** Scored against an audit template (ADR-307). */
+  templateId: optionalUuidSchema,
+  /** A supplier audit (ADR-308). */
+  supplierId: optionalUuidSchema,
 });
 const findingSchema = z.object({
   severity: z.enum(FINDING_SEVERITIES, { error: "invalidOption" }),
@@ -129,11 +135,34 @@ export async function planAudit(ctx: TenantContext, rawInput: unknown) {
       "AUD",
       Number(v.plannedOn.slice(0, 4)),
     );
+    if (
+      v.supplierId &&
+      !(await tx.supplier.count({
+        where: { organizationId: ctx.organizationId, id: v.supplierId },
+      }))
+    )
+      throw notFound("Supplier");
+    if (v.templateId) {
+      const questions = await tx.auditTemplateQuestion.count({
+        where: {
+          organizationId: ctx.organizationId,
+          templateId: v.templateId,
+          archivedAt: null,
+          template: { archivedAt: null },
+        },
+      });
+      if (questions === 0)
+        throw businessRuleViolation("AUDIT_TEMPLATE_EMPTY", "Choose a template with questions", {
+          field: "templateId",
+        });
+    }
     const row = await tx.audit.create({
       data: {
         organizationId: ctx.organizationId,
         number,
         branchId: branch.id,
+        templateId: v.templateId ?? null,
+        supplierId: v.supplierId ?? null,
         type: v.type,
         auditor: v.auditor,
         scope: v.scope,
@@ -167,6 +196,17 @@ export async function addAuditFinding(ctx: TenantContext, auditId: string, rawIn
   const v = parsed.data;
   return withTenantTx(ctx.organizationId, async (tx) => {
     const a = await openAudit(tx, ctx, auditId);
+    return addFindingInTx(tx, ctx, a, v);
+  });
+}
+
+async function addFindingInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  a: Awaited<ReturnType<typeof openAudit>>,
+  v: z.infer<typeof findingSchema>,
+) {
+  {
     const severity = ncSeverityForFinding(v.severity);
     const nc = severity
       ? await openNonConformanceInTx(tx, ctx, {
@@ -192,7 +232,7 @@ export async function addAuditFinding(ctx: TenantContext, auditId: string, rawIn
     });
     await audit(tx, ctx, a, "audit", "finding_added", { ...v, nonConformance: nc?.number ?? null });
     return { id: finding.id, nonConformance: nc };
-  });
+  }
 }
 
 export async function completeAudit(ctx: TenantContext, auditId: string, rawInput: unknown) {
@@ -209,12 +249,57 @@ export async function completeAudit(ctx: TenantContext, auditId: string, rawInpu
           field: "conductedOn",
         },
       );
+    // A template audit is scored from its answers (ADR-307); every question must be answered.
+    let scored: { score: string | null; knockedOut: boolean; passed: boolean | null } | null = null;
+    let result = v.result ?? null;
+    if (a.templateId) {
+      const template = await tx.auditTemplate.findFirstOrThrow({
+        where: { organizationId: ctx.organizationId, id: a.templateId },
+      });
+      const questions = await activeQuestionsInTx(tx, ctx.organizationId, a.templateId);
+      const answers = await tx.auditAnswer.findMany({
+        where: { organizationId: ctx.organizationId, auditId: a.id },
+        orderBy: { position: "asc" },
+      });
+      const answered = new Set(answers.map((x) => x.questionId));
+      const missing = questions.filter((q) => !answered.has(q.id)).length;
+      if (missing > 0)
+        throw businessRuleViolation("AUDIT_INCOMPLETE", "Answer every question first", {
+          missing,
+        });
+      const s = scoreAudit(
+        answers.map((x) => ({
+          section: x.section,
+          weight: x.weight,
+          critical: x.critical,
+          answer: x.answer as Answer,
+        })),
+        template.passMark.toString(),
+      );
+      scored = s;
+      // Each "no" becomes a finding; above an observation it opens a non-conformance as usual.
+      for (const x of answers.filter((y) => y.answer === "NO"))
+        await addFindingInTx(tx, ctx, a, {
+          severity: findingForNo(x.critical),
+          reference: `${template.code} · ${x.section}`.slice(0, 120),
+          description: [x.text, x.note].filter(Boolean).join(" — ").slice(0, 1000),
+        });
+      result ??= [
+        s.score === null ? null : `${s.score}%`,
+        s.knockedOut ? "knock-out failed" : s.passed === null ? null : s.passed ? "pass" : "fail",
+      ]
+        .filter(Boolean)
+        .join(" — ");
+    }
     await tx.audit.update({
       where: { id: a.id },
       data: {
         status: "COMPLETED",
         conductedOn: asDate(v.conductedOn),
-        result: v.result ?? null,
+        result: result || null,
+        ...(scored
+          ? { score: scored.score, knockedOut: scored.knockedOut, passed: scored.passed }
+          : {}),
         summary: v.summary ?? null,
         completedAt: new Date(),
         completedByUserId: ctx.userId,
@@ -245,13 +330,18 @@ export async function cancelAudit(ctx: TenantContext, auditId: string, rawInput:
   });
 }
 
-export async function listAudits(ctx: TenantContext) {
+export async function listAudits(ctx: TenantContext, filters: { supplierId?: string } = {}) {
   if (!holdsAnyGrant(ctx.grants, "foodsafety.view")) throw forbidden();
   return withTenantTx(ctx.organizationId, async (tx) => {
     const rows = await tx.audit.findMany({
-      where: { organizationId: ctx.organizationId, ...branchWhere(ctx) },
+      where: {
+        organizationId: ctx.organizationId,
+        ...branchWhere(ctx),
+        ...(filters.supplierId ? { supplierId: filters.supplierId } : {}),
+      },
       include: {
         branch: { select: { code: true, name: true } },
+        supplier: { select: { id: true, code: true, name: true } },
         findings: { select: { severity: true } },
       },
       orderBy: [{ plannedOn: "desc" }, { number: "desc" }],
@@ -272,6 +362,7 @@ export async function getAudit(ctx: TenantContext, auditId: string) {
       where: { organizationId: ctx.organizationId, id: auditId },
       include: {
         branch: { select: { id: true, code: true, name: true } },
+        supplier: { select: { id: true, code: true, name: true } },
         findings: {
           include: { nonConformance: { select: { id: true, number: true, status: true } } },
           orderBy: { createdAt: "asc" },
@@ -281,9 +372,41 @@ export async function getAudit(ctx: TenantContext, auditId: string) {
     if (!a || !hasPermission(ctx.grants, "foodsafety.view", { branchId: a.branchId }))
       throw notFound("Audit");
     const manage = hasPermission(ctx.grants, "foodsafety.manage", { branchId: a.branchId });
+    // A template audit (ADR-307): its questions, the answers so far and the score they give.
+    const template = a.templateId
+      ? await tx.auditTemplate.findFirst({
+          where: { organizationId: ctx.organizationId, id: a.templateId },
+          select: { id: true, code: true, name: true, passMark: true },
+        })
+      : null;
+    const answers = template
+      ? await tx.auditAnswer.findMany({
+          where: { organizationId: ctx.organizationId, auditId: a.id },
+          orderBy: { position: "asc" },
+        })
+      : [];
+    const questions =
+      template && a.status === "PLANNED"
+        ? await activeQuestionsInTx(tx, ctx.organizationId, template.id)
+        : [];
+    const live = template
+      ? scoreAudit(
+          answers.map((x) => ({
+            section: x.section,
+            weight: x.weight,
+            critical: x.critical,
+            answer: x.answer as Answer,
+          })),
+          template.passMark.toString(),
+        )
+      : null;
     return {
       audit: a,
       counts: findingCounts(a.findings.map((f) => f.severity)),
+      template,
+      questions,
+      answers,
+      score: live,
       can: { edit: manage && a.status === "PLANNED" },
     };
   });

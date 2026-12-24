@@ -219,7 +219,16 @@ export const MODULES: ModuleDef[] = [
   {
     key: "safety",
     features: [
-      { key: "safety.records", paths: ["food-safety", "food-safety/records", "food-safety/runs"] },
+      {
+        key: "safety.records",
+        // Lab samples (ADR-309) go with the daily records.
+        paths: [
+          "food-safety",
+          "food-safety/records",
+          "food-safety/runs",
+          "food-safety/lab-samples",
+        ],
+      },
       { key: "safety.haccp", paths: ["food-safety/haccp"] },
       { key: "safety.documents", paths: ["food-safety/documents"] },
       { key: "safety.audits", paths: ["food-safety/audits", "food-safety/complaints"] },

@@ -235,6 +235,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/food-safety/checklists`, label: t("checklists") },
       { href: `${base}/food-safety/non-conformances`, label: t("nonConformances") },
       { href: `${base}/food-safety/checkpoints`, label: t("checkpoints") },
+      // Laboratory samples and results (ADR-309).
+      { href: `${base}/food-safety/lab-samples`, label: t("labSamples") },
     );
   if (hasPermission(ctx.grants, "traceability.view"))
     safety.items.push(

@@ -1,3 +1,4 @@
+import { Decimal } from "@/lib/decimal";
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { forbidden } from "@/server/errors";
 import { attentionItems } from "@/modules/analytics/attention";
@@ -11,6 +12,8 @@ import { branchCompliance } from "@/modules/foodsafety/compliance";
 import { listNonConformances } from "@/modules/foodsafety/nonconformances";
 import { listAudits, listComplaints } from "@/modules/foodsafety/quality";
 import { checklistsOnTime } from "@/modules/foodsafety/schedules";
+import { listScars } from "@/modules/foodsafety/scar";
+import { labOutOfSpec } from "@/modules/foodsafety/lab";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { canViewTraining, trainingCompliance } from "@/modules/learning/service";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -150,6 +153,26 @@ export async function controlTower(ctx: TenantContext) {
       0,
     );
     const auditsOverdue = audits.filter((a) => a.overdue).length;
+    const lab = await labOutOfSpec(ctx, AUDIT_DAYS);
+    const scarsOverdue = (await listScars(ctx, { open: true })).filter((s) => s.overdue).length;
+    // Template audits completed in the period (ADR-307): their average score.
+    const scored = recent.filter((a) => a.score !== null);
+    const avg = scored.length
+      ? scored
+          .reduce((n, a) => n.plus(a.score!.toString()), new Decimal(0))
+          .div(scored.length)
+          .toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
+          .toNumber()
+      : null;
+    tiles.push({
+      key: "AUDIT_SCORE",
+      unit: "PERCENT",
+      value: avg === null ? null : String(avg),
+      provenance: "CALCULATED",
+      band: scored.some((a) => a.knockedOut) ? "POOR" : scoreBand(avg),
+      link: "food-safety/audits",
+      days: AUDIT_DAYS,
+    });
     tiles.push(
       {
         key: "AUDITS_OVERDUE",
@@ -168,6 +191,25 @@ export async function controlTower(ctx: TenantContext) {
         band: recent.length ? countBand(criticalFindings, true) : "NONE",
         link: "food-safety/audits",
         days: AUDIT_DAYS,
+      },
+      {
+        // Lab samples with a result out of specification (ADR-309); none resulted, no data.
+        key: "LAB_OUT_OF_SPEC",
+        unit: "COUNT",
+        value: lab.resulted ? String(lab.failed) : null,
+        provenance: "ACTUAL",
+        band: lab.resulted ? countBand(lab.failed, true) : "NONE",
+        link: "food-safety/lab-samples",
+        days: AUDIT_DAYS,
+      },
+      {
+        // Supplier corrective action requests past their date (ADR-308).
+        key: "SCARS_OVERDUE",
+        unit: "COUNT",
+        value: String(scarsOverdue),
+        provenance: "ACTUAL",
+        band: countBand(scarsOverdue),
+        link: "suppliers/corrective-requests",
       },
       {
         key: "OPEN_COMPLAINTS",

@@ -32,6 +32,7 @@ import {
   unitOptions,
 } from "@/server/inventory-view";
 import { ComplianceSection } from "./compliance-section";
+import { ScarSection } from "./scar-section";
 import {
   removeSupplierProductAction,
   saveSupplierProductAction,
@@ -110,6 +111,7 @@ export default async function SupplierPage({
           currencies={currencyChoices(ctx.baseCurrency).map((c) => ({ value: c, label: c }))}
           archived={archived}
         />
+        <ScarSection ctx={ctx} orgSlug={orgSlug} supplierId={supplierId} />
         <Card title={t("suppliers.performanceTitle")}>
           <p className="text-muted mb-3 text-xs">{t("suppliers.performanceHint")}</p>
           <DescriptionList

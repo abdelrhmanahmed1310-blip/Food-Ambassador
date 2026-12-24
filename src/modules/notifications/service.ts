@@ -50,6 +50,8 @@ export const NOTIFICATION_KINDS = [
   "NC_CLOSURE_REQUESTED",
   // A scheduled checklist past its due time (ADR-303).
   "CHECKLIST_OVERDUE",
+  // A supplier corrective action request past its response date (ADR-308).
+  "SCAR_OVERDUE",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

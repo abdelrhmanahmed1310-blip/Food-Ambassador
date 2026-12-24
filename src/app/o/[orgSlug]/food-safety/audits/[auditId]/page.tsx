@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { CompleteAuditForm, FindingForm } from "@/components/foodsafety/quality-forms";
+import {
+  AuditAnswersForm,
+  CompleteAuditForm,
+  FindingForm,
+} from "@/components/foodsafety/quality-forms";
 import { ReasonForm } from "@/components/procurement/forms";
 import {
   Badge,
@@ -15,10 +19,18 @@ import {
 } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { getAudit } from "@/modules/foodsafety/quality";
-import { businessDate } from "@/modules/inventory/rules";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { canManageScars } from "@/modules/foodsafety/scar";
+import { ScarRaiseForm } from "@/components/foodsafety/scar-forms";
+import { raiseScarAction } from "../../../suppliers/scar-actions";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
-import { addFindingAction, cancelAuditAction, completeAuditAction } from "../../quality-actions";
+import {
+  addFindingAction,
+  cancelAuditAction,
+  completeAuditAction,
+  saveAuditAnswersAction,
+} from "../../quality-actions";
 
 const SEV_TONE = {
   OBSERVATION: "neutral",
@@ -33,7 +45,15 @@ export default async function AuditPage({
   const { orgSlug, auditId } = await params;
   if (!isUuid(auditId)) notFound();
   const ctx = await requireTenant(orgSlug);
-  const { audit: a, counts, can } = await notFoundOnAppError(getAudit(ctx, auditId));
+  const {
+    audit: a,
+    counts,
+    can,
+    template,
+    questions,
+    answers,
+    score,
+  } = await notFoundOnAppError(getAudit(ctx, auditId));
   const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
   const day = (d: Date | null) =>
     d ? format.dateTime(d, { dateStyle: "medium", timeZone: "UTC" }) : "—";
@@ -41,7 +61,7 @@ export default async function AuditPage({
     <>
       <PageHeader
         title={`${a.number} — ${t(`audits.types.${a.type}`)}`}
-        description={`${a.branch.code} — ${a.branch.name} · ${a.auditor}`}
+        description={`${a.branch.code} — ${a.branch.name} · ${a.auditor}${a.supplier ? ` · ${t("scar.supplierAudit", { supplier: `${a.supplier.code} — ${a.supplier.name}` })}` : ""}`}
         actions={
           <Badge
             tone={
@@ -73,6 +93,85 @@ export default async function AuditPage({
             ]}
           />
         </Card>
+        {/* Scored against a template (ADR-307). */}
+        {template && score ? (
+          <Card
+            title={t("auditTemplates.scoreTitle", { code: template.code, name: template.name })}
+          >
+            <div className="space-y-3 text-sm" data-testid="audit-score">
+              <p>
+                <span className="ltr-value text-2xl font-bold tabular-nums">
+                  {score.score === null ? t("auditTemplates.noScore") : `${score.score}%`}
+                </span>{" "}
+                <span className="text-muted">
+                  {t("auditTemplates.passMarkShort", { mark: template.passMark.toString() })}
+                </span>{" "}
+                {score.knockedOut ? (
+                  <Badge tone="danger">{t("auditTemplates.knockedOut")}</Badge>
+                ) : score.passed === null ? null : score.passed ? (
+                  <Badge tone="success">{t("auditTemplates.pass")}</Badge>
+                ) : (
+                  <Badge tone="danger">{t("auditTemplates.fail")}</Badge>
+                )}
+                {a.status === "PLANNED" ? (
+                  <span className="text-muted block text-xs">
+                    {t("auditTemplates.liveHint", {
+                      answered: answers.length,
+                      total: questions.length,
+                    })}
+                  </span>
+                ) : null}
+              </p>
+              {score.sections.length ? (
+                <ul className="flex flex-wrap gap-3 text-xs">
+                  {score.sections.map((sec) => (
+                    <li key={sec.section} className="border-border rounded-md border px-2 py-1">
+                      {sec.section}:{" "}
+                      <span className="ltr-value">
+                        {sec.score === null ? "—" : `${sec.score}%`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {a.status !== "PLANNED" && answers.length ? (
+                <Table label={t("auditTemplates.answersTitle")}>
+                  <thead>
+                    <tr>
+                      <Th>{t("auditTemplates.section")}</Th>
+                      <Th>{t("auditTemplates.question")}</Th>
+                      <Th>{t("auditTemplates.answer")}</Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {answers.map((x) => (
+                      <tr key={x.id}>
+                        <Td>{x.section}</Td>
+                        <Td>
+                          {x.text}
+                          {x.note ? (
+                            <span className="text-muted block text-xs">{x.note}</span>
+                          ) : null}
+                        </Td>
+                        <Td>{t(`auditTemplates.answers.${x.answer as "YES" | "NO" | "NA"}`)}</Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : null}
+            </div>
+            {can.edit && questions.length ? (
+              <div className="mt-4">
+                <AuditAnswersForm
+                  action={saveAuditAnswersAction.bind(null, orgSlug, a.id)}
+                  questions={questions}
+                  given={answers}
+                />
+                <p className="text-muted mt-2 text-xs">{t("auditTemplates.answerHint")}</p>
+              </div>
+            ) : null}
+          </Card>
+        ) : null}
         <Card title={t("audits.findings")}>
           {a.findings.length === 0 ? (
             <EmptyState title={t("audits.noFindings")} />
@@ -122,6 +221,17 @@ export default async function AuditPage({
             </div>
           ) : null}
         </Card>
+        {/* A supplier audit (ADR-308): ask the supplier for corrective action. */}
+        {a.supplier && canManageScars(ctx) && a.status !== "CANCELLED" ? (
+          <Card title={t("scar.raiseFromAudit", { supplier: a.supplier.code })}>
+            <ScarRaiseForm
+              action={raiseScarAction.bind(null, orgSlug)}
+              suppliers={[]}
+              defaults={{ supplierId: a.supplier.id, source: "AUDIT", auditId: a.id }}
+              dueDefault={addDays(businessDate(ctx.timeZone), 14)}
+            />
+          </Card>
+        ) : null}
         {can.edit ? (
           <Card title={t("audits.completeTitle")}>
             <CompleteAuditForm

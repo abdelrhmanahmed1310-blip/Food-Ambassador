@@ -1,6 +1,7 @@
 import { escalateNonConformances } from "@/modules/foodsafety/priority";
 import { alertOverdueChecklists } from "@/modules/foodsafety/schedules";
 import { expireIntakes } from "@/modules/procurement/intake";
+import { alertOverdueScars } from "@/modules/foodsafety/scar";
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import {
@@ -201,6 +202,8 @@ const HANDLERS = {
     // Approved proposals whose document is stuck (ADR-249).
     ...(await remindStuckOutcomes()),
   }),
+  // Supplier corrective action requests past their response date (ADR-308), daily.
+  "suppliers.scarOverdue": async () => alertOverdueScars(),
   // Supplier documents read but never confirmed lose their file (ADR-305), daily.
   "intakes.expire": async () => expireIntakes(),
   // Scheduled checklists past their due time (ADR-303), every 15 minutes.
@@ -296,6 +299,10 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "agents.retention",
       dedupeKey: `agents.retention:${now.toISOString().slice(0, 10)}`,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "suppliers.scarOverdue",
+      dedupeKey: `suppliers.scarOverdue:${now.toISOString().slice(0, 10)}`,
     });
     added += await enqueueJobInTx(tx, {
       kind: "intakes.expire",

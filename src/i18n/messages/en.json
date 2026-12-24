@@ -291,7 +291,8 @@
     "meterReadings": "Meter readings",
     "usageReport": "Usage: theoretical vs actual",
     "controlTower": "AI Control Tower",
-    "askHere": "Ask the assistant about this page"
+    "askHere": "Ask the assistant about this page",
+    "labSamples": "Lab samples"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -495,7 +496,9 @@
     "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18.",
     "respondAfterResolve": "The time to respond must fit within the time to resolve.",
     "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one.",
-    "pickADay": "Choose at least one day."
+    "pickADay": "Choose at least one day.",
+    "invalidPassMark": "Enter a pass mark above 0 and up to 100.",
+    "invalidWeight": "Enter a weight from 1 to 10."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1120,7 +1123,15 @@
     "SCHEDULE_EXISTS": "This checklist is already scheduled at this branch.",
     "ROLE_NOT_FOUND": "Choose one of the organization's roles.",
     "INTAKE_UNREADABLE": "The document could not be read. Try a sharper photo or the PDF.",
-    "INTAKE_DECIDED": "This read was already confirmed or discarded."
+    "INTAKE_DECIDED": "This read was already confirmed or discarded.",
+    "AUDIT_INCOMPLETE": "Answer every question before completing the audit ({missing} left).",
+    "AUDIT_TEMPLATE_EMPTY": "Choose a template that has questions.",
+    "AUDIT_NO_TEMPLATE": "This audit has no template to answer.",
+    "SCAR_DUE_IN_PAST": "The answer date is in the past.",
+    "SCAR_STATUS": "The request is not at a step where this can be done.",
+    "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier.",
+    "LAB_SAMPLE_STATUS": "The sample is not at a step where this can be done.",
+    "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date."
   },
   "notFound": {
     "title": "Page not found",
@@ -2595,7 +2606,8 @@
       "AUDIT": "Audit finding",
       "COMPLAINT": "Customer complaint",
       "EQUIPMENT": "Equipment calibration",
-      "MOCK_RECALL": "Mock recall"
+      "MOCK_RECALL": "Mock recall",
+      "LAB": "Lab result"
     },
     "ncStatuses": {
       "OPEN": "Open",
@@ -5061,7 +5073,8 @@
       "NC_CRITICAL_RAISED": "Critical issue {number} raised: {title}",
       "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
       "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}",
-      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet"
+      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet",
+      "SCAR_OVERDUE": "Corrective action request {number} to {supplier} was due by {due} and has no answer"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -5095,7 +5108,8 @@
       "NC_CRITICAL_RAISED": "Critical food safety issues raised",
       "NC_ESCALATED": "Food safety issues past their response targets",
       "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval",
-      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time"
+      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time",
+      "SCAR_OVERDUE": "Supplier corrective action requests past their date"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -5110,7 +5124,8 @@
       "agents_run": "Agent run",
       "foodsafety_escalate": "Food safety escalation",
       "foodsafety_checklistsOverdue": "Overdue checklist notices",
-      "intakes_expire": "Expire unconfirmed document reads"
+      "intakes_expire": "Expire unconfirmed document reads",
+      "suppliers_scarOverdue": "Overdue supplier corrective action requests"
     },
     "decideInInbox": "Details in the inbox",
     "emailSubjects": {
@@ -10023,6 +10038,18 @@
       "CHECKLISTS_ON_TIME": {
         "label": "Checklists done on time",
         "hint": "Scheduled checklists done by their due time, last {days} days"
+      },
+      "AUDIT_SCORE": {
+        "label": "Audit score",
+        "hint": "Average score of template audits completed in the last {days} days"
+      },
+      "SCARS_OVERDUE": {
+        "label": "Supplier requests overdue",
+        "hint": "Corrective action requests still waiting for the supplier after their date"
+      },
+      "LAB_OUT_OF_SPEC": {
+        "label": "Lab samples out of spec",
+        "hint": "Samples resulted in the last {days} days with a result out of specification"
       }
     },
     "valueTitle": "What the agents found this month",
@@ -10249,6 +10276,192 @@
       "OPEN_COMPLAINTS": "There are {value} open complaints. What are they about?",
       "TRAINING_COMPLIANCE": "Training compliance is at {value}. Whose training has lapsed?",
       "EXPIRING_STOCK": "Some stock expires within {days} days. What is it, and where?"
+    }
+  },
+  "auditTemplates": {
+    "title": "Audit templates",
+    "hint": "Reusable audit checklists: sections, weighted questions and knock-out questions. An audit planned from a template is answered question by question and scored when completed.",
+    "linkHint": "Build checklists with weighted and knock-out questions to score audits.",
+    "empty": "No audit template yet.",
+    "newTitle": "New audit template",
+    "code": "Code",
+    "name": "Name",
+    "description": "Description",
+    "passMark": "Pass mark (%)",
+    "passMarkHint": "Your own pass mark; not a standard.",
+    "questions": "Questions",
+    "used": "Audits",
+    "template": "Audit template",
+    "templateHint": "Score the audit against a template's questions.",
+    "noTemplate": "No template: record findings only",
+    "passLine": "Passes at {mark}% unless a knock-out question fails. Total weight {total}.",
+    "noQuestions": "No questions yet. Add the first below.",
+    "addQuestion": "Add question",
+    "section": "Section",
+    "question": "Question",
+    "weight": "Weight",
+    "weightHint": "1 (least) to 10 (most).",
+    "critical": "Knock-out question",
+    "criticalHint": "A \"no\" fails the whole audit, whatever the score.",
+    "knockOut": "Knock-out",
+    "weightShort": "weight {weight}",
+    "editHint": "Audits already answered keep the questions as they were asked.",
+    "scoreTitle": "Score: {code} — {name}",
+    "noScore": "No score yet",
+    "passMarkShort": "pass mark {mark}%",
+    "knockedOut": "Failed: knock-out question",
+    "pass": "Pass",
+    "fail": "Fail",
+    "liveHint": "{answered} of {total} questions answered; the score so far.",
+    "answersTitle": "Answers",
+    "answer": "Answer",
+    "answers": {
+      "YES": "Yes",
+      "NO": "No",
+      "NA": "N/A"
+    },
+    "note": "Note",
+    "noteFor": "Note for: {question}",
+    "saveAnswers": "Save answers",
+    "answersSaved": "Answers saved.",
+    "answerHint": "Answer every question to complete the audit. Each \"no\" becomes a finding: a knock-out as critical, others as minor, opening a non-conformance as usual."
+  },
+  "scar": {
+    "listTitle": "Supplier corrective action requests",
+    "listHint": "Requests to suppliers to find and fix the cause of a problem: the supplier's answer is recorded and someone else verifies it before closing.",
+    "openOnly": "Open",
+    "empty": "No corrective action request.",
+    "supplierTitle": "Corrective action requests and audits",
+    "supplierAudits": "Supplier audits",
+    "auditFailed": "Failed",
+    "raiseTitle": "Raise a corrective action request",
+    "raiseFromNc": "Ask the supplier for corrective action",
+    "raiseFromAudit": "Ask {supplier} for corrective action",
+    "allRequests": "All corrective action requests",
+    "supplier": "Supplier",
+    "choose": "Choose…",
+    "source": "Raised from",
+    "sources": {
+      "RECEIVING": "A rejected delivery",
+      "NON_CONFORMANCE": "A non-conformance",
+      "COMPLAINT": "A complaint",
+      "AUDIT": "A supplier audit",
+      "OTHER": "Other"
+    },
+    "dueOn": "Answer due by",
+    "newDueOn": "New answer date",
+    "title": "Title",
+    "description": "What was wrong",
+    "descriptionHint": "Facts the supplier needs: what, when, which deliveries or lots.",
+    "number": "Number",
+    "status": "Status",
+    "statuses": {
+      "OPEN": "Waiting for the supplier",
+      "RESPONDED": "Answer to verify",
+      "CLOSED": "Closed",
+      "CANCELLED": "Cancelled"
+    },
+    "overdue": "Overdue",
+    "raise": "Raise request",
+    "raising": "Raising…",
+    "requestedBy": "Requested by",
+    "nonConformance": "Non-conformance",
+    "audit": "Audit",
+    "responseTitle": "Supplier's answer",
+    "awaiting": "No answer recorded yet.",
+    "responseHint": "Record the answer as the supplier sent it; attach their letter or evidence to the non-conformance if needed.",
+    "rootCause": "Root cause",
+    "correctiveAction": "Corrective action",
+    "preventiveAction": "Preventive action",
+    "recordResponse": "Record the answer",
+    "recordedBy": "Recorded by",
+    "verifyTitle": "Verification",
+    "verification": "How it was verified (deliveries, records, visit)",
+    "close": "Verify and close",
+    "verifyByOther": "Someone other than the person who recorded the answer must verify it.",
+    "sendBack": "Send back to the supplier",
+    "sendBackReason": "Why it isn't enough",
+    "cancel": "Cancel request",
+    "cancelReason": "Why it is cancelled",
+    "auditedSupplier": "Supplier audited",
+    "auditedSupplierHint": "For an audit at a supplier's site; the branch is the one responsible for it.",
+    "notSupplierAudit": "Not a supplier audit",
+    "supplierAudit": "supplier audit of {supplier}"
+  },
+  "lab": {
+    "title": "Lab samples",
+    "hint": "Samples sent to a laboratory: products, swabs, water and ice. Results are entered as the laboratory reported them; one out of specification opens a non-conformance.",
+    "openOnly": "Open",
+    "empty": "No lab sample.",
+    "planTitle": "Plan a sample",
+    "plan": "Plan sample",
+    "number": "Number",
+    "branch": "Branch",
+    "sampleType": "Sample",
+    "plannedOn": "Planned for",
+    "status": "Status",
+    "types": {
+      "PRODUCT": "Product",
+      "SURFACE_SWAB": "Surface swab",
+      "HAND_SWAB": "Hand swab",
+      "WATER": "Water",
+      "ICE": "Ice",
+      "AIR": "Air",
+      "OTHER": "Other"
+    },
+    "statuses": {
+      "PLANNED": "Planned",
+      "SENT": "At the lab",
+      "RESULTED": "Results in",
+      "CANCELLED": "Cancelled"
+    },
+    "outOfSpec": "{count, plural, one {# out of spec} other {# out of spec}}",
+    "overdue": "Not sent",
+    "description": "What and where",
+    "descriptionHint": "For example: slicer blade after cleaning; chicken shawarma, evening batch.",
+    "laboratory": "Laboratory",
+    "product": "Product",
+    "lotCode": "Lot",
+    "sentTitle": "Sent",
+    "sendTitle": "Send to the lab",
+    "markSent": "Mark as sent",
+    "sentOn": "Sent on",
+    "labReference": "Lab reference",
+    "nonConformance": "Non-conformance",
+    "cancelReason": "Why it is cancelled",
+    "cancel": "Cancel sample",
+    "resultsTitle": "Results",
+    "resultsHint": "One row per test, as printed on the report. Enter a number with your own limits to have it compared; otherwise choose the laboratory's own verdict. Rows left empty are ignored.",
+    "resultRow": "Result {n}",
+    "parameter": "Test",
+    "parameterN": "Test, row {n}",
+    "resultText": "Result as printed",
+    "resultTextN": "Result as printed, row {n}",
+    "value": "Number",
+    "valueN": "Number, row {n}",
+    "unit": "Unit",
+    "unitN": "Unit, row {n}",
+    "min": "Min",
+    "minN": "Lower limit, row {n}",
+    "max": "Max",
+    "maxN": "Upper limit, row {n}",
+    "labOutcomeN": "Laboratory's verdict, row {n}",
+    "labOutcomes": {
+      "NOT_STATED": "Lab gives no verdict",
+      "PASS": "Lab: pass",
+      "FAIL": "Lab: fail"
+    },
+    "saveResults": "Save results",
+    "limit": "Your limits",
+    "outcome": "Outcome",
+    "outcomes": {
+      "PASS": "In spec",
+      "FAIL": "Out of spec",
+      "NOT_STATED": "Not stated"
+    },
+    "sources": {
+      "LAB": "As the lab states",
+      "CALCULATED": "Against your limits"
     }
   }
 }

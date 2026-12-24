@@ -361,6 +361,12 @@ model Organization {
   checklistSchedules           ChecklistSchedule[]
   aiDrafts                     AiDraft[]
   documentIntakes              DocumentIntake[]
+  auditTemplates               AuditTemplate[]
+  auditTemplateQuestions       AuditTemplateQuestion[]
+  auditAnswers                 AuditAnswer[]
+  supplierCorrectiveRequests   SupplierCorrectiveRequest[]
+  labSamples                   LabSample[]
+  labResults                   LabResult[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -649,6 +655,7 @@ model Branch {
   safetyRecords      FoodSafetyRecord[]
   checklistRuns      ChecklistRun[]
   checklistSchedules ChecklistSchedule[]
+  labSamples         LabSample[]
   agentRuns          AgentRun[]
   nonConformances    NonConformance[]
 
@@ -988,6 +995,8 @@ model Product {
   pickLines           PickListLine[]
 
   tradeDocuments TradeDocument[]
+
+  labSamples LabSample[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, sku])
@@ -1597,9 +1606,11 @@ model Supplier {
   createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization       Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   documents          SupplierDocument[]
   documentIntakes    DocumentIntake[]
+  audits             Audit[]
+  correctiveRequests SupplierCorrectiveRequest[]
   bankAccounts       SupplierBankAccount[]
   rfqInvitations     RfqSupplier[]
   returns            SupplierReturn[]
@@ -3095,6 +3106,8 @@ enum NcSource {
   COMPLAINT
   EQUIPMENT
   MOCK_RECALL
+  /// A laboratory result out of specification (ADR-309).
+  LAB
 }
 
 enum NcStatus {
@@ -3140,9 +3153,9 @@ model NonConformance {
   closureRequestNote       String?    @map("closure_request_note")
   updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch        Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  controlPoint  HaccpControlPoint? @relation(fields: [organizationId, controlPointId], references: [organizationId, id], onDelete: Restrict)
+  organization  Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch        Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  controlPoint  HaccpControlPoint?          @relation(fields: [organizationId, controlPointId], references: [organizationId, id], onDelete: Restrict)
   actions       CorrectiveAction[]
   records       FoodSafetyRecord[]
   runs          ChecklistRun[]
@@ -3150,6 +3163,8 @@ model NonConformance {
   complaints    Complaint[]
   calibrations  Calibration[]
   mockRecalls   MockRecall[]
+  scars         SupplierCorrectiveRequest[]
+  labSamples    LabSample[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -3471,11 +3486,22 @@ model Audit {
   completedByUserId String?     @map("completed_by_user_id") @db.Uuid
   cancelledAt       DateTime?   @map("cancelled_at") @db.Timestamptz(3)
   cancelReason      String?     @map("cancel_reason")
+  /// A supplier audit (ADR-308): the supplier audited; the branch is the one responsible for it.
+  supplierId        String?     @map("supplier_id") @db.Uuid
+  /// Scored against a template (ADR-307); the score is calculated at completion.
+  templateId        String?     @map("template_id") @db.Uuid
+  score             Decimal?    @db.Decimal(5, 2)
+  knockedOut        Boolean?    @map("knocked_out")
+  passed            Boolean?
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                      @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
   findings     AuditFinding[]
+  template     AuditTemplate?              @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  answers      AuditAnswer[]
+  supplier     Supplier?                   @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  scars        SupplierCorrectiveRequest[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -3484,6 +3510,177 @@ model Audit {
 }
 
 /// What an audit found. Anything above an observation opens a non-conformance.
+/// A sample sent to a laboratory (ADR-309): product, swab, water and others.
+model LabSample {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  number           String
+  branchId         String    @map("branch_id") @db.Uuid
+  /// PRODUCT, SURFACE_SWAB, HAND_SWAB, WATER, ICE, AIR or OTHER.
+  sampleType       String    @map("sample_type") @db.VarChar(16)
+  productId        String?   @map("product_id") @db.Uuid
+  lotCode          String?   @map("lot_code")
+  description      String
+  laboratory       String
+  labReference     String?   @map("lab_reference")
+  plannedOn        DateTime  @map("planned_on") @db.Date
+  /// PLANNED, SENT, RESULTED or CANCELLED.
+  status           String    @default("PLANNED") @db.VarChar(10)
+  sentOn           DateTime? @map("sent_on") @db.Date
+  resultedAt       DateTime? @map("resulted_at") @db.Timestamptz(3)
+  resultedByUserId String?   @map("resulted_by_user_id") @db.Uuid
+  nonConformanceId String?   @map("non_conformance_id") @db.Uuid
+  cancelReason     String?   @map("cancel_reason")
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  product        Product?        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  nonConformance NonConformance? @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
+  results        LabResult[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, branchId, plannedOn])
+  @@map("lab_samples")
+}
+
+/// One test result as the laboratory reported it (ADR-309).
+model LabResult {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  sampleId        String   @map("sample_id") @db.Uuid
+  parameter       String
+  /// As printed on the report ("Not detected", "<10", "2.4").
+  resultText      String   @map("result_text")
+  /// The number, when the result is one; compared with the limits entered.
+  value           Decimal? @db.Decimal(18, 6)
+  unit            String?
+  specMin         Decimal? @map("spec_min") @db.Decimal(18, 6)
+  specMax         Decimal? @map("spec_max") @db.Decimal(18, 6)
+  /// PASS, FAIL or NOT_STATED.
+  outcome         String   @db.VarChar(10)
+  /// LAB: as the laboratory states it; CALCULATED: value against the limits entered.
+  outcomeSource   String   @map("outcome_source") @db.VarChar(10)
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sample       LabSample    @relation(fields: [organizationId, sampleId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, sampleId])
+  @@map("lab_results")
+}
+
+/// A supplier corrective action request (ADR-308): what was wrong, the
+/// supplier's answer as recorded by staff, and its verification by someone else.
+model SupplierCorrectiveRequest {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  number            String
+  supplierId        String    @map("supplier_id") @db.Uuid
+  /// RECEIVING, NON_CONFORMANCE, COMPLAINT, AUDIT or OTHER.
+  source            String    @db.VarChar(16)
+  nonConformanceId  String?   @map("non_conformance_id") @db.Uuid
+  auditId           String?   @map("audit_id") @db.Uuid
+  title             String
+  description       String
+  responseDueOn     DateTime  @map("response_due_on") @db.Date
+  /// OPEN, RESPONDED, CLOSED or CANCELLED.
+  status            String    @default("OPEN") @db.VarChar(10)
+  requestedByUserId String    @map("requested_by_user_id") @db.Uuid
+  requestedAt       DateTime  @default(now()) @map("requested_at") @db.Timestamptz(3)
+  rootCause         String?   @map("root_cause")
+  correctiveAction  String?   @map("corrective_action")
+  preventiveAction  String?   @map("preventive_action")
+  respondedAt       DateTime? @map("responded_at") @db.Timestamptz(3)
+  respondedByUserId String?   @map("responded_by_user_id") @db.Uuid
+  closeNote         String?   @map("close_note")
+  closedAt          DateTime? @map("closed_at") @db.Timestamptz(3)
+  closedByUserId    String?   @map("closed_by_user_id") @db.Uuid
+  cancelReason      String?   @map("cancel_reason")
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplier       Supplier        @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+  nonConformance NonConformance? @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
+  audit          Audit?          @relation(fields: [organizationId, auditId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, supplierId, status])
+  @@map("supplier_corrective_requests")
+}
+
+/// A reusable audit checklist with weighted questions and knock-out questions (ADR-307).
+model AuditTemplate {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  code            String
+  name            String
+  description     String?
+  /// Score (percent) at or above which an audit passes, unless a knock-out question failed.
+  passMark        Decimal   @map("pass_mark") @db.Decimal(5, 2)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  questions    AuditTemplateQuestion[]
+  audits       Audit[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@map("audit_templates")
+}
+
+model AuditTemplateQuestion {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  templateId     String    @map("template_id") @db.Uuid
+  position       Int
+  section        String
+  text           String
+  /// 1 to 10.
+  weight         Int
+  /// A "no" fails the audit whatever the score.
+  critical       Boolean   @default(false)
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template     AuditTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, templateId])
+  @@map("audit_template_questions")
+}
+
+/// An answer in an audit, with the question as it was asked (later template edits don't change it).
+model AuditAnswer {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  auditId          String   @map("audit_id") @db.Uuid
+  questionId       String   @map("question_id") @db.Uuid
+  position         Int
+  section          String
+  text             String
+  weight           Int
+  critical         Boolean
+  /// YES, NO or NA.
+  answer           String   @db.VarChar(3)
+  note             String?
+  answeredByUserId String   @map("answered_by_user_id") @db.Uuid
+  answeredAt       DateTime @default(now()) @map("answered_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  audit        Audit        @relation(fields: [organizationId, auditId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, auditId, questionId])
+  @@map("audit_answers")
+}
+
 model AuditFinding {
   id               String          @id @default(uuid(7)) @db.Uuid
   organizationId   String          @map("organization_id") @db.Uuid
