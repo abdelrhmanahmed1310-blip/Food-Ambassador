@@ -3,9 +3,21 @@ import { assertPermission, hasPermission } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { businessDate } from "@/modules/inventory/rules";
 import type { TenantContext } from "@/modules/tenancy/context";
+import { membersWithGrantsInTx, notifyInTx } from "@/modules/notifications/service";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
-import { canClose, isOverdue, statusAfterActionAdded } from "./rules";
+import { responseTargetsInTx } from "./priority";
+import { responseState } from "./priority-rules";
+import {
+  canCheckEffectiveness,
+  closureBlockers,
+  containmentSchema,
+  effectivenessSchema,
+  needsClosureApproval,
+  rcaDetail,
+  rcaSchema,
+} from "./capa-rules";
+import { isOverdue, statusAfterActionAdded } from "./rules";
 import { actionSchema, investigateSchema, nonConformanceSchema, noteSchema } from "./schemas";
 import { branchScope, loadBranch, openNonConformanceInTx, requireAnywhere } from "./service";
 
@@ -98,6 +110,7 @@ export async function addCorrectiveAction(ctx: TenantContext, ncId: string, rawI
         organizationId: ctx.organizationId,
         nonConformanceId: nc.id,
         description: input.description,
+        kind: input.kind,
         ownerUserId: input.ownerUserId ?? null,
         dueOn: input.dueOn ? new Date(`${input.dueOn}T00:00:00Z`) : null,
         createdByUserId: ctx.userId,
@@ -106,7 +119,8 @@ export async function addCorrectiveAction(ctx: TenantContext, ncId: string, rawI
     });
     await tx.nonConformance.update({
       where: { id: nc.id },
-      data: { status: statusAfterActionAdded(nc.status) },
+      // A new action means the earlier effectiveness check and closure request no longer hold (ADR-302).
+      data: { status: statusAfterActionAdded(nc.status), ...RESET_CHECK, ...NO_REQUEST },
     });
     await audit(tx, ctx, nc, "action_added", { actionId: action.id, ...input });
   });
@@ -175,15 +189,43 @@ export async function verifyAction(
   });
 }
 
+const RESET_CHECK = {
+  effectivenessResult: null,
+  effectivenessNote: null,
+  effectivenessCheckedAt: null,
+  effectivenessCheckedById: null,
+};
+const NO_REQUEST = {
+  closureRequestedAt: null,
+  closureRequestedByUserId: null,
+  closureRequestNote: null,
+};
+
+/** Every reason the issue can't close yet, as one error (ADR-302). */
+function assertClosable(nc: Parameters<typeof closureBlockers>[0]) {
+  const blockers = closureBlockers(nc);
+  if (blockers.length === 0) return;
+  if (blockers.length === 1 && blockers[0] === "ACTIONS_NOT_VERIFIED")
+    throw businessRuleViolation(
+      "NC_ACTIONS_NOT_VERIFIED",
+      "Every corrective action must be verified first",
+    );
+  throw businessRuleViolation("NC_CAPA_INCOMPLETE", "The CAPA record is not complete", {
+    blockers,
+  });
+}
+
 export async function closeNonConformance(ctx: TenantContext, ncId: string, rawInput: unknown) {
   const parsed = noteSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
   await withTenantTx(ctx.organizationId, async (tx) => {
     const nc = await lockNc(tx, ctx, ncId);
-    if (!canClose(nc.status, nc.actions))
+    assertClosable(nc);
+    // A P1 is closed only by a second person approving a closure request (ADR-302).
+    if (needsClosureApproval(nc.severity))
       throw businessRuleViolation(
-        "NC_ACTIONS_NOT_VERIFIED",
-        "Every corrective action must be verified first",
+        "NC_CLOSURE_NEEDS_APPROVAL",
+        "A critical issue is closed by a second person approving the closure request",
       );
     await tx.nonConformance.update({
       where: { id: nc.id },
@@ -195,6 +237,163 @@ export async function closeNonConformance(ctx: TenantContext, ncId: string, rawI
       },
     });
     await audit(tx, ctx, nc, "closed", { note: parsed.data.note });
+  });
+}
+
+// ─── CAPA record (ADR-302) ───
+
+/** What was done at once to contain the issue (hold, segregate, stop use). */
+export async function recordContainment(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = containmentSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    await tx.nonConformance.update({
+      where: { id: nc.id },
+      data: {
+        containment: parsed.data.containment,
+        containedAt: new Date(),
+        containedByUserId: ctx.userId,
+        // Containing an issue is responding to it (ADR-301).
+        status: nc.status === "OPEN" ? "INVESTIGATING" : nc.status,
+      },
+    });
+    await audit(tx, ctx, nc, "contained", parsed.data);
+  });
+}
+
+/** The root-cause analysis, by its method, and the root cause it led to. */
+export async function recordRootCauseAnalysis(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = rcaSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    const detail = rcaDetail(parsed.data);
+    await tx.nonConformance.update({
+      where: { id: nc.id },
+      data: {
+        rootCause: parsed.data.rootCause,
+        rcaMethod: parsed.data.method,
+        rcaDetail: detail,
+        status: nc.status === "OPEN" ? "INVESTIGATING" : nc.status,
+      },
+    });
+    await audit(tx, ctx, nc, "root_cause_analysis", {
+      method: parsed.data.method,
+      rootCause: parsed.data.rootCause,
+      detail,
+    });
+  });
+}
+
+/**
+ * Once every action is verified: did it work? Not effective sends the issue
+ * back to investigation, for new actions.
+ */
+export async function recordEffectiveness(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = effectivenessSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    if (!canCheckEffectiveness(nc.actions))
+      throw businessRuleViolation(
+        "EFFECTIVENESS_TOO_EARLY",
+        "Verify every action before checking that they worked",
+      );
+    const effective = parsed.data.result === "EFFECTIVE";
+    await tx.nonConformance.update({
+      where: { id: nc.id },
+      data: {
+        effectivenessResult: parsed.data.result,
+        effectivenessNote: parsed.data.note,
+        effectivenessCheckedAt: new Date(),
+        effectivenessCheckedById: ctx.userId,
+        ...(effective ? {} : { status: "INVESTIGATING" as const, ...NO_REQUEST }),
+      },
+    });
+    await audit(tx, ctx, nc, "effectiveness_checked", parsed.data);
+  });
+}
+
+/** A P1 with a complete record asks a second person to approve closing it. */
+export async function requestClosure(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = noteSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    if (!needsClosureApproval(nc.severity))
+      throw businessRuleViolation("NC_CLOSE_DIRECTLY", "Close this issue directly");
+    if (nc.closureRequestedAt)
+      throw businessRuleViolation("NC_CLOSURE_REQUESTED", "Closure was already requested");
+    assertClosable(nc);
+    await tx.nonConformance.update({
+      where: { id: nc.id },
+      data: {
+        closureRequestedAt: new Date(),
+        closureRequestedByUserId: ctx.userId,
+        closureRequestNote: parsed.data.note,
+      },
+    });
+    await audit(tx, ctx, nc, "closure_requested", { note: parsed.data.note });
+    const to = (await membersWithGrantsInTx(tx, ctx.organizationId))
+      .filter(
+        (m) =>
+          m.userId !== ctx.userId &&
+          hasPermission(m.grants, "foodsafety.manage", { branchId: nc.branchId }),
+      )
+      .map((m) => m.userId);
+    await notifyInTx(tx, ctx.organizationId, to, {
+      kind: "NC_CLOSURE_REQUESTED",
+      params: { number: nc.number, title: nc.title.slice(0, 120) },
+      entityType: "non_conformance",
+      entityId: nc.id,
+      link: `food-safety/non-conformances/${nc.id}`,
+      dedupeKey: `nc-closure:${nc.id}:${Date.now()}`,
+    });
+  });
+}
+
+/** A second person approves the closure of a P1, which closes it. */
+export async function approveClosure(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = noteSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    if (!nc.closureRequestedAt)
+      throw businessRuleViolation("NC_NO_CLOSURE_REQUEST", "Closure has not been requested");
+    if (nc.closureRequestedByUserId === ctx.userId)
+      throw businessRuleViolation(
+        "SELF_APPROVAL_NOT_ALLOWED",
+        "Someone else must approve closing this issue",
+      );
+    assertClosable(nc);
+    await tx.nonConformance.update({
+      where: { id: nc.id },
+      data: {
+        status: "CLOSED",
+        closedAt: new Date(),
+        closedByUserId: ctx.userId,
+        closeNote: parsed.data.note,
+      },
+    });
+    await audit(tx, ctx, nc, "closed", {
+      note: parsed.data.note,
+      requestedBy: nc.closureRequestedByUserId,
+      approved: true,
+    });
+  });
+}
+
+/** The request is withdrawn or sent back, with the reason; the issue stays open. */
+export async function returnClosure(ctx: TenantContext, ncId: string, rawInput: unknown) {
+  const parsed = noteSchema.safeParse(rawInput);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    const nc = await lockNc(tx, ctx, ncId);
+    if (!nc.closureRequestedAt)
+      throw businessRuleViolation("NC_NO_CLOSURE_REQUEST", "Closure has not been requested");
+    await tx.nonConformance.update({ where: { id: nc.id }, data: NO_REQUEST });
+    await audit(tx, ctx, nc, "closure_returned", { note: parsed.data.note });
   });
 }
 
@@ -214,10 +413,14 @@ export async function listNonConformances(ctx: TenantContext, options: { open?: 
       orderBy: { raisedAt: "desc" },
       take: 200,
     });
+    const targets = await responseTargetsInTx(tx, ctx.organizationId);
+    const now = new Date();
     return rows.map((r) => {
       const today = businessDate(r.branch.timeZone ?? ctx.timeZone);
       return {
         ...r,
+        // Priority and where it stands against its response targets (ADR-301).
+        response: responseState(r, targets, now),
         overdue: r.actions.filter((a) =>
           isOverdue(a.dueOn?.toISOString().slice(0, 10) ?? null, a.status, today),
         ).length,
@@ -241,7 +444,13 @@ export async function getNonConformance(ctx: TenantContext, ncId: string) {
     if (!nc || !hasPermission(ctx.grants, "foodsafety.view", { branchId: nc.branchId }))
       throw notFound("Non-conformance");
     const ids = new Set<string>([nc.raisedByUserId]);
-    if (nc.closedByUserId) ids.add(nc.closedByUserId);
+    for (const id of [
+      nc.closedByUserId,
+      nc.containedByUserId,
+      nc.effectivenessCheckedById,
+      nc.closureRequestedByUserId,
+    ])
+      if (id) ids.add(id);
     for (const a of nc.actions)
       for (const id of [a.ownerUserId, a.doneByUserId, a.verifiedByUserId]) if (id) ids.add(id);
     const users = await tx.user.findMany({
@@ -259,9 +468,19 @@ export async function getNonConformance(ctx: TenantContext, ncId: string) {
     const manage =
       nc.status !== "CLOSED" &&
       hasPermission(ctx.grants, "foodsafety.manage", { branchId: nc.branchId });
+    const targets = await responseTargetsInTx(tx, ctx.organizationId);
+    const blockers = closureBlockers(nc);
+    const approvalNeeded = needsClosureApproval(nc.severity);
     return {
       ...nc,
-      names: { raisedBy: name(nc.raisedByUserId), closedBy: name(nc.closedByUserId) },
+      response: responseState(nc, targets, new Date()),
+      names: {
+        raisedBy: name(nc.raisedByUserId),
+        closedBy: name(nc.closedByUserId),
+        containedBy: name(nc.containedByUserId),
+        checkedBy: name(nc.effectivenessCheckedById),
+        requestedBy: name(nc.closureRequestedByUserId),
+      },
       actions: nc.actions.map((a) => ({
         ...a,
         owner: name(a.ownerUserId),
@@ -271,7 +490,18 @@ export async function getNonConformance(ctx: TenantContext, ncId: string) {
         canVerify: manage && a.status === "DONE" && a.doneByUserId !== ctx.userId,
       })),
       members: members.map((m) => ({ id: m.userId, name: m.user.name })),
-      can: { manage, close: manage && canClose(nc.status, nc.actions) },
+      // The CAPA record (ADR-302): what still blocks closing, and who may do what.
+      blockers,
+      approvalNeeded,
+      can: {
+        manage,
+        close: manage && !approvalNeeded && blockers.length === 0,
+        checkEffectiveness: manage && canCheckEffectiveness(nc.actions),
+        requestClosure: manage && approvalNeeded && blockers.length === 0 && !nc.closureRequestedAt,
+        approveClosure:
+          manage && nc.closureRequestedAt !== null && nc.closureRequestedByUserId !== ctx.userId,
+        returnClosure: manage && nc.closureRequestedAt !== null,
+      },
     };
   });
 }

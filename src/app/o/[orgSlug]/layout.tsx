@@ -5,7 +5,9 @@ import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { groupNav } from "@/components/shell/nav-groups";
 import { DesktopNav, MobileNav } from "@/components/shell/nav-links";
+import { AskHereLink } from "@/components/shell/ask-here-link";
 import { ProcessTabs } from "@/components/shell/process-tabs";
+import { canUseAssistant } from "@/modules/assistant/service";
 import { unreadCount } from "@/modules/notifications/service";
 import { listUserOrganizations } from "@/modules/organizations/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -101,6 +103,7 @@ export default async function TenantLayout({ children, params }: LayoutProps<"/o
             >
               <Search aria-hidden="true" className="size-5" />
             </Link>
+            {canUseAssistant(ctx) ? <AskHereLink base={base} label={t("askHere")} /> : null}
             <Link
               href={`${base}/notifications`}
               className="hover:bg-surface-muted relative rounded-md p-2"

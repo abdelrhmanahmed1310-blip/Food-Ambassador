@@ -31,7 +31,8 @@ export interface NavSectionDef {
 export const NAV_SECTIONS: NavSectionDef[] = [
   {
     groups: [
-      { key: "overview", icon: "overview", paths: [""] },
+      // The AI Control Tower (ADR-300) is a tab of the overview, not a menu link of its own.
+      { key: "overview", icon: "overview", paths: ["", "control-tower"] },
       { key: "attention", icon: "attention", paths: ["attention"] },
       {
         key: "myWork",

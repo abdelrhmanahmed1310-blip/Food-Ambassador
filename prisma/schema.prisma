@@ -357,6 +357,10 @@ model Organization {
   agentRunBranchExplanations   AgentRunBranchExplanation[]
   agentInboxViews              AgentInboxView[]
   agentValueTargets            AgentValueTarget[]
+  ncResponseTargets            NcResponseTarget[]
+  checklistSchedules           ChecklistSchedule[]
+  aiDrafts                     AiDraft[]
+  documentIntakes              DocumentIntake[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -637,15 +641,16 @@ model Branch {
   createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  warehouses        Warehouse[]
-  membershipRoles   MembershipRole[]
-  invitations       Invitation[]
-  safetyCheckpoints SafetyCheckpoint[]
-  safetyRecords     FoodSafetyRecord[]
-  checklistRuns     ChecklistRun[]
-  agentRuns         AgentRun[]
-  nonConformances   NonConformance[]
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouses         Warehouse[]
+  membershipRoles    MembershipRole[]
+  invitations        Invitation[]
+  safetyCheckpoints  SafetyCheckpoint[]
+  safetyRecords      FoodSafetyRecord[]
+  checklistRuns      ChecklistRun[]
+  checklistSchedules ChecklistSchedule[]
+  agentRuns          AgentRun[]
+  nonConformances    NonConformance[]
 
   menuItemPrices      MenuItemPrice[]
   menuItemUnavailable MenuItemUnavailable[]
@@ -1594,6 +1599,7 @@ model Supplier {
 
   organization       Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   documents          SupplierDocument[]
+  documentIntakes    DocumentIntake[]
   bankAccounts       SupplierBankAccount[]
   rfqInvitations     RfqSupplier[]
   returns            SupplierReturn[]
@@ -1630,6 +1636,8 @@ enum SupplierDocumentType {
   ISO_CERTIFICATE
   INSURANCE
   CONTRACT
+  /// A laboratory report the supplier sent (ADR-305); results as the lab wrote them.
+  LAB_REPORT
   OTHER
 }
 
@@ -2970,12 +2978,40 @@ model ChecklistTemplate {
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   items        ChecklistItem[]
   runs         ChecklistRun[]
+  schedules    ChecklistSchedule[]
 
   @@unique([organizationId, id])
   @@map("checklist_templates")
+}
+
+/// When a checklist is due at a branch (ADR-303): shift, local due time, weekdays, who does it.
+model ChecklistSchedule {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  templateId      String    @map("template_id") @db.Uuid
+  branchId        String    @map("branch_id") @db.Uuid
+  /// OPENING, MIDDAY, CLOSING or OTHER.
+  shift           String    @db.VarChar(10)
+  /// Local time at the branch, HH:MM.
+  dueTime         String    @map("due_time") @db.VarChar(5)
+  /// ISO weekdays as bits: Monday 1, Tuesday 2, … Sunday 64.
+  days            Int       @db.SmallInt
+  /// The role whose holders do it; empty: anyone who records food safety at the branch.
+  roleKey         String?   @map("role_key") @db.VarChar(64)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template     ChecklistTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("checklist_schedules")
 }
 
 model ChecklistItem {
@@ -3069,24 +3105,40 @@ enum NcStatus {
 }
 
 model NonConformance {
-  id             String     @id @default(uuid(7)) @db.Uuid
-  organizationId String     @map("organization_id") @db.Uuid
-  number         String
-  branchId       String     @map("branch_id") @db.Uuid
-  title          String
-  description    String
-  severity       NcSeverity
-  source         NcSource
-  status         NcStatus   @default(OPEN)
-  rootCause      String?    @map("root_cause")
-  raisedAt       DateTime   @default(now()) @map("raised_at") @db.Timestamptz(3)
-  raisedByUserId String     @map("raised_by_user_id") @db.Uuid
-  closedAt       DateTime?  @map("closed_at") @db.Timestamptz(3)
-  closedByUserId String?    @map("closed_by_user_id") @db.Uuid
-  closeNote      String?    @map("close_note")
+  id                       String     @id @default(uuid(7)) @db.Uuid
+  organizationId           String     @map("organization_id") @db.Uuid
+  number                   String
+  branchId                 String     @map("branch_id") @db.Uuid
+  title                    String
+  description              String
+  severity                 NcSeverity
+  source                   NcSource
+  status                   NcStatus   @default(OPEN)
+  rootCause                String?    @map("root_cause")
+  raisedAt                 DateTime   @default(now()) @map("raised_at") @db.Timestamptz(3)
+  raisedByUserId           String     @map("raised_by_user_id") @db.Uuid
+  closedAt                 DateTime?  @map("closed_at") @db.Timestamptz(3)
+  closedByUserId           String?    @map("closed_by_user_id") @db.Uuid
+  closeNote                String?    @map("close_note")
   /// Raised by a reading out of a HACCP control point's limits (ADR-096).
-  controlPointId String?    @map("control_point_id") @db.Uuid
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  controlPointId           String?    @map("control_point_id") @db.Uuid
+  /// How far the response escalation has gone (ADR-301): 0 none, 1 past respond-by, 2 past resolve-by.
+  escalationLevel          Int        @default(0) @map("escalation_level") @db.SmallInt
+  escalatedAt              DateTime?  @map("escalated_at") @db.Timestamptz(3)
+  /// CAPA record (ADR-302): containment, root-cause method, effectiveness, closure approval.
+  containment              String?
+  containedAt              DateTime?  @map("contained_at") @db.Timestamptz(3)
+  containedByUserId        String?    @map("contained_by_user_id") @db.Uuid
+  rcaMethod                String?    @map("rca_method") @db.VarChar(16)
+  rcaDetail                Json?      @map("rca_detail")
+  effectivenessResult      String?    @map("effectiveness_result") @db.VarChar(16)
+  effectivenessNote        String?    @map("effectiveness_note")
+  effectivenessCheckedAt   DateTime?  @map("effectiveness_checked_at") @db.Timestamptz(3)
+  effectivenessCheckedById String?    @map("effectiveness_checked_by_user_id") @db.Uuid
+  closureRequestedAt       DateTime?  @map("closure_requested_at") @db.Timestamptz(3)
+  closureRequestedByUserId String?    @map("closure_requested_by_user_id") @db.Uuid
+  closureRequestNote       String?    @map("closure_request_note")
+  updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch        Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
@@ -3116,6 +3168,8 @@ model CorrectiveAction {
   organizationId   String                 @map("organization_id") @db.Uuid
   nonConformanceId String                 @map("non_conformance_id") @db.Uuid
   description      String
+  /// CORRECTIVE fixes this occurrence; PREVENTIVE stops it happening again (ADR-302).
+  kind             String                 @default("CORRECTIVE") @db.VarChar(12)
   ownerUserId      String?                @map("owner_user_id") @db.Uuid
   dueOn            DateTime?              @map("due_on") @db.Date
   status           CorrectiveActionStatus @default(OPEN)
@@ -9853,6 +9907,74 @@ model AgentRunBranchExplanation {
 
 /// A person's saved set of Agents inbox filters (ADR-227): agent, kind, branch, for me.
 /// A monthly target for what an agent recovers or saves, in the base currency when set (ADR-261).
+/// A photo or PDF read by Claude, waiting for a person to confirm it (ADR-305).
+/// The file is kept here only until it is confirmed (then it becomes the
+/// document's attachment) or discarded, and at most two days.
+model DocumentIntake {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  supplierId      String    @map("supplier_id") @db.Uuid
+  fileName        String    @map("file_name")
+  contentType     String    @map("content_type")
+  content         Bytes?
+  /// What was read, field by field with its confidence; never trusted as it comes.
+  read            Json
+  model           String
+  inputTokens     Int       @default(0) @map("input_tokens")
+  outputTokens    Int       @default(0) @map("output_tokens")
+  /// READ, CONFIRMED, DISCARDED or EXPIRED.
+  status          String    @default("READ") @db.VarChar(12)
+  documentId      String?   @map("document_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  decidedAt       DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedByUserId String?   @map("decided_by_user_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplier     Supplier     @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@map("document_intakes")
+}
+
+/// A draft Claude wrote for people to review (ADR-304): what was asked, by whom, with which model.
+model AiDraft {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  /// SOP (a food safety document) or HACCP_PLAN.
+  kind            String   @db.VarChar(16)
+  entityId        String   @map("entity_id") @db.Uuid
+  request         String
+  model           String
+  inputTokens     Int      @default(0) @map("input_tokens")
+  outputTokens    Int      @default(0) @map("output_tokens")
+  /// What the draft says must be checked against local rules and the site.
+  verifyPoints    Json     @default("[]") @map("verify_points")
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, kind, entityId])
+  @@map("ai_drafts")
+}
+
+/// Response targets per risk priority (ADR-301); defaults apply where no row exists.
+model NcResponseTarget {
+  organizationId String   @map("organization_id") @db.Uuid
+  /// P1 critical … P4 low, from the non-conformance's severity.
+  priority       String   @db.VarChar(2)
+  respondHours   Int      @map("respond_hours")
+  resolveDays    Int      @map("resolve_days")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, priority])
+  @@map("nc_response_targets")
+}
+
 model AgentValueTarget {
   organizationId String    @map("organization_id") @db.Uuid
   agentKind      AgentKind @map("agent_kind")

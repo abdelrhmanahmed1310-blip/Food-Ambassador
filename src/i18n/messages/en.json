@@ -289,7 +289,9 @@
     "agentsSetup": "Setup check",
     "agentsChanges": "Changes",
     "meterReadings": "Meter readings",
-    "usageReport": "Usage: theoretical vs actual"
+    "usageReport": "Usage: theoretical vs actual",
+    "controlTower": "AI Control Tower",
+    "askHere": "Ask the assistant about this page"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -490,7 +492,10 @@
     "unknownCheckpoint": "Unknown checkpoint code at this branch.",
     "logInFuture": "This time is still to come.",
     "logTooOld": "Readings can be entered at most 31 days back.",
-    "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18."
+    "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18.",
+    "respondAfterResolve": "The time to respond must fit within the time to resolve.",
+    "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one.",
+    "pickADay": "Choose at least one day."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1104,7 +1109,18 @@
     "INVOICE_PHOTO_NO_NUMBER": "No invoice number could be read from the document. Try a sharper photo, or enter it by hand.",
     "COUNT_PHOTO_UNREADABLE": "The count sheet could not be read from this file. Try a sharper photo, or enter the counts by hand.",
     "LOG_PHOTO_UNREADABLE": "The temperature log could not be read from this file. Try a sharper photo, or enter the readings by hand.",
-    "MENU_PHOTO_UNREADABLE": "The menu could not be read from this file. Try a sharper photo, or fill in the menu file by hand."
+    "MENU_PHOTO_UNREADABLE": "The menu could not be read from this file. Try a sharper photo, or fill in the menu file by hand.",
+    "AI_DRAFT_FAILED": "No draft could be written. Try again, or describe it in other words.",
+    "NC_CAPA_INCOMPLETE": "The CAPA record isn't complete yet: see the checklist on this page.",
+    "NC_CLOSURE_NEEDS_APPROVAL": "A critical issue is closed by a second person approving the closure request.",
+    "NC_CLOSE_DIRECTLY": "Only critical issues need a closure request; close this one directly.",
+    "NC_CLOSURE_REQUESTED": "Closure was already requested.",
+    "NC_NO_CLOSURE_REQUEST": "Closure has not been requested.",
+    "EFFECTIVENESS_TOO_EARLY": "Verify every action before checking that they worked.",
+    "SCHEDULE_EXISTS": "This checklist is already scheduled at this branch.",
+    "ROLE_NOT_FOUND": "Choose one of the organization's roles.",
+    "INTAKE_UNREADABLE": "The document could not be read. Try a sharper photo or the PDF.",
+    "INTAKE_DECIDED": "This read was already confirmed or discarded."
   },
   "notFound": {
     "title": "Page not found",
@@ -1907,6 +1923,7 @@
         "ISO_CERTIFICATE": "ISO certificate",
         "INSURANCE": "Insurance",
         "CONTRACT": "Contract",
+        "LAB_REPORT": "Lab report",
         "OTHER": "Other"
       },
       "documentStates": {
@@ -2592,7 +2609,7 @@
     "actionDescription": "Action",
     "owner": "Owner",
     "dueOn": "Due",
-    "doneBy": "Done by",
+    "doneBy": "Done by (role)",
     "verifiedBy": "Verified by",
     "markDone": "Mark done",
     "whatWasDone": "What was done",
@@ -2607,7 +2624,137 @@
     "investigation": "Investigation",
     "closeNc": "Close non-conformance",
     "closeNote": "Conclusion",
-    "closeBlocked": "It can be closed once every corrective action is verified."
+    "closeBlocked": "It can be closed once every corrective action is verified.",
+    "priority": "Priority",
+    "priorityLabel": "{priority} · {severity}",
+    "priorities": {
+      "P1": "P1 — Critical",
+      "P2": "P2 — High",
+      "P3": "P3 — Medium",
+      "P4": "P4 — Low"
+    },
+    "responseLate": "Response overdue",
+    "resolveLate": "Resolution overdue",
+    "targets": "Response targets",
+    "respondBy": "Respond by {at}",
+    "resolveBy": "Resolve by {at}",
+    "escalated": "{level, select, 1 {Escalated to the branch's food safety managers} other {Escalated to the organization's food safety and settings managers}}",
+    "targetsTitle": "Response targets by priority",
+    "targetsHint": "The priority follows the severity: Critical is P1, High P2, Medium P3, Low P4. Respond means someone starts the investigation; resolve means the issue is closed. An issue still open past a target is brought to the branch's food safety managers, and past the time to resolve to the organization's managers too. These are your organization's own targets, not a regulation; the starting values are only a suggestion.",
+    "respondHours": "Respond within (hours)",
+    "resolveDays": "Resolve within (days)",
+    "targetLine": "respond within {hours, plural, one {# hour} other {# hours}}, resolve within {days, plural, one {# day} other {# days}}",
+    "targetsSaved": "Response targets saved.",
+    "actionKind": "Type",
+    "actionKinds": {
+      "CORRECTIVE": "Corrective",
+      "PREVENTIVE": "Preventive"
+    },
+    "containment": "Containment",
+    "noContainment": "Nothing recorded yet: what was done at once to stop the problem spreading (hold the product, stop using the equipment, segregate stock).",
+    "containmentLabel": "Containment taken at once (hold, stop use, segregate)",
+    "rcaMethod": "Analysis method",
+    "rcaMethods": {
+      "FIVE_WHYS": "5 Whys",
+      "FISHBONE": "Fishbone (Ishikawa)",
+      "PARETO": "Pareto analysis",
+      "FMEA": "FMEA",
+      "PDCA": "PDCA",
+      "DMAIC": "DMAIC",
+      "OTHER": "Other"
+    },
+    "rcaHints": {
+      "FIVE_WHYS": "Ask why the problem happened, then why that happened, until you reach a cause you can act on.",
+      "FISHBONE": "Note possible causes under each heading; leave empty what doesn't apply.",
+      "PARETO": "Note which few causes account for most occurrences, and the counts behind them.",
+      "FMEA": "Note the failure modes, their effects, and how severe, likely and detectable each is.",
+      "PDCA": "Note what you planned, did and checked, and what you will act on.",
+      "DMAIC": "Note how the problem was defined, measured and analysed, and what will improve and control it.",
+      "OTHER": "Describe how the cause was found."
+    },
+    "whyN": "Why {n}",
+    "fishbone": {
+      "PEOPLE": "People",
+      "EQUIPMENT": "Equipment",
+      "METHOD": "Method",
+      "MATERIAL": "Material",
+      "MEASUREMENT": "Measurement",
+      "ENVIRONMENT": "Environment"
+    },
+    "rcaNotes": "Analysis",
+    "rootCauseHint": "The cause the analysis led to, in one or two sentences.",
+    "noRca": "No root-cause analysis recorded yet.",
+    "effectiveness": "Effectiveness check",
+    "effectivenessHint": "Once every action is verified, check that they worked: the problem has not come back.",
+    "effectivenessResult": "Result",
+    "effectivenessResults": {
+      "EFFECTIVE": "Effective",
+      "NOT_EFFECTIVE": "Not effective"
+    },
+    "effectivenessEvidence": "Evidence (what was checked, over what period)",
+    "closureApproval": "Closure (needs a second person)",
+    "closureApprovalHint": "A critical (P1) issue closes only when the record is complete and a second person approves. Nothing closes it automatically.",
+    "checkMissing": "Missing",
+    "checkDone": "Done",
+    "closureChecks": {
+      "ACTIONS_NOT_VERIFIED": "At least one action, every action done and verified",
+      "NO_CONTAINMENT": "Containment recorded",
+      "NO_ROOT_CAUSE": "Root cause recorded",
+      "NO_PREVENTIVE_ACTION": "A preventive action verified",
+      "EFFECTIVENESS_NOT_CONFIRMED": "Effectiveness confirmed"
+    },
+    "closureRequestedBy": "Closure requested by {name} on {at}:",
+    "requestClosure": "Request closure",
+    "approvalNote": "Approval note",
+    "approveClosure": "Approve and close",
+    "approveByOther": "Someone else who manages food safety at this branch must approve.",
+    "returnNote": "Why it goes back",
+    "returnClosure": "Send back",
+    "todayTitle": "Today's checklists",
+    "todayNone": "No checklist is scheduled today in your branches. Schedule opening and closing checklists below.",
+    "shift": "Shift",
+    "shifts": {
+      "OPENING": "Opening",
+      "MIDDAY": "Midday",
+      "CLOSING": "Closing",
+      "OTHER": "Other"
+    },
+    "dueTime": "Due by",
+    "forYou": "For you",
+    "dayStatuses": {
+      "DONE": "Done at {at}",
+      "DONE_LATE": "Done late at {at}",
+      "DUE": "Due",
+      "OVERDUE": "Overdue",
+      "MISSED": "Missed"
+    },
+    "startChecklist": "Start",
+    "schedulesTitle": "When checklists are due",
+    "schedulesHint": "Each checklist can be scheduled once per branch: its shift, the local time it is due by, the days, and optionally the role that does it. A checklist not done by its time is marked overdue and the people whose job it is, and the branch's food safety managers, are told once that day.",
+    "noSchedules": "No checklist is scheduled yet.",
+    "everyDay": "every day",
+    "weekdayShort": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "weekdayNames": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "weekdays": "Days",
+    "addSchedule": "Add schedule",
+    "anyoneRecording": "Anyone who records food safety there",
+    "scheduleAdded": "Schedule added."
   },
   "sales": {
     "title": "Sales",
@@ -4910,7 +5057,11 @@
       "AGENT_PROPOSALS_WAITING": "{agent, select, REPLENISHMENT {The replenishment agent} DAILY_CLOSE {The daily close agent} INVOICE_MATCHING {The invoice matching agent} FOOD_SAFETY {The food safety agent} MENU_MARGIN {The menu & margin agent} WASTE_EXPIRY {The waste & expiry agent} LABOUR_SALES {The labour vs sales agent} SUPPLIER_PRICES {The supplier prices agent} WIN_BACK {The win-back agent} DELIVERY_PAYOUTS {The delivery payouts agent} other {The allergen labels agent}} has {count, plural, one {# proposal} other {# proposals}} waiting for a decision for over {hours} hours{stage, select, 2 { — still undecided} other {}}.",
       "AGENT_PROPOSAL_ASSIGNED": "{agent, select, REPLENISHMENT {A replenishment agent proposal} DAILY_CLOSE {A daily close agent proposal} INVOICE_MATCHING {An invoice matching agent proposal} FOOD_SAFETY {A food safety agent proposal} MENU_MARGIN {A menu & margin agent proposal} WASTE_EXPIRY {A waste & expiry agent proposal} LABOUR_SALES {A labour vs sales agent proposal} SUPPLIER_PRICES {A supplier prices agent proposal} WIN_BACK {A win-back agent proposal} DELIVERY_PAYOUTS {A delivery payouts agent proposal} other {An allergen labels agent proposal}} was handed to you to decide: {title}",
       "AGENT_PROPOSALS_WAITING_DAILY": "{total, plural, one {# agent proposal is} other {# agent proposals are}} waiting for a decision{agents, plural, one {} other { from # agents}}, the longest for over {hours} hours{undecided, plural, =0 {} other {; # still undecided after twice the time}}.",
-      "AGENT_OUTCOME_STUCK": "“{title}” was approved {days} days ago and isn't done yet{ref, select, other { ({ref})} none {}}."
+      "AGENT_OUTCOME_STUCK": "“{title}” was approved {days} days ago and isn't done yet{ref, select, other { ({ref})} none {}}.",
+      "NC_CRITICAL_RAISED": "Critical issue {number} raised: {title}",
+      "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
+      "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}",
+      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -4940,7 +5091,11 @@
       "AGENT_PROPOSALS_WAITING": "Agent proposals left waiting",
       "AGENT_PROPOSAL_ASSIGNED": "Agent proposal handed to you",
       "AGENT_PROPOSALS_WAITING_DAILY": "Agent proposals waiting (daily)",
-      "AGENT_OUTCOME_STUCK": "Approved agent proposal not done yet"
+      "AGENT_OUTCOME_STUCK": "Approved agent proposal not done yet",
+      "NC_CRITICAL_RAISED": "Critical food safety issues raised",
+      "NC_ESCALATED": "Food safety issues past their response targets",
+      "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval",
+      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -4952,7 +5107,10 @@
       "zatca_report": "ZATCA reporting",
       "attachments_purge": "Attachment clean-up",
       "attention_digest": "Daily attention summary",
-      "agents_run": "Agent run"
+      "agents_run": "Agent run",
+      "foodsafety_escalate": "Food safety escalation",
+      "foodsafety_checklistsOverdue": "Overdue checklist notices",
+      "intakes_expire": "Expire unconfirmed document reads"
     },
     "decideInInbox": "Details in the inbox",
     "emailSubjects": {
@@ -8324,6 +8482,7 @@
       "general": {
         "sites": "Branches and warehouses",
         "attention": "Needs attention",
+        "controlTower": "AI Control Tower",
         "consultant": "Food Consultant Chatbot",
         "approvals": "Approval rules"
       },
@@ -9784,5 +9943,312 @@
     "read": "Read the sheet",
     "photoDone": "{read, plural, =0 {No counted items read} one {# item read} other {# items read}}: {counted, plural, =0 {no lines filled in} one {# line filled in} other {# lines filled in}}{added, plural, =0 {} one {, # item added} other {, # items added}}.",
     "notMatched": "Read but not filled in — enter these yourself"
+  },
+  "controlTower": {
+    "title": "AI Control Tower",
+    "intro": "Food safety, quality, people, stock, cost and agent figures from your own records, each linked to the page behind it.",
+    "legend": "Actual: counted from your records. Calculated: worked out from your records, such as a score or a cost ratio. No demonstration figures are shown; where nothing is recorded the tile says no data.",
+    "empty": "You have no access to the figures shown here. Ask an administrator for food safety, training, stock value or agent access.",
+    "noData": "No data",
+    "provenance": {
+      "ACTUAL": "Actual",
+      "CALCULATED": "Calculated"
+    },
+    "bands": {
+      "POOR": "Needs action",
+      "FAIR": "Watch",
+      "GOOD": "On track"
+    },
+    "tiles": {
+      "FOOD_SAFETY_SCORE": {
+        "label": "Food safety compliance",
+        "hint": "Average compliance score of your branches, last {days} days"
+      },
+      "RECORDS_IN_SPEC": {
+        "label": "Monitoring records in spec",
+        "hint": "Temperature and other checks within limits, last {days} days"
+      },
+      "OPEN_NCS": {
+        "label": "Open non-conformances",
+        "hint": "Not yet closed, any severity"
+      },
+      "CRITICAL_NCS": {
+        "label": "P1 critical incidents open",
+        "hint": "Critical non-conformances not yet closed"
+      },
+      "OVERDUE_CAPA": {
+        "label": "Overdue corrective actions",
+        "hint": "Open non-conformances with an action past its due date"
+      },
+      "AUDITS_OVERDUE": {
+        "label": "Audits overdue",
+        "hint": "Planned audits past their date"
+      },
+      "AUDIT_CRITICAL_FINDINGS": {
+        "label": "Critical audit findings",
+        "hint": "In audits completed in the last {days} days"
+      },
+      "OPEN_COMPLAINTS": {
+        "label": "Open complaints",
+        "hint": "Customer complaints not yet resolved"
+      },
+      "TRAINING_COMPLIANCE": {
+        "label": "Training compliance",
+        "hint": "Required training valid today"
+      },
+      "EXPIRING_STOCK": {
+        "label": "Stock near expiry",
+        "hint": "Available lots expiring in the next {days} days, at average cost"
+      },
+      "FOOD_COST": {
+        "label": "Food cost",
+        "hint": "Cost of sales over net sales, last {days} days"
+      },
+      "WASTE_SHARE": {
+        "label": "Waste",
+        "hint": "Waste written off over net sales, last {days} days"
+      },
+      "USAGE_VARIANCE": {
+        "label": "Actual vs theoretical usage",
+        "hint": "Usage above what recipes and sales explain, last {days} days"
+      },
+      "AGENT_PROPOSALS_WAITING": {
+        "label": "Agent proposals waiting",
+        "hint": "Waiting for a person to decide"
+      },
+      "PAST_TARGET": {
+        "label": "Issues past their target",
+        "hint": "Open non-conformances past their time to respond or resolve"
+      },
+      "CHECKLISTS_ON_TIME": {
+        "label": "Checklists done on time",
+        "hint": "Scheduled checklists done by their due time, last {days} days"
+      }
+    },
+    "valueTitle": "What the agents found this month",
+    "valueNone": "No agent proposal was approved this month yet.",
+    "valueHint": "Calculated from approved proposals; what was actually recovered shows on each record.",
+    "attentionTitle": "Needs attention"
+  },
+  "aiDrafts": {
+    "sopTitle": "Draft with AI",
+    "haccpTitle": "Draft with AI",
+    "sopHint": "Describe the procedure and Claude writes a first draft as version 1 of a new document. Values that depend on local rules or your site are left as [to be set] and listed as points to verify. Someone other than you approves it, as for any document.",
+    "haccpHint": "Describe the product or process and Claude drafts the scope, the process steps and the hazards to assess at each. Significance, the decision tree, control points and critical limits are left to your HACCP team. Someone other than you approves the plan.",
+    "off": "Switch on the assistant in Settings to draft with AI. It uses your organization's own Claude connection and counts towards your monthly AI limit.",
+    "draftSop": "Draft the SOP",
+    "draftHaccp": "Draft the plan",
+    "drafting": "Drafting…",
+    "code": "Code",
+    "codeHint": "Letters, digits, dot, dash, underscore.",
+    "type": "Type",
+    "types": {
+      "SOP": "SOP",
+      "WORK_INSTRUCTION": "Work instruction",
+      "POLICY": "Policy"
+    },
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "topic": "What should it cover?",
+    "topicHint": "For example: cleaning and sanitising the meat slicer after each use.",
+    "planName": "Plan name",
+    "process": "Product or process",
+    "processHint": "For example: grilled chicken sandwich, chilled chicken breast grilled to order.",
+    "noticeTitle": "AI draft: review before approval",
+    "noticeBody": "Drafted by {model} on {at}. It has not been checked against local regulations; correct it before approving.",
+    "requested": "Requested",
+    "verifyTitle": "Points to verify"
+  },
+  "intake": {
+    "title": "Read from a photo or PDF",
+    "hint": "Photograph or upload a licence, certificate (food safety, halal, ISO) or lab report. Claude transcribes what is printed; you check every field and confirm before anything is saved.",
+    "needsAssistant": "Switch on the assistant in Settings to read supplier documents from a photo or PDF.",
+    "file": "Photo or PDF",
+    "fileHint": "JPEG, PNG, WebP or PDF, up to 3 MB.",
+    "read": "Read the document",
+    "reading": "Reading…",
+    "waiting": "{file}, read {at}: waiting for review",
+    "reviewTitle": "Check the document read for {supplier}",
+    "reviewHint": "{file}, read by {model} on {at}. Compare each field with the document; nothing is saved until you confirm.",
+    "readTitle": "What was read",
+    "field": "Field",
+    "value": "As printed",
+    "confidence": "Confidence",
+    "fields": {
+      "documentType": "Document type",
+      "title": "Title",
+      "number": "Number",
+      "issuer": "Issued by",
+      "holderName": "Issued to",
+      "issuedOn": "Issued on",
+      "expiresOn": "Expires on",
+      "scope": "Scope"
+    },
+    "confidences": {
+      "HIGH": "Clear",
+      "MEDIUM": "Partly unclear",
+      "LOW": "Check carefully"
+    },
+    "notOnDocument": "Not on the document",
+    "labTests": "Laboratory results as printed",
+    "parameter": "Parameter",
+    "result": "Result",
+    "limit": "Limit",
+    "outcome": "Outcome",
+    "noOutcome": "Not stated",
+    "labHint": "These are the laboratory's own results, transcribed. The system does not judge them.",
+    "warnings": {
+      "NO_EXPIRY": "No expiry date was read: check the document; most licences and certificates have one.",
+      "EXPIRED": "The expiry date read is in the past.",
+      "HOLDER_DIFFERS": "The name it was issued to doesn't look like this supplier.",
+      "LOW_CONFIDENCE": "Some fields were hard to read: check them against the document.",
+      "NO_NUMBER": "No document number was read."
+    },
+    "confirmTitle": "Confirm and save",
+    "confirmHint": "Correct anything that differs from the document. What you save here becomes the supplier's document, with the file attached, and its expiry is tracked.",
+    "confirm": "Save the document",
+    "discard": "Discard",
+    "statuses": {
+      "CONFIRMED": "This read was confirmed and saved.",
+      "DISCARDED": "This read was discarded.",
+      "EXPIRED": "This read was not confirmed within two days; its file was removed."
+    },
+    "back": "Back to the supplier"
+  },
+  "assistantContext": {
+    "askingFrom": "Asking from {area}: suggested questions",
+    "areas": {
+      "OVERVIEW": {
+        "name": "the overview",
+        "prompts": {
+          "q1": "What needs my attention most today?",
+          "q2": "Which branch is doing worst on food safety, and why?",
+          "q3": "Summarise this week's open issues by priority."
+        }
+      },
+      "NON_CONFORMANCES": {
+        "name": "non-conformances",
+        "prompts": {
+          "q1": "Which open issues are past their response targets?",
+          "q2": "What root causes keep coming back this quarter?",
+          "q3": "Which corrective actions are overdue, and who owns them?"
+        }
+      },
+      "MONITORING": {
+        "name": "food safety monitoring",
+        "prompts": {
+          "q1": "Which checkpoints had readings out of limits this week?",
+          "q2": "Which scheduled checklists were missed or late?",
+          "q3": "Which equipment is due for calibration?"
+        }
+      },
+      "HACCP": {
+        "name": "HACCP plans",
+        "prompts": {
+          "q1": "Which HACCP plans are due for review?",
+          "q2": "Which control points had deviations this month?",
+          "q3": "Which plans are still drafts waiting for approval?"
+        }
+      },
+      "AUDITS": {
+        "name": "audits and complaints",
+        "prompts": {
+          "q1": "What were the critical findings in recent audits?",
+          "q2": "Which complaint categories are rising?",
+          "q3": "Which audits are overdue?"
+        }
+      },
+      "DOCUMENTS": {
+        "name": "food safety documents",
+        "prompts": {
+          "q1": "Which documents are due for review?",
+          "q2": "Who hasn't confirmed reading the latest SOPs?",
+          "q3": "Which documents are drafts waiting for approval?"
+        }
+      },
+      "FOOD_SAFETY": {
+        "name": "food safety",
+        "prompts": {
+          "q1": "How is our compliance score trending by branch?",
+          "q2": "What are the biggest food safety risks right now?",
+          "q3": "Which issues are open at my branch?"
+        }
+      },
+      "PURCHASING": {
+        "name": "suppliers and purchasing",
+        "prompts": {
+          "q1": "Which supplier documents are expired or expiring soon?",
+          "q2": "Which suppliers delivered late or short this month?",
+          "q3": "Which prices rose most in the last 30 days?"
+        }
+      },
+      "STOCK": {
+        "name": "stock",
+        "prompts": {
+          "q1": "What stock expires in the next 7 days?",
+          "q2": "Where is usage above what recipes explain?",
+          "q3": "Which items are below their reorder level?"
+        }
+      },
+      "RECIPES": {
+        "name": "recipes and menu",
+        "prompts": {
+          "q1": "Which dishes are above their food cost target?",
+          "q2": "Which recipes are missing allergen information?",
+          "q3": "Which menu items sell well but earn little?"
+        }
+      },
+      "SALES": {
+        "name": "sales",
+        "prompts": {
+          "q1": "How did sales compare with last week, by branch?",
+          "q2": "What were the top sellers yesterday?",
+          "q3": "Which items sold out most often?"
+        }
+      },
+      "PEOPLE": {
+        "name": "people",
+        "prompts": {
+          "q1": "Whose required training has lapsed or expires soon?",
+          "q2": "How do labour hours compare with sales this week?",
+          "q3": "Who is rostered tomorrow at my branch?"
+        }
+      },
+      "REPORTS": {
+        "name": "reports",
+        "prompts": {
+          "q1": "What drove food cost up or down this month?",
+          "q2": "Where did waste come from in the last 30 days?",
+          "q3": "Explain the gap between theoretical and actual usage."
+        }
+      },
+      "AGENTS": {
+        "name": "the agents",
+        "prompts": {
+          "q1": "Which agent proposals are waiting for a decision?",
+          "q2": "What have the agents saved this month?",
+          "q3": "Which agents need setting up?"
+        }
+      },
+      "GENERAL": {
+        "name": "the app",
+        "prompts": {
+          "q1": "What needs my attention today?",
+          "q2": "How are sales this week?",
+          "q3": "What stock expires soon?"
+        }
+      }
+    },
+    "fromTiles": {
+      "CRITICAL_NCS": "There are {value} critical incidents open. What should we do first?",
+      "PAST_TARGET": "{value} issues are past their response targets. Which ones, and who should act?",
+      "OVERDUE_CAPA": "{value} non-conformances have overdue actions. Which are most urgent?",
+      "RECORDS_IN_SPEC": "Monitoring records in spec are at {value}. Where are readings failing?",
+      "CHECKLISTS_ON_TIME": "Checklists done on time are at {value} over {days} days. Which are missed?",
+      "AUDIT_CRITICAL_FINDINGS": "Recent audits had {value} critical findings. What were they?",
+      "OPEN_COMPLAINTS": "There are {value} open complaints. What are they about?",
+      "TRAINING_COMPLIANCE": "Training compliance is at {value}. Whose training has lapsed?",
+      "EXPIRING_STOCK": "Some stock expires within {days} days. What is it, and where?"
+    }
   }
 }

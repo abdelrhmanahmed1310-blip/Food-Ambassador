@@ -16,8 +16,12 @@ import {
 
 export default async function TemplatePage({
   params,
+  searchParams,
 }: PageProps<"/o/[orgSlug]/food-safety/checklists/[templateId]">) {
   const { orgSlug, templateId } = await params;
+  // Opened from today's scheduled list (ADR-303): that branch is chosen.
+  const branchParam = (await searchParams).branch;
+  const defaultBranch = typeof branchParam === "string" ? branchParam : undefined;
   if (!isUuid(templateId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const tpl = await notFoundOnAppError(getTemplate(ctx, templateId));
@@ -76,6 +80,7 @@ export default async function TemplatePage({
         {canRun && tpl.items.length > 0 ? (
           <Card title={t("foodSafety.runChecklist")}>
             <RunForm
+              defaultBranch={defaultBranch}
               action={completeChecklistAction.bind(null, orgSlug, tpl.id)}
               branches={branches.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }))}
               items={tpl.items.map((i) => ({

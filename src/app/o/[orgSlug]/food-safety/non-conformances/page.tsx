@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { NcStatusBadge, SeverityBadge } from "@/components/foodsafety/badges";
-import { NcForm } from "@/components/foodsafety/forms";
+import { NcStatusBadge, PriorityBadge, ResponseBadge } from "@/components/foodsafety/badges";
+import { NcForm, ResponseTargetsForm } from "@/components/foodsafety/forms";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { listNonConformances } from "@/modules/foodsafety/nonconformances";
+import { canSetResponseTargets, responseTargets } from "@/modules/foodsafety/priority";
 import { branchOptions } from "@/modules/foodsafety/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
-import { raiseNonConformanceAction } from "../actions";
+import { raiseNonConformanceAction, setResponseTargetsAction } from "../actions";
 
 export default async function NonConformancesPage({
   params,
@@ -20,11 +21,13 @@ export default async function NonConformancesPage({
   if (!holdsAnyGrant(ctx.grants, "foodsafety.view")) notFound();
   const all = sp.all === "1";
   const canRaise = holdsAnyGrant(ctx.grants, "foodsafety.record");
-  const [t, format, rows, branches] = await Promise.all([
+  const canSetTargets = canSetResponseTargets(ctx);
+  const [t, format, rows, branches, targets] = await Promise.all([
     getTranslations(),
     getFormatter(),
     listNonConformances(ctx, { open: !all }),
     canRaise ? branchOptions(ctx, "foodsafety.record") : Promise.resolve([]),
+    responseTargets(ctx),
   ]);
   const base = `/o/${orgSlug}/food-safety/non-conformances`;
   return (
@@ -51,7 +54,7 @@ export default async function NonConformancesPage({
                 <Th>{t("purchasing.number")}</Th>
                 <Th>{t("foodSafety.ncTitle")}</Th>
                 <Th>{t("foodSafety.branch")}</Th>
-                <Th>{t("foodSafety.severity")}</Th>
+                <Th>{t("foodSafety.priority")}</Th>
                 <Th>{t("foodSafety.actions")}</Th>
                 <Th>{t("common.status")}</Th>
               </tr>
@@ -76,7 +79,10 @@ export default async function NonConformancesPage({
                     <span className="ltr-value font-mono text-xs">{r.branch.code}</span>
                   </Td>
                   <Td>
-                    <SeverityBadge severity={r.severity} />
+                    <div className="flex flex-wrap gap-1" data-testid={`priority-${r.number}`}>
+                      <PriorityBadge severity={r.severity} />
+                      {r.status !== "CLOSED" ? <ResponseBadge response={r.response} /> : null}
+                    </div>
                   </Td>
                   <Td>
                     {t("foodSafety.openActions", { count: r.openActions })}
@@ -104,6 +110,27 @@ export default async function NonConformancesPage({
             />
           </Card>
         ) : null}
+        <Card title={t("foodSafety.targetsTitle")}>
+          <p className="text-muted mb-3 text-sm">{t("foodSafety.targetsHint")}</p>
+          {canSetTargets ? (
+            <ResponseTargetsForm
+              action={setResponseTargetsAction.bind(null, orgSlug)}
+              targets={targets}
+            />
+          ) : (
+            <ul className="space-y-1 text-sm" data-testid="response-targets">
+              {(["P1", "P2", "P3", "P4"] as const).map((p) => (
+                <li key={p}>
+                  {t(`foodSafety.priorities.${p}`)}:{" "}
+                  {t("foodSafety.targetLine", {
+                    hours: targets[p].respondHours,
+                    days: targets[p].resolveDays,
+                  })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </div>
     </>
   );

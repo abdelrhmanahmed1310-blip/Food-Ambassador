@@ -123,6 +123,7 @@ export const SUPPLIER_DOCUMENT_TYPES = [
   "ISO_CERTIFICATE",
   "INSURANCE",
   "CONTRACT",
+  "LAB_REPORT",
   "OTHER",
 ] as const;
 

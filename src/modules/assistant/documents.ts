@@ -1,5 +1,8 @@
 import "server-only";
-import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import type {
+  BetaContentBlockParam,
+  MessageCreateParamsNonStreaming,
+} from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { AttachmentType } from "@/modules/attachments/rules";
 import { recordUsage } from "@/modules/usage/service";
 import { describeProviderError } from "./client";
@@ -20,12 +23,7 @@ export async function readDocumentAsJson<T>(
   organizationId: string,
   assistant: ConnectedAssistant,
   file: { bytes: Uint8Array; contentType: AttachmentType },
-  request: {
-    system: string;
-    schema: Record<string, unknown>;
-    instruction: string;
-    parse: (text: string) => T | null;
-  },
+  request: JsonRequest<T>,
 ) {
   const data = Buffer.from(file.bytes).toString("base64");
   const source =
@@ -38,6 +36,37 @@ export async function readDocumentAsJson<T>(
           type: "image" as const,
           source: { type: "base64" as const, media_type: file.contentType, data },
         };
+  return jsonRequest(organizationId, assistant, [source], request);
+}
+
+/**
+ * Ask Claude for JSON from text alone (ADR-304: drafts of SOPs and HACCP
+ * plans), with the same schema, metering and checks as a document read.
+ */
+export async function askAsJson<T>(
+  organizationId: string,
+  assistant: ConnectedAssistant,
+  request: JsonRequest<T>,
+) {
+  return jsonRequest(organizationId, assistant, [], request);
+}
+
+interface JsonRequest<T> {
+  system: string;
+  schema: Record<string, unknown>;
+  instruction: string;
+  parse: (text: string) => T | null;
+  /** What to say when the model declines, or the reply runs past the limit. */
+  declined?: string;
+  tooLong?: string;
+}
+
+async function jsonRequest<T>(
+  organizationId: string,
+  assistant: ConnectedAssistant,
+  attached: BetaContentBlockParam[],
+  request: JsonRequest<T>,
+) {
   const params: MessageCreateParamsNonStreaming = {
     model: assistant.model,
     max_tokens: 16000,
@@ -46,7 +75,9 @@ export async function readDocumentAsJson<T>(
       format: { type: "json_schema", schema: request.schema },
     },
     system: [{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: [source, { type: "text", text: request.instruction }] }],
+    messages: [
+      { role: "user", content: [...attached, { type: "text", text: request.instruction }] },
+    ],
     // A declined request is re-run on Anthropic's recommended fallback model.
     ...(FALLBACK_MODELS.has(assistant.model)
       ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
@@ -62,8 +93,10 @@ export async function readDocumentAsJson<T>(
     model = response.model;
     inputTokens = response.usage.input_tokens;
     outputTokens = response.usage.output_tokens;
-    if (response.stop_reason === "refusal") error = "The model declined to read this document.";
-    else if (response.stop_reason === "max_tokens") error = "The document has too many lines.";
+    if (response.stop_reason === "refusal")
+      error = request.declined ?? "The model declined to read this document.";
+    else if (response.stop_reason === "max_tokens")
+      error = request.tooLong ?? "The document has too many lines.";
     else {
       const text = response.content
         .flatMap((b) => (b.type === "text" ? [b.text] : []))

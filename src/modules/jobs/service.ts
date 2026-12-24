@@ -1,3 +1,6 @@
+import { escalateNonConformances } from "@/modules/foodsafety/priority";
+import { alertOverdueChecklists } from "@/modules/foodsafety/schedules";
+import { expireIntakes } from "@/modules/procurement/intake";
 import { weeklyAgentDigest } from "@/modules/agents/digest";
 import { isoWeekday } from "@/modules/agents/digest-rules";
 import {
@@ -198,6 +201,12 @@ const HANDLERS = {
     // Approved proposals whose document is stuck (ADR-249).
     ...(await remindStuckOutcomes()),
   }),
+  // Supplier documents read but never confirmed lose their file (ADR-305), daily.
+  "intakes.expire": async () => expireIntakes(),
+  // Scheduled checklists past their due time (ADR-303), every 15 minutes.
+  "foodsafety.checklistsOverdue": async () => alertOverdueChecklists(),
+  // Non-conformances past their response targets (ADR-301), hourly.
+  "foodsafety.escalate": async () => escalateNonConformances(),
   // A hand-on notice held back to the organization's notice hours (ADR-225).
   "agents.notifyAssigned": async (payload) => notifyAssignedLater(payload),
   // One agent-day for each agent switched on, once a day (ADR-179).
@@ -246,6 +255,16 @@ export async function scheduleRecurringJobs(now = new Date()) {
       maxAttempts: 1,
     });
     added += await enqueueJobInTx(tx, {
+      kind: "foodsafety.checklistsOverdue",
+      dedupeKey: `foodsafety.checklistsOverdue:${slotKey(now, 15)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "foodsafety.escalate",
+      dedupeKey: `foodsafety.escalate:${now.toISOString().slice(0, 13)}`,
+      maxAttempts: 1,
+    });
+    added += await enqueueJobInTx(tx, {
       kind: "billing.overdue",
       dedupeKey: `billing.overdue:${now.toISOString().slice(0, 13)}`,
       maxAttempts: 1,
@@ -277,6 +296,10 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "agents.retention",
       dedupeKey: `agents.retention:${now.toISOString().slice(0, 10)}`,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "intakes.expire",
+      dedupeKey: `intakes.expire:${now.toISOString().slice(0, 10)}`,
     });
     // Assistant conversations untouched for 90 days (ADR-122).
     added += await enqueueJobInTx(tx, {

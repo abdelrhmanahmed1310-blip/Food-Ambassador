@@ -32,17 +32,34 @@ missing for you, ask your administrator.
 
 ## 2. Your day at a glance
 
-| Screen          | What it shows                                                                             | Use it to                              |
-| --------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- |
-| Overview        | Counts and shortcuts for your organization                                                | Jump to the areas you use most         |
-| Needs attention | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing |
-| Notifications   | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to       |
-| Search          | Products, suppliers, orders, employees and more                                           | Find a record by name or number        |
-| Scan            | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor      |
-| My              | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee            |
+| Screen           | What it shows                                                                             | Use it to                                  |
+| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Overview         | Counts and shortcuts for your organization                                                | Jump to the areas you use most             |
+| Needs attention  | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing     |
+| AI Control Tower | Food safety, quality, training, stock, cost and agent figures in one place, worst first   | See where the business stands each morning |
+| Notifications    | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to           |
+| Search           | Products, suppliers, orders, employees and more                                           | Find a record by name or number            |
+| Scan             | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor          |
+| My               | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee                |
 
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.
+
+**Ask about this page:** the sparkle button at the top opens the assistant
+about the page you are on. It starts from that part of the app, your roles
+and your branch. It suggests questions for that area, and from your own
+figures that need attention (for example open critical incidents). It still
+answers only from what you are allowed to see.
+
+**AI Control Tower** (Overview → AI Control Tower) gathers the figures the
+modules already keep: compliance score, monitoring records in spec, open and
+critical non-conformances, overdue corrective actions, audits, complaints,
+training compliance, stock expiring within 7 days, food cost, waste, usage
+above theoretical, and what the agents found. Each tile says whether it is
+**Actual** (counted from your records) or **Calculated** (a score or ratio
+worked out from them), and opens the page behind it. Where nothing has been
+recorded it says **No data** rather than showing a perfect score. You see only
+the figures and branches your role allows.
 
 ## 3. Stock
 
@@ -98,6 +115,18 @@ import a CSV. Enter lots and expiry dates.
    - You can receive more than ordered only within the allowed tolerance.
 6. **Suppliers:** Purchasing → Suppliers holds contacts, payment terms,
    supplier items with prices and the supplier performance view.
+7. **Supplier documents from a photo** (when the assistant is switched
+   on): on a supplier's page, under Documents, use **Read from a photo or
+   PDF** for a licence, a certificate (food safety, halal, ISO) or a lab
+   report.
+   - Claude transcribes what is printed, field by field, with how clearly
+     each could be read, and warns you about anything to check: expired, no
+     expiry, issued to another name, hard to read.
+   - Correct anything that differs and **Save the document**. Only then is
+     it saved, with the file attached and its expiry tracked as usual.
+   - A lab report keeps the laboratory's own results as printed; the system
+     does not judge them.
+   - An unconfirmed read is removed after two days.
 
 ## 5. Recipes, production, nutrition and labels
 
@@ -134,11 +163,60 @@ label must be redone.
   monitoring point (Food safety → Records). Out-of-range values are flagged.
 - **Checklists:** open today's checklist (opening, closing, cleaning), tick
   each item, add a note or photo where something fails.
+- **Checklists by shift:** on the Checklists page, schedule each checklist
+  for a branch:
+  - its shift (opening, midday, closing, other);
+  - the local time it is due by;
+  - the days it runs;
+  - optionally, the role that does it.
+
+  **Today's checklists** lists what is due, with _Due_, _Overdue_, _Done_,
+  _Done late_ or _Missed_. "For you" marks your own, and **Start** opens the
+  checklist with the branch filled in. A checklist not done by its time is
+  told once that day to whoever does it and the branch's food safety
+  managers. The Control Tower shows the share done on time over the last 7
+  days.
+
 - **Non-conformances:** raise one for any failure; record the cause and the
   corrective action, then close it.
+- **The CAPA record** on each non-conformance:
+  - **Containment:** what was done at once to stop the problem spreading.
+  - **Root-cause analysis** by method: 5 Whys, Fishbone, Pareto, FMEA,
+    PDCA, DMAIC or other. Each ends in the root cause written out.
+  - **Corrective and preventive actions:** each is done by one person and
+    verified by another.
+  - **Effectiveness check:** once every action is verified, record whether
+    it worked. "Not effective" sends the issue back to investigation.
+  - Adding an action later clears the check, so it has to be done again.
+  - **A critical (P1) issue** closes only when all of this is complete and a
+    _second_ person approves the closure request; it cannot be closed
+    directly. The checklist on the page shows what is still missing.
+  - Lower priorities close as before once their actions are verified; the
+    rest of the record is optional for them.
+- **Priority and response targets:** each non-conformance gets a priority
+  from its severity: Critical is **P1**, High P2, Medium P3, Low P4. A P1
+  alerts the branch's food safety managers at once. Each priority has a time
+  to respond (someone starts investigating) and a time to resolve (the issue
+  is closed). An issue past either target is marked overdue and brought to
+  the branch's food safety managers. Past the time to resolve it also goes to
+  the organization's managers. Organization-wide food safety managers set the
+  targets at the foot of the Non-conformances page. The starting values are a
+  suggestion, not a regulation. Nothing is ever closed for you.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Draft with AI** (when the assistant is switched on): on _New document_
+  or _New HACCP plan_, describe what you need and Claude writes a first
+  draft.
+  - An SOP becomes version 1 of a new document. A HACCP plan gets its scope,
+    process steps and the hazards to assess.
+  - Values that depend on local rules or your site are left as **[to be set]**
+    and listed as _points to verify_.
+  - For HACCP, the decision tree, control points and critical limits stay
+    with your team.
+  - The draft carries an "AI draft" notice and is approved by someone other
+    than you, as usual. It uses your organization's own Claude connection
+    and monthly AI limit.
 - **Traceability:** open a lot to see where it came from and where it went.
 - **Recalls:** start a recall from a lot; the system lists every affected
   stock line, order and customer, and tracks the recall to closure.

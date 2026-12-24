@@ -36,11 +36,16 @@ export async function askAction(
         question: formValues(formData).question,
         mode,
       },
-      { locale },
+      // The page the question was asked from (ADR-306).
+      { locale, from: formValues(formData).from || undefined },
     );
     id = r.conversationId;
   });
-  if (id && !conversationId) redirect(`/o/${orgSlug}/${PAGE[mode]}?c=${id}`);
+  const from = formValues(formData).from;
+  if (id && !conversationId)
+    redirect(
+      `/o/${orgSlug}/${PAGE[mode]}?c=${id}${from ? `&from=${encodeURIComponent(from)}` : ""}`,
+    );
   return result;
 }
 

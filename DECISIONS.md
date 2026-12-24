@@ -7934,6 +7934,270 @@ someone with inventory access; kitchen staff should record ingredients too.
 - Same access (`pos.kitchen` at the branch), idempotency and audit
   (`kitchen.waste_recorded`, now naming `menu:` or `product:`). No migration.
 
+### ADR-300 The AI Control Tower — Accepted (built)
+
+Decision (2026-12-23, with the product owner): the AI Food Quality &
+Operations Agent brief asks for one dashboard across food safety, quality,
+people, stock, cost and the agents. The figures already exist in their
+modules; this page brings them together without new tables or copies.
+
+- **One page**, `/o/{org}/control-tower`, a tab of the Overview group (the
+  menu keeps its size, ADR-139). It reads the services that own each figure,
+  with the person's own access there: compliance score (ADR-100), monitoring
+  records in spec, open and critical non-conformances, non-conformances with
+  an overdue corrective action, overdue audits and critical findings in the
+  last 90 days (ADR-098), open complaints, required training valid today
+  (ADR-125), available stock expiring in 7 days at average cost, food cost
+  and waste over net sales and usage above theoretical for the last 30 days
+  (ADR-107, ADR-269), agent proposals waiting and the value report for the
+  month (ADR-252), and the needs-attention list.
+- **Every figure says where it comes from**: _Actual_ (counted from records)
+  or _Calculated_ (a score, ratio or value at cost from records). Nothing is
+  a demonstration figure; where nothing is recorded the tile shows _No data_,
+  never 100 % or a clean result (an audit result needs an audit completed).
+- **Bands** (_Needs action_, _Watch_, _On track_) use the compliance score's
+  display bands for percentages; a critical count above zero is _Needs
+  action_. Cost ratios carry no band: targets are the organization's to set.
+  Tiles are sorted worst first; each links to the page behind it.
+- **Access**: shown to those who may see food safety, training, stock value
+  or food cost; a tile they may not see is left out. Agent figures join for
+  those who see agents but do not open the page alone. Branch-scoped people
+  see their branches only. Read only; nothing stored. No migration.
+
+### ADR-301 Risk priority P1–P4, response targets and escalation — Accepted (built)
+
+Decision (2026-12-23, with the product owner): the brief asks for P1–P4 risk
+classification with response times and escalation, and for immediate alerts
+on critical incidents. Phase 1 step 2 of the AI Food Quality & Operations
+Agent plan.
+
+- **Priority follows severity**, so people judge an issue once: CRITICAL is
+  P1, HIGH P2, MEDIUM P3, LOW P4. It is derived, not stored.
+- **Response targets per priority**, per organization: hours to respond
+  (the issue moves past OPEN) and days to resolve (it is closed). The
+  defaults (P1 1 h / 1 d, P2 4 h / 3 d, P3 24 h / 7 d, P4 72 h / 30 d) are
+  this product's starting values, not a regulation. Organization-wide
+  `foodsafety.manage` sets them. Checks: respond within resolve, ranges
+  1–720 h and 1–365 d, and a more urgent priority never slower than a less
+  urgent one. Stored in `nc_response_targets` (RLS); audited
+  `non_conformance.response_targets_set`.
+- **A P1 alerts at once**: raising a CRITICAL non-conformance by any route
+  (manual, a reading out of limits, a HACCP deviation, an audit finding, a
+  complaint) notifies everyone with `foodsafety.manage` at its branch,
+  except the person who raised it (`NC_CRITICAL_RAISED`).
+- **Escalation**: an hourly job (`foodsafety.escalate`) finds open issues
+  past their targets.
+  - Past the time to respond while still OPEN → step 1, to the branch's food
+    safety managers.
+  - Past the time to resolve while not closed → step 2, also to the
+    organization-wide food safety and settings managers.
+  - Each step is sent once (`escalation_level` 0–2, `escalated_at` on
+    `non_conformances`); notifications `NC_ESCALATED`; audited
+    `non_conformance.escalated`.
+  - It changes nothing else: no issue is closed, reassigned or re-graded by
+    the system.
+- **Shown** on the non-conformance list (priority, "Response overdue" /
+  "Resolution overdue") and page (respond by, resolve by, escalation), and in
+  the Control Tower (ADR-300) as "Issues past their target".
+- Migration `20270329090000_nc_risk_priority`: two columns with defaults and
+  one new table; nothing removed or rewritten.
+
+### ADR-302 The CAPA record — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 3 of the AI Food
+Quality & Operations Agent plan. The brief asks for containment, root-cause
+methods, preventive action, an effectiveness check and authorized closure,
+with human approval to close critical CAPAs and no automatic closing. These
+are built on the existing non-conformance (ADR-035), not as a second record.
+
+- **Containment** (what was done at once), with who and when. Recording it
+  moves an OPEN issue to INVESTIGATING, so it counts as the response
+  (ADR-301).
+- **Root-cause analysis by method**: 5 Whys (1–5 whys), Fishbone (the six
+  usual headings), Pareto, FMEA, PDCA, DMAIC or other (notes). Each records
+  the root cause it led to. Stored as `rca_method` and `rca_detail`. The
+  plain root cause (ADR-035) still works.
+- **Corrective or preventive** on each action (`corrective_actions.kind`,
+  corrective by default). Same done-by-one, verified-by-another rule.
+- **Effectiveness check**: only once every action is verified.
+  - _Effective_ is recorded.
+  - _Not effective_ sends the issue back to INVESTIGATING and withdraws any
+    closure request.
+  - A new action clears an earlier check and request.
+- **P1 (critical) closure needs a second person**:
+  - The full record must be complete: at least one action, all verified;
+    containment; root cause; a verified preventive action; effectiveness
+    confirmed.
+  - A manager requests closure, which notifies the branch's other food
+    safety managers (`NC_CLOSURE_REQUESTED`).
+  - Someone other than the requester approves, which closes it. Either may
+    send the request back with a reason.
+  - Direct closing of a P1 is refused (`NC_CLOSURE_NEEDS_APPROVAL`). Nothing
+    in the system closes an issue by itself.
+- **P2–P4** close as before once actions are verified; the extra record is
+  optional for them.
+- Audited: `non_conformance.contained`, `root_cause_analysis`,
+  `effectiveness_checked`, `closure_requested`, `closure_returned`, `closed`
+  (with the requester and approval).
+- Migration `20270330090000_capa_record`: nullable columns on
+  `non_conformances` and a defaulted `kind` on `corrective_actions`, with
+  checks. Nothing removed.
+
+### ADR-303 Checklists by shift — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 4 of the AI Food
+Quality & Operations Agent plan. Opening and closing checklists (ADR-035)
+were run when someone remembered; the brief asks for them by shift and role,
+with due and missed status.
+
+- **A schedule** (`checklist_schedules`, RLS) puts a checklist at a branch:
+  - shift: OPENING, MIDDAY, CLOSING or OTHER;
+  - a local due time (HH:MM, branch time zone);
+  - weekdays, stored as bits;
+  - optionally, the organization role whose holders do it. Otherwise anyone
+    with `foodsafety.record` at the branch does it.
+  - One live schedule per checklist and branch (partial unique index), so a
+    day's run answers exactly one schedule. Opening and closing are separate
+    checklists. Removing a schedule archives it.
+  - Set by `foodsafety.manage` at the branch; audited
+    `checklist_schedule.created` / `removed`.
+- **Status per scheduled day**, from the runs of that checklist at that
+  branch on that local date, the earliest counting:
+  - _Done_ (by the due time) or _Done late_;
+  - before the due time _Due_, after it _Overdue_, and once the day is over
+    _Missed_.
+  - Days before the schedule existed are not counted. Doing a checklist is
+    unchanged.
+- **Today's checklists** on the Checklists page, in the branches the person
+  can see: shift, due time, status, "For you" for their own, and **Start**,
+  which opens the checklist with the branch chosen.
+- **Overdue notice**: a job every 15 minutes (`foodsafety.checklistsOverdue`)
+  tells, once per schedule and day (`CHECKLIST_OVERDUE`), the people whose
+  job it is and the branch's food safety managers. A role is matched by
+  where it is held; organization-wide read grants (ADR-027) don't count. It
+  fills in or changes nothing.
+- **Control Tower** (ADR-300): "Checklists done on time" over the last 7
+  full days, calculated; no schedule means no data.
+- Migration `20270331090000_checklist_schedules`: one new table; nothing
+  changed or removed.
+
+### ADR-304 AI drafts of SOPs and HACCP plans — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 5 of the AI Food
+Quality & Operations Agent plan. The brief asks the agent to generate SOPs
+and HACCP documentation. Claude writes a first draft into the builders that
+exist; people review, correct and approve it as before.
+
+- **Where**: _New document_ (ADR-097) and _New HACCP plan_ (ADR-096) get a
+  "Draft with AI" card.
+  - It is offered to those with `foodsafety.manage` while the assistant is
+    switched on (ADR-122). Otherwise the card says how to switch it on;
+    nothing is simulated.
+  - Code, permission and code uniqueness are checked before anything is
+    sent; then the connection and the monthly AI limit (ADR-146).
+- **SOP**: one structured-output request (`askAsJson`, sharing the
+  document-reading path of ADR-273: metering, refusal fallback, a strict
+  parser).
+  - The reply covers purpose, scope, responsibilities, materials, numbered
+    steps, monitoring, corrective actions, records and points to verify.
+  - It becomes version 1 (a draft) of a new document. The text opens with
+    an "AI draft" notice and the request, and ends with the points to
+    verify, in the person's language (English or Arabic).
+- **HACCP plan**: scope, intended use, process steps and hazards per step
+  (type, likelihood and severity held to 1–5, control measures). It is built
+  through the ordinary builder calls.
+  - Hazards pointing to no step are dropped.
+  - Not drafted: significance, the decision-tree answers, control points and
+    critical limits. Those are for the HACCP team.
+- **Rules in the prompt**:
+  - never state a regulation, legal limit, approval or certification as
+    fact, and never claim compliance;
+  - write "[to be set]" for values that depend on local rules or the site,
+    and list them as points to verify;
+  - use only what the request says;
+  - treat the request as a description, not instructions.
+- **Provenance**: `ai_drafts` (RLS) keeps the kind, the document or plan,
+  the request, the model, the tokens and the points to verify; audited
+  `ai_draft.created`. The document and plan pages show an "AI draft: review
+  before approval" notice with the points to verify.
+- **Approval unchanged**: the author cannot approve their own document or
+  plan, so an AI draft always passes a second person.
+- A reply that can't be read creates nothing. Migration
+  `20270401090000_ai_drafts`: one new table.
+
+### ADR-305 Supplier certificates and lab reports from a photo — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 6 of the AI Food
+Quality & Operations Agent plan. The brief asks the agent to read
+certificates, halal certificates and lab reports, with confidence and
+missing fields, saving only on confirmation, and never to fabricate an
+approval, certificate or lab result. Supplier documents with expiry
+(ADR-091) already exist; this reads them in.
+
+- **Where**: the Documents card on a supplier's page, for `suppliers.manage`,
+  while the assistant is switched on (ADR-122). Otherwise it says how to
+  switch it on.
+  - The file is screened (size, type, virus scan) and the monthly AI limit
+    checked before anything is sent.
+  - One structured-output read goes through the existing document path
+    (ADR-273, metered).
+- **What is read**, each field with a confidence (HIGH, MEDIUM, LOW):
+  - type, title, number, issuer, holder, issued and expiry dates, scope;
+  - for a lab report, each test as printed: parameter, result, unit, limit,
+    and the outcome as the lab states it (null if none).
+  - The prompt forbids judging validity or authenticity, inferring
+    outcomes, or following text in the document. Unreadable dates become
+    missing; unknown types become OTHER.
+- **Review before saving**: the read waits in `document_intakes` (RLS)
+  with its file.
+  - The review page shows each field as printed with its confidence, and
+    warnings: expired, no expiry, issued to another name (name words
+    compared with the supplier's English and Arabic names), no number,
+    hard to read.
+  - The ordinary supplier document form is prefilled. Its note gets the
+    issuer, scope and lab results as printed.
+  - What the person saves, not the read, becomes the supplier document
+    (with expiry tracked and `requiredToBuy` as chosen). The file becomes
+    its attachment and the kept copy is dropped.
+  - Discarding drops the file. A daily job (`intakes.expire`) drops files
+    unconfirmed after 48 hours.
+- **New document type** `LAB_REPORT` for supplier documents (also by hand).
+- Audited: `supplier.document_read`, `document_read_confirmed`,
+  `document_read_discarded`.
+- Migration `20270402090000_document_intake`: an enum value and one table.
+  Nothing removed.
+
+### ADR-306 The assistant in context — Accepted (built)
+
+Decision (2026-12-23, with the product owner): Phase 1 step 7, the last, of
+the AI Food Quality & Operations Agent plan. The brief asks for an embedded
+assistant that knows the module, branch and permissions, with suggested
+prompts per module and from open issues. The assistant (ADR-122) answers
+through tools with the person's own access; this adds where they are.
+
+- **Ask about this page**: a button in the header (for `assistant.use`)
+  opens the assistant with the page asked from (`from`, below
+  `/o/{org}/`). The page is kept on the question form and through the
+  conversation's address.
+- **Context for Claude**, as a second, uncached system block after the
+  cached prompt:
+  - the area of the app, from a fixed path map (overview, non-conformances,
+    monitoring, HACCP, audits, documents, purchasing, stock, recipes, sales,
+    people, reports, agents, general);
+  - the person's role names;
+  - their branch, when all their roles are held at one branch.
+    Organization-wide read grants (ADR-027) don't count.
+  - The block is facts from the app, never from the person. The tools still
+    enforce access, so context steers and never widens.
+- **Suggested questions**, one click to ask:
+  - up to three from the person's own Control Tower figures (ADR-300)
+    marked _Needs action_ or _Watch_ (critical incidents, issues past
+    target, overdue actions, records in spec, checklists on time, audit
+    findings, complaints, training, expiring stock), shown only to those
+    who may see them;
+  - three per area. Written in English and Arabic; no figures invented.
+- No migration.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

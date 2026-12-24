@@ -803,6 +803,14 @@ export async function trainingComplianceSummaryInTx(
   return out;
 }
 
+/** Required-training compliance today in the branches the person may see (ADR-300). */
+export async function trainingCompliance(ctx: TenantContext) {
+  if (!canViewTraining(ctx)) throw forbidden();
+  return withTenantTx(ctx.organizationId, (tx) =>
+    trainingComplianceSummaryInTx(tx, ctx, viewBranches(ctx)),
+  );
+}
+
 /** Counts for the needs-attention list: expired or overdue, and expiring soon. */
 export async function trainingAttentionInTx(tx: Tx, ctx: TenantContext) {
   if (!canViewTraining(ctx)) return null;

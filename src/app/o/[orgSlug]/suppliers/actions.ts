@@ -22,7 +22,13 @@ import {
   updateSupplierDocument,
   verifySupplierBankAccount,
 } from "@/modules/procurement/compliance";
+import { MAX_ATTACHMENT_BYTES } from "@/modules/attachments/rules";
 import { groupedAccount } from "@/modules/procurement/compliance-rules";
+import {
+  confirmIntake,
+  discardIntake,
+  readSupplierDocumentIntake,
+} from "@/modules/procurement/intake";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { formValues, runFormAction } from "@/server/actions/handle";
 import { tenantMutation } from "@/server/actions/tenant";
@@ -213,4 +219,56 @@ export async function revealSupplierBankAccountAction(
     const { account } = await revealSupplierBankAccount(ctx, supplierId, accountId);
     return { data: { account: groupedAccount(account) } };
   });
+}
+
+// ─── Documents read from a photo or PDF (ADR-305) ───
+
+export async function readIntakeAction(
+  orgSlug: string,
+  supplierId: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  const t = await getTranslations("attachments");
+  const seq = (previous.seq ?? 0) + 1;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0)
+    return { ok: false, seq, fieldErrors: { file: t("fileRequired") } } satisfies ActionState;
+  if (file.size > MAX_ATTACHMENT_BYTES)
+    return { ok: false, seq, fieldErrors: { file: t("tooLarge") } } satisfies ActionState;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let id = "";
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    id = (await readSupplierDocumentIntake(ctx, supplierId, { name: file.name, bytes })).id;
+  });
+  if (state.ok) redirect(`/o/${orgSlug}/suppliers/${supplierId}/intake/${id}`);
+  return state;
+}
+
+export async function confirmIntakeAction(
+  orgSlug: string,
+  supplierId: string,
+  intakeId: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await confirmIntake(ctx, supplierId, intakeId, formValues(formData));
+  });
+  if (state.ok) redirect(`/o/${orgSlug}/suppliers/${supplierId}`);
+  return state;
+}
+
+export async function discardIntakeAction(
+  orgSlug: string,
+  supplierId: string,
+  intakeId: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  const state = await tenantMutation(orgSlug, previous, formData, (ctx) =>
+    discardIntake(ctx, supplierId, intakeId),
+  );
+  if (state.ok) redirect(`/o/${orgSlug}/suppliers/${supplierId}`);
+  return state;
 }
