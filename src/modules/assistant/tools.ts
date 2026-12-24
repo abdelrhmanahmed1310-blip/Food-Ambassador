@@ -7,6 +7,8 @@ import { salesAnalytics } from "@/modules/analytics/sales";
 import { branchPnl } from "@/modules/finance/pnl";
 import { warehouseForecast } from "@/modules/forecasting/demand";
 import { listBalances, warehouseOptions } from "@/modules/inventory/queries";
+import { CATEGORIES as REQUIREMENT_CATEGORIES } from "@/modules/foodsafety/requirement-rules";
+import { listRequirements } from "@/modules/foodsafety/requirements";
 import { reorderPlan } from "@/modules/procurement/reorder";
 import { listBranchOptions } from "@/modules/sites/branches";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -340,6 +342,53 @@ export const TOOLS = [
             href: `/finance/pnl${query({ from: i.from, to: i.to, branch: i.branchId })}`,
           },
         ],
+      };
+    },
+  }),
+  tool({
+    definition: {
+      name: "regulatory_requirements",
+      description:
+        "Regulatory requirements the organization has entered from a source and had verified by a second person (ADR-310), with jurisdiction, authority, source reference, verification date, review date and state. Drafts are not returned. Filter by category or jurisdiction (ISO country code, GCC, CODEX or INTERNATIONAL).",
+      input_schema: schema({
+        category: {
+          type: "string",
+          description: "Optional category.",
+          enum: [...REQUIREMENT_CATEGORIES],
+        },
+        jurisdiction: { type: "string", description: "Optional jurisdiction code, e.g. SA." },
+      }),
+      strict: true,
+    },
+    input: z
+      .object({
+        category: z.enum(REQUIREMENT_CATEGORIES).optional(),
+        jurisdiction: z.string().max(16).optional(),
+      })
+      .strict(),
+    async run(ctx, i) {
+      const rows = (
+        await listRequirements(ctx, {
+          category: i.category,
+          jurisdiction: i.jurisdiction?.toUpperCase(),
+        })
+      ).filter((r) => r.state === "VERIFIED" || r.state === "REVIEW_DUE");
+      return {
+        data: rows.map((r) => ({
+          code: r.code,
+          jurisdiction: r.jurisdiction,
+          authority: r.authority,
+          category: r.category,
+          title: r.title,
+          requirement: r.requirementText,
+          source: `${r.sourceTitle}, ${r.sourceReference}`,
+          sourceUrl: r.sourceUrl,
+          verifiedOn: r.verifiedAt?.toISOString().slice(0, 10) ?? null,
+          reviewDueOn: r.reviewDueOn?.toISOString().slice(0, 10) ?? null,
+          state: r.state,
+          controlsLinked: r.links,
+        })),
+        sources: [{ label: "Regulatory requirements", href: "/food-safety/requirements" }],
       };
     },
   }),

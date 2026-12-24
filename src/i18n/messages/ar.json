@@ -292,7 +292,8 @@
     "usageReport": "الاستهلاك: النظري مقابل الفعلي",
     "controlTower": "برج التحكم الذكي",
     "askHere": "اسأل المساعد عن هذه الصفحة",
-    "labSamples": "عينات المختبر"
+    "labSamples": "عينات المختبر",
+    "requirements": "المتطلبات التنظيمية"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -498,7 +499,9 @@
     "slowerThanLower": "لا يمكن أن يكون هدف الأولوية الأعلى أطول من هدف الأولوية الأدنى.",
     "pickADay": "اختر يومًا واحدًا على الأقل.",
     "invalidPassMark": "أدخل درجة نجاح أكبر من 0 وحتى 100.",
-    "invalidWeight": "أدخل وزنًا من 1 إلى 10."
+    "invalidWeight": "أدخل وزنًا من 1 إلى 10.",
+    "invalidJurisdiction": "أدخل رمز دولة (مثل SA) أو GCC أو CODEX أو INTERNATIONAL.",
+    "invalidUrl": "أدخل رابطًا يبدأ بـ https://."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -869,7 +872,7 @@
     "HACCP_DRAFT_EXISTS": "يجري إعداد إصدار جديد لهذه الخطة بالفعل.",
     "HACCP_PLAN_INCOMPLETE": "الخطة غير مكتملة؛ انظر الناقص أعلاه.",
     "HACCP_SELF_APPROVAL": "أنت أعددت هذه الخطة، لذا يجب أن يعتمدها شخص آخر.",
-    "REVIEW_DATE_PAST": "يجب أن يكون موعد المراجعة في المستقبل.",
+    "REVIEW_DATE_PAST": "اختر تاريخ مراجعة في المستقبل.",
     "PRP_HAS_NO_CONTROL_POINT": "برامج المتطلبات الأساسية ليس لها حدود حرجة.",
     "CLASSIFICATION_JUSTIFICATION_REQUIRED": "شجرة القرار تقول {tree}: اذكر سببًا لتصنيف مختلف.",
     "CHECKPOINT_OUTSIDE_LIMITS": "نقطة القياس {checkpoint} تنبّه خارج الحدود الحرجة؛ ضيّق حدودها أولًا.",
@@ -1131,7 +1134,8 @@
     "SCAR_STATUS": "الطلب ليس في مرحلة تسمح بذلك.",
     "SCAR_AUDIT_OTHER_SUPPLIER": "هذا التدقيق لمورد آخر.",
     "LAB_SAMPLE_STATUS": "العينة ليست في مرحلة تسمح بذلك.",
-    "LAB_SENT_IN_FUTURE": "لا يمكن إرسال العينة بتاريخ مستقبلي."
+    "LAB_SENT_IN_FUTURE": "لا يمكن إرسال العينة بتاريخ مستقبلي.",
+    "REQUIREMENT_RETIRED": "المتطلب ملغى."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -10050,6 +10054,10 @@
       "LAB_OUT_OF_SPEC": {
         "label": "عينات مختبر خارج المواصفة",
         "hint": "عينات وصلت نتائجها خلال آخر {days} يومًا وفيها نتيجة خارج المواصفة"
+      },
+      "REQUIREMENTS_TO_VERIFY": {
+        "label": "متطلبات تحتاج تحققًا",
+        "hint": "متطلبات تنظيمية لم يُتحقق منها بعد أو تجاوزت تاريخ مراجعتها"
       }
     },
     "valueTitle": "ما وجده الوكلاء هذا الشهر",
@@ -10462,6 +10470,83 @@
     "sources": {
       "LAB": "كما يذكر المختبر",
       "CALCULATED": "مقابل حدودكم"
+    }
+  },
+  "requirements": {
+    "listTitle": "المتطلبات التنظيمية",
+    "listHint": "متطلبات أدخلتها منشأتك من اللوائح والمعايير التي يجب الالتزام بها، لكل منها الاختصاص والجهة والمصدر، يتحقق منها شخص ثانٍ وتُربط بالضوابط التي تعالجها.",
+    "governance": "لا شيء هنا يقدمه النظام. أدخل فقط ما قرأته في المصدر نفسه؛ لا يُعد المتطلب متحققًا منه إلا بعد أن يراجعه شخص آخر مقابل ذلك المصدر، ويجب مراجعته مجددًا قبل تاريخ المراجعة.",
+    "current": "الحالية",
+    "withRetired": "مع الملغاة",
+    "empty": "لا توجد متطلبات بعد.",
+    "emptyHint": "أضف المتطلبات التي تنطبق عليكم، من اللوائح نفسها.",
+    "code": "الرمز",
+    "jurisdiction": "الاختصاص",
+    "jurisdictionHint": "رمز الدولة (مثل SA وAE وEG)، أو GCC أو CODEX أو INTERNATIONAL.",
+    "authority": "الجهة",
+    "category": "الفئة",
+    "categories": {
+      "LICENSING": "الترخيص",
+      "HYGIENE": "النظافة",
+      "TEMPERATURE": "ضبط الحرارة",
+      "ALLERGENS": "مسببات الحساسية",
+      "LABELLING": "البطاقات الغذائية",
+      "TRACEABILITY": "التتبع",
+      "PERSONNEL": "الأفراد",
+      "PREMISES": "المنشآت",
+      "WATER": "المياه",
+      "PEST_CONTROL": "مكافحة الآفات",
+      "WASTE": "النفايات",
+      "OTHER": "أخرى"
+    },
+    "title": "العنوان",
+    "requirementText": "المتطلب",
+    "requirementTextHint": "كما يذكره المصدر: اقتبسه أو لخّصه بدقة.",
+    "source": "المصدر",
+    "sourceTitle": "وثيقة المصدر",
+    "sourceReference": "المادة أو البند",
+    "sourceReferenceHint": "مثال: المادة 4.1، أو رقم البند.",
+    "sourceIssuedOn": "تاريخ صدور المصدر",
+    "sourceUrl": "رابط المصدر (https)",
+    "openSource": "فتح المصدر",
+    "state": "الحالة",
+    "states": {
+      "DRAFT": "غير متحقق منه",
+      "VERIFIED": "متحقق منه",
+      "REVIEW_DUE": "التحقق مستحق",
+      "RETIRED": "ملغى"
+    },
+    "noControl": "لا ضابط مرتبط",
+    "newTitle": "إضافة متطلب",
+    "add": "إضافة المتطلب",
+    "save": "حفظ التغييرات",
+    "editTitle": "تعديل",
+    "editHint": "تغيير نصه أو مصدره يجعله غير متحقق منه مجددًا؛ ولا يمكنك عندها التحقق منه بنفسك.",
+    "draftNotice": "غير متحقق منه: لا يُعتمد عليه حتى يراجعه شخص غير كاتبه مقابل المصدر.",
+    "reviewDueNotice": "مضى تاريخ المراجعة: راجعه مقابل المصدر مجددًا وتحقق منه.",
+    "enteredBy": "أدخله",
+    "verification": "التحقق",
+    "verifiedLine": "تحقق منه {name} في {at}؛ يُراجع مجددًا قبل {due}",
+    "notVerified": "لم يُتحقق منه بعد",
+    "verificationNote": "كيف تم التحقق",
+    "verificationNoteHint": "أي مصدر قرأت وما الذي قارنته.",
+    "reviewDueOn": "يُراجع مجددًا قبل",
+    "verify": "التحقق مقابل المصدر",
+    "verifyTitle": "التحقق",
+    "verifyByOther": "يجب أن يتحقق منه شخص غير الذي أدخله أو عدّله آخرًا.",
+    "retiredReason": "سبب الإلغاء",
+    "retire": "إلغاء",
+    "controlsTitle": "الضوابط التي تعالجه",
+    "noControlHint": "لم تُربط وثيقة أو خطة HACCP أو قائمة فحص أو قالب تدقيق بعد.",
+    "control": "الضابط",
+    "link": "ربط ضابط",
+    "unlink": "إلغاء الربط",
+    "removedRecord": "السجل لم يعد موجودًا",
+    "linkTypes": {
+      "FS_DOCUMENT": "وثيقة",
+      "HACCP_PLAN": "خطة HACCP",
+      "CHECKLIST_TEMPLATE": "قائمة فحص",
+      "AUDIT_TEMPLATE": "قالب تدقيق"
     }
   }
 }

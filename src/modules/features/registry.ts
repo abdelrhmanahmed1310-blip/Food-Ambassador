@@ -230,7 +230,11 @@ export const MODULES: ModuleDef[] = [
         ],
       },
       { key: "safety.haccp", paths: ["food-safety/haccp"] },
-      { key: "safety.documents", paths: ["food-safety/documents"] },
+      {
+        key: "safety.documents",
+        // The regulatory requirements library (ADR-310) goes with the documents.
+        paths: ["food-safety/documents", "food-safety/requirements"],
+      },
       { key: "safety.audits", paths: ["food-safety/audits", "food-safety/complaints"] },
       { key: "safety.equipment", paths: ["food-safety/equipment"] },
       { key: "safety.compliance", paths: ["food-safety/compliance"] },

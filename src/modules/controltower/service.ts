@@ -14,6 +14,7 @@ import { listAudits, listComplaints } from "@/modules/foodsafety/quality";
 import { checklistsOnTime } from "@/modules/foodsafety/schedules";
 import { listScars } from "@/modules/foodsafety/scar";
 import { labOutOfSpec } from "@/modules/foodsafety/lab";
+import { requirementSummary } from "@/modules/foodsafety/requirements";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { canViewTraining, trainingCompliance } from "@/modules/learning/service";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -154,6 +155,7 @@ export async function controlTower(ctx: TenantContext) {
     );
     const auditsOverdue = audits.filter((a) => a.overdue).length;
     const lab = await labOutOfSpec(ctx, AUDIT_DAYS);
+    const reqs = await requirementSummary(ctx);
     const scarsOverdue = (await listScars(ctx, { open: true })).filter((s) => s.overdue).length;
     // Template audits completed in the period (ADR-307): their average score.
     const scored = recent.filter((a) => a.score !== null);
@@ -191,6 +193,15 @@ export async function controlTower(ctx: TenantContext) {
         band: recent.length ? countBand(criticalFindings, true) : "NONE",
         link: "food-safety/audits",
         days: AUDIT_DAYS,
+      },
+      {
+        // Requirements not verified or past their review date (ADR-310); none entered, no data.
+        key: "REQUIREMENTS_TO_VERIFY",
+        unit: "COUNT",
+        value: reqs.total ? String(reqs.drafts + reqs.reviewDue) : null,
+        provenance: "ACTUAL",
+        band: reqs.total ? countBand(reqs.drafts + reqs.reviewDue) : "NONE",
+        link: "food-safety/requirements",
       },
       {
         // Lab samples with a result out of specification (ADR-309); none resulted, no data.

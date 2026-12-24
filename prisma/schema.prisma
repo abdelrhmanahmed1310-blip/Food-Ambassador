@@ -367,6 +367,8 @@ model Organization {
   supplierCorrectiveRequests   SupplierCorrectiveRequest[]
   labSamples                   LabSample[]
   labResults                   LabResult[]
+  regulatoryRequirements       RegulatoryRequirement[]
+  requirementLinks             RequirementLink[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -3510,6 +3512,66 @@ model Audit {
 }
 
 /// What an audit found. Anything above an observation opens a non-conformance.
+/// A regulatory requirement entered from a source people have checked
+/// (ADR-310). Nothing is shipped; each one says where it comes from, and it
+/// is VERIFIED only when a second person confirms it against the source.
+model RegulatoryRequirement {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  code             String
+  /// ISO country code, or GCC, CODEX, INTERNATIONAL.
+  jurisdiction     String    @db.VarChar(16)
+  /// The authority as written (e.g. a food authority or municipality).
+  authority        String
+  /// LICENSING, HYGIENE, TEMPERATURE, ALLERGENS, LABELLING, TRACEABILITY, PERSONNEL, PREMISES, WATER, PEST_CONTROL, WASTE or OTHER.
+  category         String    @db.VarChar(16)
+  title            String
+  /// The requirement as the source states it (quoted or closely summarised).
+  requirementText  String    @map("requirement_text")
+  sourceTitle      String    @map("source_title")
+  /// Document number, article or clause.
+  sourceReference  String    @map("source_reference")
+  sourceUrl        String?   @map("source_url")
+  sourceIssuedOn   DateTime? @map("source_issued_on") @db.Date
+  /// DRAFT, VERIFIED or RETIRED.
+  status           String    @default("DRAFT") @db.VarChar(10)
+  verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(3)
+  verifiedByUserId String?   @map("verified_by_user_id") @db.Uuid
+  verificationNote String?   @map("verification_note")
+  /// When it must be checked against the source again.
+  reviewDueOn      DateTime? @map("review_due_on") @db.Date
+  retiredReason    String?   @map("retired_reason")
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  links        RequirementLink[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("regulatory_requirements")
+}
+
+/// An internal control that addresses a requirement (ADR-310).
+model RequirementLink {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  requirementId   String   @map("requirement_id") @db.Uuid
+  /// FS_DOCUMENT, HACCP_PLAN, CHECKLIST_TEMPLATE or AUDIT_TEMPLATE.
+  entityType      String   @map("entity_type") @db.VarChar(20)
+  entityId        String   @map("entity_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requirement  RegulatoryRequirement @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, requirementId, entityType, entityId])
+  @@map("requirement_links")
+}
+
 /// A sample sent to a laboratory (ADR-309): product, swab, water and others.
 model LabSample {
   id               String    @id @default(uuid(7)) @db.Uuid

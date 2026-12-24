@@ -217,6 +217,21 @@ label must be redone.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Regulatory requirements** (Food safety → Plans & documents →
+  Regulatory requirements): your own library of the rules you must meet.
+  Nothing is supplied by the system.
+  - Each requirement records the jurisdiction (country code, GCC, CODEX or
+    INTERNATIONAL), the authority, what it says, and its source document
+    and article.
+  - It stays **Not verified** until someone other than the person who
+    entered it checks it against the source and sets a date to check it
+    again. Past that date it shows **Verification due**.
+  - Changing what it says or its source makes it unverified again.
+  - Link the documents, HACCP plans, checklists or audit templates that
+    address it; a verified requirement with none shows **No control
+    linked**.
+  - The assistant answers regulatory questions only from verified
+    requirements, citing their source and verification date.
 - **Lab samples** (Food safety → Daily records → Lab samples): plan a
   sample (product, surface or hand swab, water, ice, air) at a branch, mark
   it sent to the laboratory, then enter each result as printed on the

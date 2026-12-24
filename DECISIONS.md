@@ -8314,6 +8314,48 @@ never to fabricate a lab result.
 - Migration `20270405090000_lab_samples`: two tables and an enum value.
   Nothing removed.
 
+### ADR-310 The regulatory requirements library — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 4 of the AI Food
+Quality & Operations Agent plan. The brief requires that every regulatory
+recommendation give its jurisdiction, source reference, verification date
+and verification status, and that requirements are never invented. Nothing
+can be sourced and verified from here, so the library ships empty: each
+organization enters its own, from sources its people have read.
+
+- **Requirements** (`regulatory_requirements`, RLS), entered by
+  organization-wide `foodsafety.manage`:
+  - code; jurisdiction (ISO country code, or GCC, CODEX, INTERNATIONAL);
+    authority; category; title;
+  - the requirement as the source states it;
+  - source document and article or clause (both required); optional https
+    link and issue date.
+- **Verification by a second person**: DRAFT → VERIFIED when someone other
+  than the person who entered or last changed it confirms it against the
+  source, with a note and a future review date.
+  - Past that date it shows _Verification due_.
+  - Changing what it says or its source returns it to DRAFT and makes the
+    editor its author, so they cannot verify their own change.
+  - The database enforces that VERIFIED has a verifier, a date and a review
+    date, and that the verifier is not the author.
+  - Retiring needs a reason.
+  - Audited `requirement.created`, `updated`, `verified`, `retired`,
+    `linked`, `unlinked`.
+- **Controls** (`requirement_links`): documents (ADR-097), HACCP plans
+  (ADR-096), checklists (ADR-035) and audit templates (ADR-307) that address
+  a requirement. A verified one with none shows _No control linked_.
+- **The assistant** (ADR-122) gets a `regulatory_requirements` tool that
+  returns only verified or verification-due requirements, with
+  jurisdiction, authority, source, verification and review dates, and
+  state; drafts are never returned. Its prompt says to cite these, to say
+  when none is recorded, to mark general good practice as not verified, and
+  never to state a regulation from memory as fact.
+- **Control Tower** (ADR-300): "Requirements to verify" (drafts plus
+  verification due), with no data until one is entered.
+- **Where**: a tab in the Plans & documents group (the menu keeps its size).
+- Migration `20270406090000_regulatory_requirements`: two tables. Nothing
+  removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

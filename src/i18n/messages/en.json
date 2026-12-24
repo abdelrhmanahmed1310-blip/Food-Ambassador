@@ -292,7 +292,8 @@
     "usageReport": "Usage: theoretical vs actual",
     "controlTower": "AI Control Tower",
     "askHere": "Ask the assistant about this page",
-    "labSamples": "Lab samples"
+    "labSamples": "Lab samples",
+    "requirements": "Regulatory requirements"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -498,7 +499,9 @@
     "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one.",
     "pickADay": "Choose at least one day.",
     "invalidPassMark": "Enter a pass mark above 0 and up to 100.",
-    "invalidWeight": "Enter a weight from 1 to 10."
+    "invalidWeight": "Enter a weight from 1 to 10.",
+    "invalidJurisdiction": "Enter a country code (e.g. SA) or GCC, CODEX, INTERNATIONAL.",
+    "invalidUrl": "Enter a link starting with https://."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -869,7 +872,7 @@
     "HACCP_DRAFT_EXISTS": "A new version of this plan is already being prepared.",
     "HACCP_PLAN_INCOMPLETE": "The plan is not complete; see what is missing above.",
     "HACCP_SELF_APPROVAL": "You prepared this plan, so someone else must approve it.",
-    "REVIEW_DATE_PAST": "The review date must be in the future.",
+    "REVIEW_DATE_PAST": "Choose a review date in the future.",
     "PRP_HAS_NO_CONTROL_POINT": "Prerequisite programmes have no critical limits.",
     "CLASSIFICATION_JUSTIFICATION_REQUIRED": "The decision tree says {tree}: give a reason for a different classification.",
     "CHECKPOINT_OUTSIDE_LIMITS": "Checkpoint {checkpoint} alarms outside the critical limits; tighten its limits first.",
@@ -1131,7 +1134,8 @@
     "SCAR_STATUS": "The request is not at a step where this can be done.",
     "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier.",
     "LAB_SAMPLE_STATUS": "The sample is not at a step where this can be done.",
-    "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date."
+    "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date.",
+    "REQUIREMENT_RETIRED": "The requirement is retired."
   },
   "notFound": {
     "title": "Page not found",
@@ -10050,6 +10054,10 @@
       "LAB_OUT_OF_SPEC": {
         "label": "Lab samples out of spec",
         "hint": "Samples resulted in the last {days} days with a result out of specification"
+      },
+      "REQUIREMENTS_TO_VERIFY": {
+        "label": "Requirements to verify",
+        "hint": "Regulatory requirements not yet verified, or past their review date"
       }
     },
     "valueTitle": "What the agents found this month",
@@ -10462,6 +10470,83 @@
     "sources": {
       "LAB": "As the lab states",
       "CALCULATED": "Against your limits"
+    }
+  },
+  "requirements": {
+    "listTitle": "Regulatory requirements",
+    "listHint": "Requirements your organization has entered from regulations and standards it must meet, each with its jurisdiction, authority and source, verified by a second person and linked to the controls that address them.",
+    "governance": "Nothing here is supplied by the system. Enter only what you have read in the source itself; a requirement is verified only when someone else has checked it against that source, and must be checked again by its review date.",
+    "current": "Current",
+    "withRetired": "Include retired",
+    "empty": "No requirement yet.",
+    "emptyHint": "Add the requirements that apply to you, from the regulations themselves.",
+    "code": "Code",
+    "jurisdiction": "Jurisdiction",
+    "jurisdictionHint": "Country code (e.g. SA, AE, EG), or GCC, CODEX, INTERNATIONAL.",
+    "authority": "Authority",
+    "category": "Category",
+    "categories": {
+      "LICENSING": "Licensing",
+      "HYGIENE": "Hygiene",
+      "TEMPERATURE": "Temperature control",
+      "ALLERGENS": "Allergens",
+      "LABELLING": "Labelling",
+      "TRACEABILITY": "Traceability",
+      "PERSONNEL": "Personnel",
+      "PREMISES": "Premises",
+      "WATER": "Water",
+      "PEST_CONTROL": "Pest control",
+      "WASTE": "Waste",
+      "OTHER": "Other"
+    },
+    "title": "Title",
+    "requirementText": "Requirement",
+    "requirementTextHint": "As the source states it: quote it or summarise closely.",
+    "source": "Source",
+    "sourceTitle": "Source document",
+    "sourceReference": "Article or clause",
+    "sourceReferenceHint": "For example: Art. 4.1, or the clause number.",
+    "sourceIssuedOn": "Source issued on",
+    "sourceUrl": "Link to the source (https)",
+    "openSource": "Open source",
+    "state": "State",
+    "states": {
+      "DRAFT": "Not verified",
+      "VERIFIED": "Verified",
+      "REVIEW_DUE": "Verification due",
+      "RETIRED": "Retired"
+    },
+    "noControl": "No control linked",
+    "newTitle": "Add a requirement",
+    "add": "Add requirement",
+    "save": "Save changes",
+    "editTitle": "Edit",
+    "editHint": "Changing what it says or its source makes it unverified again; you then can't verify it yourself.",
+    "draftNotice": "Not verified: it must not be relied on until someone other than its author checks it against the source.",
+    "reviewDueNotice": "The review date has passed: check it against the source again and re-verify it.",
+    "enteredBy": "Entered by",
+    "verification": "Verification",
+    "verifiedLine": "Verified by {name} on {at}; check again by {due}",
+    "notVerified": "Not verified yet",
+    "verificationNote": "How it was checked",
+    "verificationNoteHint": "Which source you read and what you compared.",
+    "reviewDueOn": "Check again by",
+    "verify": "Verify against the source",
+    "verifyTitle": "Verify",
+    "verifyByOther": "Someone other than the person who entered or last changed it must verify it.",
+    "retiredReason": "Why it is retired",
+    "retire": "Retire",
+    "controlsTitle": "Controls that address it",
+    "noControlHint": "No document, HACCP plan, checklist or audit template is linked yet.",
+    "control": "Control",
+    "link": "Link control",
+    "unlink": "Unlink",
+    "removedRecord": "Record no longer exists",
+    "linkTypes": {
+      "FS_DOCUMENT": "Document",
+      "HACCP_PLAN": "HACCP plan",
+      "CHECKLIST_TEMPLATE": "Checklist",
+      "AUDIT_TEMPLATE": "Audit template"
     }
   }
 }
