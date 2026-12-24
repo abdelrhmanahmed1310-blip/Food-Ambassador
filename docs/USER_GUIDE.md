@@ -205,6 +205,19 @@ label must be redone.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Audit templates** (Food safety → Audits → Audit templates): build
+  reusable checklists.
+  - A template has sections, questions weighted 1–10 and optional
+    **knock-out** questions. Set your own pass mark.
+  - Plan an audit with a template, then answer each question Yes / No / N/A
+    with a note. The score so far shows as you go.
+  - Completing the audit needs every question answered. The score is the
+    weight answered "yes" over the weight answered "yes" or "no"; N/A
+    counts for neither.
+  - A "no" on a knock-out question fails the audit whatever the score.
+  - Each "no" becomes a finding (knock-out: critical, others: minor), which
+    opens a non-conformance as usual.
+  - Changing a template later doesn't change audits already answered.
 - **Draft with AI** (when the assistant is switched on): on _New document_
   or _New HACCP plan_, describe what you need and Claude writes a first
   draft.

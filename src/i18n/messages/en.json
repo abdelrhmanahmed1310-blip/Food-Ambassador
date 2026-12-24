@@ -495,7 +495,9 @@
     "invalidTemperature": "Enter °C with at most one decimal, e.g. 3.5 or -18.",
     "respondAfterResolve": "The time to respond must fit within the time to resolve.",
     "slowerThanLower": "A more urgent priority can't have a longer target than a less urgent one.",
-    "pickADay": "Choose at least one day."
+    "pickADay": "Choose at least one day.",
+    "invalidPassMark": "Enter a pass mark above 0 and up to 100.",
+    "invalidWeight": "Enter a weight from 1 to 10."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1120,7 +1122,10 @@
     "SCHEDULE_EXISTS": "This checklist is already scheduled at this branch.",
     "ROLE_NOT_FOUND": "Choose one of the organization's roles.",
     "INTAKE_UNREADABLE": "The document could not be read. Try a sharper photo or the PDF.",
-    "INTAKE_DECIDED": "This read was already confirmed or discarded."
+    "INTAKE_DECIDED": "This read was already confirmed or discarded.",
+    "AUDIT_INCOMPLETE": "Answer every question before completing the audit ({missing} left).",
+    "AUDIT_TEMPLATE_EMPTY": "Choose a template that has questions.",
+    "AUDIT_NO_TEMPLATE": "This audit has no template to answer."
   },
   "notFound": {
     "title": "Page not found",
@@ -10023,6 +10028,10 @@
       "CHECKLISTS_ON_TIME": {
         "label": "Checklists done on time",
         "hint": "Scheduled checklists done by their due time, last {days} days"
+      },
+      "AUDIT_SCORE": {
+        "label": "Audit score",
+        "hint": "Average score of template audits completed in the last {days} days"
       }
     },
     "valueTitle": "What the agents found this month",
@@ -10250,5 +10259,53 @@
       "TRAINING_COMPLIANCE": "Training compliance is at {value}. Whose training has lapsed?",
       "EXPIRING_STOCK": "Some stock expires within {days} days. What is it, and where?"
     }
+  },
+  "auditTemplates": {
+    "title": "Audit templates",
+    "hint": "Reusable audit checklists: sections, weighted questions and knock-out questions. An audit planned from a template is answered question by question and scored when completed.",
+    "linkHint": "Build checklists with weighted and knock-out questions to score audits.",
+    "empty": "No audit template yet.",
+    "newTitle": "New audit template",
+    "code": "Code",
+    "name": "Name",
+    "description": "Description",
+    "passMark": "Pass mark (%)",
+    "passMarkHint": "Your own pass mark; not a standard.",
+    "questions": "Questions",
+    "used": "Audits",
+    "template": "Audit template",
+    "templateHint": "Score the audit against a template's questions.",
+    "noTemplate": "No template: record findings only",
+    "passLine": "Passes at {mark}% unless a knock-out question fails. Total weight {total}.",
+    "noQuestions": "No questions yet. Add the first below.",
+    "addQuestion": "Add question",
+    "section": "Section",
+    "question": "Question",
+    "weight": "Weight",
+    "weightHint": "1 (least) to 10 (most).",
+    "critical": "Knock-out question",
+    "criticalHint": "A \"no\" fails the whole audit, whatever the score.",
+    "knockOut": "Knock-out",
+    "weightShort": "weight {weight}",
+    "editHint": "Audits already answered keep the questions as they were asked.",
+    "scoreTitle": "Score: {code} — {name}",
+    "noScore": "No score yet",
+    "passMarkShort": "pass mark {mark}%",
+    "knockedOut": "Failed: knock-out question",
+    "pass": "Pass",
+    "fail": "Fail",
+    "liveHint": "{answered} of {total} questions answered; the score so far.",
+    "answersTitle": "Answers",
+    "answer": "Answer",
+    "answers": {
+      "YES": "Yes",
+      "NO": "No",
+      "NA": "N/A"
+    },
+    "note": "Note",
+    "noteFor": "Note for: {question}",
+    "saveAnswers": "Save answers",
+    "answersSaved": "Answers saved.",
+    "answerHint": "Answer every question to complete the audit. Each \"no\" becomes a finding: a knock-out as critical, others as minor, opening a non-conformance as usual."
   }
 }

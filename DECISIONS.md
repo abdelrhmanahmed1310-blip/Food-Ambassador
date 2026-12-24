@@ -8198,6 +8198,45 @@ through tools with the person's own access; this adds where they are.
   - three per area. Written in English and Arabic; no figures invented.
 - No migration.
 
+### ADR-307 Audit templates with weighted scoring and knock-out questions — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 1 of the AI Food
+Quality & Operations Agent plan. Audits (ADR-098) recorded findings and the
+auditor's own result; the brief asks for templates with weighted scoring and
+critical knock-out questions.
+
+- **Templates** (`audit_templates`, `audit_template_questions`, RLS), set by
+  organization-wide `foodsafety.manage`:
+  - code, name, description, and a pass mark (0–100 %, the organization's
+    own, not a standard);
+  - questions by section, weight 1–10, optionally knock-out;
+  - removing a question archives it.
+  - Audited `audit_template.created`, `question_added`, `question_removed`.
+- **Planning**: an audit may name a template with questions
+  (`audits.template_id`); without one it works as before.
+- **Answering**: Yes / No / N/A with a note, saved and changed until
+  completion by `foodsafety.manage` at the branch. Each answer
+  (`audit_answers`) keeps the question's section, text, weight and
+  knock-out as asked, so later template edits never change an answered
+  audit. The page shows the score so far and per section.
+- **Scoring at completion**, which needs every active question answered:
+  - score = weight answered yes ÷ weight answered yes or no, to 2 decimals;
+    N/A counts for neither;
+  - a "no" on a knock-out question fails the audit whatever the score;
+  - otherwise it passes at or above the pass mark;
+  - nothing scorable (all N/A) gives no score.
+  - Stored on the audit (`score`, `knocked_out`, `passed`) as calculated
+    values. When the auditor gives no result text, it reads e.g.
+    "85.71% — pass".
+- **Each "no" becomes a finding** (knock-out: CRITICAL, others: MINOR) with
+  the template code and section as its reference. It opens a non-conformance
+  as findings do (ADR-098), so a failed knock-out raises a P1 (ADR-301).
+- **Control Tower** (ADR-300): "Audit score", the average of template
+  audits completed in the last 90 days (calculated). _Needs action_ when any
+  failed a knock-out.
+- Migration `20270403090000_audit_templates`: three tables and four nullable
+  columns on `audits`. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

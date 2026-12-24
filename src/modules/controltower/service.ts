@@ -1,3 +1,4 @@
+import { Decimal } from "@/lib/decimal";
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { forbidden } from "@/server/errors";
 import { attentionItems } from "@/modules/analytics/attention";
@@ -150,6 +151,24 @@ export async function controlTower(ctx: TenantContext) {
       0,
     );
     const auditsOverdue = audits.filter((a) => a.overdue).length;
+    // Template audits completed in the period (ADR-307): their average score.
+    const scored = recent.filter((a) => a.score !== null);
+    const avg = scored.length
+      ? scored
+          .reduce((n, a) => n.plus(a.score!.toString()), new Decimal(0))
+          .div(scored.length)
+          .toDecimalPlaces(0, Decimal.ROUND_HALF_UP)
+          .toNumber()
+      : null;
+    tiles.push({
+      key: "AUDIT_SCORE",
+      unit: "PERCENT",
+      value: avg === null ? null : String(avg),
+      provenance: "CALCULATED",
+      band: scored.some((a) => a.knockedOut) ? "POOR" : scoreBand(avg),
+      link: "food-safety/audits",
+      days: AUDIT_DAYS,
+    });
     tiles.push(
       {
         key: "AUDITS_OVERDUE",

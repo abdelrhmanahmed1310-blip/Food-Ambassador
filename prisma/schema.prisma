@@ -361,6 +361,9 @@ model Organization {
   checklistSchedules           ChecklistSchedule[]
   aiDrafts                     AiDraft[]
   documentIntakes              DocumentIntake[]
+  auditTemplates               AuditTemplate[]
+  auditTemplateQuestions       AuditTemplateQuestion[]
+  auditAnswers                 AuditAnswer[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -3471,11 +3474,18 @@ model Audit {
   completedByUserId String?     @map("completed_by_user_id") @db.Uuid
   cancelledAt       DateTime?   @map("cancelled_at") @db.Timestamptz(3)
   cancelReason      String?     @map("cancel_reason")
+  /// Scored against a template (ADR-307); the score is calculated at completion.
+  templateId        String?     @map("template_id") @db.Uuid
+  score             Decimal?    @db.Decimal(5, 2)
+  knockedOut        Boolean?    @map("knocked_out")
+  passed            Boolean?
   updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch         @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
   findings     AuditFinding[]
+  template     AuditTemplate? @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+  answers      AuditAnswer[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -3484,6 +3494,73 @@ model Audit {
 }
 
 /// What an audit found. Anything above an observation opens a non-conformance.
+/// A reusable audit checklist with weighted questions and knock-out questions (ADR-307).
+model AuditTemplate {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  code            String
+  name            String
+  description     String?
+  /// Score (percent) at or above which an audit passes, unless a knock-out question failed.
+  passMark        Decimal   @map("pass_mark") @db.Decimal(5, 2)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  questions    AuditTemplateQuestion[]
+  audits       Audit[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@map("audit_templates")
+}
+
+model AuditTemplateQuestion {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  templateId     String    @map("template_id") @db.Uuid
+  position       Int
+  section        String
+  text           String
+  /// 1 to 10.
+  weight         Int
+  /// A "no" fails the audit whatever the score.
+  critical       Boolean   @default(false)
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  template     AuditTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, templateId])
+  @@map("audit_template_questions")
+}
+
+/// An answer in an audit, with the question as it was asked (later template edits don't change it).
+model AuditAnswer {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  auditId          String   @map("audit_id") @db.Uuid
+  questionId       String   @map("question_id") @db.Uuid
+  position         Int
+  section          String
+  text             String
+  weight           Int
+  critical         Boolean
+  /// YES, NO or NA.
+  answer           String   @db.VarChar(3)
+  note             String?
+  answeredByUserId String   @map("answered_by_user_id") @db.Uuid
+  answeredAt       DateTime @default(now()) @map("answered_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  audit        Audit        @relation(fields: [organizationId, auditId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, auditId, questionId])
+  @@map("audit_answers")
+}
+
 model AuditFinding {
   id               String          @id @default(uuid(7)) @db.Uuid
   organizationId   String          @map("organization_id") @db.Uuid
