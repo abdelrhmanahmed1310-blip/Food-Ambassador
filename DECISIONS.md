@@ -8278,6 +8278,42 @@ audit.
 - Migration `20270404090000_supplier_scar`: one table and a nullable column
   on `audits`. Nothing removed.
 
+### ADR-309 Laboratory samples and results — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 3 of the AI Food
+Quality & Operations Agent plan. Lab reports were only kept as supplier
+documents (ADR-305); the brief asks for samples and results as records, and
+never to fabricate a lab result.
+
+- **Samples** (`lab_samples`, RLS, numbered `LAB-YYYY-NNNNNN`):
+  - a branch and a sample type (product, surface swab, hand swab, water,
+    ice, air, other);
+  - optional product and lot; what and where; the laboratory; the planned
+    date.
+  - Planned and handled by `foodsafety.record` at the branch.
+  - PLANNED → SENT (date not in the future, optional lab reference) →
+    RESULTED. PLANNED or SENT can be cancelled with a reason. A planned
+    sample past its date is flagged "Not sent".
+- **Results** (`lab_results`), one per test, as the laboratory reported
+  them:
+  - the parameter, the result as printed, and optionally a number, its unit
+    and the organization's own lower and upper limits;
+  - the outcome is CALCULATED (the number against the limits entered, both
+    ends inclusive) when both a number and a limit are given; otherwise the
+    laboratory's verdict (LAB: pass, fail, or not stated).
+  - No limits are shipped, and no result is parsed, guessed or filled in.
+    The database enforces that a calculated outcome has a number and a
+    limit.
+- **Out of specification**: when results are saved, any FAIL opens one HIGH
+  non-conformance for the sample (new source `LAB`). It lists only the
+  failed tests with their limits, and is linked to the sample.
+- **Where it shows**: a tab in the Daily records group (the menu keeps its
+  size); the Control Tower (ADR-300) shows "Lab samples out of spec" for
+  the last 90 days, with no data until a sample is resulted.
+- Audited `lab_sample.planned`, `sent`, `resulted`, `cancelled`.
+- Migration `20270405090000_lab_samples`: two tables and an enum value.
+  Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

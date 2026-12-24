@@ -217,6 +217,17 @@ label must be redone.
 - **Equipment:** register probes and fridges and record calibration; a failed
   check takes the equipment out of service.
 - **HACCP plans, audits, documents and complaints** each have their own page.
+- **Lab samples** (Food safety → Daily records → Lab samples): plan a
+  sample (product, surface or hand swab, water, ice, air) at a branch, mark
+  it sent to the laboratory, then enter each result as printed on the
+  report.
+  - For a number, enter your own limits and it is compared with them.
+    Otherwise choose the laboratory's own verdict, or leave it as not
+    stated.
+  - Any result out of specification opens one non-conformance listing what
+    failed.
+  - A planned sample not sent by its date is marked "Not sent".
+  - The system never fills in a result or a limit for you.
 - **Audit templates** (Food safety → Audits → Audit templates): build
   reusable checklists.
   - A template has sections, questions weighted 1–10 and optional

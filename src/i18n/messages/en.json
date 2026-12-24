@@ -291,7 +291,8 @@
     "meterReadings": "Meter readings",
     "usageReport": "Usage: theoretical vs actual",
     "controlTower": "AI Control Tower",
-    "askHere": "Ask the assistant about this page"
+    "askHere": "Ask the assistant about this page",
+    "labSamples": "Lab samples"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -1128,7 +1129,9 @@
     "AUDIT_NO_TEMPLATE": "This audit has no template to answer.",
     "SCAR_DUE_IN_PAST": "The answer date is in the past.",
     "SCAR_STATUS": "The request is not at a step where this can be done.",
-    "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier."
+    "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier.",
+    "LAB_SAMPLE_STATUS": "The sample is not at a step where this can be done.",
+    "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date."
   },
   "notFound": {
     "title": "Page not found",
@@ -2603,7 +2606,8 @@
       "AUDIT": "Audit finding",
       "COMPLAINT": "Customer complaint",
       "EQUIPMENT": "Equipment calibration",
-      "MOCK_RECALL": "Mock recall"
+      "MOCK_RECALL": "Mock recall",
+      "LAB": "Lab result"
     },
     "ncStatuses": {
       "OPEN": "Open",
@@ -10042,6 +10046,10 @@
       "SCARS_OVERDUE": {
         "label": "Supplier requests overdue",
         "hint": "Corrective action requests still waiting for the supplier after their date"
+      },
+      "LAB_OUT_OF_SPEC": {
+        "label": "Lab samples out of spec",
+        "hint": "Samples resulted in the last {days} days with a result out of specification"
       }
     },
     "valueTitle": "What the agents found this month",
@@ -10379,5 +10387,81 @@
     "auditedSupplierHint": "For an audit at a supplier's site; the branch is the one responsible for it.",
     "notSupplierAudit": "Not a supplier audit",
     "supplierAudit": "supplier audit of {supplier}"
+  },
+  "lab": {
+    "title": "Lab samples",
+    "hint": "Samples sent to a laboratory: products, swabs, water and ice. Results are entered as the laboratory reported them; one out of specification opens a non-conformance.",
+    "openOnly": "Open",
+    "empty": "No lab sample.",
+    "planTitle": "Plan a sample",
+    "plan": "Plan sample",
+    "number": "Number",
+    "branch": "Branch",
+    "sampleType": "Sample",
+    "plannedOn": "Planned for",
+    "status": "Status",
+    "types": {
+      "PRODUCT": "Product",
+      "SURFACE_SWAB": "Surface swab",
+      "HAND_SWAB": "Hand swab",
+      "WATER": "Water",
+      "ICE": "Ice",
+      "AIR": "Air",
+      "OTHER": "Other"
+    },
+    "statuses": {
+      "PLANNED": "Planned",
+      "SENT": "At the lab",
+      "RESULTED": "Results in",
+      "CANCELLED": "Cancelled"
+    },
+    "outOfSpec": "{count, plural, one {# out of spec} other {# out of spec}}",
+    "overdue": "Not sent",
+    "description": "What and where",
+    "descriptionHint": "For example: slicer blade after cleaning; chicken shawarma, evening batch.",
+    "laboratory": "Laboratory",
+    "product": "Product",
+    "lotCode": "Lot",
+    "sentTitle": "Sent",
+    "sendTitle": "Send to the lab",
+    "markSent": "Mark as sent",
+    "sentOn": "Sent on",
+    "labReference": "Lab reference",
+    "nonConformance": "Non-conformance",
+    "cancelReason": "Why it is cancelled",
+    "cancel": "Cancel sample",
+    "resultsTitle": "Results",
+    "resultsHint": "One row per test, as printed on the report. Enter a number with your own limits to have it compared; otherwise choose the laboratory's own verdict. Rows left empty are ignored.",
+    "resultRow": "Result {n}",
+    "parameter": "Test",
+    "parameterN": "Test, row {n}",
+    "resultText": "Result as printed",
+    "resultTextN": "Result as printed, row {n}",
+    "value": "Number",
+    "valueN": "Number, row {n}",
+    "unit": "Unit",
+    "unitN": "Unit, row {n}",
+    "min": "Min",
+    "minN": "Lower limit, row {n}",
+    "max": "Max",
+    "maxN": "Upper limit, row {n}",
+    "labOutcomeN": "Laboratory's verdict, row {n}",
+    "labOutcomes": {
+      "NOT_STATED": "Lab gives no verdict",
+      "PASS": "Lab: pass",
+      "FAIL": "Lab: fail"
+    },
+    "saveResults": "Save results",
+    "limit": "Your limits",
+    "outcome": "Outcome",
+    "outcomes": {
+      "PASS": "In spec",
+      "FAIL": "Out of spec",
+      "NOT_STATED": "Not stated"
+    },
+    "sources": {
+      "LAB": "As the lab states",
+      "CALCULATED": "Against your limits"
+    }
   }
 }
