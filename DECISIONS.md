@@ -8237,6 +8237,47 @@ critical knock-out questions.
 - Migration `20270403090000_audit_templates`: three tables and four nullable
   columns on `audits`. Nothing removed.
 
+### ADR-308 Supplier corrective action requests and supplier audits — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 2 of the AI Food
+Quality & Operations Agent plan. The brief asks for supplier corrective
+action requests (SCAR), supplier audits, suspension and requalification.
+Supplier blocking already exists (ADR-091); this adds the request and the
+audit.
+
+- **SCAR** (`supplier_corrective_requests`, RLS, numbered `SCAR-YYYY-NNNNNN`):
+  - the supplier, the source (rejected delivery, non-conformance,
+    complaint, supplier audit, other), an optional linked non-conformance
+    and audit, what was wrong, and an answer date (not in the past).
+  - Raised and handled by anyone with `foodsafety.manage` (any branch) or
+    `suppliers.manage`; seen by those with food safety or supplier view.
+  - A linked non-conformance or audit must be visible to the person, and an
+    audit must be of the same supplier.
+- **Workflow**: OPEN → RESPONDED (the supplier's root cause, corrective and
+  optional preventive action, recorded by staff; there is no supplier
+  portal) → CLOSED, with a verification note.
+  - Closing must be done by someone other than the person who recorded the
+    answer; the database enforces it too.
+  - A response can be sent back to OPEN with a reason and a new date. The
+    answer sent back is kept in the audit log.
+  - OPEN or RESPONDED can be cancelled with a reason.
+  - Nothing blocks, unblocks or approves a supplier by itself; blocking
+    stays a person's decision (ADR-091).
+- **Overdue**: OPEN past its date is flagged. A daily job
+  (`suppliers.scarOverdue`) tells, once per date (`SCAR_OVERDUE`), whoever
+  raised it and the organization-wide food safety managers. The Control
+  Tower (ADR-300) shows "Supplier requests overdue".
+- **Supplier audits**: an audit may name the supplier audited
+  (`audits.supplier_id`); the branch stays the one responsible. It can use
+  an audit template (ADR-307).
+- **Where it shows**: the supplier's page (its requests, its audits with
+  results, a raise form); a raise form on the non-conformance page
+  (supplier chosen) and on a supplier audit; a list under Suppliers →
+  Corrective action requests.
+- Audited `scar.raised`, `responded`, `sent_back`, `closed`, `cancelled`.
+- Migration `20270404090000_supplier_scar`: one table and a nullable column
+  on `audits`. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

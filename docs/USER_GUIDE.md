@@ -115,7 +115,19 @@ import a CSV. Enter lots and expiry dates.
    - You can receive more than ordered only within the allowed tolerance.
 6. **Suppliers:** Purchasing → Suppliers holds contacts, payment terms,
    supplier items with prices and the supplier performance view.
-7. **Supplier documents from a photo** (when the assistant is switched
+7. **Supplier corrective action requests (SCARs):** when a supplier causes
+   a problem, ask them to find and fix the cause.
+   - Raise one from the supplier's page, from a non-conformance or from a
+     supplier audit, with an answer date.
+   - Record the supplier's answer (root cause, corrective and preventive
+     action). Then someone else verifies it and closes the request, or sends
+     it back with a reason and a new date.
+   - Requests past their date are marked overdue and the person who raised
+     them is reminded.
+   - All requests: Suppliers → Corrective action requests.
+   - A **supplier audit** is an audit planned with "Supplier audited" chosen
+     (it can use an audit template); it shows on the supplier's page.
+8. **Supplier documents from a photo** (when the assistant is switched
    on): on a supplier's page, under Documents, use **Read from a photo or
    PDF** for a licence, a certificate (food safety, halal, ISO) or a lab
    report.

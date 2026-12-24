@@ -1125,7 +1125,10 @@
     "INTAKE_DECIDED": "تم تأكيد هذه القراءة أو تجاهلها مسبقًا.",
     "AUDIT_INCOMPLETE": "أجب عن كل الأسئلة قبل إكمال التدقيق (متبقٍ {missing}).",
     "AUDIT_TEMPLATE_EMPTY": "اختر قالبًا فيه أسئلة.",
-    "AUDIT_NO_TEMPLATE": "لا يوجد قالب لهذا التدقيق للإجابة عنه."
+    "AUDIT_NO_TEMPLATE": "لا يوجد قالب لهذا التدقيق للإجابة عنه.",
+    "SCAR_DUE_IN_PAST": "موعد الرد في الماضي.",
+    "SCAR_STATUS": "الطلب ليس في مرحلة تسمح بذلك.",
+    "SCAR_AUDIT_OTHER_SUPPLIER": "هذا التدقيق لمورد آخر."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -5066,7 +5069,8 @@
       "NC_CRITICAL_RAISED": "سُجلت حالة حرجة {number}: {title}",
       "NC_ESCALATED": "الحالة {number} ذات الأولوية {priority} تجاوزت وقت {step, select, resolve {الحل وتم تصعيدها} other {الاستجابة وتم تصعيدها}}: {title}",
       "NC_CLOSURE_REQUESTED": "إغلاق الحالة الحرجة {number} يحتاج موافقتك: {title}",
-      "CHECKLIST_OVERDUE": "قائمة الفحص «{checklist}» في {branch} كان موعدها قبل {due} ولم تُنجز بعد"
+      "CHECKLIST_OVERDUE": "قائمة الفحص «{checklist}» في {branch} كان موعدها قبل {due} ولم تُنجز بعد",
+      "SCAR_OVERDUE": "طلب الإجراء التصحيحي {number} إلى {supplier} كان موعده {due} ولا رد عليه"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -5100,7 +5104,8 @@
       "NC_CRITICAL_RAISED": "تسجيل حالات سلامة غذاء حرجة",
       "NC_ESCALATED": "حالات سلامة غذاء تجاوزت أهداف الاستجابة",
       "NC_CLOSURE_REQUESTED": "حالات حرجة بانتظار الموافقة على الإغلاق",
-      "CHECKLIST_OVERDUE": "قوائم فحص مجدولة لم تُنجز في وقتها"
+      "CHECKLIST_OVERDUE": "قوائم فحص مجدولة لم تُنجز في وقتها",
+      "SCAR_OVERDUE": "طلبات إجراء تصحيحي للموردين تجاوزت موعدها"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -5115,7 +5120,8 @@
       "agents_run": "تشغيل وكيل",
       "foodsafety_escalate": "تصعيد سلامة الغذاء",
       "foodsafety_checklistsOverdue": "إشعارات قوائم الفحص المتأخرة",
-      "intakes_expire": "إنهاء قراءات المستندات غير المؤكدة"
+      "intakes_expire": "إنهاء قراءات المستندات غير المؤكدة",
+      "suppliers_scarOverdue": "طلبات الإجراء التصحيحي المتأخرة للموردين"
     },
     "decideInInbox": "التفاصيل في صندوق الوارد",
     "emailSubjects": {
@@ -10032,6 +10038,10 @@
       "AUDIT_SCORE": {
         "label": "درجة التدقيق",
         "hint": "متوسط درجات تدقيقات القوالب المكتملة خلال آخر {days} يومًا"
+      },
+      "SCARS_OVERDUE": {
+        "label": "طلبات موردين متأخرة",
+        "hint": "طلبات إجراء تصحيحي ما زالت بانتظار المورد بعد موعدها"
       }
     },
     "valueTitle": "ما وجده الوكلاء هذا الشهر",
@@ -10307,5 +10317,67 @@
     "saveAnswers": "حفظ الإجابات",
     "answersSaved": "حُفظت الإجابات.",
     "answerHint": "أجب عن كل الأسئلة لإكمال التدقيق. كل «لا» تصبح ملاحظة: الحاسمة حرجة والبقية بسيطة، وتفتح حالة عدم مطابقة كالمعتاد."
+  },
+  "scar": {
+    "listTitle": "طلبات الإجراء التصحيحي للموردين",
+    "listHint": "طلبات للموردين لإيجاد سبب المشكلة وإصلاحه: يُسجَّل رد المورد ويتحقق منه شخص آخر قبل الإغلاق.",
+    "openOnly": "المفتوحة",
+    "empty": "لا توجد طلبات إجراء تصحيحي.",
+    "supplierTitle": "طلبات الإجراء التصحيحي والتدقيقات",
+    "supplierAudits": "تدقيقات المورد",
+    "auditFailed": "راسب",
+    "raiseTitle": "رفع طلب إجراء تصحيحي",
+    "raiseFromNc": "اطلب من المورد إجراءً تصحيحيًا",
+    "raiseFromAudit": "اطلب من {supplier} إجراءً تصحيحيًا",
+    "allRequests": "كل طلبات الإجراء التصحيحي",
+    "supplier": "المورد",
+    "choose": "اختر…",
+    "source": "مصدر الطلب",
+    "sources": {
+      "RECEIVING": "توريد مرفوض",
+      "NON_CONFORMANCE": "حالة عدم مطابقة",
+      "COMPLAINT": "شكوى",
+      "AUDIT": "تدقيق مورد",
+      "OTHER": "أخرى"
+    },
+    "dueOn": "موعد الرد",
+    "newDueOn": "موعد الرد الجديد",
+    "title": "العنوان",
+    "description": "ما الخطأ",
+    "descriptionHint": "الحقائق التي يحتاجها المورد: ماذا ومتى وأي توريدات أو دفعات.",
+    "number": "الرقم",
+    "status": "الحالة",
+    "statuses": {
+      "OPEN": "بانتظار المورد",
+      "RESPONDED": "رد بانتظار التحقق",
+      "CLOSED": "مغلق",
+      "CANCELLED": "ملغى"
+    },
+    "overdue": "متأخر",
+    "raise": "رفع الطلب",
+    "raising": "جارٍ الرفع…",
+    "requestedBy": "طلبه",
+    "nonConformance": "حالة عدم المطابقة",
+    "audit": "التدقيق",
+    "responseTitle": "رد المورد",
+    "awaiting": "لم يُسجل رد بعد.",
+    "responseHint": "سجّل الرد كما أرسله المورد؛ وأرفق خطابه أو أدلته بحالة عدم المطابقة عند الحاجة.",
+    "rootCause": "السبب الجذري",
+    "correctiveAction": "الإجراء التصحيحي",
+    "preventiveAction": "الإجراء الوقائي",
+    "recordResponse": "تسجيل الرد",
+    "recordedBy": "سجّله",
+    "verifyTitle": "التحقق",
+    "verification": "كيف تم التحقق (توريدات، سجلات، زيارة)",
+    "close": "تحقق وأغلق",
+    "verifyByOther": "يجب أن يتحقق شخص غير الذي سجّل الرد.",
+    "sendBack": "إعادة إلى المورد",
+    "sendBackReason": "لماذا لا يكفي",
+    "cancel": "إلغاء الطلب",
+    "cancelReason": "سبب الإلغاء",
+    "auditedSupplier": "المورد المُدقَّق",
+    "auditedSupplierHint": "لتدقيق في موقع المورد؛ والفرع هو المسؤول عنه.",
+    "notSupplierAudit": "ليس تدقيق مورد",
+    "supplierAudit": "تدقيق المورد {supplier}"
   }
 }

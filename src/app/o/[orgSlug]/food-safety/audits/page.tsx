@@ -6,6 +6,7 @@ import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components
 import { holdsAnyGrant } from "@/modules/access/authorize";
 import { listAuditTemplates } from "@/modules/foodsafety/audit-templates";
 import { listAudits } from "@/modules/foodsafety/quality";
+import { scarSupplierOptions } from "@/modules/foodsafety/scar";
 import { branchOptions } from "@/modules/foodsafety/service";
 import { businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
@@ -18,12 +19,13 @@ export default async function AuditsPage({ params }: PageProps<"/o/[orgSlug]/foo
   const ctx = await requireTenant(orgSlug);
   if (!holdsAnyGrant(ctx.grants, "foodsafety.view")) notFound();
   const manage = holdsAnyGrant(ctx.grants, "foodsafety.manage");
-  const [t, format, audits, branches, templates] = await Promise.all([
+  const [t, format, audits, branches, templates, suppliers] = await Promise.all([
     getTranslations(),
     getFormatter(),
     listAudits(ctx),
     manage ? branchOptions(ctx, "foodsafety.manage") : Promise.resolve([]),
     listAuditTemplates(ctx),
+    manage ? scarSupplierOptions(ctx) : Promise.resolve([]),
   ]);
   const day = (d: Date | null) =>
     d ? format.dateTime(d, { dateStyle: "medium", timeZone: "UTC" }) : "—";
@@ -64,7 +66,10 @@ export default async function AuditsPage({ params }: PageProps<"/o/[orgSlug]/foo
                     >
                       {a.number}
                     </Link>
-                    <span className="text-muted block text-xs">{a.auditor}</span>
+                    <span className="text-muted block text-xs">
+                      {a.auditor}
+                      {a.supplier ? ` · ${a.supplier.code}` : ""}
+                    </span>
                   </Td>
                   <Td>
                     <span className="ltr-value font-mono text-xs">{a.branch.code}</span>
@@ -94,6 +99,7 @@ export default async function AuditsPage({ params }: PageProps<"/o/[orgSlug]/foo
               action={planAuditAction.bind(null, orgSlug)}
               branches={branches.map((b) => ({ value: b.id, label: `${b.code} — ${b.name}` }))}
               today={businessDate(ctx.timeZone)}
+              suppliers={suppliers.map((x) => ({ value: x.id, label: `${x.code} — ${x.name}` }))}
               templates={templates
                 .filter((tpl) => tpl._count.questions > 0)
                 .map((tpl) => ({ value: tpl.id, label: `${tpl.code} — ${tpl.name}` }))}

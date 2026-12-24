@@ -19,7 +19,10 @@ import {
 } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
 import { getAudit } from "@/modules/foodsafety/quality";
-import { businessDate } from "@/modules/inventory/rules";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { canManageScars } from "@/modules/foodsafety/scar";
+import { ScarRaiseForm } from "@/components/foodsafety/scar-forms";
+import { raiseScarAction } from "../../../suppliers/scar-actions";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import {
@@ -58,7 +61,7 @@ export default async function AuditPage({
     <>
       <PageHeader
         title={`${a.number} — ${t(`audits.types.${a.type}`)}`}
-        description={`${a.branch.code} — ${a.branch.name} · ${a.auditor}`}
+        description={`${a.branch.code} — ${a.branch.name} · ${a.auditor}${a.supplier ? ` · ${t("scar.supplierAudit", { supplier: `${a.supplier.code} — ${a.supplier.name}` })}` : ""}`}
         actions={
           <Badge
             tone={
@@ -218,6 +221,17 @@ export default async function AuditPage({
             </div>
           ) : null}
         </Card>
+        {/* A supplier audit (ADR-308): ask the supplier for corrective action. */}
+        {a.supplier && canManageScars(ctx) && a.status !== "CANCELLED" ? (
+          <Card title={t("scar.raiseFromAudit", { supplier: a.supplier.code })}>
+            <ScarRaiseForm
+              action={raiseScarAction.bind(null, orgSlug)}
+              suppliers={[]}
+              defaults={{ supplierId: a.supplier.id, source: "AUDIT", auditId: a.id }}
+              dueDefault={addDays(businessDate(ctx.timeZone), 14)}
+            />
+          </Card>
+        ) : null}
         {can.edit ? (
           <Card title={t("audits.completeTitle")}>
             <CompleteAuditForm

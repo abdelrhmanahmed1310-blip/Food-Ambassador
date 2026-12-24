@@ -9,7 +9,11 @@ import {
   SingleTextForm,
 } from "@/components/foodsafety/forms";
 import { Alert, Badge, Card, DescriptionList, PageHeader } from "@/components/ui/primitives";
+import { ScarRaiseForm } from "@/components/foodsafety/scar-forms";
 import { isUuid } from "@/lib/uuid";
+import { canManageScars, scarSupplierOptions } from "@/modules/foodsafety/scar";
+import { addDays, businessDate } from "@/modules/inventory/rules";
+import { raiseScarAction } from "../../../suppliers/scar-actions";
 import { getNonConformance } from "@/modules/foodsafety/nonconformances";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
@@ -41,7 +45,11 @@ export default async function NonConformancePage({
   if (!isUuid(ncId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const nc = await notFoundOnAppError(getNonConformance(ctx, ncId));
-  const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
+  const [t, format, suppliers] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+    canManageScars(ctx) ? scarSupplierOptions(ctx) : Promise.resolve([]),
+  ]);
   const dt = (d: Date | null) =>
     d
       ? format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.timeZone })
@@ -290,6 +298,17 @@ export default async function NonConformancePage({
           ) : null}
         </Card>
 
+        {/* A supplier caused it: ask them for corrective action (ADR-308). */}
+        {canManageScars(ctx) && suppliers.length ? (
+          <Card title={t("scar.raiseFromNc")}>
+            <ScarRaiseForm
+              action={raiseScarAction.bind(null, orgSlug)}
+              suppliers={suppliers.map((x) => ({ value: x.id, label: `${x.code} — ${x.name}` }))}
+              defaults={{ source: "NON_CONFORMANCE", nonConformanceId: nc.id }}
+              dueDefault={addDays(businessDate(ctx.timeZone), 14)}
+            />
+          </Card>
+        ) : null}
         {nc.status === "CLOSED" ? null : nc.approvalNeeded ? (
           <Card title={t("foodSafety.closureApproval")}>
             <p className="text-muted mb-3 text-sm">{t("foodSafety.closureApprovalHint")}</p>

@@ -12,6 +12,7 @@ import { branchCompliance } from "@/modules/foodsafety/compliance";
 import { listNonConformances } from "@/modules/foodsafety/nonconformances";
 import { listAudits, listComplaints } from "@/modules/foodsafety/quality";
 import { checklistsOnTime } from "@/modules/foodsafety/schedules";
+import { listScars } from "@/modules/foodsafety/scar";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { canViewTraining, trainingCompliance } from "@/modules/learning/service";
 import type { TenantContext } from "@/modules/tenancy/context";
@@ -151,6 +152,7 @@ export async function controlTower(ctx: TenantContext) {
       0,
     );
     const auditsOverdue = audits.filter((a) => a.overdue).length;
+    const scarsOverdue = (await listScars(ctx, { open: true })).filter((s) => s.overdue).length;
     // Template audits completed in the period (ADR-307): their average score.
     const scored = recent.filter((a) => a.score !== null);
     const avg = scored.length
@@ -187,6 +189,15 @@ export async function controlTower(ctx: TenantContext) {
         band: recent.length ? countBand(criticalFindings, true) : "NONE",
         link: "food-safety/audits",
         days: AUDIT_DAYS,
+      },
+      {
+        // Supplier corrective action requests past their date (ADR-308).
+        key: "SCARS_OVERDUE",
+        unit: "COUNT",
+        value: String(scarsOverdue),
+        provenance: "ACTUAL",
+        band: countBand(scarsOverdue),
+        link: "suppliers/corrective-requests",
       },
       {
         key: "OPEN_COMPLAINTS",

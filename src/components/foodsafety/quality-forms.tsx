@@ -35,12 +35,15 @@ export function PlanAuditForm({
   branches,
   today,
   templates = [],
+  suppliers = [],
 }: {
   action: Action;
   branches: Option[];
   today: string;
   /** Audit templates to score against (ADR-307). */
   templates?: Option[];
+  /** Suppliers, for a supplier audit (ADR-308). */
+  suppliers?: Option[];
 }) {
   const t = useTranslations();
   return (
@@ -71,6 +74,18 @@ export function PlanAuditForm({
         <div className="sm:col-span-2">
           <TextField name="scope" label={t("audits.scope")} required />
         </div>
+        {suppliers.length ? (
+          <div className="sm:col-span-2">
+            <SelectField
+              name="supplierId"
+              label={t("scar.auditedSupplier")}
+              hint={t("scar.auditedSupplierHint")}
+              options={suppliers}
+              placeholder={t("scar.notSupplierAudit")}
+              optionalLabel={t("common.optional")}
+            />
+          </div>
+        ) : null}
         {templates.length ? (
           <div className="sm:col-span-2">
             <SelectField

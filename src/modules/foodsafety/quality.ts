@@ -67,6 +67,8 @@ const auditSchema = z.object({
   plannedOn: date,
   /** Scored against an audit template (ADR-307). */
   templateId: optionalUuidSchema,
+  /** A supplier audit (ADR-308). */
+  supplierId: optionalUuidSchema,
 });
 const findingSchema = z.object({
   severity: z.enum(FINDING_SEVERITIES, { error: "invalidOption" }),
@@ -133,6 +135,13 @@ export async function planAudit(ctx: TenantContext, rawInput: unknown) {
       "AUD",
       Number(v.plannedOn.slice(0, 4)),
     );
+    if (
+      v.supplierId &&
+      !(await tx.supplier.count({
+        where: { organizationId: ctx.organizationId, id: v.supplierId },
+      }))
+    )
+      throw notFound("Supplier");
     if (v.templateId) {
       const questions = await tx.auditTemplateQuestion.count({
         where: {
@@ -153,6 +162,7 @@ export async function planAudit(ctx: TenantContext, rawInput: unknown) {
         number,
         branchId: branch.id,
         templateId: v.templateId ?? null,
+        supplierId: v.supplierId ?? null,
         type: v.type,
         auditor: v.auditor,
         scope: v.scope,
@@ -320,13 +330,18 @@ export async function cancelAudit(ctx: TenantContext, auditId: string, rawInput:
   });
 }
 
-export async function listAudits(ctx: TenantContext) {
+export async function listAudits(ctx: TenantContext, filters: { supplierId?: string } = {}) {
   if (!holdsAnyGrant(ctx.grants, "foodsafety.view")) throw forbidden();
   return withTenantTx(ctx.organizationId, async (tx) => {
     const rows = await tx.audit.findMany({
-      where: { organizationId: ctx.organizationId, ...branchWhere(ctx) },
+      where: {
+        organizationId: ctx.organizationId,
+        ...branchWhere(ctx),
+        ...(filters.supplierId ? { supplierId: filters.supplierId } : {}),
+      },
       include: {
         branch: { select: { code: true, name: true } },
+        supplier: { select: { id: true, code: true, name: true } },
         findings: { select: { severity: true } },
       },
       orderBy: [{ plannedOn: "desc" }, { number: "desc" }],
@@ -347,6 +362,7 @@ export async function getAudit(ctx: TenantContext, auditId: string) {
       where: { organizationId: ctx.organizationId, id: auditId },
       include: {
         branch: { select: { id: true, code: true, name: true } },
+        supplier: { select: { id: true, code: true, name: true } },
         findings: {
           include: { nonConformance: { select: { id: true, number: true, status: true } } },
           orderBy: { createdAt: "asc" },

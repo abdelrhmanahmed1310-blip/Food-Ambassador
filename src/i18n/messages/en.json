@@ -1125,7 +1125,10 @@
     "INTAKE_DECIDED": "This read was already confirmed or discarded.",
     "AUDIT_INCOMPLETE": "Answer every question before completing the audit ({missing} left).",
     "AUDIT_TEMPLATE_EMPTY": "Choose a template that has questions.",
-    "AUDIT_NO_TEMPLATE": "This audit has no template to answer."
+    "AUDIT_NO_TEMPLATE": "This audit has no template to answer.",
+    "SCAR_DUE_IN_PAST": "The answer date is in the past.",
+    "SCAR_STATUS": "The request is not at a step where this can be done.",
+    "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier."
   },
   "notFound": {
     "title": "Page not found",
@@ -5066,7 +5069,8 @@
       "NC_CRITICAL_RAISED": "Critical issue {number} raised: {title}",
       "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
       "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}",
-      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet"
+      "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet",
+      "SCAR_OVERDUE": "Corrective action request {number} to {supplier} was due by {due} and has no answer"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -5100,7 +5104,8 @@
       "NC_CRITICAL_RAISED": "Critical food safety issues raised",
       "NC_ESCALATED": "Food safety issues past their response targets",
       "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval",
-      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time"
+      "CHECKLIST_OVERDUE": "Scheduled checklists not done on time",
+      "SCAR_OVERDUE": "Supplier corrective action requests past their date"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -5115,7 +5120,8 @@
       "agents_run": "Agent run",
       "foodsafety_escalate": "Food safety escalation",
       "foodsafety_checklistsOverdue": "Overdue checklist notices",
-      "intakes_expire": "Expire unconfirmed document reads"
+      "intakes_expire": "Expire unconfirmed document reads",
+      "suppliers_scarOverdue": "Overdue supplier corrective action requests"
     },
     "decideInInbox": "Details in the inbox",
     "emailSubjects": {
@@ -10032,6 +10038,10 @@
       "AUDIT_SCORE": {
         "label": "Audit score",
         "hint": "Average score of template audits completed in the last {days} days"
+      },
+      "SCARS_OVERDUE": {
+        "label": "Supplier requests overdue",
+        "hint": "Corrective action requests still waiting for the supplier after their date"
       }
     },
     "valueTitle": "What the agents found this month",
@@ -10307,5 +10317,67 @@
     "saveAnswers": "Save answers",
     "answersSaved": "Answers saved.",
     "answerHint": "Answer every question to complete the audit. Each \"no\" becomes a finding: a knock-out as critical, others as minor, opening a non-conformance as usual."
+  },
+  "scar": {
+    "listTitle": "Supplier corrective action requests",
+    "listHint": "Requests to suppliers to find and fix the cause of a problem: the supplier's answer is recorded and someone else verifies it before closing.",
+    "openOnly": "Open",
+    "empty": "No corrective action request.",
+    "supplierTitle": "Corrective action requests and audits",
+    "supplierAudits": "Supplier audits",
+    "auditFailed": "Failed",
+    "raiseTitle": "Raise a corrective action request",
+    "raiseFromNc": "Ask the supplier for corrective action",
+    "raiseFromAudit": "Ask {supplier} for corrective action",
+    "allRequests": "All corrective action requests",
+    "supplier": "Supplier",
+    "choose": "Choose…",
+    "source": "Raised from",
+    "sources": {
+      "RECEIVING": "A rejected delivery",
+      "NON_CONFORMANCE": "A non-conformance",
+      "COMPLAINT": "A complaint",
+      "AUDIT": "A supplier audit",
+      "OTHER": "Other"
+    },
+    "dueOn": "Answer due by",
+    "newDueOn": "New answer date",
+    "title": "Title",
+    "description": "What was wrong",
+    "descriptionHint": "Facts the supplier needs: what, when, which deliveries or lots.",
+    "number": "Number",
+    "status": "Status",
+    "statuses": {
+      "OPEN": "Waiting for the supplier",
+      "RESPONDED": "Answer to verify",
+      "CLOSED": "Closed",
+      "CANCELLED": "Cancelled"
+    },
+    "overdue": "Overdue",
+    "raise": "Raise request",
+    "raising": "Raising…",
+    "requestedBy": "Requested by",
+    "nonConformance": "Non-conformance",
+    "audit": "Audit",
+    "responseTitle": "Supplier's answer",
+    "awaiting": "No answer recorded yet.",
+    "responseHint": "Record the answer as the supplier sent it; attach their letter or evidence to the non-conformance if needed.",
+    "rootCause": "Root cause",
+    "correctiveAction": "Corrective action",
+    "preventiveAction": "Preventive action",
+    "recordResponse": "Record the answer",
+    "recordedBy": "Recorded by",
+    "verifyTitle": "Verification",
+    "verification": "How it was verified (deliveries, records, visit)",
+    "close": "Verify and close",
+    "verifyByOther": "Someone other than the person who recorded the answer must verify it.",
+    "sendBack": "Send back to the supplier",
+    "sendBackReason": "Why it isn't enough",
+    "cancel": "Cancel request",
+    "cancelReason": "Why it is cancelled",
+    "auditedSupplier": "Supplier audited",
+    "auditedSupplierHint": "For an audit at a supplier's site; the branch is the one responsible for it.",
+    "notSupplierAudit": "Not a supplier audit",
+    "supplierAudit": "supplier audit of {supplier}"
   }
 }
