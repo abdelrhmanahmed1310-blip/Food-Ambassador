@@ -8421,6 +8421,53 @@ instead of a separate store, so labels keep a single source of values.
 - Migration `20270408090000_lab_nutrition`: two nullable columns, a foreign
   key and checks. Nothing removed.
 
+### ADR-313 Course material and quizzes, drafted with the assistant — Accepted (built)
+
+Decision (2026-12-26, with the product owner): Phase 2 step 7 of the AI Food
+Quality & Operations Agent plan. Training courses (ADR-125) gain versioned
+material and a multiple-choice quiz. The assistant can draft both, but only
+from the organization's approved food safety documents (ADR-097), so
+nothing it writes rests on facts the organization has not approved.
+
+- **Versions** (`course_materials`, RLS): material text, a pass mark (1–100%)
+  and the questions (`quiz_questions`, 2–5 options, one correct). Status is
+  DRAFT → APPROVED → SUPERSEDED; one draft and one approved version per
+  course at a time.
+  - Organization-wide `training.manage` writes and edits drafts. Every
+    change makes that person the author, and someone other than the author
+    approves (enforced in the database too).
+  - An approved version needs at least one question; approving supersedes
+    the previous version.
+  - A new version starts with the approved version's questions.
+  - Audited `course_material.created`, `updated`, `question_added`,
+    `question_removed`, `approved`.
+- **Drafting with the assistant** (`draftMaterialWithAi`):
+  - Takes up to five documents with an approved version; the prompt allows
+    only their content, no added facts, regulations or compliance claims.
+  - Writes 3–15 questions, each answerable from the material, and points to
+    verify. Questions whose answer is out of range are dropped.
+  - Uses the organization's connection (ADR-122) and metered tokens
+    (ADR-146); kept in `ai_drafts` (kind COURSE_MATERIAL) with the source
+    versions.
+  - The result is an ordinary draft, which the person who asked for it
+    cannot approve.
+- **Taking the quiz** (My → Training): staff with an employee record see
+  courses with approved material, read it, and answer every question.
+  - Answers are never sent to the page. The score is calculated exactly;
+    the review shows the right answers and explanations for what was
+    missed.
+  - Every attempt is kept (`quiz_attempts`). A quiz that changed while open
+    must be reopened.
+- **Completion**: a pass records the course as completed only on an
+  ONLINE course, as a training record with the new source QUIZ (once a day,
+  with expiry from the course's validity), so it counts in compliance.
+  - In-person and on-the-job courses still need a session or an external
+    certificate; there the quiz is practice.
+- **Screens**: _Material and quiz_ on each course; a page per course for
+  managers; _Courses with a quiz_ and a quiz page under My → Training.
+- Migration `20270409090000_course_materials`: three tables, the enum value
+  QUIZ, and COURSE_MATERIAL allowed in `ai_drafts`. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

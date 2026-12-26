@@ -362,6 +362,10 @@ campaigns and feedback. Only contact customers who consented.
 - Payslips: view and download.
 - Training, performance reviews, onboarding tasks, interviews and surveys
   assigned to you.
+- Courses with a quiz (My → Training): read the course material, then
+  answer its quiz. You see your score and the right answers to what you
+  missed. On an online course a pass records the course as completed; on
+  other courses the quiz is practice.
 
 **As a manager or HR**
 
@@ -371,6 +375,14 @@ campaigns and feedback. Only contact customers who consented.
 - Payroll: run payroll for the period from salaries, attendance and leave.
 - Recruitment, learning, performance cycles, engagement surveys and
   recognition each have their own page.
+- Course material and quizzes (HR → Learning → Courses → Material and
+  quiz): write a course's material and multiple-choice quiz, with a pass
+  mark. Each version is a draft until someone other than whoever wrote or
+  last changed it approves it; staff only ever see the approved version.
+  - **Draft with the assistant**: choose up to five approved food safety
+    documents; the assistant drafts material and a quiz only from them,
+    with points to check. It stays a draft for someone else to correct and
+    approve.
 
 ## 10. Agents
 
