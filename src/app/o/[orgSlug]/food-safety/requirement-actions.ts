@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/forms/action-state";
+import { addLabelRule, removeLabelRule } from "@/modules/foodsafety/label-checks";
 import {
   createRequirement,
   linkRequirement,
@@ -81,4 +82,25 @@ export async function unlinkRequirementAction(
   formData: FormData,
 ) {
   return tenantMutation(orgSlug, previous, formData, (ctx) => unlinkRequirement(ctx, id, linkId));
+}
+
+/** Label checks of a labelling requirement (ADR-311). */
+export async function addLabelRuleAction(
+  orgSlug: string,
+  id: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    await addLabelRule(ctx, id, formValues(formData));
+  });
+}
+
+export async function removeLabelRuleAction(
+  orgSlug: string,
+  ruleId: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  return tenantMutation(orgSlug, previous, formData, (ctx) => removeLabelRule(ctx, ruleId));
 }

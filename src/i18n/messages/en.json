@@ -501,7 +501,8 @@
     "invalidPassMark": "Enter a pass mark above 0 and up to 100.",
     "invalidWeight": "Enter a weight from 1 to 10.",
     "invalidJurisdiction": "Enter a country code (e.g. SA) or GCC, CODEX, INTERNATIONAL.",
-    "invalidUrl": "Enter a link starting with https://."
+    "invalidUrl": "Enter a link starting with https://.",
+    "nutrientRequired": "Choose the nutrient for a nutrient check, and only then."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -541,7 +542,8 @@
     "feedbackGiven": "This order has already been rated.",
     "nameTaken": "This name is already used.",
     "menuBarcodeTaken": "Another menu item already has this barcode.",
-    "meterReadingTaken": "There is already a reading for this meter on that day. Delete it first to enter it again."
+    "meterReadingTaken": "There is already a reading for this meter on that day. Delete it first to enter it again.",
+    "checkExists": "This check is already on the requirement."
   },
   "rules": {
     "BRANCH_HAS_ACTIVE_WAREHOUSES": "Archive this branch's warehouses first.",
@@ -1135,7 +1137,9 @@
     "SCAR_AUDIT_OTHER_SUPPLIER": "That audit is of another supplier.",
     "LAB_SAMPLE_STATUS": "The sample is not at a step where this can be done.",
     "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date.",
-    "REQUIREMENT_RETIRED": "The requirement is retired."
+    "REQUIREMENT_RETIRED": "The requirement is retired.",
+    "NOT_A_LABELLING_REQUIREMENT": "Label checks belong to labelling or allergen requirements.",
+    "LABEL_CHECKS_FAILED": "The label fails a requirement check: say in the note why it is approved anyway."
   },
   "notFound": {
     "title": "Page not found",
@@ -10547,6 +10551,32 @@
       "HACCP_PLAN": "HACCP plan",
       "CHECKLIST_TEMPLATE": "Checklist",
       "AUDIT_TEMPLATE": "Audit template"
+    }
+  },
+  "labelChecks": {
+    "title": "Label checks",
+    "hint": "What a generated label must show to meet this requirement, as you read it. Checks count only while the requirement is verified; a reviewer can approve a label that fails one only by saying why.",
+    "none": "No check yet.",
+    "kind": "Check",
+    "nutrient": "Nutrient",
+    "nutrientHint": "Only for the nutrient check.",
+    "add": "Add check",
+    "remove": "Remove",
+    "kinds": {
+      "ARABIC_NAME": "Name in Arabic",
+      "ARABIC_INGREDIENTS": "Every ingredient named in Arabic",
+      "INGREDIENT_LIST": "Ingredient list shown",
+      "NUTRIENT_DECLARED": "Nutrient declared",
+      "PER_100_DECLARED": "Values per 100 g or 100 ml",
+      "PER_PORTION_DECLARED": "Values per portion"
+    },
+    "resultsTitle": "Requirement checks",
+    "resultsHint": "This label against your organization's labelling requirements. Checks of requirements not yet verified are shown but do not count.",
+    "missingArabic": "No Arabic name: {skus}",
+    "outcomes": {
+      "PASS": "Meets",
+      "FAIL": "Does not meet",
+      "NOT_APPLIED": "Not applied (requirement not verified)"
     }
   }
 }

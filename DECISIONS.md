@@ -8356,6 +8356,36 @@ organization enters its own, from sources its people have read.
 - Migration `20270406090000_regulatory_requirements`: two tables. Nothing
   removed.
 
+### ADR-311 Label checks against labelling requirements — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 5 of the AI Food
+Quality & Operations Agent plan. Generated labels (ADR-040) are checked
+against the organization's own labelling requirements (ADR-310). The system
+never reads a requirement's text to decide what it demands: a person says
+which properties a label must show.
+
+- **Checks** (`label_rules`, RLS): on a LABELLING or ALLERGENS
+  requirement, by organization-wide `foodsafety.manage`; one live check of
+  a kind (and nutrient) per requirement; removed by archiving. Audited
+  `requirement.label_check_added` and `requirement.label_check_removed`.
+  The kinds test only what a label holds:
+  - name in Arabic;
+  - every ingredient named in Arabic (the failing SKUs are listed);
+  - an ingredient list;
+  - a given nutrient declared;
+  - values per 100 g/ml;
+  - values per portion.
+- **Only verified requirements count**. Checks of a draft requirement show
+  as _not applied_. Verified ones still count while verification is due,
+  and the requirement itself shows that.
+- **On the label page**, a _Requirement checks_ card lists _Meets_ or _Does
+  not meet_ per check, linked to the requirement. It is not printed.
+- **Review** (ADR-040): approving a label that fails a check needs a note
+  saying why (`LABEL_CHECKS_FAILED`). The failed checks are recorded in the
+  approval's audit entry. Rejecting is unchanged. Labels are never approved
+  or blocked automatically; the reviewer decides.
+- Migration `20270407090000_label_rules`: one table. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

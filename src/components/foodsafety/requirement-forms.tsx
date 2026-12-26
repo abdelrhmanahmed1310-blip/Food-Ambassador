@@ -207,3 +207,56 @@ export function LinkRequirementForm({
     </ActionForm>
   );
 }
+
+const NUTRIENTS = [
+  "energyKcal",
+  "energyKj",
+  "fat",
+  "saturatedFat",
+  "carbohydrate",
+  "sugars",
+  "fibre",
+  "protein",
+  "salt",
+  "sodium",
+] as const;
+const RULE_KINDS = [
+  "ARABIC_NAME",
+  "ARABIC_INGREDIENTS",
+  "INGREDIENT_LIST",
+  "NUTRIENT_DECLARED",
+  "PER_100_DECLARED",
+  "PER_PORTION_DECLARED",
+] as const;
+
+/** Add a check of generated labels to a labelling requirement (ADR-311). */
+export function LabelRuleForm({ action }: { action: Action }) {
+  const t = useTranslations("labelChecks");
+  const tn = useTranslations("nutrition.nutrients");
+  const tc = useTranslations("common");
+  return (
+    <ActionForm
+      action={action}
+      submitLabel={t("add")}
+      pendingLabel={tc("saving")}
+      submitVariant="secondary"
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField
+          name="kind"
+          label={t("kind")}
+          options={RULE_KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
+          placeholder={tc("select")}
+          required
+        />
+        <SelectField
+          name="nutrient"
+          label={t("nutrient")}
+          hint={t("nutrientHint")}
+          options={NUTRIENTS.map((n) => ({ value: n, label: tn(n) }))}
+          placeholder={tc("select")}
+        />
+      </div>
+    </ActionForm>
+  );
+}

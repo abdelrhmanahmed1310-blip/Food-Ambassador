@@ -232,6 +232,13 @@ label must be redone.
     linked**.
   - The assistant answers regulatory questions only from verified
     requirements, citing their source and verification date.
+  - **Label checks**: on a labelling or allergen requirement, add what a
+    generated label must show: the name in Arabic, every ingredient named
+    in Arabic, an ingredient list, a given nutrient, values per 100 g/ml or
+    per portion. Each label then lists **Meets** or **Does not meet** per
+    check. Checks of requirements not yet verified are shown as not applied.
+    A reviewer can approve a label that fails a check only by writing why;
+    the failed checks are kept in the audit log.
 - **Lab samples** (Food safety → Daily records → Lab samples): plan a
   sample (product, surface or hand swab, water, ice, air) at a branch, mark
   it sent to the laboratory, then enter each result as printed on the

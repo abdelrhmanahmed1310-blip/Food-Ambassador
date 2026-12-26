@@ -49,5 +49,10 @@ test("regulatory requirements: entered from a source, unverified until someone e
   await page.getByLabel("Control").selectOption({ label: "Label check before release" });
   await page.getByRole("button", { name: "Link control" }).click();
   await expect(page.getByTestId("requirement-links")).toContainText("Label check before release");
+  // A label check on the labelling requirement (ADR-311).
+  await page.getByLabel("Check", { exact: true }).selectOption("NUTRIENT_DECLARED");
+  await page.getByLabel("Nutrient", { exact: true }).selectOption("salt");
+  await page.getByRole("button", { name: "Add check" }).click();
+  await expect(page.getByTestId("label-rules")).toContainText("Nutrient declared: Salt");
   await context.close();
 });

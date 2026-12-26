@@ -369,6 +369,7 @@ model Organization {
   labResults                   LabResult[]
   regulatoryRequirements       RegulatoryRequirement[]
   requirementLinks             RequirementLink[]
+  labelRules                   LabelRule[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -3547,11 +3548,34 @@ model RegulatoryRequirement {
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   links        RequirementLink[]
+  labelRules   LabelRule[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@index([organizationId, status])
   @@map("regulatory_requirements")
+}
+
+/// A check of generated labels against a labelling requirement (ADR-311):
+/// one property the label must show, as the organization reads the requirement.
+model LabelRule {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  requirementId   String    @map("requirement_id") @db.Uuid
+  /// ARABIC_NAME, ARABIC_INGREDIENTS, INGREDIENT_LIST, NUTRIENT_DECLARED, PER_100_DECLARED or PER_PORTION_DECLARED.
+  kind            String    @db.VarChar(24)
+  /// For NUTRIENT_DECLARED: which nutrient.
+  nutrient        String?   @db.VarChar(16)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requirement  RegulatoryRequirement @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, requirementId])
+  @@map("label_rules")
 }
 
 /// An internal control that addresses a requirement (ADR-310).

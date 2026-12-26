@@ -9,6 +9,7 @@ import type { UnitDef } from "@/modules/catalog/units";
 import { loadRecipeStructureInTx } from "@/modules/recipes/costs";
 import { explodeRecipe } from "@/modules/recipes/explode";
 import { optionalText } from "@/modules/shared/schemas";
+import { labelCheckResultsInTx } from "@/modules/foodsafety/label-checks";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
@@ -682,6 +683,7 @@ export async function reviewLabel(ctx: TenantContext, labelId: string, rawInput:
         "Someone other than who generated the label must review it",
       );
     const now = new Date();
+    let failedChecks: string[] = [];
     if (parsed.data.decision === "APPROVE") {
       // The data must still be what the label was calculated from.
       const calc = await calculateInTx(tx, ctx, label.versionId, await unitMap(tx, ctx));
@@ -689,6 +691,18 @@ export async function reviewLabel(ctx: TenantContext, labelId: string, rawInput:
         throw businessRuleViolation(
           "LABEL_STALE",
           "Ingredients or their data changed since the label was generated; generate it again",
+        );
+      // A label failing a check of a verified requirement is approved only with a reason (ADR-311).
+      failedChecks = (
+        await labelCheckResultsInTx(tx, ctx, label.content as unknown as LabelContent)
+      )
+        .filter((c) => c.outcome === "FAIL")
+        .map((c) => `${c.requirement.code}:${c.kind}${c.nutrient ? `:${c.nutrient}` : ""}`);
+      if (failedChecks.length > 0 && !note)
+        throw businessRuleViolation(
+          "LABEL_CHECKS_FAILED",
+          "The label fails a requirement check; say why it is approved anyway",
+          { field: "note", count: failedChecks.length },
         );
       await tx.recipeLabel.updateMany({
         where: { organizationId: ctx.organizationId, recipeId: label.recipeId, status: "APPROVED" },
@@ -713,6 +727,7 @@ export async function reviewLabel(ctx: TenantContext, labelId: string, rawInput:
       {
         labelNo: label.labelNo,
         note: note ?? null,
+        ...(failedChecks.length ? { failedChecks } : {}),
       },
     );
   });
@@ -827,9 +842,12 @@ export async function getLabel(ctx: TenantContext, labelId: string) {
       const calc = await calculateInTx(tx, ctx, label.versionId, await unitMap(tx, ctx));
       stale = calc.inputsHash !== label.inputsHash;
     }
+    const content = label.content as unknown as LabelContent;
     return {
       ...label,
-      content: label.content as unknown as LabelContent,
+      content,
+      // Against the labelling requirements (ADR-311).
+      checks: await labelCheckResultsInTx(tx, ctx, content),
       stale,
       names: { createdBy: name(label.createdByUserId), reviewedBy: name(label.reviewedByUserId) },
       can: {

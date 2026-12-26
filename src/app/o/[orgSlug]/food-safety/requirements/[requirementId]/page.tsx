@@ -4,18 +4,22 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { SingleTextForm } from "@/components/foodsafety/forms";
 import {
+  LabelRuleForm,
   LinkRequirementForm,
   RequirementForm,
   VerifyRequirementForm,
 } from "@/components/foodsafety/requirement-forms";
 import { Alert, Badge, Card, DescriptionList, PageHeader } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
+import { listLabelRules } from "@/modules/foodsafety/label-checks";
 import { getRequirement, linkOptions } from "@/modules/foodsafety/requirements";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import {
+  addLabelRuleAction,
   linkRequirementAction,
+  removeLabelRuleAction,
   retireRequirementAction,
   unlinkRequirementAction,
   updateRequirementAction,
@@ -43,10 +47,14 @@ export default async function RequirementPage({
     names,
     can,
   } = await notFoundOnAppError(getRequirement(ctx, requirementId));
-  const [t, format, options] = await Promise.all([
+  const labelling = r.category === "LABELLING" || r.category === "ALLERGENS";
+  const [t, tl, tn, format, options, rules] = await Promise.all([
     getTranslations("requirements"),
+    getTranslations("labelChecks"),
+    getTranslations("nutrition.nutrients"),
     getFormatter(),
     can.link ? linkOptions(ctx) : Promise.resolve([]),
+    labelling ? listLabelRules(ctx, r.id) : Promise.resolve([]),
   ]);
   const day = (d: Date | null) =>
     d ? format.dateTime(d, { dateStyle: "medium", timeZone: "UTC" }) : "—";
@@ -147,6 +155,40 @@ export default async function RequirementPage({
             </div>
           ) : null}
         </Card>
+        {labelling ? (
+          <Card title={tl("title")}>
+            <p className="text-muted mb-3 text-sm">{tl("hint")}</p>
+            {rules.length === 0 ? (
+              <p className="text-muted text-sm">{tl("none")}</p>
+            ) : (
+              <ul className="divide-border divide-y text-sm" data-testid="label-rules">
+                {rules.map((rule) => (
+                  <li
+                    key={rule.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2"
+                  >
+                    <span>
+                      {tl(`kinds.${rule.kind as "ARABIC_NAME"}`)}
+                      {rule.nutrient ? `: ${tn(rule.nutrient as "salt")}` : ""}
+                    </span>
+                    {can.edit ? (
+                      <ConfirmActionButton
+                        action={removeLabelRuleAction.bind(null, orgSlug, rule.id)}
+                        label={tl("remove")}
+                        variant="secondary"
+                      />
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {can.edit ? (
+              <div className="mt-4">
+                <LabelRuleForm action={addLabelRuleAction.bind(null, orgSlug, r.id)} />
+              </div>
+            ) : null}
+          </Card>
+        ) : null}
         {can.edit && (state === "DRAFT" || state === "REVIEW_DUE") ? (
           <Card title={t("verifyTitle")}>
             {can.verify ? (
