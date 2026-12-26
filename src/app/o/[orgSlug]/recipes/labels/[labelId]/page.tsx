@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { LabelStatusBadge } from "@/components/nutrition/badges";
 import { LabelReviewForm } from "@/components/nutrition/forms";
-import { Alert, Card } from "@/components/ui/primitives";
+import { Alert, Badge, Card } from "@/components/ui/primitives";
 import { PrintButton } from "@/components/ui/print-button";
 import { isUuid } from "@/lib/uuid";
 import { NUTRIENTS } from "@/modules/nutrition/rules";
@@ -145,6 +145,44 @@ export default async function LabelPage({
         <p className="text-muted text-xs">{t("nutrition.labelDisclaimer")}</p>
       </section>
 
+      {label.checks.length > 0 ? (
+        <Card title={t("labelChecks.resultsTitle")}>
+          <div className="print:hidden">
+            <p className="text-muted mb-3 text-sm">{t("labelChecks.resultsHint")}</p>
+            <ul className="divide-border divide-y text-sm" data-testid="label-checks">
+              {label.checks.map((c) => (
+                <li
+                  key={c.ruleId}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                >
+                  <span>
+                    <Link
+                      href={`/o/${orgSlug}/food-safety/requirements/${c.requirement.id}`}
+                      className="ltr-value text-primary me-2 font-mono text-xs hover:underline"
+                    >
+                      {c.requirement.code}
+                    </Link>
+                    {t(`labelChecks.kinds.${c.kind as "ARABIC_NAME"}`)}
+                    {c.nutrient ? `: ${t(`nutrition.nutrients.${c.nutrient as "salt"}`)}` : ""}
+                    {c.missing?.length ? (
+                      <span className="text-muted block text-xs">
+                        {t("labelChecks.missingArabic", { skus: c.missing.join(", ") })}
+                      </span>
+                    ) : null}
+                  </span>
+                  <Badge
+                    tone={
+                      c.outcome === "PASS" ? "success" : c.outcome === "FAIL" ? "danger" : "muted"
+                    }
+                  >
+                    {t(`labelChecks.outcomes.${c.outcome}`)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      ) : null}
       {label.can.review ? (
         <Card title={t("nutrition.review")}>
           <p className="text-muted mb-3 text-sm">

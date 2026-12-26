@@ -194,7 +194,12 @@ export const NAV_SECTIONS: NavSectionDef[] = [
       },
       {
         key: "plansDocuments",
-        paths: ["food-safety/haccp", "food-safety/documents", "food-safety/equipment"],
+        paths: [
+          "food-safety/haccp",
+          "food-safety/documents",
+          "food-safety/requirements",
+          "food-safety/equipment",
+        ],
       },
       {
         key: "safetyIssues",

@@ -8,6 +8,7 @@ import {
   planSample,
   recordSampleResults,
 } from "@/modules/foodsafety/lab";
+import { profileFromLabSample } from "@/modules/nutrition/service";
 import { formValues } from "@/server/actions/handle";
 import { tenantMutation } from "@/server/actions/tenant";
 
@@ -53,6 +54,7 @@ export async function sampleResultsAction(
       "specMin",
       "specMax",
       "labOutcome",
+      "nutrient",
     ])
       row[k] = v[`results.${i}.${k}`] ?? "";
     results.push(row);
@@ -71,4 +73,19 @@ export async function cancelSampleAction(
   return tenantMutation(orgSlug, previous, formData, (ctx) =>
     cancelSample(ctx, id, formValues(formData)),
   );
+}
+
+/** Use a sample's nutrient results as its product's nutrition values (ADR-312). */
+export async function labNutritionAction(
+  orgSlug: string,
+  id: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  let productId = "";
+  const state = await tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    productId = (await profileFromLabSample(ctx, id, formValues(formData))).productId;
+  });
+  if (state.ok) redirect(`/o/${orgSlug}/catalog/products/${productId}/nutrition`);
+  return state;
 }

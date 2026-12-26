@@ -367,6 +367,9 @@ model Organization {
   supplierCorrectiveRequests   SupplierCorrectiveRequest[]
   labSamples                   LabSample[]
   labResults                   LabResult[]
+  regulatoryRequirements       RegulatoryRequirement[]
+  requirementLinks             RequirementLink[]
+  labelRules                   LabelRule[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -3510,6 +3513,89 @@ model Audit {
 }
 
 /// What an audit found. Anything above an observation opens a non-conformance.
+/// A regulatory requirement entered from a source people have checked
+/// (ADR-310). Nothing is shipped; each one says where it comes from, and it
+/// is VERIFIED only when a second person confirms it against the source.
+model RegulatoryRequirement {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  code             String
+  /// ISO country code, or GCC, CODEX, INTERNATIONAL.
+  jurisdiction     String    @db.VarChar(16)
+  /// The authority as written (e.g. a food authority or municipality).
+  authority        String
+  /// LICENSING, HYGIENE, TEMPERATURE, ALLERGENS, LABELLING, TRACEABILITY, PERSONNEL, PREMISES, WATER, PEST_CONTROL, WASTE or OTHER.
+  category         String    @db.VarChar(16)
+  title            String
+  /// The requirement as the source states it (quoted or closely summarised).
+  requirementText  String    @map("requirement_text")
+  sourceTitle      String    @map("source_title")
+  /// Document number, article or clause.
+  sourceReference  String    @map("source_reference")
+  sourceUrl        String?   @map("source_url")
+  sourceIssuedOn   DateTime? @map("source_issued_on") @db.Date
+  /// DRAFT, VERIFIED or RETIRED.
+  status           String    @default("DRAFT") @db.VarChar(10)
+  verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(3)
+  verifiedByUserId String?   @map("verified_by_user_id") @db.Uuid
+  verificationNote String?   @map("verification_note")
+  /// When it must be checked against the source again.
+  reviewDueOn      DateTime? @map("review_due_on") @db.Date
+  retiredReason    String?   @map("retired_reason")
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  links        RequirementLink[]
+  labelRules   LabelRule[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("regulatory_requirements")
+}
+
+/// A check of generated labels against a labelling requirement (ADR-311):
+/// one property the label must show, as the organization reads the requirement.
+model LabelRule {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  requirementId   String    @map("requirement_id") @db.Uuid
+  /// ARABIC_NAME, ARABIC_INGREDIENTS, INGREDIENT_LIST, NUTRIENT_DECLARED, PER_100_DECLARED or PER_PORTION_DECLARED.
+  kind            String    @db.VarChar(24)
+  /// For NUTRIENT_DECLARED: which nutrient.
+  nutrient        String?   @db.VarChar(16)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requirement  RegulatoryRequirement @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, requirementId])
+  @@map("label_rules")
+}
+
+/// An internal control that addresses a requirement (ADR-310).
+model RequirementLink {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  requirementId   String   @map("requirement_id") @db.Uuid
+  /// FS_DOCUMENT, HACCP_PLAN, CHECKLIST_TEMPLATE or AUDIT_TEMPLATE.
+  entityType      String   @map("entity_type") @db.VarChar(20)
+  entityId        String   @map("entity_id") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requirement  RegulatoryRequirement @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, requirementId, entityType, entityId])
+  @@map("requirement_links")
+}
+
 /// A sample sent to a laboratory (ADR-309): product, swab, water and others.
 model LabSample {
   id               String    @id @default(uuid(7)) @db.Uuid
@@ -3534,11 +3620,12 @@ model LabSample {
   createdByUserId  String    @map("created_by_user_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  product        Product?        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
-  nonConformance NonConformance? @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
-  results        LabResult[]
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  product           Product?           @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  nonConformance    NonConformance?    @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
+  results           LabResult[]
+  nutritionProfiles NutritionProfile[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -3559,6 +3646,8 @@ model LabResult {
   unit            String?
   specMin         Decimal? @map("spec_min") @db.Decimal(18, 6)
   specMax         Decimal? @map("spec_max") @db.Decimal(18, 6)
+  /// The nutrient this result measures, when it is one (ADR-312).
+  nutrient        String?  @db.VarChar(16)
   /// PASS, FAIL or NOT_STATED.
   outcome         String   @db.VarChar(10)
   /// LAB: as the laboratory states it; CALCULATED: value against the limits entered.
@@ -4918,13 +5007,17 @@ model NutritionProfile {
   supersededAt     DateTime?       @map("superseded_at") @db.Timestamptz(3)
   /// Library record the values were copied from (source DATABASE).
   referenceFoodId  String?         @map("reference_food_id") @db.Uuid
+  /// Lab sample the values were taken from (source LAB, ADR-312).
+  labSampleId      String?         @map("lab_sample_id") @db.Uuid
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   product       Product        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
   referenceFood ReferenceFood? @relation(fields: [organizationId, referenceFoodId], references: [organizationId, id], onDelete: Restrict)
+  labSample     LabSample?     @relation(fields: [organizationId, labSampleId], references: [organizationId, id], onDelete: Restrict)
 
   @@unique([organizationId, id])
   @@index([organizationId, productId])
+  @@index([organizationId, labSampleId])
   @@map("nutrition_profiles")
 }
 

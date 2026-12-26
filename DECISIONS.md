@@ -8314,6 +8314,113 @@ never to fabricate a lab result.
 - Migration `20270405090000_lab_samples`: two tables and an enum value.
   Nothing removed.
 
+### ADR-310 The regulatory requirements library — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 4 of the AI Food
+Quality & Operations Agent plan. The brief requires that every regulatory
+recommendation give its jurisdiction, source reference, verification date
+and verification status, and that requirements are never invented. Nothing
+can be sourced and verified from here, so the library ships empty: each
+organization enters its own, from sources its people have read.
+
+- **Requirements** (`regulatory_requirements`, RLS), entered by
+  organization-wide `foodsafety.manage`:
+  - code; jurisdiction (ISO country code, or GCC, CODEX, INTERNATIONAL);
+    authority; category; title;
+  - the requirement as the source states it;
+  - source document and article or clause (both required); optional https
+    link and issue date.
+- **Verification by a second person**: DRAFT → VERIFIED when someone other
+  than the person who entered or last changed it confirms it against the
+  source, with a note and a future review date.
+  - Past that date it shows _Verification due_.
+  - Changing what it says or its source returns it to DRAFT and makes the
+    editor its author, so they cannot verify their own change.
+  - The database enforces that VERIFIED has a verifier, a date and a review
+    date, and that the verifier is not the author.
+  - Retiring needs a reason.
+  - Audited `requirement.created`, `updated`, `verified`, `retired`,
+    `linked`, `unlinked`.
+- **Controls** (`requirement_links`): documents (ADR-097), HACCP plans
+  (ADR-096), checklists (ADR-035) and audit templates (ADR-307) that address
+  a requirement. A verified one with none shows _No control linked_.
+- **The assistant** (ADR-122) gets a `regulatory_requirements` tool that
+  returns only verified or verification-due requirements, with
+  jurisdiction, authority, source, verification and review dates, and
+  state; drafts are never returned. Its prompt says to cite these, to say
+  when none is recorded, to mark general good practice as not verified, and
+  never to state a regulation from memory as fact.
+- **Control Tower** (ADR-300): "Requirements to verify" (drafts plus
+  verification due), with no data until one is entered.
+- **Where**: a tab in the Plans & documents group (the menu keeps its size).
+- Migration `20270406090000_regulatory_requirements`: two tables. Nothing
+  removed.
+
+### ADR-311 Label checks against labelling requirements — Accepted (built)
+
+Decision (2026-12-24, with the product owner): Phase 2 step 5 of the AI Food
+Quality & Operations Agent plan. Generated labels (ADR-040) are checked
+against the organization's own labelling requirements (ADR-310). The system
+never reads a requirement's text to decide what it demands: a person says
+which properties a label must show.
+
+- **Checks** (`label_rules`, RLS): on a LABELLING or ALLERGENS
+  requirement, by organization-wide `foodsafety.manage`; one live check of
+  a kind (and nutrient) per requirement; removed by archiving. Audited
+  `requirement.label_check_added` and `requirement.label_check_removed`.
+  The kinds test only what a label holds:
+  - name in Arabic;
+  - every ingredient named in Arabic (the failing SKUs are listed);
+  - an ingredient list;
+  - a given nutrient declared;
+  - values per 100 g/ml;
+  - values per portion.
+- **Only verified requirements count**. Checks of a draft requirement show
+  as _not applied_. Verified ones still count while verification is due,
+  and the requirement itself shows that.
+- **On the label page**, a _Requirement checks_ card lists _Meets_ or _Does
+  not meet_ per check, linked to the requirement. It is not printed.
+- **Review** (ADR-040): approving a label that fails a check needs a note
+  saying why (`LABEL_CHECKS_FAILED`). The failed checks are recorded in the
+  approval's audit entry. Rejecting is unchanged. Labels are never approved
+  or blocked automatically; the reviewer decides.
+- Migration `20270407090000_label_rules`: one table. Nothing removed.
+
+### ADR-312 Lab-measured nutrition values — Accepted (built)
+
+Decision (2026-12-26, with the product owner): Phase 2 step 6 of the AI Food
+Quality & Operations Agent plan. Nutrition values measured by a laboratory
+(lab samples, ADR-309) feed the existing nutrition profiles (ADR-040)
+instead of a separate store, so labels keep a single source of values.
+
+- **Nutrient on a result**: a lab result line may name the nutrient it
+  measures (`lab_results.nutrient`, checked against the ten nutrients).
+- **Profile from a sample**: `profileFromLabSample` (`nutrition.manage`, and
+  the sample visible to the person) takes a RESULTED sample of a product.
+  - It records a profile with source LAB, the reference "sample number ·
+    laboratory · lab reference" and a link to the sample
+    (`nutrition_profiles.lab_sample_id`, allowed only with source LAB).
+  - Values are taken as reported, per 100 g or 100 ml as the person
+    states: grams, kcal and kJ as they are; milligrams converted exactly
+    to grams. Other units, missing numbers and repeated nutrients are not
+    used, and are listed in the profile's note.
+  - No value is derived from another (e.g. salt from sodium).
+  - The usual plausibility checks apply, and the profile waits for a second
+    person to verify it. It supersedes the previous profile, which stays in
+    the history.
+- **Comparison**: a preparation's nutrition page shows the calculated values
+  per 100 g/ml next to the measured ones from the latest three resulted
+  samples of its output stock item, with difference and percentage.
+  - Nothing is judged pass or fail: no tolerance is recorded as a verified
+    requirement (ADR-310), so the system applies none.
+  - Only preparations have an output stock item (ADR-045); plated dishes are
+    compared once one is sampled as a product.
+- **Screens**: a nutrient choice per result line; a _Nutrition values_ card
+  on a resulted product sample; _From a lab sample_ on the product's
+  profile; a _Laboratory analysis_ card on the recipe nutrition page.
+- Migration `20270408090000_lab_nutrition`: two nullable columns, a foreign
+  key and checks. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

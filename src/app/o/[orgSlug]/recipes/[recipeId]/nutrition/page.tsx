@@ -11,7 +11,7 @@ import { hasPermission } from "@/modules/access/authorize";
 import { ALLERGEN_CODES } from "@/modules/nutrition/allergens";
 import { NUTRIENTS } from "@/modules/nutrition/rules";
 import { recipeFullNutrition } from "@/modules/nutrition/engine/recipes";
-import { listLabels, recipeNutrition } from "@/modules/nutrition/service";
+import { labComparison, listLabels, recipeNutrition } from "@/modules/nutrition/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
 import { productName, quantityFormatter } from "@/server/inventory-view";
@@ -24,13 +24,14 @@ export default async function RecipeNutritionPage({
   if (!isUuid(recipeId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const r = await notFoundOnAppError(recipeNutrition(ctx, recipeId));
-  const [t, locale, format, fmt, labels, full] = await Promise.all([
+  const [t, locale, format, fmt, labels, full, lab] = await Promise.all([
     getTranslations(),
     getLocale(),
     getFormatter(),
     quantityFormatter(),
     listLabels(ctx, recipeId),
     recipeFullNutrition(ctx, recipeId),
+    labComparison(ctx, recipeId),
   ]);
   const name = (id: string) => {
     const p = r.names.get(id);
@@ -174,6 +175,65 @@ export default async function RecipeNutritionPage({
               </tbody>
             </Table>
           </Card>
+
+          {lab.samples.length > 0 ? (
+            <Card title={t("lab.comparisonTitle")}>
+              <p className="text-muted mb-3 text-sm">
+                {t("lab.comparisonHint", {
+                  basis: lab.basis ? t(`nutrition.bases.${lab.basis}`) : "—",
+                })}
+              </p>
+              <div className="space-y-4" data-testid="lab-comparison">
+                {lab.samples.map((x) => (
+                  <div key={x.id}>
+                    <p className="mb-1 text-sm">
+                      <Link
+                        href={`/o/${orgSlug}/food-safety/lab-samples/${x.id}`}
+                        className="ltr-value text-primary font-mono text-xs hover:underline"
+                      >
+                        {x.number}
+                      </Link>{" "}
+                      · {x.laboratory}
+                      {x.resultedAt
+                        ? ` · ${format.dateTime(x.resultedAt, { dateStyle: "medium", timeZone: ctx.timeZone })}`
+                        : ""}
+                    </p>
+                    <Table label={x.number}>
+                      <thead>
+                        <tr>
+                          <Th>{t("nutrition.nutrient")}</Th>
+                          <Th>{t("lab.calculated")}</Th>
+                          <Th>{t("lab.measured")}</Th>
+                          <Th>{t("lab.difference")}</Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {x.rows.map((row) => (
+                          <tr key={row.nutrient}>
+                            <Td>{t(`nutrition.nutrients.${row.nutrient}`)}</Td>
+                            <Td className="ltr-value text-end tabular-nums">
+                              {row.calculated ?? "—"}
+                            </Td>
+                            <Td className="ltr-value text-end tabular-nums">{row.measured}</Td>
+                            <Td className="ltr-value text-end tabular-nums">
+                              {row.difference === null
+                                ? "—"
+                                : `${row.difference}${row.percent !== null ? ` (${row.percent}%)` : ""}`}
+                            </Td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                    {x.problems.length ? (
+                      <p className="text-muted mt-1 text-xs">
+                        {t("lab.notUsed", { list: x.problems.map((p) => p.parameter).join(", ") })}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
 
           <Card title={t("nutrition.labels")}>
             {r.blockers.length > 0 ? (

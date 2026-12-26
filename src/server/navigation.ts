@@ -227,6 +227,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/food-safety`, label: t("foodSafetyOverview"), exact: true },
       { href: `${base}/food-safety/haccp`, label: t("haccpPlans") },
       { href: `${base}/food-safety/documents`, label: t("fsDocuments") },
+      // The regulatory requirements library (ADR-310).
+      { href: `${base}/food-safety/requirements`, label: t("requirements") },
       { href: `${base}/food-safety/audits`, label: t("audits") },
       { href: `${base}/food-safety/complaints`, label: t("complaints") },
       { href: `${base}/food-safety/equipment`, label: t("equipment") },
