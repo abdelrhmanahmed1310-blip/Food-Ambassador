@@ -105,6 +105,16 @@ export default async function ProductNutritionPage({
                   <Badge tone="warning">{t("nutrition.notVerified")}</Badge>
                 )}
               </p>
+              {p.labSampleId ? (
+                <p className="text-sm">
+                  <Link
+                    href={`/o/${orgSlug}/food-safety/lab-samples/${p.labSampleId}`}
+                    className="text-primary hover:underline"
+                  >
+                    {t("lab.fromLabSample")}
+                  </Link>
+                </p>
+              ) : null}
               {p.referenceFoodId ? (
                 <p className="text-sm">
                   <Link

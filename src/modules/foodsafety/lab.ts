@@ -127,6 +127,7 @@ export async function recordSampleResults(ctx: TenantContext, id: string, rawInp
           resultText: r.resultText,
           value: r.value ?? null,
           unit: r.unit ?? null,
+          nutrient: r.nutrient ?? null,
           specMin: r.specMin ?? null,
           specMax: r.specMax ?? null,
           outcome: j.outcome,

@@ -92,8 +92,22 @@ export function LabSentForm({ action, today }: { action: Action; today: string }
 const ROWS = 6;
 
 /** The laboratory's results, one row each, as printed (ADR-309); empty rows are left out. */
+const NUTRIENT_KEYS = [
+  "energyKcal",
+  "energyKj",
+  "fat",
+  "saturatedFat",
+  "carbohydrate",
+  "sugars",
+  "fibre",
+  "protein",
+  "salt",
+  "sodium",
+] as const;
+
 export function LabResultsForm({ action }: { action: Action }) {
   const t = useTranslations("lab");
+  const tn = useTranslations("nutrition.nutrients");
   const tc = useTranslations("common");
   return (
     <ActionForm action={action} submitLabel={t("saveResults")} pendingLabel={tc("saving")}>
@@ -101,7 +115,7 @@ export function LabResultsForm({ action }: { action: Action }) {
         {Array.from({ length: ROWS }, (_, i) => (
           <fieldset
             key={i}
-            className="border-border grid gap-2 rounded-lg border p-3 sm:grid-cols-7"
+            className="border-border grid gap-2 rounded-lg border p-3 sm:grid-cols-8"
             data-row={i}
           >
             <legend className="sr-only">{t("resultRow", { n: i + 1 })}</legend>
@@ -151,6 +165,19 @@ export function LabResultsForm({ action }: { action: Action }) {
               />
             </div>
             <select
+              name={`results.${i}.nutrient`}
+              aria-label={t("nutrientN", { n: i + 1 })}
+              defaultValue=""
+              className="border-border bg-surface rounded-md border px-2 py-1 text-sm"
+            >
+              <option value="">{t("notNutrient")}</option>
+              {NUTRIENT_KEYS.map((n) => (
+                <option key={n} value={n}>
+                  {tn(n)}
+                </option>
+              ))}
+            </select>
+            <select
               name={`results.${i}.labOutcome`}
               aria-label={t("labOutcomeN", { n: i + 1 })}
               defaultValue="NOT_STATED"
@@ -164,6 +191,31 @@ export function LabResultsForm({ action }: { action: Action }) {
             </select>
           </fieldset>
         ))}
+      </div>
+    </ActionForm>
+  );
+}
+
+/** Use this sample's nutrient results as its product's nutrition values (ADR-312). */
+export function LabNutritionForm({ action }: { action: Action }) {
+  const t = useTranslations("lab");
+  const tn = useTranslations("nutrition.bases");
+  const tc = useTranslations("common");
+  return (
+    <ActionForm
+      action={action}
+      submitLabel={t("useForNutrition")}
+      pendingLabel={tc("saving")}
+      submitVariant="secondary"
+    >
+      <div className="max-w-xs">
+        <SelectField
+          name="basis"
+          label={t("nutritionBasis")}
+          options={(["PER_100G", "PER_100ML"] as const).map((b) => ({ value: b, label: tn(b) }))}
+          defaultValue="PER_100G"
+          required
+        />
       </div>
     </ActionForm>
   );

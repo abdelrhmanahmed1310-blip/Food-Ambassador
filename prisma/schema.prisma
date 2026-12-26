@@ -3620,11 +3620,12 @@ model LabSample {
   createdByUserId  String    @map("created_by_user_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch          @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
-  product        Product?        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
-  nonConformance NonConformance? @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
-  results        LabResult[]
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch            Branch             @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  product           Product?           @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  nonConformance    NonConformance?    @relation(fields: [organizationId, nonConformanceId], references: [organizationId, id], onDelete: Restrict)
+  results           LabResult[]
+  nutritionProfiles NutritionProfile[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, number])
@@ -3645,6 +3646,8 @@ model LabResult {
   unit            String?
   specMin         Decimal? @map("spec_min") @db.Decimal(18, 6)
   specMax         Decimal? @map("spec_max") @db.Decimal(18, 6)
+  /// The nutrient this result measures, when it is one (ADR-312).
+  nutrient        String?  @db.VarChar(16)
   /// PASS, FAIL or NOT_STATED.
   outcome         String   @db.VarChar(10)
   /// LAB: as the laboratory states it; CALCULATED: value against the limits entered.
@@ -5004,13 +5007,17 @@ model NutritionProfile {
   supersededAt     DateTime?       @map("superseded_at") @db.Timestamptz(3)
   /// Library record the values were copied from (source DATABASE).
   referenceFoodId  String?         @map("reference_food_id") @db.Uuid
+  /// Lab sample the values were taken from (source LAB, ADR-312).
+  labSampleId      String?         @map("lab_sample_id") @db.Uuid
 
   organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   product       Product        @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
   referenceFood ReferenceFood? @relation(fields: [organizationId, referenceFoodId], references: [organizationId, id], onDelete: Restrict)
+  labSample     LabSample?     @relation(fields: [organizationId, labSampleId], references: [organizationId, id], onDelete: Restrict)
 
   @@unique([organizationId, id])
   @@index([organizationId, productId])
+  @@index([organizationId, labSampleId])
   @@map("nutrition_profiles")
 }
 

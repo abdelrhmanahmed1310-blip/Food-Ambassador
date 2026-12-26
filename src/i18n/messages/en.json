@@ -1139,7 +1139,9 @@
     "LAB_SENT_IN_FUTURE": "A sample can't be sent on a future date.",
     "REQUIREMENT_RETIRED": "The requirement is retired.",
     "NOT_A_LABELLING_REQUIREMENT": "Label checks belong to labelling or allergen requirements.",
-    "LABEL_CHECKS_FAILED": "The label fails a requirement check: say in the note why it is approved anyway."
+    "LABEL_CHECKS_FAILED": "The label fails a requirement check: say in the note why it is approved anyway.",
+    "LAB_SAMPLE_NOT_USABLE": "Only a resulted sample of a product can give nutrition values.",
+    "NO_LAB_NUTRIENTS": "No result of this sample gives a nutrient value in grams, milligrams, kcal or kJ."
   },
   "notFound": {
     "title": "Page not found",
@@ -10474,7 +10476,20 @@
     "sources": {
       "LAB": "As the lab states",
       "CALCULATED": "Against your limits"
-    }
+    },
+    "nutrientN": "Nutrient measured, result {n}",
+    "notNutrient": "Not a nutrient",
+    "nutritionTitle": "Nutrition values",
+    "nutritionHint": "Record the results marked as a nutrient as this product's nutrition values, as the laboratory reported them (grams, milligrams, kcal or kJ per 100 g or 100 ml). Someone else must then verify them before labels use them.",
+    "useForNutrition": "Use as nutrition values",
+    "nutritionBasis": "The laboratory reported per",
+    "fromLabSample": "From a lab sample",
+    "comparisonTitle": "Laboratory analysis",
+    "comparisonHint": "What laboratories measured in this preparation's stock item, next to the calculated values {basis}. Differences are shown, not judged: decide with your own tolerances whether the recipe data needs correcting.",
+    "calculated": "Calculated",
+    "measured": "Measured",
+    "difference": "Difference",
+    "notUsed": "Not used (unit or value missing): {list}"
   },
   "requirements": {
     "listTitle": "Regulatory requirements",

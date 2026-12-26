@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { LabResultsForm, LabSentForm } from "@/components/foodsafety/lab-forms";
+import { LabNutritionForm, LabResultsForm, LabSentForm } from "@/components/foodsafety/lab-forms";
 import { SingleTextForm } from "@/components/foodsafety/forms";
 import {
   Badge,
@@ -13,11 +13,17 @@ import {
   Th,
 } from "@/components/ui/primitives";
 import { isUuid } from "@/lib/uuid";
+import { hasPermission } from "@/modules/access/authorize";
 import { getSample } from "@/modules/foodsafety/lab";
 import { businessDate } from "@/modules/inventory/rules";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { notFoundOnAppError } from "@/server/actions/not-found";
-import { cancelSampleAction, sampleResultsAction, sampleSentAction } from "../../lab-actions";
+import {
+  cancelSampleAction,
+  labNutritionAction,
+  sampleResultsAction,
+  sampleSentAction,
+} from "../../lab-actions";
 
 const OUTCOME_TONE = { PASS: "success", FAIL: "danger", NOT_STATED: "muted" } as const;
 
@@ -29,7 +35,11 @@ export default async function LabSamplePage({
   if (!isUuid(sampleId)) notFound();
   const ctx = await requireTenant(orgSlug);
   const { sample: s, overdue, can } = await notFoundOnAppError(getSample(ctx, sampleId));
-  const [t, format] = await Promise.all([getTranslations("lab"), getFormatter()]);
+  const [t, tn, format] = await Promise.all([
+    getTranslations("lab"),
+    getTranslations("nutrition.nutrients"),
+    getFormatter(),
+  ]);
   const day = (d: Date | null) =>
     d ? format.dateTime(d, { dateStyle: "medium", timeZone: "UTC" }) : "—";
   const today = businessDate(ctx.timeZone);
@@ -96,7 +106,12 @@ export default async function LabSamplePage({
               <tbody data-testid="lab-results">
                 {s.results.map((r) => (
                   <tr key={r.id}>
-                    <Td>{r.parameter}</Td>
+                    <Td>
+                      {r.parameter}
+                      {r.nutrient ? (
+                        <span className="text-muted block text-xs">{tn(r.nutrient as "salt")}</span>
+                      ) : null}
+                    </Td>
                     <Td>
                       <span dir="auto">
                         {r.resultText} {r.unit ?? ""}
@@ -121,6 +136,15 @@ export default async function LabSamplePage({
                 ))}
               </tbody>
             </Table>
+          </Card>
+        ) : null}
+        {s.status === "RESULTED" &&
+        s.productId &&
+        s.results.some((r) => r.nutrient) &&
+        hasPermission(ctx.grants, "nutrition.manage") ? (
+          <Card title={t("nutritionTitle")}>
+            <p className="text-muted mb-3 text-sm">{t("nutritionHint")}</p>
+            <LabNutritionForm action={labNutritionAction.bind(null, orgSlug, s.id)} />
           </Card>
         ) : null}
         {can.send ? (

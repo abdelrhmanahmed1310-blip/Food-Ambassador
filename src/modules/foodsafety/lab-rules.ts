@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NUTRIENTS } from "@/modules/nutrition/rules";
 import { Decimal } from "@/lib/decimal";
 import { isCalendarDate } from "@/lib/dates";
 import {
@@ -56,6 +57,12 @@ export const resultSchema = z
     specMin: decimal,
     specMax: decimal,
     labOutcome: z.enum(LAB_OUTCOMES, { error: "invalidOption" }).default("NOT_STATED"),
+    // The nutrient this result measures, when it is one (ADR-312).
+    nutrient: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .pipe(z.enum(NUTRIENTS, { error: "invalidOption" }).optional()),
   })
   .refine((r) => !r.specMin || !r.specMax || new Decimal(r.specMin).lte(r.specMax), {
     error: "invalidRange",

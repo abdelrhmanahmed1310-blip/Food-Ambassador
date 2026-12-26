@@ -250,6 +250,17 @@ label must be redone.
     failed.
   - A planned sample not sent by its date is marked "Not sent".
   - The system never fills in a result or a limit for you.
+  - **Nutrition from the lab**: when entering results, mark which nutrient a
+    result measures. On a resulted sample of a product, **Use as nutrition
+    values** records those results as the product's nutrition values
+    (source Lab, linked to the sample), as reported: grams, milligrams
+    (converted to grams), kcal or kJ per 100 g or 100 ml. Results in other
+    units are listed as not used. Someone else must verify the values before
+    labels use them.
+  - A preparation's nutrition page shows a **Laboratory analysis** card when
+    its stock item was analysed: calculated values next to measured ones,
+    with the difference. Nothing is judged pass or fail; you decide whether
+    the recipe data needs correcting.
 - **Audit templates** (Food safety → Audits → Audit templates): build
   reusable checklists.
   - A template has sections, questions weighted 1–10 and optional

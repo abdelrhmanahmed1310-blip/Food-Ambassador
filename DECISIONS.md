@@ -8386,6 +8386,41 @@ which properties a label must show.
   or blocked automatically; the reviewer decides.
 - Migration `20270407090000_label_rules`: one table. Nothing removed.
 
+### ADR-312 Lab-measured nutrition values — Accepted (built)
+
+Decision (2026-12-26, with the product owner): Phase 2 step 6 of the AI Food
+Quality & Operations Agent plan. Nutrition values measured by a laboratory
+(lab samples, ADR-309) feed the existing nutrition profiles (ADR-040)
+instead of a separate store, so labels keep a single source of values.
+
+- **Nutrient on a result**: a lab result line may name the nutrient it
+  measures (`lab_results.nutrient`, checked against the ten nutrients).
+- **Profile from a sample**: `profileFromLabSample` (`nutrition.manage`, and
+  the sample visible to the person) takes a RESULTED sample of a product.
+  - It records a profile with source LAB, the reference "sample number ·
+    laboratory · lab reference" and a link to the sample
+    (`nutrition_profiles.lab_sample_id`, allowed only with source LAB).
+  - Values are taken as reported, per 100 g or 100 ml as the person
+    states: grams, kcal and kJ as they are; milligrams converted exactly
+    to grams. Other units, missing numbers and repeated nutrients are not
+    used, and are listed in the profile's note.
+  - No value is derived from another (e.g. salt from sodium).
+  - The usual plausibility checks apply, and the profile waits for a second
+    person to verify it. It supersedes the previous profile, which stays in
+    the history.
+- **Comparison**: a preparation's nutrition page shows the calculated values
+  per 100 g/ml next to the measured ones from the latest three resulted
+  samples of its output stock item, with difference and percentage.
+  - Nothing is judged pass or fail: no tolerance is recorded as a verified
+    requirement (ADR-310), so the system applies none.
+  - Only preparations have an output stock item (ADR-045); plated dishes are
+    compared once one is sampled as a product.
+- **Screens**: a nutrient choice per result line; a _Nutrition values_ card
+  on a resulted product sample; _From a lab sample_ on the product's
+  profile; a _Laboratory analysis_ card on the recipe nutrition page.
+- Migration `20270408090000_lab_nutrition`: two nullable columns, a foreign
+  key and checks. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

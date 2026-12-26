@@ -9,7 +9,9 @@ import type { UnitDef } from "@/modules/catalog/units";
 import { loadRecipeStructureInTx } from "@/modules/recipes/costs";
 import { explodeRecipe } from "@/modules/recipes/explode";
 import { optionalText } from "@/modules/shared/schemas";
+import { getSample } from "@/modules/foodsafety/lab";
 import { labelCheckResultsInTx } from "@/modules/foodsafety/label-checks";
+import { compareNutrition, valuesFromResults } from "./lab-rules";
 import type { TenantContext } from "@/modules/tenancy/context";
 import { withTenantTx, type Tx } from "@/server/db/transactions";
 import { businessRuleViolation, notFound, validationFailed } from "@/server/errors";
@@ -191,33 +193,147 @@ export async function recordNutritionProfile(
   const parsed = profileSchema.safeParse(rawInput);
   if (!parsed.success) throw validationFailed(parsed.error);
   const input = parsed.data as z.infer<typeof profileSchema> & Record<Nutrient, string | undefined>;
-  return withTenantTx(ctx.organizationId, async (tx) => {
-    await requireProduct(tx, ctx, productId);
-    await tx.nutritionProfile.updateMany({
-      where: { organizationId: ctx.organizationId, productId, supersededAt: null },
-      data: { supersededAt: new Date() },
-    });
-    const values = Object.fromEntries(NUTRIENTS.map((n) => [n, input[n] ?? null]));
-    const p = await tx.nutritionProfile.create({
-      data: {
-        organizationId: ctx.organizationId,
-        productId,
-        basis: input.basis,
-        source: input.source,
-        reference: input.reference,
-        note: input.note,
-        createdByUserId: ctx.userId,
-        ...values,
-      },
-      select: { id: true },
-    });
-    await audit(tx, ctx, "nutrition_profile", p.id, "recorded", {
+  return withTenantTx(ctx.organizationId, (tx) => recordProfileInTx(tx, ctx, productId, input));
+}
+
+async function recordProfileInTx(
+  tx: Tx,
+  ctx: TenantContext,
+  productId: string,
+  input: z.infer<typeof profileSchema> & Record<Nutrient, string | undefined>,
+  labSampleId: string | null = null,
+) {
+  await requireProduct(tx, ctx, productId);
+  await tx.nutritionProfile.updateMany({
+    where: { organizationId: ctx.organizationId, productId, supersededAt: null },
+    data: { supersededAt: new Date() },
+  });
+  const values = Object.fromEntries(NUTRIENTS.map((n) => [n, input[n] ?? null]));
+  const p = await tx.nutritionProfile.create({
+    data: {
+      organizationId: ctx.organizationId,
       productId,
       basis: input.basis,
       source: input.source,
+      reference: input.reference,
+      note: input.note,
+      createdByUserId: ctx.userId,
+      labSampleId,
       ...values,
+    },
+    select: { id: true },
+  });
+  await audit(tx, ctx, "nutrition_profile", p.id, "recorded", {
+    productId,
+    basis: input.basis,
+    source: input.source,
+    ...(labSampleId ? { labSampleId } : {}),
+    ...values,
+  });
+  return p;
+}
+
+/**
+ * Record a product's nutrition values from a resulted lab sample of it
+ * (ADR-312): the results that name a nutrient, as reported. The values go
+ * through the same plausibility checks and wait for a second person to
+ * verify them, like any other profile.
+ */
+export async function profileFromLabSample(
+  ctx: TenantContext,
+  sampleId: string,
+  rawInput: unknown,
+) {
+  assertPermission(ctx.grants, "nutrition.manage");
+  const basis = z
+    .object({ basis: z.enum(["PER_100G", "PER_100ML"], { error: "invalidOption" }) })
+    .safeParse(rawInput);
+  if (!basis.success) throw validationFailed(basis.error);
+  const { sample } = await getSample(ctx, sampleId);
+  if (sample.status !== "RESULTED" || !sample.productId)
+    throw businessRuleViolation(
+      "LAB_SAMPLE_NOT_USABLE",
+      "Only a resulted sample of a product can give nutrition values",
+    );
+  const { values, problems } = valuesFromResults(sample.results);
+  if (Object.keys(values).length === 0)
+    throw businessRuleViolation(
+      "NO_LAB_NUTRIENTS",
+      "No result of this sample gives a nutrient value",
+      {
+        problems: problems.length,
+      },
+    );
+  const parsed = profileSchema.safeParse({
+    basis: basis.data.basis,
+    source: "LAB",
+    reference: [sample.number, sample.laboratory, sample.labReference].filter(Boolean).join(" · "),
+    note: problems.length
+      ? `Not used: ${problems.map((p) => `${p.parameter} (${p.reason})`).join(", ")}`
+      : undefined,
+    ...values,
+  });
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const productId = sample.productId;
+  return withTenantTx(ctx.organizationId, async (tx) => ({
+    ...(await recordProfileInTx(
+      tx,
+      ctx,
+      productId,
+      parsed.data as z.infer<typeof profileSchema> & Record<Nutrient, string | undefined>,
+      sample.id,
+    )),
+    productId,
+    problems,
+  }));
+}
+
+/**
+ * A recipe's calculated values per 100 g/ml next to what laboratories
+ * measured in its output product (ADR-312): the latest resulted samples the
+ * person may see. Differences are shown, not judged.
+ */
+export async function labComparison(ctx: TenantContext, recipeId: string) {
+  assertPermission(ctx.grants, "nutrition.view");
+  assertPermission(ctx.grants, "recipes.view");
+  return withTenantTx(ctx.organizationId, async (tx) => {
+    const { recipe, active } = await activeVersionOf(tx, ctx, recipeId);
+    const output = await tx.recipe.findFirst({
+      where: { organizationId: ctx.organizationId, id: recipe.id },
+      select: { outputProductId: true },
     });
-    return p;
+    if (!output?.outputProductId) return { hasOutput: false, samples: [] };
+    const calc = active ? await calculateInTx(tx, ctx, active.id, await unitMap(tx, ctx)) : null;
+    const samples = (
+      await tx.labSample.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          productId: output.outputProductId,
+          status: "RESULTED",
+          results: { some: { nutrient: { not: null } } },
+        },
+        include: { results: true },
+        orderBy: { resultedAt: "desc" },
+        take: 10,
+      })
+    )
+      .filter((x) => hasPermission(ctx.grants, "foodsafety.view", { branchId: x.branchId }))
+      .slice(0, 3);
+    return {
+      hasOutput: true,
+      basis: calc?.per100Basis ?? null,
+      samples: samples.map((x) => {
+        const { values, problems } = valuesFromResults(x.results);
+        return {
+          id: x.id,
+          number: x.number,
+          laboratory: x.laboratory,
+          resultedAt: x.resultedAt,
+          rows: compareNutrition(calc?.per100 ?? null, values),
+          problems,
+        };
+      }),
+    };
   });
 }
 
