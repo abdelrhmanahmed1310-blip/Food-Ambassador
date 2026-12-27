@@ -375,6 +375,8 @@ model Organization {
   courseMaterials              CourseMaterial[]
   businessProfile              BusinessProfile?
   consentRecords               ConsentRecord[]
+  healthIndexSettings          HealthIndexSettings?
+  healthIndexSnapshots         HealthIndexSnapshot[]
   quizQuestions                QuizQuestion[]
   quizAttempts                 QuizAttempt[]
   utilityMeterReadings         UtilityMeterReading[]
@@ -6746,6 +6748,43 @@ model PosCoupon {
 }
 
 // ─── Customers, loyalty and gift cards (POS5b, ADR-068) ───
+
+/// How an organization weighs its Food Business Health Index (ADR-319).
+model HealthIndexSettings {
+  organizationId  String   @id @map("organization_id") @db.Uuid
+  /// Percent per dimension (FOOD_SAFETY, REGULATORY, ...); applicable ones add up to 100.
+  weights         Json
+  /// Dimensions that do not apply to this business.
+  notApplicable   String[] @default([]) @map("not_applicable")
+  /// The organization's own food cost target, in percent of net sales.
+  foodCostTarget  Decimal? @map("food_cost_target") @db.Decimal(5, 2)
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("health_index_settings")
+}
+
+/// The Health Index as it stood on one day (ADR-319), for its trend.
+model HealthIndexSnapshot {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  day            DateTime @db.Date
+  /// Null when evidence was too thin for an overall score.
+  overall        Int?
+  evidence       Int
+  alerts         Int
+  /// Score per dimension (null when not assessed).
+  dimensions     Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, day])
+  @@map("health_index_snapshots")
+}
 
 /// One change to a guest's consent (ADR-318): the evidence behind
 /// pos_customers.marketing_consent. Append-only; holds no personal data, so it

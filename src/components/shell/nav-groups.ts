@@ -76,6 +76,12 @@ export const NAV_SECTIONS: NavSectionDef[] = [
     ],
   },
   {
+    // Food Business Health Index (ADR-319).
+    key: "healthIndexSection",
+    icon: "health",
+    groups: [{ key: "healthIndex", icon: "health", paths: ["health-index"] }],
+  },
+  {
     key: "safety",
     icon: "safety",
     groups: [

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  Activity,
   BarChart3,
   Bot,
   Bell,
@@ -82,6 +83,7 @@ const ICONS = {
   value: TrendingUp,
   tasks: ListTodo,
   integrations: Plug,
+  health: Activity,
 } satisfies Record<string, LucideIcon>;
 export type NavIcon = keyof typeof ICONS;
 

@@ -30,11 +30,13 @@ describe("process groups (ADR-139)", () => {
     const { sections, ungrouped } = groupNav(all, base, (k) => k);
     expect(ungrouped).toEqual([]);
     const count = sections.reduce((n, s) => n + s.items.length, 0);
-    expect(count).toBeLessThanOrEqual(42);
+    // 43 since the Business Health Index joined the menu as the brief asks (ADR-319).
+    expect(count).toBeLessThanOrEqual(43);
     // The Food Business OS sections, in the brief's order (ADR-316).
     expect(sections.map((s) => s.title)).toEqual([
       "commandCenter",
       "aiAgents",
+      "healthIndexSection",
       "safety",
       "regulatory",
       "supplyChain",

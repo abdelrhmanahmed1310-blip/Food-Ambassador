@@ -8658,6 +8658,74 @@ evidence of when, how and by whom it was given or withdrawn.
 - Migration `20270412090000_consent_records`: one table, a trigger and the
   backfill. Nothing removed.
 
+### ADR-319 Food Business Health Index — Accepted (built)
+
+Decision (2026-12-27, with the product owner): first step of Phase 3
+(flagship value) of the Food Business OS roadmap. The brief asks for a 0–100
+index over eight weighted dimensions with maturity bands, evidence
+completeness and critical alerts, and forbids treating missing data as
+compliance.
+
+- **Measures, from the records** (`src/modules/health-index`), read through
+  the services that own them (the AI Control Tower's, ADR-300) or small
+  read-only queries, 18 in all:
+  - Food safety: compliance score, checklists on time, non-conformances on
+    track, audit score.
+  - Regulatory: requirements verified and in review (ADR-310); documents
+    and HACCP plans within their review date.
+  - Financial: food cost against the organization's own target; gross
+    margin against the previous 30 days.
+  - Supply chain: deliveries on time, supplier documents in date, supplier
+    corrective requests on track.
+  - Operations: usage variance; agent proposals decided.
+  - People: required training complete; employee documents in date.
+  - Sustainability: waste as a share of sales.
+  - Digital: go-live steps done (ADR-283); business profile complete
+    (ADR-315).
+- **Scoring**: a share of things done, or "lower is better" on a straight
+  line between two stated thresholds (waste 2–10 %, usage variance 2–15 %,
+  food cost 0–10 points over target, margin drop 0–5 points). The
+  thresholds are the index's defaults, shown on the page, not industry
+  benchmarks.
+- **Missing data is not a score**: a measure the records cannot support is
+  "not assessed" with the reason. "Nothing open" counts only where the area
+  is being recorded at all.
+  - A dimension is the mean of its assessed measures.
+  - The overall score is the weighted mean of the assessed dimensions, shown
+    only when evidence covers at least half of the applicable weight
+    (evidence completeness: the weighted share of measures assessed).
+  - Confidence is high from 80 %, medium from 50 %, otherwise low.
+- **Maturity bands** as the brief: 0–39 Critical, 40–59 Developing, 60–74
+  Established, 75–89 Advanced, 90–100 Excellence.
+- **Critical failures**, listed above the score and counted in each
+  snapshot, never averaged: open critical non-conformances, audits failed
+  on a knock-out question, critical audit findings and lab results out of
+  specification (90 days).
+- **Weights**: the brief's 20/15/15/15/15/5/10/5 by default. Each
+  organization may change them, mark dimensions that do not apply (the
+  applicable weights must add up to 100) and set its food cost target.
+  Audited (`health_index_settings`).
+- **Same for everyone**: worked out with the organization's first active
+  owner's access, so everyone allowed to see it gets the same figures.
+  Viewing and settings need `org.settings.manage`, since it spans every
+  area.
+- **Trend**: one snapshot a day (`health_index_snapshots`), saved by a
+  nightly job (`healthindex.snapshot`) or "Save today's score"; the page
+  shows the last 12.
+- **Recommendations**: weakest assessed measures first, then the heaviest
+  gaps in evidence, each linking to the records and naming the agent that
+  works on it, where there is one. Agents are not switched on.
+- **Money at stake**: waste in the last 30 days and stock expiring in 7,
+  both calculated from the records and labelled as such. No savings are
+  forecast.
+- **Benchmarks**: none are shown, and the page says so, because no reliable
+  benchmark data exists.
+- **Not built yet**: corrective action plans per recommendation, progress
+  tracking beyond the trend, and benchmarks.
+- **Menu**: a "Business Health Index" section after AI Agents, as the brief
+  orders. The menu cap rises from 42 to 43 links (ADR-139).
+- Migration `20270413090000_health_index`: two tables. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

@@ -1,3 +1,4 @@
+import { canSeeHealthIndex } from "@/modules/health-index/service";
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import type { NavItem, NavSection } from "@/components/shell/nav-links";
@@ -30,6 +31,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/attention`, label: t("attention"), icon: "attention" },
       ...(canSeeControlTower(ctx)
         ? [{ href: `${base}/control-tower`, label: t("controlTower"), icon: "tower" as const }]
+        : []),
+      ...(canSeeHealthIndex(ctx)
+        ? [{ href: `${base}/health-index`, label: t("healthIndex"), icon: "health" as const }]
         : []),
       ...(isEmployee
         ? [
