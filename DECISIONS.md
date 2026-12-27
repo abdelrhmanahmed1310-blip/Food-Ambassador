@@ -8468,6 +8468,40 @@ nothing it writes rests on facts the organization has not approved.
 - Migration `20270409090000_course_materials`: three tables, the enum value
   QUIZ, and COURSE_MATERIAL allowed in `ai_drafts`. Nothing removed.
 
+### ADR-314 Branded PDF reports for food safety records — Accepted (built)
+
+Decision (2026-12-27, with the product owner): Phase 2 step 8, the last, of
+the AI Food Quality & Operations Agent plan. Four food safety records can be
+downloaded as a branded PDF report: an audit, a non-conformance with its
+CAPA record, a lab sample, and the Control Tower.
+
+- **Branding**: the existing Food Ambassador logo (ADR-077), as PNG copies
+  in `assets/brand` (pdfkit cannot read WebP) in the report's language, the
+  brand red for the title, rules and headings, and the organization's legal
+  name and address from its letterhead (ADR-089). Organizations have no
+  logo of their own; none is invented.
+- **Layout** (`src/server/pdf/report.ts`): a header, then sections of facts,
+  paragraphs and tables, on A4 with the bundled DejaVu fonts.
+  - Every page has a footer: what the report is and is not, who generated
+    it and when, and the page number. The footer never spills onto a new
+    page.
+  - As in ADR-089, no cell mixes words with numbers or names, so Arabic
+    reports read correctly. Times are `YYYY-MM-DD HH:mm` in the
+    organization's time zone.
+- **Content** (`src/modules/reports/food-safety.ts`): pure functions over the
+  same service results the pages use, so the person's permissions apply
+  unchanged (branch visibility; the Control Tower's own rule).
+  - Nothing is added. A score is labelled as calculated from the answers,
+    an audit result as reported by the auditor, and lab results as reported
+    by the laboratory (with the calculated or laboratory verdict). Control
+    Tower figures keep their basis, and missing data stays "no data".
+  - A non-conformance report states when it is still open.
+  - Each report's notice also says it is not a certificate, an approval or
+    an inspection by an authority.
+- **Where**: _Download PDF report_ on the audit, non-conformance and lab
+  sample pages and on the Control Tower; routes `…/pdf` beside each page.
+- No database change.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

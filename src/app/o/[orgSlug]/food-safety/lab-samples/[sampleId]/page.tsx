@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPdfLink } from "@/components/ui/report-pdf-link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { LabNutritionForm, LabResultsForm, LabSentForm } from "@/components/foodsafety/lab-forms";
@@ -50,6 +51,7 @@ export default async function LabSamplePage({
         description={`${s.branch.code} — ${s.branch.name} · ${s.laboratory}`}
         actions={
           <>
+            <ReportPdfLink href={`/o/${orgSlug}/food-safety/lab-samples/${s.id}/pdf`} />
             <Badge
               tone={
                 s.status === "RESULTED" ? "success" : s.status === "CANCELLED" ? "muted" : "warning"
