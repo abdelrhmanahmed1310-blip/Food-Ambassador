@@ -1,5 +1,4 @@
 import "server-only";
-import { assertAgentIncluded } from "@/modules/billing/entitlements";
 import { canRunPeopleCompliance, runPeopleCompliance } from "./people-compliance";
 import { canRunUtilities, runUtilities } from "./utilities";
 import { canRunUsageVariance, runUsageVariance } from "./usage-variance";
@@ -254,8 +253,6 @@ export async function updateAgent(
       field: "extraRunHours",
       max: MAX_EXTRA_RUN_HOURS,
     });
-  // Only agents the plan includes may be switched on (ADR-317).
-  if (input.enabled) await assertAgentIncluded(ctx, kind);
   if (input.enabled && !canRun(kind, ctx))
     throw businessRuleViolation(
       "AGENT_RUN_AS_NO_ACCESS",

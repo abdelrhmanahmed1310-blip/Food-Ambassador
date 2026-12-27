@@ -30,24 +30,19 @@ describe("process groups (ADR-139)", () => {
     const { sections, ungrouped } = groupNav(all, base, (k) => k);
     expect(ungrouped).toEqual([]);
     const count = sections.reduce((n, s) => n + s.items.length, 0);
-    // 43 since the Business Health Index joined the menu as the brief asks (ADR-319).
-    expect(count).toBeLessThanOrEqual(43);
-    // The Food Business OS sections, in the brief's order (ADR-316).
+    expect(count).toBeLessThanOrEqual(42);
     expect(sections.map((s) => s.title)).toEqual([
-      "commandCenter",
-      "aiAgents",
-      "healthIndexSection",
+      undefined,
+      "sell",
+      "kitchen",
+      "procureToPay",
+      "stock",
+      "b2b",
+      "finance",
       "safety",
-      "regulatory",
-      "supplyChain",
-      "operations",
-      "commercial",
-      "sustainability",
-      "academy",
-      "valueRealization",
+      "people",
       "insights",
-      "tasks",
-      "integrationsSection",
+      "catalog",
       "settingsSection",
     ]);
   });
@@ -60,7 +55,7 @@ describe("process groups (ADR-139)", () => {
     ];
     const { sections, tabs } = groupNav(links, base, (k) => k);
     expect(sections.map((s) => [s.title, s.items.map((i) => [i.label, i.href])])).toEqual([
-      ["supplyChain", [["buying", `${base}/purchasing/orders`]]],
+      ["procureToPay", [["buying", `${base}/purchasing/orders`]]],
       ["settingsSection", [["settings", `${base}/settings`]]],
     ]);
     // A purchase order's page sits in Buying, with its tabs; settings pages go back to the hub.

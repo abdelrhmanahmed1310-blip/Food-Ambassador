@@ -154,8 +154,6 @@ model Organization {
   status                     OrganizationStatus @default(ACTIVE)
   /// Modules ("module:<key>") and functions switched off in Settings → Modules (ADR-137).
   disabledFeatures           String[]           @default([]) @map("disabled_features")
-  /// Entries of disabledFeatures put there by the plan (ADR-317), so they can be lifted again.
-  planLockedFeatures         String[]           @default([]) @map("plan_locked_features")
   /// Kill switch: agents carry nothing out while set (ADR-145).
   agentActionsPausedAt       DateTime?          @map("agent_actions_paused_at") @db.Timestamptz(3)
   agentActionsPausedByUserId String?            @map("agent_actions_paused_by_user_id") @db.Uuid
@@ -373,10 +371,6 @@ model Organization {
   requirementLinks             RequirementLink[]
   labelRules                   LabelRule[]
   courseMaterials              CourseMaterial[]
-  businessProfile              BusinessProfile?
-  consentRecords               ConsentRecord[]
-  healthIndexSettings          HealthIndexSettings?
-  healthIndexSnapshots         HealthIndexSnapshot[]
   quizQuestions                QuizQuestion[]
   quizAttempts                 QuizAttempt[]
   utilityMeterReadings         UtilityMeterReading[]
@@ -6749,66 +6743,6 @@ model PosCoupon {
 
 // ─── Customers, loyalty and gift cards (POS5b, ADR-068) ───
 
-/// How an organization weighs its Food Business Health Index (ADR-319).
-model HealthIndexSettings {
-  organizationId  String   @id @map("organization_id") @db.Uuid
-  /// Percent per dimension (FOOD_SAFETY, REGULATORY, ...); applicable ones add up to 100.
-  weights         Json
-  /// Dimensions that do not apply to this business.
-  notApplicable   String[] @default([]) @map("not_applicable")
-  /// The organization's own food cost target, in percent of net sales.
-  foodCostTarget  Decimal? @map("food_cost_target") @db.Decimal(5, 2)
-  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-
-  @@map("health_index_settings")
-}
-
-/// The Health Index as it stood on one day (ADR-319), for its trend.
-model HealthIndexSnapshot {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  day            DateTime @db.Date
-  /// Null when evidence was too thin for an overall score.
-  overall        Int?
-  evidence       Int
-  alerts         Int
-  /// Score per dimension (null when not assessed).
-  dimensions     Json
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-
-  @@unique([organizationId, day])
-  @@map("health_index_snapshots")
-}
-
-/// One change to a guest's consent (ADR-318): the evidence behind
-/// pos_customers.marketing_consent. Append-only; holds no personal data, so it
-/// outlives an erasure.
-model ConsentRecord {
-  id               String   @id @default(uuid(7)) @db.Uuid
-  organizationId   String   @map("organization_id") @db.Uuid
-  customerId       String   @map("customer_id") @db.Uuid
-  /// MARKETING (offers by message); other purposes may follow.
-  purpose          String   @db.VarChar(20)
-  granted          Boolean
-  /// TILL, STAFF_ENTRY, IMPORT, UNSUBSCRIBE_LINK, ERASURE or BEFORE_RECORDS.
-  method           String   @db.VarChar(20)
-  recordedByUserId String?  @map("recorded_by_user_id") @db.Uuid
-  recordedAt       DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  customer     PosCustomer  @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
-
-  @@index([organizationId, customerId, recordedAt])
-  @@index([organizationId, recordedAt])
-  @@map("consent_records")
-}
-
 /// A guest who gave their phone number. Erasing anonymizes the row and keeps the ledger.
 model PosCustomer {
   id               String    @id @default(uuid(7)) @db.Uuid
@@ -6831,7 +6765,6 @@ model PosCustomer {
   feedback GuestFeedback[]
 
   campaignRecipients CampaignRecipient[]
-  consentRecords     ConsentRecord[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, phone])
@@ -8731,38 +8664,6 @@ model TrainingRecord {
   @@map("training_records")
 }
 
-/// What the organization told the onboarding wizard about its business
-/// (ADR-315), one per organization. Only industry and countries are required;
-/// the rest can be filled in later.
-model BusinessProfile {
-  id                String    @id @default(uuid(7)) @db.Uuid
-  organizationId    String    @unique @map("organization_id") @db.Uuid
-  /// RESTAURANT_CAFE, CLOUD_KITCHEN, MANUFACTURER, IMPORTER_EXPORTER, DISTRIBUTOR, RETAILER, HOTEL_CATERING, STARTUP, CONSULTANT or SUPPLIER.
-  industry          String    @db.VarChar(20)
-  /// ISO country codes where it operates (its regulatory jurisdictions).
-  countries         String[]
-  /// 1_10, 11_50, 51_200, 201_1000 or 1000_PLUS.
-  employeesBand     String?   @map("employees_band") @db.VarChar(10)
-  locations         Int?
-  /// Annual revenue band in the organization's currency: UNDER_1M, 1M_5M, 5M_20M, 20M_100M or OVER_100M.
-  revenueBand       String?   @map("revenue_band") @db.VarChar(10)
-  productCategories String[]  @default([]) @map("product_categories")
-  operatingModels   String[]  @default([]) @map("operating_models")
-  existingSystems   String[]  @default([]) @map("existing_systems")
-  challenges        String[]  @default([])
-  certifications    String[]  @default([])
-  priorities        String[]  @default([])
-  /// When the person finished the wizard (they may still edit it).
-  completedAt       DateTime? @map("completed_at") @db.Timestamptz(3)
-  updatedByUserId   String    @map("updated_by_user_id") @db.Uuid
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-
-  @@map("business_profiles")
-}
-
 /// A version of a course's material and quiz (ADR-313): written by a person
 /// or drafted by the assistant from approved documents, approved by another.
 model CourseMaterial {
@@ -10181,25 +10082,16 @@ model UsageDaily {
 
 /// A plan the platform operator offers: monthly fee and, per metered item, what is included and the price beyond it.
 model BillingPlan {
-  id              String    @id @default(uuid(7)) @db.Uuid
-  code            String    @unique
-  name            String
-  currency        String    @db.Char(3)
-  monthlyFee      Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
+  id         String    @id @default(uuid(7)) @db.Uuid
+  code       String    @unique
+  name       String
+  currency   String    @db.Char(3)
+  monthlyFee Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
   /// { metric: { included, unitPrice, per } } for the metrics of ADR-146.
-  pricing         Json      @default("{}")
-  /// What the plan includes (ADR-317): when restricted, only these module keys (ADR-137).
-  restrictModules Boolean   @default(false) @map("restrict_modules")
-  modules         String[]  @default([])
-  /// When restricted, only these agent kinds.
-  restrictAgents  Boolean   @default(false) @map("restrict_agents")
-  agents          String[]  @default([])
-  /// At most this many active members and branches; null = no limit.
-  maxMembers      Int?      @map("max_members")
-  maxBranches     Int?      @map("max_branches")
-  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  pricing    Json      @default("{}")
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organizations Organization[]
 

@@ -10,7 +10,6 @@ import { listCompanies } from "@/modules/organizations/companies";
 import { buttonClass, inputClass } from "@/components/ui/styles";
 import { moneyFormatter } from "@/server/inventory-view";
 import { hasPermission } from "@/modules/access/authorize";
-import { canEditBusinessProfile, getBusinessProfile } from "@/modules/business-profile/service";
 import { getOverview } from "@/modules/organizations/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { getCurrentUser } from "@/server/auth/session";
@@ -32,8 +31,6 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
     salesDashboard(ctx, company),
   ]);
   const companies = sales ? await listCompanies(ctx) : [];
-  // Until the business profile is done, settings managers are invited to it (ADR-315).
-  const askProfile = canEditBusinessProfile(ctx) && !(await getBusinessProfile(ctx))?.completedAt;
   // The group's currency, or the chosen company's (ADR-086).
   const money = (await moneyFormatter(sales?.currency ?? ctx.groupCurrency)).money;
   const percent = (v: { toString(): string } | null) =>
@@ -113,20 +110,6 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
         title={t("welcome", { name: user?.name ?? "" })}
         description={ctx.organizationName}
       />
-      {askProfile ? (
-        <div className="mb-6" data-testid="onboarding-prompt">
-          <Alert tone="info">
-            <p className="font-medium">{t("onboardingTitle")}</p>
-            <p className="text-sm">{t("onboardingHint")}</p>
-            <Link
-              href={`/o/${orgSlug}/settings/business-profile`}
-              className="text-primary text-sm font-medium hover:underline"
-            >
-              {t("onboardingStart")}
-            </Link>
-          </Alert>
-        </div>
-      ) : null}
       {sales ? (
         <section aria-label={td("title")} className="mb-6 space-y-4" data-testid="sales-dashboard">
           {sales.missingRates.length > 0 ? (

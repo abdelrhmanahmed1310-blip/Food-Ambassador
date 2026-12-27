@@ -1,6 +1,5 @@
 import { escalateNonConformances } from "@/modules/foodsafety/priority";
 import { alertOverdueChecklists } from "@/modules/foodsafety/schedules";
-import { snapshotAllHealthIndexes } from "@/modules/health-index/service";
 import { expireIntakes } from "@/modules/procurement/intake";
 import { alertOverdueScars } from "@/modules/foodsafety/scar";
 import { weeklyAgentDigest } from "@/modules/agents/digest";
@@ -151,8 +150,6 @@ const HANDLERS = {
   "recruitment.purge": async () => purgeCandidates(),
   "nutrition.sync": (payload) => runSyncJob(payload),
   "nutrition.schedule": async () => scheduleNutritionRefresh(),
-  // Each organization's Health Index for its trend (ADR-319).
-  "healthindex.snapshot": async () => snapshotAllHealthIndexes(),
   // An agent's daily run (ADR-140): counts only, the run itself is recorded in agent_runs.
   "agents.run": async (payload) => {
     // The daily close may check several skipped days (ADR-159).
@@ -315,11 +312,6 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "assistant.purge",
       dedupeKey: `assistant.purge:${now.toISOString().slice(0, 10)}`,
-    });
-    // Today's Health Index of every organization, for its trend (ADR-319).
-    added += await enqueueJobInTx(tx, {
-      kind: "healthindex.snapshot",
-      dedupeKey: `healthindex.snapshot:${now.toISOString().slice(0, 10)}`,
     });
     // Nightly USDA refresh for organizations that switched it on (ADR-132).
     added += await enqueueJobInTx(tx, {

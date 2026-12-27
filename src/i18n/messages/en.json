@@ -221,9 +221,9 @@
       "stock": "Stock & logistics",
       "b2b": "B2B sales",
       "finance": "Finance",
-      "safety": "Food Safety & Quality",
+      "safety": "Food safety",
       "people": "People",
-      "insights": "Reports & Analytics",
+      "insights": "Insights",
       "catalog": "Catalog",
       "settingsSection": "Settings",
       "overview": "Overview",
@@ -267,27 +267,7 @@
       "products": "Products",
       "nutrition": "Nutrition",
       "settings": "Settings",
-      "agents": "Agents",
-      "commandCenter": "Command Center",
-      "aiAgents": "AI Agents",
-      "regulatory": "Regulatory Intelligence",
-      "supplyChain": "Supply Chain & Procurement",
-      "operations": "Operations",
-      "commercial": "Commercial & Finance",
-      "sustainability": "Sustainability",
-      "academy": "Academy",
-      "valueRealization": "Value Realization",
-      "tasks": "Tasks & Approvals",
-      "integrationsSection": "Integrations",
-      "requirements": "Requirements & labels",
-      "b2bSales": "B2B sales",
-      "performance": "Performance & engagement",
-      "wasteUtilities": "Waste, energy & water",
-      "learning": "Training",
-      "value": "Value delivered",
-      "integrations": "Connections & API",
-      "healthIndexSection": "Business Health Index",
-      "healthIndex": "Health Index"
+      "agents": "Agents"
     },
     "allSettings": "All settings",
     "settingsIntro": "Everything you can set up for the organization, by subject.",
@@ -313,10 +293,7 @@
     "controlTower": "AI Control Tower",
     "askHere": "Ask the assistant about this page",
     "labSamples": "Lab samples",
-    "requirements": "Regulatory requirements",
-    "businessProfile": "Business profile",
-    "privacy": "Privacy & consent",
-    "healthIndex": "Health Index"
+    "requirements": "Regulatory requirements"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -528,9 +505,7 @@
     "nutrientRequired": "Choose the nutrient for a nutrient check, and only then.",
     "correctOptionEmpty": "The correct answer is empty.",
     "twoOptionsNeeded": "Give at least two answers.",
-    "chooseDocument": "Choose at least one approved document.",
-    "chooseCountry": "Choose at least one country.",
-    "weightsNotHundred": "The weights of the dimensions that apply must add up to 100."
+    "chooseDocument": "Choose at least one approved document."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1178,11 +1153,7 @@
     "COURSE_ARCHIVED": "The course is archived.",
     "SOURCE_NOT_APPROVED": "Use only documents with an approved version.",
     "QUIZ_CHANGED": "The quiz was updated: open it again.",
-    "QUIZ_INCOMPLETE": "Answer every question.",
-    "PROFILE_MISSING": "Fill in the business profile first.",
-    "AGENT_NOT_IN_PLAN": "This agent is not included in your plan.",
-    "PLAN_MEMBER_LIMIT": "Your plan allows {max} members; remove a member or a pending invitation, or change plans.",
-    "PLAN_BRANCH_LIMIT": "Your plan allows {max} branches; archive a branch or change plans."
+    "QUIZ_INCOMPLETE": "Answer every question."
   },
   "notFound": {
     "title": "Page not found",
@@ -1211,10 +1182,7 @@
     "stepBranch": "Add your first branch",
     "stepWarehouse": "Add a warehouse to a branch",
     "stepInvite": "Invite a team member",
-    "done": "Done",
-    "onboardingTitle": "Set Food Ambassador up for your business",
-    "onboardingHint": "Two questions get you recommended modules, agents and a 30-day roadmap.",
-    "onboardingStart": "Start the business profile"
+    "done": "Done"
   },
   "branches": {
     "title": "Branches",
@@ -8555,8 +8523,7 @@
         "attention": "Needs attention",
         "controlTower": "AI Control Tower",
         "consultant": "Food Consultant Chatbot",
-        "approvals": "Approval rules",
-        "healthIndex": "Business Health Index"
+        "approvals": "Approval rules"
       },
       "pos": {
         "till": "Till, registers, shifts and orders",
@@ -8668,8 +8635,7 @@
       "agents": {
         "center": "Agents: inbox, runs and settings"
       }
-    },
-    "notInPlan": "Not included in your plan. It stays off; the plan decides what you can switch on."
+    }
   },
   "menuBulk": {
     "title": "Add products and dishes",
@@ -9858,13 +9824,7 @@
     "creditTax": "of which tax {tax}",
     "invoice": "Invoice",
     "invoicePdf": "PDF",
-    "creditNotePdf": "PDF",
-    "planModules": "Modules: {names}",
-    "planAllModules": "All modules",
-    "planAgents": "Agents: {names}",
-    "planAllAgents": "All agents",
-    "planMembers": "Up to {n} members",
-    "planBranches": "Up to {n} branches"
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -9973,22 +9933,7 @@
     "sellerSaved": "Seller details saved.",
     "sellerMissing": "Enter the seller details before issuing statements.",
     "invoicePdf": "Invoice (PDF)",
-    "creditNotePdf": "PDF",
-    "includes": "Includes",
-    "allModules": "All modules",
-    "someModules": "Modules: {names}",
-    "allAgents": "All agents",
-    "someAgents": "{count, plural, one {# agent} other {# agents}}",
-    "maxMembersLine": "Up to {n} members",
-    "maxBranchesLine": "Up to {n} branches",
-    "includesTitle": "What the plan includes",
-    "includesHint": "Leave both unticked to include everything. Modules and agents left out are switched off for the plan's organizations at once (their data is kept) and come back when the plan includes them again.",
-    "restrictModules": "Only the modules ticked below",
-    "includedModules": "Modules",
-    "restrictAgents": "Only the agents ticked below",
-    "includedAgents": "Agents",
-    "maxMembers": "Most members (empty: no limit)",
-    "maxBranches": "Most branches (empty: no limit)"
+    "creditNotePdf": "PDF"
   },
   "invoiceCapture": {
     "title": "Read from a photo",
@@ -10812,324 +10757,5 @@
     "closedBy": "Closed by",
     "outcomeBasis": "Judged by",
     "periodDays": "Days covered"
-  },
-  "businessProfile": {
-    "title": "Business profile",
-    "intro": "Tell Food Ambassador about your business, and it recommends the modules, agents and figures that fit, with a 30-day set-up roadmap. Only the industry and a country are needed now; fill in the rest whenever you like.",
-    "profileTitle": "Your business",
-    "required": "Required",
-    "optionalSection": "More about the business",
-    "optionalHint": "Optional: each answer sharpens the recommendations. You can come back any time.",
-    "industry": "Industry",
-    "countries": "Countries you operate in",
-    "otherCountries": "Other countries",
-    "otherCountriesHint": "Two-letter country codes, separated by commas (for example GB, US).",
-    "employees": "Employees",
-    "locations": "Locations",
-    "revenue": "Annual revenue ({currency})",
-    "save": "Save and see recommendations",
-    "saved": "Saved. Your recommendations are below.",
-    "languageCurrency": "Language and currency are set in",
-    "organizationSettings": "organization settings",
-    "industries": {
-      "RESTAURANT_CAFE": "Restaurant or café",
-      "CLOUD_KITCHEN": "Cloud kitchen",
-      "HOTEL_CATERING": "Hotel or catering",
-      "MANUFACTURER": "Food manufacturer",
-      "IMPORTER_EXPORTER": "Importer or exporter",
-      "DISTRIBUTOR": "Distributor or wholesaler",
-      "RETAILER": "Retailer or supermarket",
-      "SUPPLIER": "Food supplier",
-      "STARTUP": "Food startup",
-      "CONSULTANT": "Food consultant or auditor"
-    },
-    "countryNames": {
-      "SA": "Saudi Arabia",
-      "EG": "Egypt",
-      "AE": "United Arab Emirates",
-      "KW": "Kuwait",
-      "QA": "Qatar",
-      "BH": "Bahrain",
-      "OM": "Oman",
-      "JO": "Jordan"
-    },
-    "employeeBands": {
-      "1_10": "1–10",
-      "11_50": "11–50",
-      "51_200": "51–200",
-      "201_1000": "201–1,000",
-      "1000_PLUS": "More than 1,000"
-    },
-    "revenueBands": {
-      "UNDER_1M": "Under 1 million",
-      "1M_5M": "1–5 million",
-      "5M_20M": "5–20 million",
-      "20M_100M": "20–100 million",
-      "OVER_100M": "Over 100 million"
-    },
-    "groups": {
-      "productCategories": "Product categories",
-      "operatingModels": "How you operate",
-      "existingSystems": "Systems you use today",
-      "challenges": "Current challenges",
-      "certifications": "Food safety certifications held",
-      "priorities": "Strategic priorities"
-    },
-    "options": {
-      "productCategories": {
-        "BAKERY": "Bakery",
-        "DAIRY": "Dairy",
-        "MEAT_POULTRY": "Meat and poultry",
-        "SEAFOOD": "Seafood",
-        "PRODUCE": "Fruit and vegetables",
-        "BEVERAGES": "Beverages",
-        "READY_MEALS": "Ready meals",
-        "DRY_GOODS": "Dry goods",
-        "FROZEN": "Frozen food",
-        "CONFECTIONERY": "Confectionery"
-      },
-      "operatingModels": {
-        "DINE_IN": "Dine-in",
-        "TAKEAWAY": "Takeaway",
-        "DELIVERY": "Delivery",
-        "CATERING": "Catering",
-        "RETAIL": "Retail",
-        "WHOLESALE": "Wholesale",
-        "MANUFACTURING": "Manufacturing",
-        "IMPORT": "Import",
-        "EXPORT": "Export"
-      },
-      "existingSystems": {
-        "POS": "Point of sale",
-        "ERP": "ERP",
-        "ACCOUNTING": "Accounting software",
-        "INVENTORY": "Inventory software",
-        "SPREADSHEETS": "Spreadsheets",
-        "PAPER": "Paper records"
-      },
-      "challenges": {
-        "FOOD_COST": "Food cost",
-        "WASTE": "Waste",
-        "STOCK_OUTS": "Running out of stock",
-        "FOOD_SAFETY": "Food safety",
-        "COMPLIANCE": "Regulatory compliance",
-        "SUPPLIER_QUALITY": "Supplier quality",
-        "STAFF_TRAINING": "Staff training",
-        "LABOUR_COST": "Labour cost",
-        "GROWTH": "Growing sales",
-        "ENERGY": "Energy and water use"
-      },
-      "certifications": {
-        "HACCP": "HACCP",
-        "ISO_22000": "ISO 22000",
-        "FSSC_22000": "FSSC 22000",
-        "BRCGS": "BRCGS",
-        "HALAL": "Halal",
-        "GMP": "GMP"
-      },
-      "priorities": {
-        "PROFITABILITY": "Profitability",
-        "FOOD_SAFETY": "Food safety",
-        "COMPLIANCE": "Compliance",
-        "EFFICIENCY": "Efficiency",
-        "GROWTH": "Growth",
-        "SUSTAINABILITY": "Sustainability"
-      }
-    },
-    "roadmapTitle": "Your 30-day roadmap",
-    "roadmapHint": "The set-up steps that fit your business, ticked off as the data arrives.",
-    "week": "Week {n}",
-    "done": "done",
-    "toDo": "to do",
-    "steps": {
-      "BRANCHES": "Add your branches or sites",
-      "WAREHOUSES": "Add warehouses and stores",
-      "PRODUCTS": "Load your products",
-      "SUPPLIERS": "Load your suppliers",
-      "SUPPLIER_PRICES": "Load supplier prices",
-      "OPENING_STOCK": "Enter opening stock",
-      "RECIPES": "Load recipes",
-      "MENU": "Load the menu",
-      "STOCK_LEVELS": "Set reorder levels",
-      "EMPLOYEES": "Load employees",
-      "FOOD_SAFETY": "Set up temperature checkpoints",
-      "BUSINESS_CUSTOMERS": "Load business customers"
-    },
-    "tasks": {
-      "COMPLETE_PROFILE": "Complete the business profile",
-      "ENTER_REQUIREMENTS": "Enter and verify the requirements that apply to you",
-      "SWITCH_ON_AGENTS": "Switch on the recommended agents",
-      "SCHEDULE_CHECKLISTS": "Schedule daily checklists by shift",
-      "REVIEW_CONTROL_TOWER": "Review the Control Tower",
-      "SET_VALUE_TARGETS": "Set value targets for the agents"
-    },
-    "modulesTitle": "Modules",
-    "modulesHint": "Modules that fit your business are marked recommended.",
-    "recommended": "Recommended",
-    "moduleOn": "On",
-    "moduleOff": "Hidden",
-    "applyModules": "Apply",
-    "hideOthers": "Also hide the modules not recommended",
-    "hideOthersHint": "Hiding a module keeps all its data; switch it back on any time in Settings → Modules.",
-    "applied": "Done: {on} switched on, {off} hidden.",
-    "agentsTitle": "Recommended agents",
-    "agentsHint": "Agents your plan may charge for are not switched on here: open each one, check its settings and switch it on.",
-    "agentOn": "On",
-    "agentOff": "Off",
-    "openAgents": "Open the agents",
-    "figuresTitle": "Figures to watch first",
-    "figuresHint": "These Control Tower figures matter most for your business.",
-    "openControlTower": "Open the Control Tower",
-    "jurisdictionsTitle": "Regulations",
-    "jurisdictionsHint": "You operate in {countries}. Food Ambassador supplies no regulations: enter the requirements that apply to you from their sources, and have a second person verify each.",
-    "openRequirements": "Open the requirements library",
-    "notInPlan": "Not in your plan"
-  },
-  "theme": {
-    "label": "Colour theme",
-    "light": "Light",
-    "dark": "Dark",
-    "system": "Use the device's setting"
-  },
-  "consent": {
-    "title": "Privacy & consent",
-    "intro": "The record of every time a guest gave or withdrew consent to receive offers: when, how and by whom.",
-    "notLegalAdvice": "These records are evidence for your own privacy review (for example under Saudi PDPL or GDPR). Whether your processing meets the law is for a qualified person to judge.",
-    "registerTitle": "Consent register, last 12 months",
-    "consentingNow": "{count, plural, =0 {No guest consents to offers now.} one {# guest consents to offers now.} other {# guests consent to offers now.}}",
-    "noRecords": "No consent was recorded in this period.",
-    "method": "How",
-    "change": "Change",
-    "count": "Records",
-    "granted": "Consent given",
-    "withdrawn": "Consent withdrawn",
-    "download": "Download all records (CSV, no names or phone numbers)",
-    "historyTitle": "Consent history",
-    "noHistory": "No consent recorded.",
-    "recordedBy": "Recorded by",
-    "methods": {
-      "TILL": "At the till",
-      "STAFF_ENTRY": "Entered by staff",
-      "IMPORT": "Uploaded file",
-      "UNSUBSCRIBE_LINK": "Unsubscribe link",
-      "ERASURE": "Guest erased",
-      "BEFORE_RECORDS": "Before consent history"
-    }
-  },
-  "healthIndex": {
-    "title": "Business Health Index",
-    "intro": "A score from 0 to 100 across eight dimensions of your food business, worked out from your own records. Anything the records cannot support is shown as not assessed, never as a pass.",
-    "alertsTitle": "Critical failures",
-    "alertsNote": "These are reported on their own and are never offset by a good score elsewhere.",
-    "alerts": {
-      "CRITICAL_NCS": "{count, plural, one {# critical non-conformance is open} other {# critical non-conformances are open}}",
-      "AUDIT_KNOCKOUT": "{count, plural, one {# audit failed on a knock-out question} other {# audits failed on a knock-out question}} in the last 90 days",
-      "AUDIT_CRITICAL_FINDINGS": "{count, plural, one {# critical audit finding} other {# critical audit findings}} in the last 90 days",
-      "LAB_OUT_OF_SPEC": "{count, plural, one {# lab result out of specification} other {# lab results out of specification}} in the last 90 days"
-    },
-    "overallTitle": "Overall health",
-    "evidence": "Evidence",
-    "confidence": "Confidence",
-    "asOf": "Calculated",
-    "confidenceLevels": {
-      "HIGH": "High",
-      "MEDIUM": "Medium",
-      "LOW": "Low"
-    },
-    "withheld": "Not enough evidence for an overall score yet: less than half of the weighted measures have records behind them. The dimensions below show what is assessed and what is missing.",
-    "benchmarkNone": "Industry benchmarks: none shown, because no reliable benchmark data is available yet.",
-    "notAssessed": "Not assessed",
-    "notApplicable": "Not applicable",
-    "levels": {
-      "CRITICAL": "Critical",
-      "DEVELOPING": "Developing",
-      "ESTABLISHED": "Established",
-      "ADVANCED": "Advanced",
-      "EXCELLENCE": "Excellence"
-    },
-    "dimensionsTitle": "Dimensions",
-    "dimension": "Dimension",
-    "weight": "Weight",
-    "score": "Score",
-    "level": "Maturity",
-    "dimensions": {
-      "FOOD_SAFETY": "Food safety and quality",
-      "REGULATORY": "Regulatory compliance",
-      "FINANCIAL": "Financial performance",
-      "SUPPLY_CHAIN": "Supply chain efficiency",
-      "OPERATIONS": "Operational excellence",
-      "PEOPLE": "People and competency",
-      "SUSTAINABILITY": "Sustainability and waste",
-      "DIGITAL": "Digital maturity"
-    },
-    "recommendationsTitle": "What to work on",
-    "noRecommendations": "Every assessed measure scores 75 or more.",
-    "improve": "Improve {measure} (score {score})",
-    "addEvidence": "Start recording {measure}: it is not assessed yet",
-    "agent": "Agent: {agent}",
-    "impact": "Money at stake, from your records: waste of {waste} in the last 30 days, and stock worth {expiring} expiring in the next 7 days. Calculated, not a forecast of savings.",
-    "measuresTitle": "Measures and sources",
-    "measure": "Measure",
-    "figure": "Figure",
-    "source": "Data",
-    "days": "last {days} days",
-    "provenance": {
-      "ACTUAL": "Counted from records",
-      "CALCULATED": "Calculated from records"
-    },
-    "measures": {
-      "FS_COMPLIANCE": "Food safety compliance score",
-      "FS_CHECKLISTS_ON_TIME": "Checklists done on time",
-      "FS_CAPA_ON_TIME": "Non-conformances on track",
-      "FS_AUDIT_SCORE": "Audit score",
-      "REG_REQUIREMENTS_VERIFIED": "Requirements verified and in review",
-      "REG_DOCUMENTS_IN_REVIEW": "Documents and HACCP plans within review date",
-      "FIN_FOOD_COST_VS_TARGET": "Food cost against your target",
-      "FIN_GROSS_MARGIN_TREND": "Gross margin against the previous 30 days",
-      "SC_DELIVERIES_ON_TIME": "Deliveries on time",
-      "SC_SUPPLIER_DOCUMENTS_VALID": "Supplier documents in date",
-      "SC_SCARS_ON_TIME": "Supplier corrective requests on track",
-      "OPS_USAGE_VARIANCE": "Usage variance",
-      "OPS_PROPOSALS_DECIDED": "Agent proposals decided",
-      "PEOPLE_TRAINING": "Required training complete",
-      "PEOPLE_DOCUMENTS_VALID": "Employee documents in date",
-      "SUS_WASTE_SHARE": "Waste as a share of sales",
-      "DIG_GO_LIVE": "Go-live steps done",
-      "DIG_PROFILE": "Business profile complete"
-    },
-    "missing": {
-      "noRecords": "No food safety records",
-      "noSchedules": "No checklist schedules",
-      "noAudits": "No scored audit",
-      "noRequirements": "No requirements entered",
-      "noDocuments": "No approved documents",
-      "noSales": "No sales",
-      "noTarget": "Set a food cost target below",
-      "noTwoPeriods": "Needs two periods of sales",
-      "noDeliveries": "No deliveries with an expected date",
-      "noSupplierDocuments": "No supplier documents with an expiry",
-      "noScars": "No corrective requests",
-      "noUsage": "No usage to compare",
-      "noProposals": "No agent proposals",
-      "noTraining": "No required training",
-      "noEmployeeDocuments": "No employee documents with an expiry"
-    },
-    "trendTitle": "Trend",
-    "noTrend": "No saved scores yet. The index is saved every night; you can save today's now.",
-    "day": "Day",
-    "criticalAlerts": "Critical failures",
-    "saveToday": "Save today's score",
-    "trendHint": "One score a day is kept; saving again replaces today's.",
-    "methodTitle": "How it is calculated",
-    "method1": "Each measure is scored 0–100 from your records: a share of things done (for example checklists on time), or a figure where lower is better (for example waste). A measure with no records behind it is not assessed.",
-    "method2": "A dimension's score is the average of its assessed measures. The overall score is the weighted average of the assessed dimensions, shown only when at least half of the applicable weight has evidence. Evidence is the weighted share of measures assessed; confidence is high from 80%, medium from 50%.",
-    "method3": "Maturity: 0–39 Critical, 40–59 Developing, 60–74 Established, 75–89 Advanced, 90–100 Excellence. Critical food safety failures are listed separately and are not hidden by the average.",
-    "thresholds": "Lower-is-better measures score 100 at the first number and 0 at the second, in points: waste share {waste}%, usage variance {usage}%, food cost above your target {cost}, gross margin drop {margin}. These are this index's defaults, not industry benchmarks.",
-    "method4": "The index is worked out with an owner's access so everyone who can see it sees the same figures. It reads your records and changes nothing except its own saved scores.",
-    "settingsTitle": "Weights and target",
-    "settingsHint": "Weights of the dimensions that apply must add up to 100. Tick dimensions that do not apply to your business; their weight is left out.",
-    "notApplicableLegend": "Does not apply to this business",
-    "foodCostTarget": "Your food cost target (% of net sales, empty: none)",
-    "saveSettings": "Save weights"
   }
 }

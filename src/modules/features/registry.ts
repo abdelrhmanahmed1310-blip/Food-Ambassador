@@ -40,8 +40,6 @@ export const MODULES: ModuleDef[] = [
       { key: "general.attention", paths: ["attention"] },
       // The AI Control Tower (ADR-300).
       { key: "general.controlTower", paths: ["control-tower"] },
-      // Food Business Health Index (ADR-319).
-      { key: "general.healthIndex", paths: ["health-index"] },
       { key: "general.consultant", paths: ["consultant"] },
       { key: "general.approvals", paths: ["settings/approvals"] },
     ],
@@ -308,10 +306,6 @@ export const MODULES: ModuleDef[] = [
           "settings/tax",
           "settings/modules",
           "settings/usage",
-          // The onboarding wizard (ADR-315).
-          "settings/business-profile",
-          // Privacy & consent (ADR-318).
-          "settings/privacy",
         ],
         core: true,
       },

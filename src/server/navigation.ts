@@ -1,4 +1,3 @@
-import { canSeeHealthIndex } from "@/modules/health-index/service";
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import type { NavItem, NavSection } from "@/components/shell/nav-links";
@@ -31,9 +30,6 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/attention`, label: t("attention"), icon: "attention" },
       ...(canSeeControlTower(ctx)
         ? [{ href: `${base}/control-tower`, label: t("controlTower"), icon: "tower" as const }]
-        : []),
-      ...(canSeeHealthIndex(ctx)
-        ? [{ href: `${base}/health-index`, label: t("healthIndex"), icon: "health" as const }]
         : []),
       ...(isEmployee
         ? [
@@ -274,8 +270,6 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   const settings: NavSection = { title: t("settings"), icon: "settings", items: [] };
   if (hasPermission(ctx.grants, "org.settings.manage"))
     settings.items.push(
-      // The onboarding wizard (ADR-315).
-      { href: `${base}/settings/business-profile`, label: t("businessProfile") },
       { href: `${base}/settings/organization`, label: t("organization") },
       { href: `${base}/settings/modules`, label: t("modules") },
       { href: `${base}/settings/usage`, label: t("usage") },
@@ -297,9 +291,6 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
     settings.items.push({ href: `${base}/settings/roles`, label: t("roles") });
   if (hasPermission(ctx.grants, "audit.view"))
     settings.items.push({ href: `${base}/settings/audit`, label: t("audit") });
-  // Privacy & consent (ADR-318).
-  if (hasPermission(ctx.grants, "customers.manage"))
-    settings.items.push({ href: `${base}/settings/privacy`, label: t("privacy") });
   if (hasPermission(ctx.grants, "assistant.manage"))
     settings.items.push({ href: `${base}/settings/assistant`, label: t("assistantSettings") });
   if (hasPermission(ctx.grants, "integrations.manage"))
