@@ -571,6 +571,14 @@ Tips:
 - There is always at least one owner; transfer ownership before leaving.
 - When someone leaves, remove their membership the same day.
 
+**Consent**: every time a guest agrees to offers or withdraws (at the till,
+by staff, in an upload, through an unsubscribe link, or by being erased), it
+is recorded with how and by whom. The guest's page shows the history;
+Settings → Privacy & consent shows the register for the last 12 months and
+downloads every record as CSV without names or phone numbers. The records
+cannot be changed. `docs/PRIVACY_DATA_MAP.md` lists where personal data is
+kept, for your privacy review.
+
 **Your plan** decides which modules and agents you can use and how many
 members and branches you can have; Settings → Usage & limits lists them.
 Modules not in your plan show "Not included in your plan" in Settings →

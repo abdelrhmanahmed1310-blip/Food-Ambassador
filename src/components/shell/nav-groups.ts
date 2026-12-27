@@ -308,6 +308,7 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "settings/members",
           "settings/roles",
           "settings/audit",
+          "settings/privacy",
           "settings/tax",
           "settings/zatca",
           "settings/payments",
@@ -340,7 +341,10 @@ export const SETTINGS_CARDS: Array<{ key: string; paths: string[] }> = [
       "warehouses",
     ],
   },
-  { key: "access", paths: ["settings/members", "settings/roles", "settings/audit"] },
+  {
+    key: "access",
+    paths: ["settings/members", "settings/roles", "settings/audit", "settings/privacy"],
+  },
   {
     key: "salesTax",
     paths: [

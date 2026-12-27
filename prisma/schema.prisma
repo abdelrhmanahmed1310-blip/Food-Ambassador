@@ -374,6 +374,7 @@ model Organization {
   labelRules                   LabelRule[]
   courseMaterials              CourseMaterial[]
   businessProfile              BusinessProfile?
+  consentRecords               ConsentRecord[]
   quizQuestions                QuizQuestion[]
   quizAttempts                 QuizAttempt[]
   utilityMeterReadings         UtilityMeterReading[]
@@ -6746,6 +6747,29 @@ model PosCoupon {
 
 // ─── Customers, loyalty and gift cards (POS5b, ADR-068) ───
 
+/// One change to a guest's consent (ADR-318): the evidence behind
+/// pos_customers.marketing_consent. Append-only; holds no personal data, so it
+/// outlives an erasure.
+model ConsentRecord {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  customerId       String   @map("customer_id") @db.Uuid
+  /// MARKETING (offers by message); other purposes may follow.
+  purpose          String   @db.VarChar(20)
+  granted          Boolean
+  /// TILL, STAFF_ENTRY, IMPORT, UNSUBSCRIBE_LINK, ERASURE or BEFORE_RECORDS.
+  method           String   @db.VarChar(20)
+  recordedByUserId String?  @map("recorded_by_user_id") @db.Uuid
+  recordedAt       DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customer     PosCustomer  @relation(fields: [organizationId, customerId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, customerId, recordedAt])
+  @@index([organizationId, recordedAt])
+  @@map("consent_records")
+}
+
 /// A guest who gave their phone number. Erasing anonymizes the row and keeps the ledger.
 model PosCustomer {
   id               String    @id @default(uuid(7)) @db.Uuid
@@ -6768,6 +6792,7 @@ model PosCustomer {
   feedback GuestFeedback[]
 
   campaignRecipients CampaignRecipient[]
+  consentRecords     ConsentRecord[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, phone])

@@ -293,6 +293,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
     settings.items.push({ href: `${base}/settings/roles`, label: t("roles") });
   if (hasPermission(ctx.grants, "audit.view"))
     settings.items.push({ href: `${base}/settings/audit`, label: t("audit") });
+  // Privacy & consent (ADR-318).
+  if (hasPermission(ctx.grants, "customers.manage"))
+    settings.items.push({ href: `${base}/settings/privacy`, label: t("privacy") });
   if (hasPermission(ctx.grants, "assistant.manage"))
     settings.items.push({ href: `${base}/settings/assistant`, label: t("assistantSettings") });
   if (hasPermission(ctx.grants, "integrations.manage"))

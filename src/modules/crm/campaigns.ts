@@ -1,4 +1,5 @@
 import "server-only";
+import { recordConsentInTx } from "./consent";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
@@ -554,6 +555,15 @@ export async function unsubscribe(token: string) {
       where: { id: r.id },
       data: { optedOutAt: r.optedOutAt ?? now },
     });
+    // The withdrawal, with how it came (ADR-318).
+    if (r.customer.marketingConsent)
+      await recordConsentInTx(tx, {
+        organizationId: r.organizationId,
+        customerId: r.customerId,
+        granted: false,
+        method: "UNSUBSCRIBE_LINK",
+        userId: null,
+      });
     await recordAudit(
       tx,
       { organizationId: r.organizationId, userId: null },

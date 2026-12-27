@@ -8624,6 +8624,40 @@ tier or price is built into the app.
 - Migration `20270411090000_plan_entitlements`: columns only. Nothing
   removed.
 
+### ADR-318 Consent records and a personal data map — Accepted (built)
+
+Decision (2026-12-27, with the product owner): last step of Phase 2
+(foundation) of the Food Business OS roadmap (backlog item 22). Guests'
+marketing consent (ADR-068) was a current yes/no; privacy rules expect
+evidence of when, how and by whom it was given or withdrawn.
+
+- **Consent records** (`consent_records`, RLS): purpose (MARKETING),
+  granted or withdrawn, method (till, staff entry, upload, unsubscribe link,
+  erasure), who recorded it, when.
+  - Append-only: a database trigger refuses any change or deletion, and
+    tenant sessions may only read and insert.
+  - No personal data, only the guest's id, so the history outlives an
+    erasure (ADR-068).
+  - `pos_customers.marketing_consent` stays the current state that
+    campaigns, segments and the win-back agent use; nothing about who
+    receives offers changes.
+- **Written at every change**: adding a guest with consent (till or staff
+  entry), staff changing it, a guest upload (ADR-279), an unsubscribe link
+  (ADR-119), and erasure. Saving without a change records nothing.
+- **Backfill**: each guest who had consented before gets one record,
+  method "before consent history", dated when they consented. Nothing else
+  is changed.
+- **Screens**: the guest's page shows the history; Settings → Privacy &
+  consent (`customers.manage`) shows the register for 12 months and
+  downloads every record as CSV, with guest ids but no names or phone
+  numbers. The page says these are evidence for a privacy review, not a
+  legal judgement.
+- **Personal data map** (`docs/PRIVACY_DATA_MAP.md`): where personal data
+  is kept, from the schema, for the organization's PDPL or GDPR review. The
+  review itself needs a qualified person.
+- Migration `20270412090000_consent_records`: one table, a trigger and the
+  backfill. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

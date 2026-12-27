@@ -312,7 +312,8 @@
     "askHere": "Ask the assistant about this page",
     "labSamples": "Lab samples",
     "requirements": "Regulatory requirements",
-    "businessProfile": "Business profile"
+    "businessProfile": "Business profile",
+    "privacy": "Privacy & consent"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -10984,5 +10985,30 @@
     "light": "Light",
     "dark": "Dark",
     "system": "Use the device's setting"
+  },
+  "consent": {
+    "title": "Privacy & consent",
+    "intro": "The record of every time a guest gave or withdrew consent to receive offers: when, how and by whom.",
+    "notLegalAdvice": "These records are evidence for your own privacy review (for example under Saudi PDPL or GDPR). Whether your processing meets the law is for a qualified person to judge.",
+    "registerTitle": "Consent register, last 12 months",
+    "consentingNow": "{count, plural, =0 {No guest consents to offers now.} one {# guest consents to offers now.} other {# guests consent to offers now.}}",
+    "noRecords": "No consent was recorded in this period.",
+    "method": "How",
+    "change": "Change",
+    "count": "Records",
+    "granted": "Consent given",
+    "withdrawn": "Consent withdrawn",
+    "download": "Download all records (CSV, no names or phone numbers)",
+    "historyTitle": "Consent history",
+    "noHistory": "No consent recorded.",
+    "recordedBy": "Recorded by",
+    "methods": {
+      "TILL": "At the till",
+      "STAFF_ENTRY": "Entered by staff",
+      "IMPORT": "Uploaded file",
+      "UNSUBSCRIBE_LINK": "Unsubscribe link",
+      "ERASURE": "Guest erased",
+      "BEFORE_RECORDS": "Before consent history"
+    }
   }
 }
