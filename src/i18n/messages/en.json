@@ -293,7 +293,8 @@
     "controlTower": "AI Control Tower",
     "askHere": "Ask the assistant about this page",
     "labSamples": "Lab samples",
-    "requirements": "Regulatory requirements"
+    "requirements": "Regulatory requirements",
+    "businessProfile": "Business profile"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -505,7 +506,8 @@
     "nutrientRequired": "Choose the nutrient for a nutrient check, and only then.",
     "correctOptionEmpty": "The correct answer is empty.",
     "twoOptionsNeeded": "Give at least two answers.",
-    "chooseDocument": "Choose at least one approved document."
+    "chooseDocument": "Choose at least one approved document.",
+    "chooseCountry": "Choose at least one country."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1153,7 +1155,8 @@
     "COURSE_ARCHIVED": "The course is archived.",
     "SOURCE_NOT_APPROVED": "Use only documents with an approved version.",
     "QUIZ_CHANGED": "The quiz was updated: open it again.",
-    "QUIZ_INCOMPLETE": "Answer every question."
+    "QUIZ_INCOMPLETE": "Answer every question.",
+    "PROFILE_MISSING": "Fill in the business profile first."
   },
   "notFound": {
     "title": "Page not found",
@@ -1182,7 +1185,10 @@
     "stepBranch": "Add your first branch",
     "stepWarehouse": "Add a warehouse to a branch",
     "stepInvite": "Invite a team member",
-    "done": "Done"
+    "done": "Done",
+    "onboardingTitle": "Set Food Ambassador up for your business",
+    "onboardingHint": "Two questions get you recommended modules, agents and a 30-day roadmap.",
+    "onboardingStart": "Start the business profile"
   },
   "branches": {
     "title": "Branches",
@@ -10757,5 +10763,176 @@
     "closedBy": "Closed by",
     "outcomeBasis": "Judged by",
     "periodDays": "Days covered"
+  },
+  "businessProfile": {
+    "title": "Business profile",
+    "intro": "Tell Food Ambassador about your business, and it recommends the modules, agents and figures that fit, with a 30-day set-up roadmap. Only the industry and a country are needed now; fill in the rest whenever you like.",
+    "profileTitle": "Your business",
+    "required": "Required",
+    "optionalSection": "More about the business",
+    "optionalHint": "Optional: each answer sharpens the recommendations. You can come back any time.",
+    "industry": "Industry",
+    "countries": "Countries you operate in",
+    "otherCountries": "Other countries",
+    "otherCountriesHint": "Two-letter country codes, separated by commas (for example GB, US).",
+    "employees": "Employees",
+    "locations": "Locations",
+    "revenue": "Annual revenue ({currency})",
+    "save": "Save and see recommendations",
+    "saved": "Saved. Your recommendations are below.",
+    "languageCurrency": "Language and currency are set in",
+    "organizationSettings": "organization settings",
+    "industries": {
+      "RESTAURANT_CAFE": "Restaurant or café",
+      "CLOUD_KITCHEN": "Cloud kitchen",
+      "HOTEL_CATERING": "Hotel or catering",
+      "MANUFACTURER": "Food manufacturer",
+      "IMPORTER_EXPORTER": "Importer or exporter",
+      "DISTRIBUTOR": "Distributor or wholesaler",
+      "RETAILER": "Retailer or supermarket",
+      "SUPPLIER": "Food supplier",
+      "STARTUP": "Food startup",
+      "CONSULTANT": "Food consultant or auditor"
+    },
+    "countryNames": {
+      "SA": "Saudi Arabia",
+      "EG": "Egypt",
+      "AE": "United Arab Emirates",
+      "KW": "Kuwait",
+      "QA": "Qatar",
+      "BH": "Bahrain",
+      "OM": "Oman",
+      "JO": "Jordan"
+    },
+    "employeeBands": {
+      "1_10": "1–10",
+      "11_50": "11–50",
+      "51_200": "51–200",
+      "201_1000": "201–1,000",
+      "1000_PLUS": "More than 1,000"
+    },
+    "revenueBands": {
+      "UNDER_1M": "Under 1 million",
+      "1M_5M": "1–5 million",
+      "5M_20M": "5–20 million",
+      "20M_100M": "20–100 million",
+      "OVER_100M": "Over 100 million"
+    },
+    "groups": {
+      "productCategories": "Product categories",
+      "operatingModels": "How you operate",
+      "existingSystems": "Systems you use today",
+      "challenges": "Current challenges",
+      "certifications": "Food safety certifications held",
+      "priorities": "Strategic priorities"
+    },
+    "options": {
+      "productCategories": {
+        "BAKERY": "Bakery",
+        "DAIRY": "Dairy",
+        "MEAT_POULTRY": "Meat and poultry",
+        "SEAFOOD": "Seafood",
+        "PRODUCE": "Fruit and vegetables",
+        "BEVERAGES": "Beverages",
+        "READY_MEALS": "Ready meals",
+        "DRY_GOODS": "Dry goods",
+        "FROZEN": "Frozen food",
+        "CONFECTIONERY": "Confectionery"
+      },
+      "operatingModels": {
+        "DINE_IN": "Dine-in",
+        "TAKEAWAY": "Takeaway",
+        "DELIVERY": "Delivery",
+        "CATERING": "Catering",
+        "RETAIL": "Retail",
+        "WHOLESALE": "Wholesale",
+        "MANUFACTURING": "Manufacturing",
+        "IMPORT": "Import",
+        "EXPORT": "Export"
+      },
+      "existingSystems": {
+        "POS": "Point of sale",
+        "ERP": "ERP",
+        "ACCOUNTING": "Accounting software",
+        "INVENTORY": "Inventory software",
+        "SPREADSHEETS": "Spreadsheets",
+        "PAPER": "Paper records"
+      },
+      "challenges": {
+        "FOOD_COST": "Food cost",
+        "WASTE": "Waste",
+        "STOCK_OUTS": "Running out of stock",
+        "FOOD_SAFETY": "Food safety",
+        "COMPLIANCE": "Regulatory compliance",
+        "SUPPLIER_QUALITY": "Supplier quality",
+        "STAFF_TRAINING": "Staff training",
+        "LABOUR_COST": "Labour cost",
+        "GROWTH": "Growing sales",
+        "ENERGY": "Energy and water use"
+      },
+      "certifications": {
+        "HACCP": "HACCP",
+        "ISO_22000": "ISO 22000",
+        "FSSC_22000": "FSSC 22000",
+        "BRCGS": "BRCGS",
+        "HALAL": "Halal",
+        "GMP": "GMP"
+      },
+      "priorities": {
+        "PROFITABILITY": "Profitability",
+        "FOOD_SAFETY": "Food safety",
+        "COMPLIANCE": "Compliance",
+        "EFFICIENCY": "Efficiency",
+        "GROWTH": "Growth",
+        "SUSTAINABILITY": "Sustainability"
+      }
+    },
+    "roadmapTitle": "Your 30-day roadmap",
+    "roadmapHint": "The set-up steps that fit your business, ticked off as the data arrives.",
+    "week": "Week {n}",
+    "done": "done",
+    "toDo": "to do",
+    "steps": {
+      "BRANCHES": "Add your branches or sites",
+      "WAREHOUSES": "Add warehouses and stores",
+      "PRODUCTS": "Load your products",
+      "SUPPLIERS": "Load your suppliers",
+      "SUPPLIER_PRICES": "Load supplier prices",
+      "OPENING_STOCK": "Enter opening stock",
+      "RECIPES": "Load recipes",
+      "MENU": "Load the menu",
+      "STOCK_LEVELS": "Set reorder levels",
+      "EMPLOYEES": "Load employees",
+      "FOOD_SAFETY": "Set up temperature checkpoints",
+      "BUSINESS_CUSTOMERS": "Load business customers"
+    },
+    "tasks": {
+      "COMPLETE_PROFILE": "Complete the business profile",
+      "ENTER_REQUIREMENTS": "Enter and verify the requirements that apply to you",
+      "SWITCH_ON_AGENTS": "Switch on the recommended agents",
+      "SCHEDULE_CHECKLISTS": "Schedule daily checklists by shift",
+      "REVIEW_CONTROL_TOWER": "Review the Control Tower",
+      "SET_VALUE_TARGETS": "Set value targets for the agents"
+    },
+    "modulesTitle": "Modules",
+    "modulesHint": "Modules that fit your business are marked recommended.",
+    "recommended": "Recommended",
+    "moduleOn": "On",
+    "moduleOff": "Hidden",
+    "applyModules": "Apply",
+    "hideOthers": "Also hide the modules not recommended",
+    "hideOthersHint": "Hiding a module keeps all its data; switch it back on any time in Settings → Modules.",
+    "applied": "Done: {on} switched on, {off} hidden.",
+    "agentsTitle": "Recommended agents",
+    "agentsHint": "Agents your plan may charge for are not switched on here: open each one, check its settings and switch it on.",
+    "agentOn": "On",
+    "agentOff": "Off",
+    "openAgents": "Open the agents",
+    "figuresTitle": "Figures to watch first",
+    "figuresHint": "These Control Tower figures matter most for your business.",
+    "openControlTower": "Open the Control Tower",
+    "jurisdictionsTitle": "Regulations",
+    "jurisdictionsHint": "You operate in {countries}. Food Ambassador supplies no regulations: enter the requirements that apply to you from their sources, and have a second person verify each.",
+    "openRequirements": "Open the requirements library"
   }
 }

@@ -306,6 +306,8 @@ export const MODULES: ModuleDef[] = [
           "settings/tax",
           "settings/modules",
           "settings/usage",
+          // The onboarding wizard (ADR-315).
+          "settings/business-profile",
         ],
         core: true,
       },

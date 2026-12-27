@@ -265,6 +265,7 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         icon: "settings",
         hub: "settings",
         paths: [
+          "settings/business-profile",
           "settings/organization",
           "settings/modules",
           "settings/companies",
@@ -295,6 +296,7 @@ export const SETTINGS_CARDS: Array<{ key: string; paths: string[] }> = [
   {
     key: "organization",
     paths: [
+      "settings/business-profile",
       "settings/organization",
       "settings/modules",
       "settings/companies",

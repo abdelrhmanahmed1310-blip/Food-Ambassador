@@ -293,7 +293,8 @@
     "controlTower": "برج التحكم الذكي",
     "askHere": "اسأل المساعد عن هذه الصفحة",
     "labSamples": "عينات المختبر",
-    "requirements": "المتطلبات التنظيمية"
+    "requirements": "المتطلبات التنظيمية",
+    "businessProfile": "ملف المنشأة"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -505,7 +506,8 @@
     "nutrientRequired": "اختر العنصر الغذائي لفحص العنصر الغذائي فقط.",
     "correctOptionEmpty": "الإجابة الصحيحة فارغة.",
     "twoOptionsNeeded": "أدخل إجابتين على الأقل.",
-    "chooseDocument": "اختر وثيقة معتمدة واحدة على الأقل."
+    "chooseDocument": "اختر وثيقة معتمدة واحدة على الأقل.",
+    "chooseCountry": "اختر دولة واحدة على الأقل."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1153,7 +1155,8 @@
     "COURSE_ARCHIVED": "الدورة مؤرشفة.",
     "SOURCE_NOT_APPROVED": "استخدم فقط وثائق لها إصدار معتمد.",
     "QUIZ_CHANGED": "تم تحديث الاختبار: افتحه مجددًا.",
-    "QUIZ_INCOMPLETE": "أجب عن كل الأسئلة."
+    "QUIZ_INCOMPLETE": "أجب عن كل الأسئلة.",
+    "PROFILE_MISSING": "املأ ملف المنشأة أولًا."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -1182,7 +1185,10 @@
     "stepBranch": "أضف أول فرع",
     "stepWarehouse": "أضف مستودعًا إلى فرع",
     "stepInvite": "ادعُ عضوًا من فريقك",
-    "done": "تم"
+    "done": "تم",
+    "onboardingTitle": "اضبط سفير الأكل لمنشأتك",
+    "onboardingHint": "سؤالان يمنحانك وحدات ووكلاء مقترحين وخطة لثلاثين يومًا.",
+    "onboardingStart": "ابدأ ملف المنشأة"
   },
   "branches": {
     "title": "الفروع",
@@ -10757,5 +10763,176 @@
     "closedBy": "أغلقه",
     "outcomeBasis": "الحكم من",
     "periodDays": "الأيام"
+  },
+  "businessProfile": {
+    "title": "ملف المنشأة",
+    "intro": "عرّف سفير الأكل بمنشأتك ليقترح الوحدات والوكلاء والمؤشرات المناسبة مع خطة إعداد لثلاثين يومًا. يكفي الآن النشاط ودولة واحدة؛ وأكمل الباقي متى شئت.",
+    "profileTitle": "منشأتك",
+    "required": "مطلوب",
+    "optionalSection": "المزيد عن المنشأة",
+    "optionalHint": "اختياري: كل إجابة تحسّن الاقتراحات. يمكنك العودة في أي وقت.",
+    "industry": "النشاط",
+    "countries": "الدول التي تعمل فيها",
+    "otherCountries": "دول أخرى",
+    "otherCountriesHint": "رموز الدول من حرفين مفصولة بفواصل (مثل GB, US).",
+    "employees": "الموظفون",
+    "locations": "المواقع",
+    "revenue": "الإيرادات السنوية ({currency})",
+    "save": "حفظ وعرض الاقتراحات",
+    "saved": "تم الحفظ. الاقتراحات أدناه.",
+    "languageCurrency": "تُضبط اللغة والعملة في",
+    "organizationSettings": "إعدادات المنشأة",
+    "industries": {
+      "RESTAURANT_CAFE": "مطعم أو مقهى",
+      "CLOUD_KITCHEN": "مطبخ سحابي",
+      "HOTEL_CATERING": "فندق أو تموين",
+      "MANUFACTURER": "مصنع أغذية",
+      "IMPORTER_EXPORTER": "مستورد أو مصدّر",
+      "DISTRIBUTOR": "موزع أو تاجر جملة",
+      "RETAILER": "متجر تجزئة أو سوبرماركت",
+      "SUPPLIER": "مورد أغذية",
+      "STARTUP": "مشروع غذائي ناشئ",
+      "CONSULTANT": "استشاري أو مدقق أغذية"
+    },
+    "countryNames": {
+      "SA": "السعودية",
+      "EG": "مصر",
+      "AE": "الإمارات",
+      "KW": "الكويت",
+      "QA": "قطر",
+      "BH": "البحرين",
+      "OM": "عُمان",
+      "JO": "الأردن"
+    },
+    "employeeBands": {
+      "1_10": "1–10",
+      "11_50": "11–50",
+      "51_200": "51–200",
+      "201_1000": "201–1,000",
+      "1000_PLUS": "أكثر من 1,000"
+    },
+    "revenueBands": {
+      "UNDER_1M": "أقل من مليون",
+      "1M_5M": "1–5 ملايين",
+      "5M_20M": "5–20 مليونًا",
+      "20M_100M": "20–100 مليون",
+      "OVER_100M": "أكثر من 100 مليون"
+    },
+    "groups": {
+      "productCategories": "فئات المنتجات",
+      "operatingModels": "طريقة العمل",
+      "existingSystems": "الأنظمة المستخدمة حاليًا",
+      "challenges": "التحديات الحالية",
+      "certifications": "شهادات سلامة الغذاء الحاصلة عليها",
+      "priorities": "الأولويات الاستراتيجية"
+    },
+    "options": {
+      "productCategories": {
+        "BAKERY": "مخبوزات",
+        "DAIRY": "ألبان",
+        "MEAT_POULTRY": "لحوم ودواجن",
+        "SEAFOOD": "مأكولات بحرية",
+        "PRODUCE": "خضار وفاكهة",
+        "BEVERAGES": "مشروبات",
+        "READY_MEALS": "وجبات جاهزة",
+        "DRY_GOODS": "مواد جافة",
+        "FROZEN": "أغذية مجمدة",
+        "CONFECTIONERY": "حلويات"
+      },
+      "operatingModels": {
+        "DINE_IN": "تناول في المكان",
+        "TAKEAWAY": "سفري",
+        "DELIVERY": "توصيل",
+        "CATERING": "تموين",
+        "RETAIL": "تجزئة",
+        "WHOLESALE": "جملة",
+        "MANUFACTURING": "تصنيع",
+        "IMPORT": "استيراد",
+        "EXPORT": "تصدير"
+      },
+      "existingSystems": {
+        "POS": "نقاط البيع",
+        "ERP": "نظام تخطيط الموارد",
+        "ACCOUNTING": "برنامج محاسبة",
+        "INVENTORY": "برنامج مخزون",
+        "SPREADSHEETS": "جداول بيانات",
+        "PAPER": "سجلات ورقية"
+      },
+      "challenges": {
+        "FOOD_COST": "تكلفة الطعام",
+        "WASTE": "الهدر",
+        "STOCK_OUTS": "نفاد المخزون",
+        "FOOD_SAFETY": "سلامة الغذاء",
+        "COMPLIANCE": "الامتثال التنظيمي",
+        "SUPPLIER_QUALITY": "جودة الموردين",
+        "STAFF_TRAINING": "تدريب الموظفين",
+        "LABOUR_COST": "تكلفة العمالة",
+        "GROWTH": "نمو المبيعات",
+        "ENERGY": "استهلاك الطاقة والمياه"
+      },
+      "certifications": {
+        "HACCP": "HACCP",
+        "ISO_22000": "ISO 22000",
+        "FSSC_22000": "FSSC 22000",
+        "BRCGS": "BRCGS",
+        "HALAL": "حلال",
+        "GMP": "GMP"
+      },
+      "priorities": {
+        "PROFITABILITY": "الربحية",
+        "FOOD_SAFETY": "سلامة الغذاء",
+        "COMPLIANCE": "الامتثال",
+        "EFFICIENCY": "الكفاءة",
+        "GROWTH": "النمو",
+        "SUSTAINABILITY": "الاستدامة"
+      }
+    },
+    "roadmapTitle": "خطتك لثلاثين يومًا",
+    "roadmapHint": "خطوات الإعداد المناسبة لمنشأتك، تُعلَّم مع وصول البيانات.",
+    "week": "الأسبوع {n}",
+    "done": "تم",
+    "toDo": "متبقٍ",
+    "steps": {
+      "BRANCHES": "أضف فروعك أو مواقعك",
+      "WAREHOUSES": "أضف المستودعات والمخازن",
+      "PRODUCTS": "حمّل المنتجات",
+      "SUPPLIERS": "حمّل الموردين",
+      "SUPPLIER_PRICES": "حمّل أسعار الموردين",
+      "OPENING_STOCK": "أدخل المخزون الافتتاحي",
+      "RECIPES": "حمّل الوصفات",
+      "MENU": "حمّل القائمة",
+      "STOCK_LEVELS": "اضبط حدود إعادة الطلب",
+      "EMPLOYEES": "حمّل الموظفين",
+      "FOOD_SAFETY": "أعد نقاط فحص الحرارة",
+      "BUSINESS_CUSTOMERS": "حمّل عملاء الأعمال"
+    },
+    "tasks": {
+      "COMPLETE_PROFILE": "أكمل ملف المنشأة",
+      "ENTER_REQUIREMENTS": "أدخل المتطلبات التي تنطبق عليك وتحقق منها",
+      "SWITCH_ON_AGENTS": "شغّل الوكلاء المقترحين",
+      "SCHEDULE_CHECKLISTS": "جدول قوائم الفحص اليومية حسب الوردية",
+      "REVIEW_CONTROL_TOWER": "راجع برج المراقبة",
+      "SET_VALUE_TARGETS": "حدد أهداف القيمة للوكلاء"
+    },
+    "modulesTitle": "الوحدات",
+    "modulesHint": "الوحدات المناسبة لمنشأتك معلّمة كمقترحة.",
+    "recommended": "مقترحة",
+    "moduleOn": "مفعّلة",
+    "moduleOff": "مخفية",
+    "applyModules": "تطبيق",
+    "hideOthers": "إخفاء الوحدات غير المقترحة أيضًا",
+    "hideOthersHint": "إخفاء الوحدة يحتفظ بكل بياناتها؛ أعد تفعيلها متى شئت من الإعدادات ← الوحدات.",
+    "applied": "تم: {on} فُعّلت، {off} أُخفيت.",
+    "agentsTitle": "الوكلاء المقترحون",
+    "agentsHint": "لا يُشغَّل هنا الوكلاء الذين قد تحتسبهم باقتك: افتح كل وكيل وراجع إعداداته وشغّله.",
+    "agentOn": "يعمل",
+    "agentOff": "متوقف",
+    "openAgents": "فتح الوكلاء",
+    "figuresTitle": "مؤشرات تبدأ بمتابعتها",
+    "figuresHint": "هذه مؤشرات برج المراقبة الأهم لمنشأتك.",
+    "openControlTower": "فتح برج المراقبة",
+    "jurisdictionsTitle": "اللوائح",
+    "jurisdictionsHint": "تعمل في {countries}. لا يقدم سفير الأكل أي لوائح: أدخل المتطلبات التي تنطبق عليك من مصادرها، وليتحقق شخص ثانٍ من كل منها.",
+    "openRequirements": "فتح مكتبة المتطلبات"
   }
 }

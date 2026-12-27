@@ -371,6 +371,7 @@ model Organization {
   requirementLinks             RequirementLink[]
   labelRules                   LabelRule[]
   courseMaterials              CourseMaterial[]
+  businessProfile              BusinessProfile?
   quizQuestions                QuizQuestion[]
   quizAttempts                 QuizAttempt[]
   utilityMeterReadings         UtilityMeterReading[]
@@ -8662,6 +8663,38 @@ model TrainingRecord {
   @@index([organizationId, employeeId, courseId])
   @@index([organizationId, expiresOn])
   @@map("training_records")
+}
+
+/// What the organization told the onboarding wizard about its business
+/// (ADR-315), one per organization. Only industry and countries are required;
+/// the rest can be filled in later.
+model BusinessProfile {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @unique @map("organization_id") @db.Uuid
+  /// RESTAURANT_CAFE, CLOUD_KITCHEN, MANUFACTURER, IMPORTER_EXPORTER, DISTRIBUTOR, RETAILER, HOTEL_CATERING, STARTUP, CONSULTANT or SUPPLIER.
+  industry          String    @db.VarChar(20)
+  /// ISO country codes where it operates (its regulatory jurisdictions).
+  countries         String[]
+  /// 1_10, 11_50, 51_200, 201_1000 or 1000_PLUS.
+  employeesBand     String?   @map("employees_band") @db.VarChar(10)
+  locations         Int?
+  /// Annual revenue band in the organization's currency: UNDER_1M, 1M_5M, 5M_20M, 20M_100M or OVER_100M.
+  revenueBand       String?   @map("revenue_band") @db.VarChar(10)
+  productCategories String[]  @default([]) @map("product_categories")
+  operatingModels   String[]  @default([]) @map("operating_models")
+  existingSystems   String[]  @default([]) @map("existing_systems")
+  challenges        String[]  @default([])
+  certifications    String[]  @default([])
+  priorities        String[]  @default([])
+  /// When the person finished the wizard (they may still edit it).
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(3)
+  updatedByUserId   String    @map("updated_by_user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("business_profiles")
 }
 
 /// A version of a course's material and quiz (ADR-313): written by a person

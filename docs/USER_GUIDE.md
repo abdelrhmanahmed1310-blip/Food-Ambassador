@@ -30,6 +30,20 @@ missing for you, ask your administrator.
    menu, stock levels, employees, food safety — each linked to its upload
    template on Catalog → Import (see "Importing" under Reports and exports).
 
+**Business profile** (Settings → Business profile; a prompt on the overview
+until it is done): tell Food Ambassador your industry and the countries you
+operate in — everything else is optional and can be added later.
+
+- It recommends the modules, agents and Control Tower figures that fit, and
+  a 30-day roadmap of set-up steps that tick themselves off as your data
+  arrives (a distributor gets no menu step, for example).
+- **Apply** switches the recommended modules on; tick "Also hide the modules
+  not recommended" to hide the rest. Hidden modules keep all their data and
+  come back in Settings → Modules.
+- Agents are recommended, not switched on, because your plan may charge for
+  each one. No regulations are supplied: the profile points you to the
+  requirements library for your countries.
+
 ## 2. Your day at a glance
 
 | Screen           | What it shows                                                                             | Use it to                                  |

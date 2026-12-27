@@ -8502,6 +8502,45 @@ CAPA record, a lab sample, and the Control Tower.
   sample pages and on the Control Tower; routes `…/pdf` beside each page.
 - No database change.
 
+### ADR-315 The business profile and onboarding wizard — Accepted (built)
+
+Decision (2026-12-27, with the product owner): first step of Phase 2
+(foundation) of the Food Business OS roadmap. An organization tells the app
+about its business, and the app recommends what fits, instead of every
+customer starting from the same restaurant-style set-up.
+
+- **Business profile** (`business_profiles`, one per organization, RLS),
+  edited by `org.settings.manage` at Settings → Business profile.
+  - Required: industry (ten segments, from restaurants to consultants) and
+    at least one country (ISO code; Saudi Arabia, Egypt and the GCC offered
+    first).
+  - Optional, editable any time: employees band, locations, revenue band
+    (in the organization's currency), product categories, operating
+    models, existing systems, challenges, certifications and priorities.
+  - Language and currency stay in the organization settings, not
+    duplicated. Saving is audited (`business_profile.saved`).
+- **Recommendations** (pure rules, `src/modules/business-profile/rules.ts`):
+  - Modules (ADR-137) by industry and size; the point of sale implies the
+    kitchen module, whose menu it sells.
+  - Agents: the go-live agent first, then those matching the stated
+    challenges, then the industry's usual ones, at most 8.
+  - Control Tower figures (ADR-300) to watch first.
+  - A 30-day roadmap: the go-live steps (ADR-283) that apply to the
+    industry over three weeks, then the first habits (agents, checklist
+    schedules, requirements, Control Tower, value targets), each ticked
+    from the data.
+- **Applying** switches recommended modules on and, only when the person
+  ticks it, hides the others, with the functions elsewhere that depend on
+  them (e.g. the food cost report). Settings and general functions are
+  never hidden. Hiding keeps all data and is undone in Settings → Modules;
+  audited as `organization.features_changed`.
+- **Not done here, by design:** agents are never switched on (a plan may
+  charge per agent, ADR-179), and no regulation is named — the profile
+  points to the requirements library (ADR-310) for its countries.
+- **Prompt**: the overview invites settings managers to the profile until
+  it is completed.
+- Migration `20270410090000_business_profiles`: one table. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

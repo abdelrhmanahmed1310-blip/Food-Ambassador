@@ -270,6 +270,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   const settings: NavSection = { title: t("settings"), icon: "settings", items: [] };
   if (hasPermission(ctx.grants, "org.settings.manage"))
     settings.items.push(
+      // The onboarding wizard (ADR-315).
+      { href: `${base}/settings/business-profile`, label: t("businessProfile") },
       { href: `${base}/settings/organization`, label: t("organization") },
       { href: `${base}/settings/modules`, label: t("modules") },
       { href: `${base}/settings/usage`, label: t("usage") },
