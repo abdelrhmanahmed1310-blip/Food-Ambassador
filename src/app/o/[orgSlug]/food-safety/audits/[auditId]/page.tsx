@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPdfLink } from "@/components/ui/report-pdf-link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
@@ -63,13 +64,16 @@ export default async function AuditPage({
         title={`${a.number} — ${t(`audits.types.${a.type}`)}`}
         description={`${a.branch.code} — ${a.branch.name} · ${a.auditor}${a.supplier ? ` · ${t("scar.supplierAudit", { supplier: `${a.supplier.code} — ${a.supplier.name}` })}` : ""}`}
         actions={
-          <Badge
-            tone={
-              a.status === "COMPLETED" ? "success" : a.status === "PLANNED" ? "warning" : "muted"
-            }
-          >
-            {t(`audits.statuses.${a.status}`)}
-          </Badge>
+          <>
+            <ReportPdfLink href={`/o/${orgSlug}/food-safety/audits/${a.id}/pdf`} />
+            <Badge
+              tone={
+                a.status === "COMPLETED" ? "success" : a.status === "PLANNED" ? "warning" : "muted"
+              }
+            >
+              {t(`audits.statuses.${a.status}`)}
+            </Badge>
+          </>
         }
       />
       <div className="space-y-6">

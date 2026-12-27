@@ -352,6 +352,18 @@ campaigns and feedback. Only contact customers who consented.
   readings (weekly is enough); the energy & utilities agent spots a jump in
   use between bills.
 
+**Branded PDF reports**: an audit, a non-conformance with its CAPA record
+and a lab sample each have **Download PDF report** at the top of their page,
+and so does the Control Tower. The report carries the Food Ambassador logo
+and your organization's legal name, in the language you use the app in.
+
+- It reproduces your records as they stand when you download it: a score
+  says it is calculated from the answers, an audit result that it is as the
+  auditor reported it, lab results that they are as the laboratory reported
+  them, and missing figures say "no data".
+- Every page states that the report is not a certificate, an approval or an
+  inspection by an authority, and who generated it and when.
+
 ## 9. People (HR and "My")
 
 **As an employee** (the My menu)
@@ -362,6 +374,10 @@ campaigns and feedback. Only contact customers who consented.
 - Payslips: view and download.
 - Training, performance reviews, onboarding tasks, interviews and surveys
   assigned to you.
+- Courses with a quiz (My → Training): read the course material, then
+  answer its quiz. You see your score and the right answers to what you
+  missed. On an online course a pass records the course as completed; on
+  other courses the quiz is practice.
 
 **As a manager or HR**
 
@@ -371,6 +387,14 @@ campaigns and feedback. Only contact customers who consented.
 - Payroll: run payroll for the period from salaries, attendance and leave.
 - Recruitment, learning, performance cycles, engagement surveys and
   recognition each have their own page.
+- Course material and quizzes (HR → Learning → Courses → Material and
+  quiz): write a course's material and multiple-choice quiz, with a pass
+  mark. Each version is a draft until someone other than whoever wrote or
+  last changed it approves it; staff only ever see the approved version.
+  - **Draft with the assistant**: choose up to five approved food safety
+    documents; the assistant drafts material and a quiz only from them,
+    with points to check. It stays a draft for someone else to correct and
+    approve.
 
 ## 10. Agents
 

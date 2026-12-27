@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
@@ -88,6 +89,14 @@ export default async function CoursesPage({
                   </div>
                 </details>
               ) : null}
+              <p>
+                <Link
+                  href={`/o/${orgSlug}/hr/learning/courses/${c.id}/material`}
+                  className="text-primary hover:underline"
+                >
+                  {t("materialLink")}
+                </Link>
+              </p>
               {data.canManage ? (
                 <ConfirmActionButton
                   action={archiveCourseAction.bind(null, orgSlug, c.id, true)}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPdfLink } from "@/components/ui/report-pdf-link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { NcStatusBadge, PriorityBadge, ResponseBadge } from "@/components/foodsafety/badges";
@@ -71,6 +72,7 @@ export default async function NonConformancePage({
         description={`${nc.branch.code} — ${nc.branch.name}`}
         actions={
           <>
+            <ReportPdfLink href={`/o/${orgSlug}/food-safety/non-conformances/${nc.id}/pdf`} />
             <PriorityBadge severity={nc.severity} />
             <ResponseBadge response={nc.response} />
             <NcStatusBadge status={nc.status} />

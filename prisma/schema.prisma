@@ -370,6 +370,9 @@ model Organization {
   regulatoryRequirements       RegulatoryRequirement[]
   requirementLinks             RequirementLink[]
   labelRules                   LabelRule[]
+  courseMaterials              CourseMaterial[]
+  quizQuestions                QuizQuestion[]
+  quizAttempts                 QuizAttempt[]
   utilityMeterReadings         UtilityMeterReading[]
   agentProposalComments        AgentProposalComment[]
   agentLineDrops               AgentLineDrop[]
@@ -7143,6 +7146,8 @@ model Employee {
 
   hiredFrom JobApplication?
 
+  quizAttempts QuizAttempt[]
+
   @@unique([organizationId, id])
   @@unique([organizationId, number])
   @@unique([organizationId, userId])
@@ -8533,6 +8538,8 @@ enum TrainingResult {
 enum TrainingRecordSource {
   SESSION
   EXTERNAL
+  /// A passed quiz on an online course's approved material (ADR-313).
+  QUIZ
 }
 
 /// A course in the organization's catalogue; a certificate lasts validityMonths (none: no expiry).
@@ -8553,6 +8560,7 @@ model TrainingCourse {
   requirements TrainingRequirement[]
   sessions     TrainingSession[]
   records      TrainingRecord[]
+  materials    CourseMaterial[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -8654,6 +8662,82 @@ model TrainingRecord {
   @@index([organizationId, employeeId, courseId])
   @@index([organizationId, expiresOn])
   @@map("training_records")
+}
+
+/// A version of a course's material and quiz (ADR-313): written by a person
+/// or drafted by the assistant from approved documents, approved by another.
+model CourseMaterial {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  courseId         String    @map("course_id") @db.Uuid
+  versionNo        Int       @map("version_no")
+  /// DRAFT, APPROVED or SUPERSEDED.
+  status           String    @default("DRAFT") @db.VarChar(10)
+  content          String
+  /// Score needed to pass, in percent.
+  passPercent      Int       @map("pass_percent")
+  /// Approved food safety document versions the material was drafted from.
+  sourceVersionIds Json      @default("[]") @map("source_version_ids")
+  /// Who wrote or last changed it; they may not approve it.
+  authorUserId     String    @map("author_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime? @map("approved_at") @db.Timestamptz(3)
+  supersededAt     DateTime? @map("superseded_at") @db.Timestamptz(3)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  course       TrainingCourse @relation(fields: [organizationId, courseId], references: [organizationId, id], onDelete: Restrict)
+  questions    QuizQuestion[]
+  attempts     QuizAttempt[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, courseId, versionNo])
+  @@map("course_materials")
+}
+
+/// A multiple-choice question of a material version (ADR-313).
+model QuizQuestion {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  materialId     String   @map("material_id") @db.Uuid
+  position       Int
+  prompt         String
+  /// Two to five answer texts.
+  options        Json
+  /// Index of the correct answer in options.
+  correctOption  Int      @map("correct_option")
+  explanation    String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  material     CourseMaterial @relation(fields: [organizationId, materialId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, materialId])
+  @@map("quiz_questions")
+}
+
+/// An employee's attempt at a quiz (ADR-313).
+model QuizAttempt {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  materialId       String   @map("material_id") @db.Uuid
+  employeeId       String   @map("employee_id") @db.Uuid
+  /// Question id to the chosen option index.
+  answers          Json
+  correctCount     Int      @map("correct_count")
+  total            Int
+  scorePercent     Decimal  @map("score_percent") @db.Decimal(5, 2)
+  passed           Boolean
+  trainingRecordId String?  @map("training_record_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  material     CourseMaterial @relation(fields: [organizationId, materialId], references: [organizationId, id], onDelete: Restrict)
+  employee     Employee       @relation(fields: [organizationId, employeeId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, employeeId, materialId])
+  @@map("quiz_attempts")
 }
 
 // ─── HR5b performance (ADR-126) ───

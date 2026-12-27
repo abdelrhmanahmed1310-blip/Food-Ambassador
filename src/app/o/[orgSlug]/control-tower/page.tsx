@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportPdfLink } from "@/components/ui/report-pdf-link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AttentionList } from "@/components/reports/attention-list";
@@ -41,7 +42,11 @@ export default async function ControlTowerPage({
   const value = tower.agentValue;
   return (
     <>
-      <PageHeader title={t("title")} description={t("intro")} />
+      <PageHeader
+        title={t("title")}
+        description={t("intro")}
+        actions={<ReportPdfLink href={`/o/${orgSlug}/control-tower/pdf`} />}
+      />
       <div className="space-y-6">
         <p className="text-muted text-sm" data-testid="tower-legend">
           {t("legend")}
