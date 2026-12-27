@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Bell, ChevronDown, LogOut, Search, ShieldCheck, Store } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { groupNav } from "@/components/shell/nav-groups";
 import { DesktopNav, MobileNav } from "@/components/shell/nav-links";
 import { AskHereLink } from "@/components/shell/ask-here-link";
@@ -117,6 +118,10 @@ export default async function TenantLayout({ children, params }: LayoutProps<"/o
                 </span>
               ) : null}
             </Link>
+            {/* On phones the device's theme applies; the bar has no room for three more buttons. */}
+            <span className="hidden sm:inline-flex">
+              <ThemeSwitcher />
+            </span>
             <LocaleSwitcher />
             <span
               className="text-muted hidden max-w-40 items-center gap-2 truncate px-2 text-sm sm:flex"

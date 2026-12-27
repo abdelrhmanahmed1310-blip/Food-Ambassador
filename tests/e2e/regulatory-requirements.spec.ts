@@ -17,11 +17,11 @@ test("regulatory requirements: entered from a source, unverified until someone e
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByRole("heading", { name: "Label check before release" })).toBeVisible();
 
-  await page.goto(`/o/${slug}/food-safety/haccp`);
-  await page
-    .getByTestId("process-tabs")
-    .getByRole("link", { name: "Regulatory requirements" })
-    .click();
+  // Regulatory Intelligence › Requirements & labels (ADR-316).
+  await page.goto(`/o/${slug}`);
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.locator("summary", { hasText: /^Regulatory Intelligence$/ }).click();
+  await nav.getByRole("link", { name: "Requirements & labels" }).click();
   await expect(page.getByText("Nothing here is supplied by the system.")).toBeVisible();
   await page.getByLabel("Code").fill("XX-LAB-01");
   await page.getByLabel("Jurisdiction").fill("SA");

@@ -1,4 +1,5 @@
 import "server-only";
+import { assertMemberRoomInTx } from "@/modules/billing/entitlements";
 import { createHash, randomBytes } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { assertPermission, isOwner } from "@/modules/access/authorize";
@@ -143,6 +144,8 @@ export async function createInvitation(
   try {
     return await withTenantTx(ctx.organizationId, async (tx) => {
       await validateRoleScope(tx, ctx, scope);
+      // The plan's member limit (ADR-317).
+      await assertMemberRoomInTx(tx, ctx.organizationId);
       const existingMember = await tx.organizationMembership.findFirst({
         where: { organizationId: ctx.organizationId, status: "ACTIVE", user: { email } },
         select: { id: true },

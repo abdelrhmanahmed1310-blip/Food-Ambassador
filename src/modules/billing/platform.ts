@@ -1,4 +1,5 @@
 import "server-only";
+import { syncOrganizationEntitlementsInTx } from "./entitlements";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import { businessDate } from "@/modules/inventory/rules";
@@ -96,8 +97,16 @@ export async function savePlan(op: PlatformOperator, raw: unknown) {
   const parsed = planSchema.safeParse(raw);
   if (!parsed.success) throw validationFailed(parsed.error);
   const p = parsed.data;
-  const plan = await withSystemTx((tx) =>
-    tx.billingPlan.upsert({
+  const included = {
+    restrictModules: p.restrictModules,
+    modules: p.modules,
+    restrictAgents: p.restrictAgents,
+    agents: p.agents,
+    maxMembers: p.maxMembers,
+    maxBranches: p.maxBranches,
+  };
+  const plan = await withSystemTx(async (tx) => {
+    const saved = await tx.billingPlan.upsert({
       where: { code: p.code },
       create: {
         code: p.code,
@@ -105,16 +114,25 @@ export async function savePlan(op: PlatformOperator, raw: unknown) {
         currency: p.currency,
         monthlyFee: p.monthlyFee,
         pricing: p.pricing,
+        ...included,
       },
       update: {
         name: p.name,
         currency: p.currency,
         monthlyFee: p.monthlyFee,
         pricing: p.pricing,
+        ...included,
         archivedAt: null,
       },
-    }),
-  );
+    });
+    // Its organizations follow what it now includes (ADR-317).
+    const orgs = await tx.organization.findMany({
+      where: { billingPlanId: saved.id },
+      select: { id: true },
+    });
+    for (const o of orgs) await syncOrganizationEntitlementsInTx(tx, o.id);
+    return saved;
+  });
   log(op, "plan_saved", { code: p.code });
   return plan;
 }
@@ -179,6 +197,8 @@ export async function assignPlan(
           }
         : { billingPlanId: null, billingPlanSince: null },
     });
+    // What the new plan includes applies at once (ADR-317).
+    await syncOrganizationEntitlementsInTx(tx, org.id);
   });
   log(op, "plan_assigned", { organizationId, planId });
 }

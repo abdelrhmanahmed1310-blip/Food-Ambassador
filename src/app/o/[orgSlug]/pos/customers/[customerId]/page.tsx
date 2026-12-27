@@ -5,6 +5,7 @@ import { ConfirmActionButton } from "@/components/forms/confirm-button";
 import { AdjustPointsForm, CustomerForm } from "@/components/pos/customer-forms";
 import { Card, DescriptionList, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
+import { customerConsentHistory } from "@/modules/crm/consent";
 import { getCustomer } from "@/modules/pos/customers";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { AppError } from "@/server/errors";
@@ -21,10 +22,11 @@ export default async function CustomerPage({
     if (e instanceof AppError && e.code === "NOT_FOUND") notFound();
     throw e;
   });
-  const [t, format, money] = await Promise.all([
+  const [t, format, money, consent] = await Promise.all([
     getTranslations(),
     getFormatter(),
     moneyFormatter(ctx.baseCurrency),
+    customerConsentHistory(ctx, c.id),
   ]);
   const manage = hasPermission(ctx.grants, "customers.manage");
   const when = (d: Date) =>
@@ -110,6 +112,32 @@ export default async function CustomerPage({
                       {e.points > 0 ? `+${e.points}` : e.points}
                     </Td>
                     <Td>{e.reason ?? "—"}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </Card>
+        <Card title={t("consent.historyTitle")}>
+          {consent.length === 0 ? (
+            <p className="text-muted text-sm">{t("consent.noHistory")}</p>
+          ) : (
+            <Table label={t("consent.historyTitle")}>
+              <thead>
+                <tr>
+                  <Th>{t("pos.time")}</Th>
+                  <Th>{t("consent.change")}</Th>
+                  <Th>{t("consent.method")}</Th>
+                  <Th>{t("consent.recordedBy")}</Th>
+                </tr>
+              </thead>
+              <tbody data-testid="consent-history">
+                {consent.map((r) => (
+                  <tr key={r.id}>
+                    <Td>{when(r.recordedAt)}</Td>
+                    <Td>{r.granted ? t("consent.granted") : t("consent.withdrawn")}</Td>
+                    <Td>{t(`consent.methods.${r.method as "TILL"}`)}</Td>
+                    <Td>{r.recordedBy ?? "—"}</Td>
                   </tr>
                 ))}
               </tbody>

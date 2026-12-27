@@ -196,6 +196,11 @@ describe("campaigns (ADR-119)", () => {
     });
     expect(sara.marketingConsent).toBe(false);
     expect((await getCampaign(ctx, c.id)).results?.optedOut).toBe(1);
+    // The withdrawal is recorded with how it came (ADR-318).
+    const withdrawn = await getDb().consentRecord.findFirstOrThrow({
+      where: { customerId: sara.id, granted: false },
+    });
+    expect(withdrawn).toMatchObject({ method: "UNSUBSCRIBE_LINK", recordedByUserId: null });
   });
 
   it("leaves out guests messaged recently, and is cancelled before sending", async () => {

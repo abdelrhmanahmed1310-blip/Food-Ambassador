@@ -11,6 +11,8 @@ export interface ModuleRow {
   label: string;
   switchable: boolean;
   on: boolean;
+  /** Left out of the organization's plan (ADR-317). */
+  notInPlan?: boolean;
   needs: string | null;
   features: Array<{ key: string; label: string; core: boolean; on: boolean; needs: string | null }>;
 }
@@ -27,7 +29,7 @@ export function ModulesForm({
 }: {
   action: Action;
   modules: ModuleRow[];
-  labels: { submit: string; pending: string; core: string; moduleOff: string };
+  labels: { submit: string; pending: string; core: string; moduleOff: string; notInPlan: string };
 }) {
   const [moduleOn, setModuleOn] = useState(() =>
     Object.fromEntries(modules.map((m) => [m.key, m.on])),
@@ -49,7 +51,8 @@ export function ModulesForm({
                     <input
                       type="checkbox"
                       name={`module:${m.key}`}
-                      checked={moduleOn[m.key]}
+                      checked={moduleOn[m.key] && !m.notInPlan}
+                      disabled={m.notInPlan}
                       onChange={(e) => setModuleOn((s) => ({ ...s, [m.key]: e.target.checked }))}
                       className="size-4"
                     />
@@ -60,7 +63,13 @@ export function ModulesForm({
                 )}
               </legend>
               {m.needs ? <p className="text-muted mb-2 text-xs">{m.needs}</p> : null}
-              {off ? <p className="text-warning mb-2 text-xs">{labels.moduleOff}</p> : null}
+              {m.notInPlan ? (
+                <p className="text-muted mb-2 text-xs" data-testid={`not-in-plan-${m.key}`}>
+                  {labels.notInPlan}
+                </p>
+              ) : off ? (
+                <p className="text-warning mb-2 text-xs">{labels.moduleOff}</p>
+              ) : null}
               <ul className={`space-y-1.5 ${off ? "opacity-50" : ""}`}>
                 {m.features.map((f) => (
                   <li key={f.key}>

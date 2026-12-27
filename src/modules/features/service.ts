@@ -24,14 +24,17 @@ export async function getFeatureSettings(ctx: TenantContext) {
   const org = await withTenantTx(ctx.organizationId, (tx) =>
     tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { disabledFeatures: true },
+      select: { disabledFeatures: true, planLockedFeatures: true },
     }),
   );
   const disabled = new Set(org.disabledFeatures);
+  const locked = new Set(org.planLockedFeatures);
   return MODULES.map((m) => ({
     key: m.key,
     switchable: isSwitchableModule(m),
     on: !disabled.has(moduleEntry(m.key)),
+    // Left out of the organization's plan (ADR-317): it cannot be switched on here.
+    notInPlan: locked.has(moduleEntry(m.key)),
     requires: m.requires ?? [],
     features: m.features.map((f) => ({
       key: f.key,
@@ -56,7 +59,14 @@ export async function saveFeatureSettings(ctx: TenantContext, form: Record<strin
     if (isSwitchableModule(m) && !on(`module:${m.key}`)) entries.push(moduleEntry(m.key));
     for (const f of m.features) if (!f.core && !on(`feature:${f.key}`)) entries.push(f.key);
   }
-  const disabled = cleanEntries(entries);
+  // What the plan locks stays off, whatever the form says (ADR-317).
+  const lockedNow = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.organization.findUniqueOrThrow({
+      where: { id: ctx.organizationId },
+      select: { planLockedFeatures: true },
+    }),
+  );
+  const disabled = cleanEntries([...entries, ...lockedNow.planLockedFeatures]);
   const problems = dependencyProblems(new Set(disabled));
   if (problems.length > 0)
     throw businessRuleViolation(

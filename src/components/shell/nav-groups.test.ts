@@ -31,18 +31,21 @@ describe("process groups (ADR-139)", () => {
     expect(ungrouped).toEqual([]);
     const count = sections.reduce((n, s) => n + s.items.length, 0);
     expect(count).toBeLessThanOrEqual(42);
+    // The Food Business OS sections, in the brief's order (ADR-316).
     expect(sections.map((s) => s.title)).toEqual([
-      undefined,
-      "sell",
-      "kitchen",
-      "procureToPay",
-      "stock",
-      "b2b",
-      "finance",
+      "commandCenter",
+      "aiAgents",
       "safety",
-      "people",
+      "regulatory",
+      "supplyChain",
+      "operations",
+      "commercial",
+      "sustainability",
+      "academy",
+      "valueRealization",
       "insights",
-      "catalog",
+      "tasks",
+      "integrationsSection",
       "settingsSection",
     ]);
   });
@@ -55,7 +58,7 @@ describe("process groups (ADR-139)", () => {
     ];
     const { sections, tabs } = groupNav(links, base, (k) => k);
     expect(sections.map((s) => [s.title, s.items.map((i) => [i.label, i.href])])).toEqual([
-      ["procureToPay", [["buying", `${base}/purchasing/orders`]]],
+      ["supplyChain", [["buying", `${base}/purchasing/orders`]]],
       ["settingsSection", [["settings", `${base}/settings`]]],
     ]);
     // A purchase order's page sits in Buying, with its tabs; settings pages go back to the hub.

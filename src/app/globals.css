@@ -31,8 +31,10 @@
   --sidebar-muted: #a8a29e;
 }
 
+/* Dark: the device's choice unless the person chose light (ADR-316)… */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --background: #0f0f0f;
     --surface: #181717;
     --surface-muted: #211f1f;
@@ -56,6 +58,37 @@
     --sidebar: #070707;
     --sidebar-hover: #1a1a1a;
   }
+}
+
+/* …or chosen dark whatever the device says. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f0f0f;
+  --surface: #181717;
+  --surface-muted: #211f1f;
+  --border: #322e2e;
+  --foreground: #ecebea;
+  --muted: #aaa4a0;
+  --primary: #e5484d;
+  --primary-hover: #f06a6e;
+  --primary-foreground: #ffffff;
+  --primary-surface: #2b1414;
+  --danger: #f97066;
+  --danger-surface: #2a1513;
+  --success: #4ade80;
+  --success-surface: #10241a;
+  --warning-surface: #2a2410;
+  --focus: #60a5fa;
+  /* The same hues stepped for the dark surface (validated dark set). */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --sidebar: #070707;
+  --sidebar-hover: #1a1a1a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 /* Menu boards (ADR-133): the board's own theme, whatever the screen prefers. */

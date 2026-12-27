@@ -68,7 +68,10 @@ test("reports: waste at stock value and actual food cost per branch from a sales
   await expect(page.getByTestId("waste-total")).toHaveText(/12\.00/);
   await expect(page.getByRole("cell", { name: "Damaged" }).first()).toBeVisible();
 
-  await expect(page.getByRole("link", { name: "Food cost by branch" })).toBeVisible();
+  // The waste report sits with the utility meters under Sustainability (ADR-316).
+  await expect(
+    page.getByTestId("process-tabs").getByRole("link", { name: "Meter readings" }),
+  ).toBeVisible();
   await page.goto(`/o/${slug}/reports/food-cost?from=${today}&to=${today}`);
   await expect(page.getByRole("heading", { name: "Food cost by branch" })).toBeVisible();
   const row = page.getByTestId("branch-ZAM");

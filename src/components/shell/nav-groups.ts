@@ -25,32 +25,35 @@ export interface NavSectionDef {
   /** No key: the top block without a heading. */
   key?: string;
   icon?: NavIcon;
+  /** Always open: the links everyone reaches daily (ADR-316). */
+  pinned?: boolean;
   groups: NavGroupDef[];
 }
 
+/**
+ * The sections follow the Food Business OS information architecture
+ * (DECISIONS.md ADR-316): Command Center, AI Agents, Food Safety & Quality,
+ * Regulatory Intelligence, Supply Chain & Procurement, Operations, Commercial
+ * & Finance, Sustainability, Academy, Value Realization, Reports & Analytics,
+ * Tasks & Approvals, Integrations and Settings. A section with no page a
+ * person may open is not shown; items with no pages yet (the Health Index,
+ * the Marketplace) join when they are built.
+ */
 export const NAV_SECTIONS: NavSectionDef[] = [
   {
+    key: "commandCenter",
+    pinned: true,
+    icon: "overview",
     groups: [
       // The AI Control Tower (ADR-300) is a tab of the overview, not a menu link of its own.
       { key: "overview", icon: "overview", paths: ["", "control-tower"] },
-      { key: "attention", icon: "attention", paths: ["attention"] },
-      {
-        key: "myWork",
-        icon: "clock",
-        paths: [
-          "my/attendance",
-          "my/roster",
-          "my/leave",
-          "my/payslips",
-          "my/training",
-          "my/performance",
-          "my/surveys",
-          "recognition",
-          "my/onboarding",
-          "my/interviews",
-          "pos/rider",
-        ],
-      },
+    ],
+  },
+  {
+    key: "aiAgents",
+    pinned: true,
+    icon: "agents",
+    groups: [
       // Agents (ADR-140): what they propose, their runs, their settings.
       {
         key: "agents",
@@ -62,58 +65,56 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "agents/week",
           "agents/activity",
           "agents/ask",
-          "agents/performance",
           "agents/setup",
           "agents/changes",
           "agents",
         ],
       },
+      { key: "assistant", paths: ["assistant"] },
       // Kept in view for every member (ADR-131).
       { key: "consultant", icon: "consultant", paths: ["consultant"] },
     ],
   },
   {
-    key: "sell",
-    icon: "pos",
+    key: "safety",
+    icon: "safety",
     groups: [
+      { key: "safetyOverview", paths: ["food-safety", "food-safety/compliance"] },
       {
-        key: "pointOfSale",
-        paths: ["pos", "pos/floor", "pos/kitchen", "pos/simulator", "pos/shortfalls"],
-      },
-      { key: "onlineDelivery", paths: ["pos/online", "pos/delivery", "pos/dispatch"] },
-      {
-        key: "customersMarketing",
+        key: "dailyRecords",
         paths: [
-          "pos/customers",
-          "pos/promotions",
-          "pos/gift-cards",
-          "pos/customers/segments",
-          "pos/customers/feedback",
-          "pos/customers/campaigns",
+          "food-safety/records",
+          "food-safety/checklists",
+          "food-safety/checkpoints",
+          "food-safety/lab-samples",
         ],
+      },
+      {
+        key: "plansDocuments",
+        paths: ["food-safety/haccp", "food-safety/documents", "food-safety/equipment"],
+      },
+      {
+        key: "safetyIssues",
+        paths: ["food-safety/non-conformances", "food-safety/audits", "food-safety/complaints"],
+      },
+      { key: "traceability", paths: ["traceability", "recalls", "traceability/mock-recalls"] },
+    ],
+  },
+  {
+    key: "regulatory",
+    icon: "regulatory",
+    groups: [
+      // The regulatory requirements library and label checks (ADR-310, ADR-311).
+      { key: "requirements", paths: ["food-safety/requirements"] },
+      {
+        key: "nutrition",
+        paths: ["nutrition", "nutrition/foods", "nutrition/match", "catalog/library"],
+        ownTabs: true,
       },
     ],
   },
   {
-    key: "kitchen",
-    icon: "kitchen",
-    groups: [
-      { key: "menu", paths: ["menu"] },
-      {
-        key: "recipes",
-        paths: [
-          "recipes",
-          "recipes/food-cost",
-          "recipes/simulator",
-          "recipes/replace",
-          "recipes/allergens",
-        ],
-      },
-      { key: "production", paths: ["production"] },
-    ],
-  },
-  {
-    key: "procureToPay",
+    key: "supplyChain",
     icon: "purchasing",
     groups: [
       { key: "suppliers", paths: ["suppliers"] },
@@ -133,12 +134,6 @@ export const NAV_SECTIONS: NavSectionDef[] = [
       },
       { key: "payables", paths: ["purchasing/invoices", "purchasing/payables"] },
       { key: "imports", paths: ["trade/shipments", "trade/documents"] },
-    ],
-  },
-  {
-    key: "stock",
-    icon: "inventory",
-    groups: [
       {
         key: "stockLevels",
         paths: [
@@ -147,30 +142,76 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "inventory/movements",
           "inventory/documents",
           "inventory/valuation",
+          "inventory/shipments",
+          "inventory/counts",
         ],
       },
-      { key: "transfersCounts", paths: ["inventory/shipments", "inventory/counts"] },
-      { key: "warehouseWork", paths: ["inventory/picking", "inventory/loads", "scan"] },
-      { key: "fleet", paths: ["logistics/trips", "logistics/vehicles"] },
+      {
+        key: "warehouseWork",
+        paths: [
+          "inventory/picking",
+          "inventory/loads",
+          "scan",
+          "logistics/trips",
+          "logistics/vehicles",
+        ],
+      },
     ],
   },
   {
-    key: "b2b",
-    icon: "b2b",
+    key: "operations",
+    icon: "kitchen",
     groups: [
-      { key: "b2bOrders", paths: ["b2b/orders"] },
-      { key: "b2bInvoices", paths: ["b2b/invoices", "b2b/balances"] },
-      { key: "b2bCustomers", paths: ["b2b/customers"] },
+      { key: "menu", paths: ["menu"] },
+      { key: "production", paths: ["production"] },
+      { key: "employees", paths: ["hr", "hr/employees", "hr/departments", "hr/org-chart"] },
+      { key: "time", paths: ["hr/attendance", "hr/rosters", "hr/leave"] },
+      { key: "hiring", paths: ["hr/workforce", "hr/recruitment", "hr/onboarding"] },
+      { key: "performance", paths: ["hr/performance", "hr/engagement"] },
+      { key: "payroll", paths: ["hr/payroll"] },
+      { key: "hrAnalytics", paths: ["hr/analytics"] },
     ],
   },
   {
-    key: "finance",
+    key: "commercial",
     icon: "finance",
     groups: [
       {
-        key: "expensesBudgets",
-        paths: ["finance/expenses", "finance/meters", "finance/budgets"],
+        key: "pointOfSale",
+        paths: [
+          "pos",
+          "pos/floor",
+          "pos/kitchen",
+          "pos/simulator",
+          "pos/shortfalls",
+          "pos/online",
+          "pos/delivery",
+          "pos/dispatch",
+        ],
       },
+      {
+        key: "customersMarketing",
+        paths: [
+          "pos/customers",
+          "pos/promotions",
+          "pos/gift-cards",
+          "pos/customers/segments",
+          "pos/customers/feedback",
+          "pos/customers/campaigns",
+        ],
+      },
+      {
+        key: "recipes",
+        paths: [
+          "recipes",
+          "recipes/food-cost",
+          "recipes/simulator",
+          "recipes/replace",
+          "recipes/allergens",
+        ],
+      },
+      { key: "b2bSales", paths: ["b2b/orders", "b2b/invoices", "b2b/balances", "b2b/customers"] },
+      { key: "expensesBudgets", paths: ["finance/expenses", "finance/budgets"] },
       { key: "profitLoss", paths: ["finance/pnl", "finance/consolidated"] },
       {
         key: "taxSettlements",
@@ -179,45 +220,24 @@ export const NAV_SECTIONS: NavSectionDef[] = [
     ],
   },
   {
-    key: "safety",
-    icon: "safety",
+    key: "sustainability",
+    icon: "sustainability",
     groups: [
-      { key: "safetyOverview", paths: ["food-safety", "food-safety/compliance"] },
-      {
-        key: "dailyRecords",
-        paths: [
-          "food-safety/records",
-          "food-safety/checklists",
-          "food-safety/checkpoints",
-          "food-safety/lab-samples",
-        ],
-      },
-      {
-        key: "plansDocuments",
-        paths: [
-          "food-safety/haccp",
-          "food-safety/documents",
-          "food-safety/requirements",
-          "food-safety/equipment",
-        ],
-      },
-      {
-        key: "safetyIssues",
-        paths: ["food-safety/non-conformances", "food-safety/audits", "food-safety/complaints"],
-      },
-      { key: "traceability", paths: ["traceability", "recalls", "traceability/mock-recalls"] },
+      // Waste (ADR-042) and energy and water by meter (ADR-268).
+      { key: "wasteUtilities", paths: ["reports/waste", "finance/meters"] },
     ],
   },
   {
-    key: "people",
-    icon: "hr",
+    key: "academy",
+    icon: "training",
+    groups: [{ key: "learning", paths: ["hr/learning"] }],
+  },
+  {
+    key: "valueRealization",
+    icon: "value",
     groups: [
-      { key: "employees", paths: ["hr", "hr/employees", "hr/departments", "hr/org-chart"] },
-      { key: "time", paths: ["hr/attendance", "hr/rosters", "hr/leave"] },
-      { key: "hiring", paths: ["hr/workforce", "hr/recruitment", "hr/onboarding"] },
-      { key: "growth", paths: ["hr/performance", "hr/learning", "hr/engagement"] },
-      { key: "payroll", paths: ["hr/payroll"] },
-      { key: "hrAnalytics", paths: ["hr/analytics"] },
+      // The agents' value report and targets (ADR-252, ADR-261).
+      { key: "value", paths: ["agents/performance"] },
     ],
   },
   {
@@ -233,28 +253,41 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "reports/stock",
           "reports/usage",
           "reports/food-cost",
-          "reports/waste",
           "reports/spend",
           "reports/price-variance",
         ],
       },
-      { key: "assistant", paths: ["assistant"] },
     ],
   },
   {
-    key: "catalog",
-    icon: "catalog",
+    key: "tasks",
+    pinned: true,
+    icon: "tasks",
     groups: [
+      { key: "attention", icon: "attention", paths: ["attention"] },
       {
-        key: "products",
-        paths: ["catalog/products", "catalog/categories", "catalog/units", "catalog/import"],
-      },
-      {
-        key: "nutrition",
-        paths: ["nutrition", "nutrition/foods", "nutrition/match", "catalog/library"],
-        ownTabs: true,
+        key: "myWork",
+        icon: "clock",
+        paths: [
+          "my/attendance",
+          "my/roster",
+          "my/leave",
+          "my/payslips",
+          "my/training",
+          "my/performance",
+          "my/surveys",
+          "recognition",
+          "my/onboarding",
+          "my/interviews",
+          "pos/rider",
+        ],
       },
     ],
+  },
+  {
+    key: "integrationsSection",
+    icon: "integrations",
+    groups: [{ key: "integrations", paths: ["settings/integrations", "settings/api"] }],
   },
   {
     key: "settingsSection",
@@ -265,6 +298,7 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         icon: "settings",
         hub: "settings",
         paths: [
+          "settings/business-profile",
           "settings/organization",
           "settings/modules",
           "settings/companies",
@@ -274,17 +308,20 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "settings/members",
           "settings/roles",
           "settings/audit",
+          "settings/privacy",
           "settings/tax",
           "settings/zatca",
           "settings/payments",
           "settings/purchasing",
           "settings/approvals",
-          "settings/integrations",
-          "settings/api",
           "settings/assistant",
           "settings/jobs",
           "settings/usage",
         ],
+      },
+      {
+        key: "products",
+        paths: ["catalog/products", "catalog/categories", "catalog/units", "catalog/import"],
       },
     ],
   },
@@ -295,6 +332,7 @@ export const SETTINGS_CARDS: Array<{ key: string; paths: string[] }> = [
   {
     key: "organization",
     paths: [
+      "settings/business-profile",
       "settings/organization",
       "settings/modules",
       "settings/companies",
@@ -303,7 +341,10 @@ export const SETTINGS_CARDS: Array<{ key: string; paths: string[] }> = [
       "warehouses",
     ],
   },
-  { key: "access", paths: ["settings/members", "settings/roles", "settings/audit"] },
+  {
+    key: "access",
+    paths: ["settings/members", "settings/roles", "settings/audit", "settings/privacy"],
+  },
   {
     key: "salesTax",
     paths: [
@@ -316,13 +357,7 @@ export const SETTINGS_CARDS: Array<{ key: string; paths: string[] }> = [
   },
   {
     key: "connections",
-    paths: [
-      "settings/integrations",
-      "settings/api",
-      "settings/assistant",
-      "settings/jobs",
-      "settings/usage",
-    ],
+    paths: ["settings/assistant", "settings/jobs", "settings/usage"],
   },
 ];
 
@@ -381,7 +416,12 @@ export function groupNav(
       });
     }
     if (items.length > 0)
-      sections.push({ title: s.key ? label(s.key) : undefined, icon: s.icon, items });
+      sections.push({
+        title: s.key ? label(s.key) : undefined,
+        icon: s.icon,
+        pinned: s.pinned,
+        items,
+      });
   }
   return { sections, tabs, ungrouped: links.filter((l) => !used.has(l.href)) };
 }

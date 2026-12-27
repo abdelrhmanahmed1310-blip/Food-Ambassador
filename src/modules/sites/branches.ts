@@ -1,4 +1,5 @@
 import "server-only";
+import { assertBranchRoomInTx } from "@/modules/billing/entitlements";
 import type { Prisma } from "@/generated/prisma/client";
 import { accessibleScope, assertPermission, hasPermission } from "@/modules/access/authorize";
 import { actorOf, diff, recordAudit } from "@/modules/audit/service";
@@ -146,6 +147,8 @@ export async function createBranch(ctx: TenantContext, rawInput: unknown): Promi
       ctx,
       { key: idempotencyKey, operation: "branch.create", input },
       async (tx) => {
+        // The plan's branch limit (ADR-317).
+        await assertBranchRoomInTx(tx, ctx.organizationId);
         const { companyId, brandId } = await resolveEntity(tx, ctx, input.companyId, input.brandId);
         const branch = await tx.branch.create({
           data: {
