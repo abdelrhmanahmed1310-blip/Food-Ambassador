@@ -108,13 +108,17 @@ export async function businessProfilePlan(ctx: TenantContext) {
     withTenantTx(ctx.organizationId, async (tx) => {
       const o = ctx.organizationId;
       const [org, agents, requirements, schedules] = await Promise.all([
-        tx.organization.findUniqueOrThrow({ where: { id: o }, select: { disabledFeatures: true } }),
+        tx.organization.findUniqueOrThrow({
+          where: { id: o },
+          select: { disabledFeatures: true, planLockedFeatures: true },
+        }),
         tx.agent.findMany({ where: { organizationId: o, enabled: true }, select: { kind: true } }),
         tx.regulatoryRequirement.count({ where: { organizationId: o, status: "VERIFIED" } }),
         tx.checklistSchedule.count({ where: { organizationId: o, archivedAt: null } }),
       ]);
       return {
         disabled: new Set(org.disabledFeatures),
+        planLocked: new Set(org.planLockedFeatures),
         agentsOn: new Set(agents.map((a) => a.kind)),
         requirements,
         schedules,
@@ -129,6 +133,8 @@ export async function businessProfilePlan(ctx: TenantContext) {
     modules: switchable.map((key) => ({
       key,
       recommended: modules.includes(key),
+      // Left out of the plan (ADR-317): applying cannot switch it on.
+      notInPlan: state.planLocked.has(moduleEntry(key)),
       on: !state.disabled.has(moduleEntry(key)),
     })),
     agents: recommendedAgents(p).map((kind) => ({ kind, on: state.agentsOn.has(kind) })),
@@ -166,9 +172,10 @@ export async function applyModuleRecommendation(ctx: TenantContext, hideOthers: 
   return withTenantTx(ctx.organizationId, async (tx) => {
     const org = await tx.organization.findUniqueOrThrow({
       where: { id: ctx.organizationId },
-      select: { disabledFeatures: true },
+      select: { disabledFeatures: true, planLockedFeatures: true },
     });
     const entries = new Set(org.disabledFeatures);
+    const planLocked = new Set(org.planLockedFeatures);
     for (const m of wizardModules()) {
       if (wanted.has(m.key)) entries.delete(moduleEntry(m.key));
       else if (hideOthers) entries.add(moduleEntry(m.key));
@@ -187,6 +194,8 @@ export async function applyModuleRecommendation(ctx: TenantContext, hideOthers: 
           if (owner) entries.delete(moduleEntry(owner.key));
         }
     }
+    // Modules left out of the plan stay off (ADR-317).
+    for (const e of planLocked) entries.add(e);
     const disabled = cleanEntries(entries);
     const problems = dependencyProblems(new Set(disabled));
     if (problems.length > 0)

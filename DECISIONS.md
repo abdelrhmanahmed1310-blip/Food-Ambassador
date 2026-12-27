@@ -8583,6 +8583,47 @@ brief's information architecture, and people can choose light or dark.
     match.
 - No database change.
 
+### ADR-317 Plan entitlements: modules, agents, members and branches — Accepted (built)
+
+Decision (2026-12-27, with the product owner): third step of Phase 2
+(foundation) of the Food Business OS roadmap. Plans (ADR-147) decided prices
+only; now the platform operator also sets what each plan includes. No plan,
+tier or price is built into the app.
+
+- **On the plan** (`billing_plans`, operator data): `restrict_modules` with
+  `modules` (module keys of ADR-137, never settings or general functions),
+  `restrict_agents` with `agents` (agent kinds), `max_members`,
+  `max_branches`. Defaults restrict nothing, so existing plans and
+  organizations without a plan are unchanged.
+- **Modules**: when a plan is saved or assigned, its organizations follow
+  at once (`syncOrganizationEntitlementsInTx`).
+  - The modules left out, and the functions elsewhere that need them, are
+    added to the organization's switched-off entries and recorded in
+    `organizations.plan_locked_features`. Every existing module check
+    (pages, API, MCP, jobs) therefore applies them with no change.
+  - A later plan that includes them takes them off again; the
+    organization's own choices stay.
+  - Settings → Modules shows them as not included and keeps them off
+    whatever the form sends; the business profile marks them and cannot
+    switch them on. No data is touched.
+- **Agents**: agents left out are switched off on sync (so they also stop
+  counting as agent days, ADR-179), and switching one on is refused
+  (`AGENT_NOT_IN_PLAN`).
+- **Members and branches**: inviting beyond `max_members` (active members
+  plus pending invitations) and adding a branch beyond `max_branches`
+  (active branches) are refused (`PLAN_MEMBER_LIMIT`, `PLAN_BRANCH_LIMIT`).
+  Nothing existing is removed when a limit is lowered.
+- Each sync that changes anything is audited on the organization
+  (`organization.plan_entitlements_applied`, with what was locked and
+  which agents stopped); the operator's action is logged as before.
+- **Screens**: the operator's plan form gains "What the plan includes" and
+  the plan list an "Includes" column; Settings → Usage & limits lists what
+  the organization's plan includes.
+- AI usage stays priced per plan (ADR-147) and capped by the organization
+  (ADR-146).
+- Migration `20270411090000_plan_entitlements`: columns only. Nothing
+  removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

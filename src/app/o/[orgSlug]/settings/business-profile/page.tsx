@@ -104,6 +104,7 @@ export default async function OnboardingPage({
                   <li key={m.key} className="flex flex-wrap items-center gap-2">
                     <span>{tAll(`features.modules.${m.key}` as "features.modules.safety")}</span>
                     {m.recommended ? <Badge tone="success">{t("recommended")}</Badge> : null}
+                    {m.notInPlan ? <Badge tone="warning">{t("notInPlan")}</Badge> : null}
                     <Badge tone={m.on ? "neutral" : "muted"}>
                       {m.on ? t("moduleOn") : t("moduleOff")}
                     </Badge>

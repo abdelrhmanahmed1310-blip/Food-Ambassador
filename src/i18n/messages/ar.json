@@ -1174,7 +1174,10 @@
     "SOURCE_NOT_APPROVED": "استخدم فقط وثائق لها إصدار معتمد.",
     "QUIZ_CHANGED": "تم تحديث الاختبار: افتحه مجددًا.",
     "QUIZ_INCOMPLETE": "أجب عن كل الأسئلة.",
-    "PROFILE_MISSING": "املأ ملف المنشأة أولًا."
+    "PROFILE_MISSING": "املأ ملف المنشأة أولًا.",
+    "AGENT_NOT_IN_PLAN": "هذا الوكيل غير مشمول في باقتك.",
+    "PLAN_MEMBER_LIMIT": "تسمح باقتك بـ {max} عضو؛ أزل عضوًا أو دعوة معلقة أو غيّر الباقة.",
+    "PLAN_BRANCH_LIMIT": "تسمح باقتك بـ {max} فرع؛ أرشف فرعًا أو غيّر الباقة."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -8659,7 +8662,8 @@
       "agents": {
         "center": "الوكلاء: الصندوق والتشغيلات والإعدادات"
       }
-    }
+    },
+    "notInPlan": "غير مشمولة في باقتك. تبقى متوقفة؛ والباقة تحدد ما يمكنك تفعيله."
   },
   "menuBulk": {
     "title": "إضافة منتجات وأطباق",
@@ -9848,7 +9852,13 @@
     "creditTax": "منها ضريبة {tax}",
     "invoice": "الفاتورة",
     "invoicePdf": "PDF",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "planModules": "الوحدات: {names}",
+    "planAllModules": "كل الوحدات",
+    "planAgents": "الوكلاء: {names}",
+    "planAllAgents": "كل الوكلاء",
+    "planMembers": "حتى {n} عضو",
+    "planBranches": "حتى {n} فرع"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -9957,7 +9967,22 @@
     "sellerSaved": "حُفظت بيانات البائع.",
     "sellerMissing": "أدخل بيانات البائع قبل إصدار الكشوف.",
     "invoicePdf": "الفاتورة (PDF)",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "includes": "يشمل",
+    "allModules": "كل الوحدات",
+    "someModules": "الوحدات: {names}",
+    "allAgents": "كل الوكلاء",
+    "someAgents": "{count, plural, zero {لا وكلاء} one {وكيل واحد} two {وكيلان} few {# وكلاء} many {# وكيلًا} other {# وكيل}}",
+    "maxMembersLine": "حتى {n} عضو",
+    "maxBranchesLine": "حتى {n} فرع",
+    "includesTitle": "ما تشمله الباقة",
+    "includesHint": "اترك الخيارين دون تحديد لتشمل كل شيء. تُوقف الوحدات والوكلاء غير المشمولين لدى منشآت الباقة فورًا (مع الاحتفاظ ببياناتها) وتعود حين تشملها الباقة مجددًا.",
+    "restrictModules": "الوحدات المحددة أدناه فقط",
+    "includedModules": "الوحدات",
+    "restrictAgents": "الوكلاء المحددون أدناه فقط",
+    "includedAgents": "الوكلاء",
+    "maxMembers": "أقصى عدد للأعضاء (فارغ: بلا حد)",
+    "maxBranches": "أقصى عدد للفروع (فارغ: بلا حد)"
   },
   "invoiceCapture": {
     "title": "القراءة من صورة",
@@ -10951,7 +10976,8 @@
     "openControlTower": "فتح برج المراقبة",
     "jurisdictionsTitle": "اللوائح",
     "jurisdictionsHint": "تعمل في {countries}. لا يقدم سفير الأكل أي لوائح: أدخل المتطلبات التي تنطبق عليك من مصادرها، وليتحقق شخص ثانٍ من كل منها.",
-    "openRequirements": "فتح مكتبة المتطلبات"
+    "openRequirements": "فتح مكتبة المتطلبات",
+    "notInPlan": "غير مشمولة في باقتك"
   },
   "theme": {
     "label": "سمة الألوان",

@@ -2,7 +2,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
-import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
+import {
+  ActionForm,
+  CheckboxField,
+  CheckboxGroup,
+  SelectField,
+  TextField,
+} from "@/components/forms/fields";
+import { AGENT_KINDS } from "@/modules/agents/rules";
+import { PLAN_MODULES } from "@/modules/billing/entitlement-rules";
 import { Badge, Card, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import {
   getBillingProfile,
@@ -44,6 +52,10 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
   const who = await platformOperator();
   if (!who) redirect("/sign-in?next=/platform");
   const t = await getTranslations("platform");
+  const tAll = await getTranslations();
+  const moduleName = (k: string) => tAll(`features.modules.${k}` as "features.modules.pos");
+  const agentName = (k: string) =>
+    tAll(`agents.kinds.${k}.name` as "agents.kinds.REPLENISHMENT.name");
   if (!who.ok) {
     if (who.reason === "NOT_LISTED") notFound();
     return (
@@ -134,6 +146,7 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                 <Th>{t("name")}</Th>
                 <Th>{t("monthlyFee")}</Th>
                 <Th>{t("pricing")}</Th>
+                <Th>{t("includes")}</Th>
                 <Th>{t("organizations")}</Th>
                 <Th />
               </tr>
@@ -165,6 +178,22 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                           </div>
                         ) : null,
                       )}
+                    </Td>
+                    <Td className="text-xs" data-testid={`includes-${p.code}`}>
+                      <div>
+                        {p.restrictModules
+                          ? t("someModules", { names: p.modules.map(moduleName).join(", ") || "—" })
+                          : t("allModules")}
+                      </div>
+                      <div>
+                        {p.restrictAgents
+                          ? t("someAgents", { count: p.agents.length })
+                          : t("allAgents")}
+                      </div>
+                      {p.maxMembers ? <div>{t("maxMembersLine", { n: p.maxMembers })}</div> : null}
+                      {p.maxBranches ? (
+                        <div>{t("maxBranchesLine", { n: p.maxBranches })}</div>
+                      ) : null}
                     </Td>
                     <Td className="tabular-nums">{p._count.organizations}</Td>
                     <Td>
@@ -229,6 +258,31 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
               );
             })}
           </div>
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold">{t("includesTitle")}</legend>
+            <p className="text-muted text-xs">{t("includesHint")}</p>
+            <CheckboxField name="restrictModules" label={t("restrictModules")} />
+            <CheckboxGroup
+              name="modules"
+              legend={t("includedModules")}
+              options={PLAN_MODULES.map((k) => ({ value: k, label: moduleName(k) }))}
+            />
+            <CheckboxField name="restrictAgents" label={t("restrictAgents")} />
+            <CheckboxGroup
+              name="agents"
+              legend={t("includedAgents")}
+              options={AGENT_KINDS.map((k) => ({ value: k, label: agentName(k) }))}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField name="maxMembers" label={t("maxMembers")} inputMode="numeric" dir="ltr" />
+              <TextField
+                name="maxBranches"
+                label={t("maxBranches")}
+                inputMode="numeric"
+                dir="ltr"
+              />
+            </div>
+          </fieldset>
         </ActionForm>
       </Card>
 

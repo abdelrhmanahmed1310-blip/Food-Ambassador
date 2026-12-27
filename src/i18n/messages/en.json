@@ -1174,7 +1174,10 @@
     "SOURCE_NOT_APPROVED": "Use only documents with an approved version.",
     "QUIZ_CHANGED": "The quiz was updated: open it again.",
     "QUIZ_INCOMPLETE": "Answer every question.",
-    "PROFILE_MISSING": "Fill in the business profile first."
+    "PROFILE_MISSING": "Fill in the business profile first.",
+    "AGENT_NOT_IN_PLAN": "This agent is not included in your plan.",
+    "PLAN_MEMBER_LIMIT": "Your plan allows {max} members; remove a member or a pending invitation, or change plans.",
+    "PLAN_BRANCH_LIMIT": "Your plan allows {max} branches; archive a branch or change plans."
   },
   "notFound": {
     "title": "Page not found",
@@ -8659,7 +8662,8 @@
       "agents": {
         "center": "Agents: inbox, runs and settings"
       }
-    }
+    },
+    "notInPlan": "Not included in your plan. It stays off; the plan decides what you can switch on."
   },
   "menuBulk": {
     "title": "Add products and dishes",
@@ -9848,7 +9852,13 @@
     "creditTax": "of which tax {tax}",
     "invoice": "Invoice",
     "invoicePdf": "PDF",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "planModules": "Modules: {names}",
+    "planAllModules": "All modules",
+    "planAgents": "Agents: {names}",
+    "planAllAgents": "All agents",
+    "planMembers": "Up to {n} members",
+    "planBranches": "Up to {n} branches"
   },
   "platform": {
     "title": "Platform: plans and statements",
@@ -9957,7 +9967,22 @@
     "sellerSaved": "Seller details saved.",
     "sellerMissing": "Enter the seller details before issuing statements.",
     "invoicePdf": "Invoice (PDF)",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "includes": "Includes",
+    "allModules": "All modules",
+    "someModules": "Modules: {names}",
+    "allAgents": "All agents",
+    "someAgents": "{count, plural, one {# agent} other {# agents}}",
+    "maxMembersLine": "Up to {n} members",
+    "maxBranchesLine": "Up to {n} branches",
+    "includesTitle": "What the plan includes",
+    "includesHint": "Leave both unticked to include everything. Modules and agents left out are switched off for the plan's organizations at once (their data is kept) and come back when the plan includes them again.",
+    "restrictModules": "Only the modules ticked below",
+    "includedModules": "Modules",
+    "restrictAgents": "Only the agents ticked below",
+    "includedAgents": "Agents",
+    "maxMembers": "Most members (empty: no limit)",
+    "maxBranches": "Most branches (empty: no limit)"
   },
   "invoiceCapture": {
     "title": "Read from a photo",
@@ -10951,7 +10976,8 @@
     "openControlTower": "Open the Control Tower",
     "jurisdictionsTitle": "Regulations",
     "jurisdictionsHint": "You operate in {countries}. Food Ambassador supplies no regulations: enter the requirements that apply to you from their sources, and have a second person verify each.",
-    "openRequirements": "Open the requirements library"
+    "openRequirements": "Open the requirements library",
+    "notInPlan": "Not in your plan"
   },
   "theme": {
     "label": "Colour theme",

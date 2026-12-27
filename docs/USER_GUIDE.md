@@ -548,21 +548,21 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
 
 ## 12. For owners and administrators
 
-| Task                                        | Where                                   |
-| ------------------------------------------- | --------------------------------------- |
-| Organization name, currency, time zone      | Settings → Organization                 |
-| Switch areas on or off                      | Settings → Modules                      |
-| Invite people, change their roles and scope | Settings → Members                      |
-| Change role permissions, add custom roles   | Settings → Roles & permissions          |
-| Branches, warehouses and storage locations  | Branches, Warehouses                    |
-| VAT and ZATCA e-invoicing                   | Settings → VAT, Settings → ZATCA        |
-| Purchasing approval limit and tolerances    | Settings → Purchasing                   |
-| Approval rules                              | Settings → Approvals                    |
-| Payments (online, QR)                       | Settings → Payments                     |
-| Integrations, API keys                      | Settings → Integrations, Settings → API |
-| AI assistant key                            | Settings → Assistant                    |
-| Usage caps                                  | Settings → Usage & limits               |
-| Who changed what                            | Settings → Audit log                    |
+| Task                                        | Where                            |
+| ------------------------------------------- | -------------------------------- |
+| Organization name, currency, time zone      | Settings → Organization          |
+| Switch areas on or off                      | Settings → Modules               |
+| Invite people, change their roles and scope | Settings → Members               |
+| Change role permissions, add custom roles   | Settings → Roles & permissions   |
+| Branches, warehouses and storage locations  | Branches, Warehouses             |
+| VAT and ZATCA e-invoicing                   | Settings → VAT, Settings → ZATCA |
+| Purchasing approval limit and tolerances    | Settings → Purchasing            |
+| Approval rules                              | Settings → Approvals             |
+| Payments (online, QR)                       | Settings → Payments              |
+| Integrations, API keys                      | Integrations → Connections & API |
+| AI assistant key                            | Settings → Assistant             |
+| Usage caps; your plan and what it includes  | Settings → Usage & limits        |
+| Who changed what                            | Settings → Audit log             |
 
 Tips:
 
@@ -570,6 +570,13 @@ Tips:
   branch; check it on their login.
 - There is always at least one owner; transfer ownership before leaving.
 - When someone leaves, remove their membership the same day.
+
+**Your plan** decides which modules and agents you can use and how many
+members and branches you can have; Settings → Usage & limits lists them.
+Modules not in your plan show "Not included in your plan" in Settings →
+Modules and stay off — their data is kept and they come back when your plan
+includes them. Agents not in your plan cannot be switched on. With no plan,
+nothing is limited.
 
 ## 13. Troubleshooting
 

@@ -154,6 +154,8 @@ model Organization {
   status                     OrganizationStatus @default(ACTIVE)
   /// Modules ("module:<key>") and functions switched off in Settings → Modules (ADR-137).
   disabledFeatures           String[]           @default([]) @map("disabled_features")
+  /// Entries of disabledFeatures put there by the plan (ADR-317), so they can be lifted again.
+  planLockedFeatures         String[]           @default([]) @map("plan_locked_features")
   /// Kill switch: agents carry nothing out while set (ADR-145).
   agentActionsPausedAt       DateTime?          @map("agent_actions_paused_at") @db.Timestamptz(3)
   agentActionsPausedByUserId String?            @map("agent_actions_paused_by_user_id") @db.Uuid
@@ -10115,16 +10117,25 @@ model UsageDaily {
 
 /// A plan the platform operator offers: monthly fee and, per metered item, what is included and the price beyond it.
 model BillingPlan {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  code       String    @unique
-  name       String
-  currency   String    @db.Char(3)
-  monthlyFee Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
+  id              String    @id @default(uuid(7)) @db.Uuid
+  code            String    @unique
+  name            String
+  currency        String    @db.Char(3)
+  monthlyFee      Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
   /// { metric: { included, unitPrice, per } } for the metrics of ADR-146.
-  pricing    Json      @default("{}")
-  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  pricing         Json      @default("{}")
+  /// What the plan includes (ADR-317): when restricted, only these module keys (ADR-137).
+  restrictModules Boolean   @default(false) @map("restrict_modules")
+  modules         String[]  @default([])
+  /// When restricted, only these agent kinds.
+  restrictAgents  Boolean   @default(false) @map("restrict_agents")
+  agents          String[]  @default([])
+  /// At most this many active members and branches; null = no limit.
+  maxMembers      Int?      @map("max_members")
+  maxBranches     Int?      @map("max_branches")
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organizations Organization[]
 
