@@ -8541,6 +8541,48 @@ customer starting from the same restaurant-style set-up.
   it is completed.
 - Migration `20270410090000_business_profiles`: one table. Nothing removed.
 
+### ADR-316 The Food Business OS navigation and a theme switch — Accepted (built)
+
+Decision (2026-12-27, with the product owner): second step of Phase 2
+(foundation) of the Food Business OS roadmap. The menu is rearranged into the
+brief's information architecture, and people can choose light or dark.
+
+- **Sections** (`NAV_SECTIONS`, ADR-139's grouping kept): Command Center,
+  AI Agents, Food Safety & Quality, Regulatory Intelligence, Supply Chain &
+  Procurement, Operations, Commercial & Finance, Sustainability, Academy,
+  Value Realization, Reports & Analytics, Tasks & Approvals, Integrations,
+  Settings.
+  - Health Index and Marketplace have no pages yet, so no section; they
+    join when built (no placeholder links).
+  - People sits under Operations and the product catalogue under Settings,
+    as section 4 of the transformation plan proposed.
+- **Only regrouping**: every page keeps its address; the regulatory
+  requirements and nutrition labels move to Regulatory Intelligence, the
+  value report to Value Realization, waste and utility meters to
+  Sustainability, training to Academy, "needs attention" and My work to
+  Tasks & Approvals, connections and API keys to Integrations.
+  - Small groups merged into tabs so the menu stays within 42 links
+    (online and delivery into Point of sale, transfers into Stock, fleet
+    into Warehouse work, the three B2B groups into one).
+  - Sections show only when a person has a page in them, so role and
+    module switches (and the business profile's choice, ADR-315) still
+    decide what each person sees; plan entitlements will add to this.
+  - Long section names wrap instead of being cut off.
+  - Command Center, AI Agents and Tasks & Approvals are pinned open: their
+    links (the overview, agents, the assistant, the Food Consultant kept
+    in view for everyone per ADR-131, needs attention, My work) never sit
+    behind a collapsed heading. The other sections collapse as before and
+    open by themselves on their pages.
+- **Theme switch**: light, dark or the device's setting, three buttons in
+  the top bar, kept in a cookie on the device (`fa_theme`).
+  - Shown from tablet width up; on phones the bar has no room, and the
+    device's setting applies.
+  - The root element carries `data-theme` when one is chosen; the dark
+    tokens apply under the device's dark setting unless light is chosen,
+    or whenever dark is chosen. `color-scheme` follows, so native controls
+    match.
+- No database change.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

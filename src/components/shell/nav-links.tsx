@@ -20,6 +20,11 @@ import {
   Handshake,
   LayoutDashboard,
   RadioTower,
+  Scale,
+  Leaf,
+  TrendingUp,
+  ListTodo,
+  Plug,
   Landmark,
   Menu,
   GraduationCap,
@@ -71,6 +76,12 @@ const ICONS = {
   finance: Landmark,
   agents: Bot,
   tower: RadioTower,
+  // Sections of the Food Business OS menu (ADR-316).
+  regulatory: Scale,
+  sustainability: Leaf,
+  value: TrendingUp,
+  tasks: ListTodo,
+  integrations: Plug,
 } satisfies Record<string, LucideIcon>;
 export type NavIcon = keyof typeof ICONS;
 
@@ -87,6 +98,8 @@ export interface NavItem {
 export interface NavSection {
   title?: string;
   icon?: NavIcon;
+  /** Always open, never collapsed: what everyone reaches daily (ADR-316). */
+  pinned?: boolean;
   items: NavItem[];
 }
 
@@ -167,6 +180,16 @@ function Links({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: 
         if (!section.title) return <div key={i}>{items}</div>;
         const Icon = section.icon ? ICONS[section.icon] : null;
         const holdsActive = section.items.some((item) => item.href === active);
+        if (section.pinned)
+          return (
+            <div key={section.title}>
+              <p className="text-sidebar-muted flex items-center gap-3 px-3 pt-2 pb-1 text-xs font-semibold tracking-wide uppercase">
+                {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
+                <span className="flex-1 text-start leading-snug">{section.title}</span>
+              </p>
+              <div className="mb-1">{items}</div>
+            </div>
+          );
         return (
           // Closed groups keep their links in the page (hidden), so nothing is lost; the
           // group holding the current page opens by itself.
@@ -177,7 +200,7 @@ function Links({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: 
               }`}
             >
               {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0" /> : null}
-              <span className="flex-1 truncate">{section.title}</span>
+              <span className="flex-1 text-start leading-snug">{section.title}</span>
               <ChevronDown
                 aria-hidden="true"
                 className="text-sidebar-muted size-4 shrink-0 transition-transform group-open:rotate-180"

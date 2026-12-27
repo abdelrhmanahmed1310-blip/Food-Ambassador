@@ -43,7 +43,7 @@ test("shipment: dispatch → in transit → receive with shortage", async ({ bro
   await page.goto(`/o/${slug}/inventory/shipments`);
   await page.getByRole("link", { name: "New shipment" }).click();
   await page.getByLabel("From").selectOption({ label: "MAIN — Main store" });
-  await page.getByLabel("To").selectOption({ label: "KITCH — Kitchen" });
+  await page.getByLabel("To", { exact: true }).selectOption({ label: "KITCH — Kitchen" });
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByRole("heading", { name: /^SHP-\d{4}-\d{6}$/ })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true })).toBeVisible();

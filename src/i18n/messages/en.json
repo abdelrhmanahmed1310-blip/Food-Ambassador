@@ -221,9 +221,9 @@
       "stock": "Stock & logistics",
       "b2b": "B2B sales",
       "finance": "Finance",
-      "safety": "Food safety",
+      "safety": "Food Safety & Quality",
       "people": "People",
-      "insights": "Insights",
+      "insights": "Reports & Analytics",
       "catalog": "Catalog",
       "settingsSection": "Settings",
       "overview": "Overview",
@@ -267,7 +267,25 @@
       "products": "Products",
       "nutrition": "Nutrition",
       "settings": "Settings",
-      "agents": "Agents"
+      "agents": "Agents",
+      "commandCenter": "Command Center",
+      "aiAgents": "AI Agents",
+      "regulatory": "Regulatory Intelligence",
+      "supplyChain": "Supply Chain & Procurement",
+      "operations": "Operations",
+      "commercial": "Commercial & Finance",
+      "sustainability": "Sustainability",
+      "academy": "Academy",
+      "valueRealization": "Value Realization",
+      "tasks": "Tasks & Approvals",
+      "integrationsSection": "Integrations",
+      "requirements": "Requirements & labels",
+      "b2bSales": "B2B sales",
+      "performance": "Performance & engagement",
+      "wasteUtilities": "Waste, energy & water",
+      "learning": "Training",
+      "value": "Value delivered",
+      "integrations": "Connections & API"
     },
     "allSettings": "All settings",
     "settingsIntro": "Everything you can set up for the organization, by subject.",
@@ -10934,5 +10952,11 @@
     "jurisdictionsTitle": "Regulations",
     "jurisdictionsHint": "You operate in {countries}. Food Ambassador supplies no regulations: enter the requirements that apply to you from their sources, and have a second person verify each.",
     "openRequirements": "Open the requirements library"
+  },
+  "theme": {
+    "label": "Colour theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Use the device's setting"
   }
 }

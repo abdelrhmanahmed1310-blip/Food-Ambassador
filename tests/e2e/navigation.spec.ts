@@ -13,13 +13,21 @@ test("process menu with page tabs, the Settings page, and one-step product barco
   });
   const nav = page.getByRole("navigation", { name: "Main" });
   await page.goto(`/o/${slug}`);
-  // Process sections, a few links each.
-  for (const section of ["Sell", "Procure to pay", "Stock & logistics", "People", "Settings"])
+  // The Food Business OS sections (ADR-316): the daily ones pinned open, the rest collapsible.
+  for (const pinned of ["Command Center", "AI Agents", "Tasks & Approvals"])
+    await expect(nav.getByText(pinned, { exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "My work" })).toBeVisible();
+  for (const section of [
+    "Supply Chain & Procurement",
+    "Operations",
+    "Commercial & Finance",
+    "Settings",
+  ])
     await expect(nav.locator("summary", { hasText: new RegExp(`^${section}$`) })).toBeVisible();
   expect(await nav.getByRole("link").count()).toBeLessThanOrEqual(45);
 
-  // Procure to pay › Buying: its pages as tabs, the menu marks the group.
-  await nav.locator("summary", { hasText: /^Procure to pay$/ }).click();
+  // Supply Chain & Procurement › Buying: its pages as tabs, the menu marks the group.
+  await nav.locator("summary", { hasText: /^Supply Chain & Procurement$/ }).click();
   await nav.getByRole("link", { name: "Buying" }).click();
   const tabs = page.getByTestId("process-tabs");
   for (const tab of ["Requisitions", "Requests for quotation", "Purchase orders", "Reorder"])

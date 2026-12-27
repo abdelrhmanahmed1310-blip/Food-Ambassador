@@ -44,6 +44,20 @@ operate in — everything else is optional and can be added later.
   each one. No regulations are supplied: the profile points you to the
   requirements library for your countries.
 
+**The menu** is arranged by what a food business manages: Command Center,
+AI Agents, Food Safety & Quality, Regulatory Intelligence, Supply Chain &
+Procurement, Operations (menu, production, people), Commercial & Finance,
+Sustainability (waste, energy and water), Academy, Value Realization, Reports
+& Analytics, Tasks & Approvals, Integrations and Settings. You see only the
+sections your role and your organization's modules give you, and every page
+keeps its address, so saved links still work. Command Center, AI Agents and
+Tasks & Approvals always stay open; the other sections open when you click
+them.
+
+**Theme**: the sun, moon and screen buttons in the top bar choose light,
+dark or your device's setting; the choice is kept on that device. On phones
+the device's setting applies.
+
 ## 2. Your day at a glance
 
 | Screen           | What it shows                                                                             | Use it to                                  |
