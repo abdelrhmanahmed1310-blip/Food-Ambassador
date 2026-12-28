@@ -221,9 +221,9 @@
       "stock": "المخزون والخدمات اللوجستية",
       "b2b": "مبيعات الشركات",
       "finance": "المالية",
-      "safety": "سلامة الغذاء والجودة",
+      "safety": "سلامة الغذاء",
       "people": "الموظفون",
-      "insights": "التقارير والتحليلات",
+      "insights": "التحليلات",
       "catalog": "الكتالوج",
       "settingsSection": "الإعدادات",
       "overview": "نظرة عامة",
@@ -267,25 +267,7 @@
       "products": "المنتجات",
       "nutrition": "القيم الغذائية",
       "settings": "الإعدادات",
-      "agents": "الوكلاء",
-      "commandCenter": "مركز القيادة",
-      "aiAgents": "وكلاء الذكاء الاصطناعي",
-      "regulatory": "الذكاء التنظيمي",
-      "supplyChain": "سلسلة الإمداد والمشتريات",
-      "operations": "العمليات",
-      "commercial": "التجارة والمالية",
-      "sustainability": "الاستدامة",
-      "academy": "الأكاديمية",
-      "valueRealization": "تحقيق القيمة",
-      "tasks": "المهام والموافقات",
-      "integrationsSection": "التكاملات",
-      "requirements": "المتطلبات والبطاقات",
-      "b2bSales": "مبيعات الأعمال",
-      "performance": "الأداء والمشاركة",
-      "wasteUtilities": "الهدر والطاقة والمياه",
-      "learning": "التدريب",
-      "value": "القيمة المحققة",
-      "integrations": "الاتصالات وواجهة البرمجة"
+      "agents": "الوكلاء"
     },
     "allSettings": "كل الإعدادات",
     "settingsIntro": "كل ما يمكنك إعداده للمؤسسة، مصنفًا حسب الموضوع.",
@@ -311,9 +293,7 @@
     "controlTower": "برج التحكم الذكي",
     "askHere": "اسأل المساعد عن هذه الصفحة",
     "labSamples": "عينات المختبر",
-    "requirements": "المتطلبات التنظيمية",
-    "businessProfile": "ملف المنشأة",
-    "privacy": "الخصوصية والموافقة"
+    "requirements": "المتطلبات التنظيمية"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -525,8 +505,7 @@
     "nutrientRequired": "اختر العنصر الغذائي لفحص العنصر الغذائي فقط.",
     "correctOptionEmpty": "الإجابة الصحيحة فارغة.",
     "twoOptionsNeeded": "أدخل إجابتين على الأقل.",
-    "chooseDocument": "اختر وثيقة معتمدة واحدة على الأقل.",
-    "chooseCountry": "اختر دولة واحدة على الأقل."
+    "chooseDocument": "اختر وثيقة معتمدة واحدة على الأقل."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1174,11 +1153,7 @@
     "COURSE_ARCHIVED": "الدورة مؤرشفة.",
     "SOURCE_NOT_APPROVED": "استخدم فقط وثائق لها إصدار معتمد.",
     "QUIZ_CHANGED": "تم تحديث الاختبار: افتحه مجددًا.",
-    "QUIZ_INCOMPLETE": "أجب عن كل الأسئلة.",
-    "PROFILE_MISSING": "املأ ملف المنشأة أولًا.",
-    "AGENT_NOT_IN_PLAN": "هذا الوكيل غير مشمول في باقتك.",
-    "PLAN_MEMBER_LIMIT": "تسمح باقتك بـ {max} عضو؛ أزل عضوًا أو دعوة معلقة أو غيّر الباقة.",
-    "PLAN_BRANCH_LIMIT": "تسمح باقتك بـ {max} فرع؛ أرشف فرعًا أو غيّر الباقة."
+    "QUIZ_INCOMPLETE": "أجب عن كل الأسئلة."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -1207,10 +1182,7 @@
     "stepBranch": "أضف أول فرع",
     "stepWarehouse": "أضف مستودعًا إلى فرع",
     "stepInvite": "ادعُ عضوًا من فريقك",
-    "done": "تم",
-    "onboardingTitle": "اضبط سفير الأكل لمنشأتك",
-    "onboardingHint": "سؤالان يمنحانك وحدات ووكلاء مقترحين وخطة لثلاثين يومًا.",
-    "onboardingStart": "ابدأ ملف المنشأة"
+    "done": "تم"
   },
   "branches": {
     "title": "الفروع",
@@ -8663,8 +8635,7 @@
       "agents": {
         "center": "الوكلاء: الصندوق والتشغيلات والإعدادات"
       }
-    },
-    "notInPlan": "غير مشمولة في باقتك. تبقى متوقفة؛ والباقة تحدد ما يمكنك تفعيله."
+    }
   },
   "menuBulk": {
     "title": "إضافة منتجات وأطباق",
@@ -9853,13 +9824,7 @@
     "creditTax": "منها ضريبة {tax}",
     "invoice": "الفاتورة",
     "invoicePdf": "PDF",
-    "creditNotePdf": "PDF",
-    "planModules": "الوحدات: {names}",
-    "planAllModules": "كل الوحدات",
-    "planAgents": "الوكلاء: {names}",
-    "planAllAgents": "كل الوكلاء",
-    "planMembers": "حتى {n} عضو",
-    "planBranches": "حتى {n} فرع"
+    "creditNotePdf": "PDF"
   },
   "platform": {
     "title": "المنصة: الخطط والكشوف",
@@ -9968,22 +9933,7 @@
     "sellerSaved": "حُفظت بيانات البائع.",
     "sellerMissing": "أدخل بيانات البائع قبل إصدار الكشوف.",
     "invoicePdf": "الفاتورة (PDF)",
-    "creditNotePdf": "PDF",
-    "includes": "يشمل",
-    "allModules": "كل الوحدات",
-    "someModules": "الوحدات: {names}",
-    "allAgents": "كل الوكلاء",
-    "someAgents": "{count, plural, zero {لا وكلاء} one {وكيل واحد} two {وكيلان} few {# وكلاء} many {# وكيلًا} other {# وكيل}}",
-    "maxMembersLine": "حتى {n} عضو",
-    "maxBranchesLine": "حتى {n} فرع",
-    "includesTitle": "ما تشمله الباقة",
-    "includesHint": "اترك الخيارين دون تحديد لتشمل كل شيء. تُوقف الوحدات والوكلاء غير المشمولين لدى منشآت الباقة فورًا (مع الاحتفاظ ببياناتها) وتعود حين تشملها الباقة مجددًا.",
-    "restrictModules": "الوحدات المحددة أدناه فقط",
-    "includedModules": "الوحدات",
-    "restrictAgents": "الوكلاء المحددون أدناه فقط",
-    "includedAgents": "الوكلاء",
-    "maxMembers": "أقصى عدد للأعضاء (فارغ: بلا حد)",
-    "maxBranches": "أقصى عدد للفروع (فارغ: بلا حد)"
+    "creditNotePdf": "PDF"
   },
   "invoiceCapture": {
     "title": "القراءة من صورة",
@@ -10807,208 +10757,5 @@
     "closedBy": "أغلقه",
     "outcomeBasis": "الحكم من",
     "periodDays": "الأيام"
-  },
-  "businessProfile": {
-    "title": "ملف المنشأة",
-    "intro": "عرّف سفير الأكل بمنشأتك ليقترح الوحدات والوكلاء والمؤشرات المناسبة مع خطة إعداد لثلاثين يومًا. يكفي الآن النشاط ودولة واحدة؛ وأكمل الباقي متى شئت.",
-    "profileTitle": "منشأتك",
-    "required": "مطلوب",
-    "optionalSection": "المزيد عن المنشأة",
-    "optionalHint": "اختياري: كل إجابة تحسّن الاقتراحات. يمكنك العودة في أي وقت.",
-    "industry": "النشاط",
-    "countries": "الدول التي تعمل فيها",
-    "otherCountries": "دول أخرى",
-    "otherCountriesHint": "رموز الدول من حرفين مفصولة بفواصل (مثل GB, US).",
-    "employees": "الموظفون",
-    "locations": "المواقع",
-    "revenue": "الإيرادات السنوية ({currency})",
-    "save": "حفظ وعرض الاقتراحات",
-    "saved": "تم الحفظ. الاقتراحات أدناه.",
-    "languageCurrency": "تُضبط اللغة والعملة في",
-    "organizationSettings": "إعدادات المنشأة",
-    "industries": {
-      "RESTAURANT_CAFE": "مطعم أو مقهى",
-      "CLOUD_KITCHEN": "مطبخ سحابي",
-      "HOTEL_CATERING": "فندق أو تموين",
-      "MANUFACTURER": "مصنع أغذية",
-      "IMPORTER_EXPORTER": "مستورد أو مصدّر",
-      "DISTRIBUTOR": "موزع أو تاجر جملة",
-      "RETAILER": "متجر تجزئة أو سوبرماركت",
-      "SUPPLIER": "مورد أغذية",
-      "STARTUP": "مشروع غذائي ناشئ",
-      "CONSULTANT": "استشاري أو مدقق أغذية"
-    },
-    "countryNames": {
-      "SA": "السعودية",
-      "EG": "مصر",
-      "AE": "الإمارات",
-      "KW": "الكويت",
-      "QA": "قطر",
-      "BH": "البحرين",
-      "OM": "عُمان",
-      "JO": "الأردن"
-    },
-    "employeeBands": {
-      "1_10": "1–10",
-      "11_50": "11–50",
-      "51_200": "51–200",
-      "201_1000": "201–1,000",
-      "1000_PLUS": "أكثر من 1,000"
-    },
-    "revenueBands": {
-      "UNDER_1M": "أقل من مليون",
-      "1M_5M": "1–5 ملايين",
-      "5M_20M": "5–20 مليونًا",
-      "20M_100M": "20–100 مليون",
-      "OVER_100M": "أكثر من 100 مليون"
-    },
-    "groups": {
-      "productCategories": "فئات المنتجات",
-      "operatingModels": "طريقة العمل",
-      "existingSystems": "الأنظمة المستخدمة حاليًا",
-      "challenges": "التحديات الحالية",
-      "certifications": "شهادات سلامة الغذاء الحاصلة عليها",
-      "priorities": "الأولويات الاستراتيجية"
-    },
-    "options": {
-      "productCategories": {
-        "BAKERY": "مخبوزات",
-        "DAIRY": "ألبان",
-        "MEAT_POULTRY": "لحوم ودواجن",
-        "SEAFOOD": "مأكولات بحرية",
-        "PRODUCE": "خضار وفاكهة",
-        "BEVERAGES": "مشروبات",
-        "READY_MEALS": "وجبات جاهزة",
-        "DRY_GOODS": "مواد جافة",
-        "FROZEN": "أغذية مجمدة",
-        "CONFECTIONERY": "حلويات"
-      },
-      "operatingModels": {
-        "DINE_IN": "تناول في المكان",
-        "TAKEAWAY": "سفري",
-        "DELIVERY": "توصيل",
-        "CATERING": "تموين",
-        "RETAIL": "تجزئة",
-        "WHOLESALE": "جملة",
-        "MANUFACTURING": "تصنيع",
-        "IMPORT": "استيراد",
-        "EXPORT": "تصدير"
-      },
-      "existingSystems": {
-        "POS": "نقاط البيع",
-        "ERP": "نظام تخطيط الموارد",
-        "ACCOUNTING": "برنامج محاسبة",
-        "INVENTORY": "برنامج مخزون",
-        "SPREADSHEETS": "جداول بيانات",
-        "PAPER": "سجلات ورقية"
-      },
-      "challenges": {
-        "FOOD_COST": "تكلفة الطعام",
-        "WASTE": "الهدر",
-        "STOCK_OUTS": "نفاد المخزون",
-        "FOOD_SAFETY": "سلامة الغذاء",
-        "COMPLIANCE": "الامتثال التنظيمي",
-        "SUPPLIER_QUALITY": "جودة الموردين",
-        "STAFF_TRAINING": "تدريب الموظفين",
-        "LABOUR_COST": "تكلفة العمالة",
-        "GROWTH": "نمو المبيعات",
-        "ENERGY": "استهلاك الطاقة والمياه"
-      },
-      "certifications": {
-        "HACCP": "HACCP",
-        "ISO_22000": "ISO 22000",
-        "FSSC_22000": "FSSC 22000",
-        "BRCGS": "BRCGS",
-        "HALAL": "حلال",
-        "GMP": "GMP"
-      },
-      "priorities": {
-        "PROFITABILITY": "الربحية",
-        "FOOD_SAFETY": "سلامة الغذاء",
-        "COMPLIANCE": "الامتثال",
-        "EFFICIENCY": "الكفاءة",
-        "GROWTH": "النمو",
-        "SUSTAINABILITY": "الاستدامة"
-      }
-    },
-    "roadmapTitle": "خطتك لثلاثين يومًا",
-    "roadmapHint": "خطوات الإعداد المناسبة لمنشأتك، تُعلَّم مع وصول البيانات.",
-    "week": "الأسبوع {n}",
-    "done": "تم",
-    "toDo": "متبقٍ",
-    "steps": {
-      "BRANCHES": "أضف فروعك أو مواقعك",
-      "WAREHOUSES": "أضف المستودعات والمخازن",
-      "PRODUCTS": "حمّل المنتجات",
-      "SUPPLIERS": "حمّل الموردين",
-      "SUPPLIER_PRICES": "حمّل أسعار الموردين",
-      "OPENING_STOCK": "أدخل المخزون الافتتاحي",
-      "RECIPES": "حمّل الوصفات",
-      "MENU": "حمّل القائمة",
-      "STOCK_LEVELS": "اضبط حدود إعادة الطلب",
-      "EMPLOYEES": "حمّل الموظفين",
-      "FOOD_SAFETY": "أعد نقاط فحص الحرارة",
-      "BUSINESS_CUSTOMERS": "حمّل عملاء الأعمال"
-    },
-    "tasks": {
-      "COMPLETE_PROFILE": "أكمل ملف المنشأة",
-      "ENTER_REQUIREMENTS": "أدخل المتطلبات التي تنطبق عليك وتحقق منها",
-      "SWITCH_ON_AGENTS": "شغّل الوكلاء المقترحين",
-      "SCHEDULE_CHECKLISTS": "جدول قوائم الفحص اليومية حسب الوردية",
-      "REVIEW_CONTROL_TOWER": "راجع برج المراقبة",
-      "SET_VALUE_TARGETS": "حدد أهداف القيمة للوكلاء"
-    },
-    "modulesTitle": "الوحدات",
-    "modulesHint": "الوحدات المناسبة لمنشأتك معلّمة كمقترحة.",
-    "recommended": "مقترحة",
-    "moduleOn": "مفعّلة",
-    "moduleOff": "مخفية",
-    "applyModules": "تطبيق",
-    "hideOthers": "إخفاء الوحدات غير المقترحة أيضًا",
-    "hideOthersHint": "إخفاء الوحدة يحتفظ بكل بياناتها؛ أعد تفعيلها متى شئت من الإعدادات ← الوحدات.",
-    "applied": "تم: {on} فُعّلت، {off} أُخفيت.",
-    "agentsTitle": "الوكلاء المقترحون",
-    "agentsHint": "لا يُشغَّل هنا الوكلاء الذين قد تحتسبهم باقتك: افتح كل وكيل وراجع إعداداته وشغّله.",
-    "agentOn": "يعمل",
-    "agentOff": "متوقف",
-    "openAgents": "فتح الوكلاء",
-    "figuresTitle": "مؤشرات تبدأ بمتابعتها",
-    "figuresHint": "هذه مؤشرات برج المراقبة الأهم لمنشأتك.",
-    "openControlTower": "فتح برج المراقبة",
-    "jurisdictionsTitle": "اللوائح",
-    "jurisdictionsHint": "تعمل في {countries}. لا يقدم سفير الأكل أي لوائح: أدخل المتطلبات التي تنطبق عليك من مصادرها، وليتحقق شخص ثانٍ من كل منها.",
-    "openRequirements": "فتح مكتبة المتطلبات",
-    "notInPlan": "غير مشمولة في باقتك"
-  },
-  "theme": {
-    "label": "سمة الألوان",
-    "light": "فاتح",
-    "dark": "داكن",
-    "system": "حسب إعداد الجهاز"
-  },
-  "consent": {
-    "title": "الخصوصية والموافقة",
-    "intro": "سجل كل مرة أعطى فيها ضيف موافقته على تلقي العروض أو سحبها: متى وكيف ومن سجّلها.",
-    "notLegalAdvice": "هذه السجلات أدلة لمراجعة الخصوصية لديك (مثل نظام حماية البيانات الشخصية السعودي أو GDPR). أما مدى توافق معالجتك مع القانون فيقرره شخص مؤهل.",
-    "registerTitle": "سجل الموافقات، آخر 12 شهرًا",
-    "consentingNow": "{count, plural, =0 {لا يوافق أي ضيف على العروض حاليًا.} zero {لا يوافق أي ضيف على العروض حاليًا.} one {ضيف واحد يوافق على العروض حاليًا.} two {ضيفان يوافقان على العروض حاليًا.} few {# ضيوف يوافقون على العروض حاليًا.} many {# ضيفًا يوافقون على العروض حاليًا.} other {# ضيف يوافقون على العروض حاليًا.}}",
-    "noRecords": "لم تُسجل أي موافقة في هذه الفترة.",
-    "method": "الطريقة",
-    "change": "التغيير",
-    "count": "السجلات",
-    "granted": "أُعطيت الموافقة",
-    "withdrawn": "سُحبت الموافقة",
-    "download": "تنزيل كل السجلات (CSV، بلا أسماء أو أرقام هواتف)",
-    "historyTitle": "سجل الموافقة",
-    "noHistory": "لا موافقة مسجلة.",
-    "recordedBy": "سجّلها",
-    "methods": {
-      "TILL": "عند الكاشير",
-      "STAFF_ENTRY": "أدخلها موظف",
-      "IMPORT": "ملف مرفوع",
-      "UNSUBSCRIBE_LINK": "رابط إلغاء الاشتراك",
-      "ERASURE": "محو بيانات الضيف",
-      "BEFORE_RECORDS": "قبل سجل الموافقات"
-    }
   }
 }

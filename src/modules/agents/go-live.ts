@@ -25,7 +25,7 @@ export function canRunGoLive(ctx: TenantContext) {
 const BOUGHT = ["RAW_MATERIAL", "PACKAGING", "CONSUMABLE"] as const;
 
 /** What there is now for each set-up step, counted in the organization. */
-export async function goLiveFacts(ctx: TenantContext): Promise<GoLiveFacts> {
+async function goLiveFacts(ctx: TenantContext): Promise<GoLiveFacts> {
   const org = ctx.organizationId;
   return withTenantTx(org, async (tx) => {
     const active = { organizationId: org, archivedAt: null };

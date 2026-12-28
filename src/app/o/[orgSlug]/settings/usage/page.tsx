@@ -26,9 +26,8 @@ export default async function UsagePage({
   const sp = await searchParams;
   const ctx = await requireTenant(orgSlug);
   if (!hasPermission(ctx.grants, "org.settings.manage")) notFound();
-  const [t, tAll, format, u, billing] = await Promise.all([
+  const [t, format, u, billing] = await Promise.all([
     getTranslations("usage"),
-    getTranslations(),
     getFormatter(),
     usageSummary(ctx, typeof sp.month === "string" ? sp.month : undefined),
     myBilling(ctx),
@@ -59,43 +58,13 @@ export default async function UsagePage({
         <Card title={t("planTitle")}>
           <div className="space-y-3 text-sm" data-testid="billing-plan">
             {billing.plan ? (
-              <>
-                <p>
-                  {t("onPlan", {
-                    plan: billing.plan.name,
-                    fee: billing.plan.monthlyFee.toString(),
-                    currency: billing.plan.currency,
-                  })}
-                </p>
-                <ul className="text-muted list-disc ps-5" data-testid="plan-includes">
-                  <li>
-                    {billing.plan.restrictModules
-                      ? t("planModules", {
-                          names: billing.plan.modules
-                            .map((k) => tAll(`features.modules.${k}` as "features.modules.pos"))
-                            .join(", "),
-                        })
-                      : t("planAllModules")}
-                  </li>
-                  <li>
-                    {billing.plan.restrictAgents
-                      ? t("planAgents", {
-                          names: billing.plan.agents
-                            .map((k) =>
-                              tAll(`agents.kinds.${k}.name` as "agents.kinds.REPLENISHMENT.name"),
-                            )
-                            .join(", "),
-                        })
-                      : t("planAllAgents")}
-                  </li>
-                  {billing.plan.maxMembers ? (
-                    <li>{t("planMembers", { n: billing.plan.maxMembers })}</li>
-                  ) : null}
-                  {billing.plan.maxBranches ? (
-                    <li>{t("planBranches", { n: billing.plan.maxBranches })}</li>
-                  ) : null}
-                </ul>
-              </>
+              <p>
+                {t("onPlan", {
+                  plan: billing.plan.name,
+                  fee: billing.plan.monthlyFee.toString(),
+                  currency: billing.plan.currency,
+                })}
+              </p>
             ) : (
               <p className="text-muted">{t("noPlan")}</p>
             )}

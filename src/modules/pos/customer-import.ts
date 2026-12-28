@@ -121,23 +121,7 @@ export async function importGuests(ctx: TenantContext, text: string): Promise<Im
     }
     errors.sort((a, b) => a.row - b.row);
     if (errors.length > 0) return { ok: false, imported: 0, errors };
-    const created = await tx.posCustomer.createManyAndReturn({
-      data: valid,
-      select: { id: true, marketingConsent: true },
-    });
-    // Consent brought in by the file is recorded as imported (ADR-318).
-    const consenting = created.filter((c) => c.marketingConsent);
-    if (consenting.length)
-      await tx.consentRecord.createMany({
-        data: consenting.map((c) => ({
-          organizationId: org,
-          customerId: c.id,
-          purpose: "MARKETING",
-          granted: true,
-          method: "IMPORT",
-          recordedByUserId: ctx.userId,
-        })),
-      });
+    await tx.posCustomer.createMany({ data: valid });
     // Counts only: the audit outlives an erasure (PDPL).
     await recordAudit(tx, actorOf(ctx), {
       action: "pos_customer.imported",

@@ -87,9 +87,8 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   await expect(
     page.getByRole("alert").filter({ hasText: "The assistant is not switched on." }),
   ).toBeVisible();
-  // ADR-150: performance per agent, from the records — under Value Realization (ADR-316).
-  await nav.locator("summary", { hasText: /^Value Realization$/ }).click();
-  await nav.getByRole("link", { name: "Value delivered" }).click();
+  // ADR-150: performance per agent, from the records.
+  await page.getByTestId("process-tabs").getByRole("link", { name: "Performance" }).click();
   await expect(page.getByRole("heading", { name: "Agent performance" })).toBeVisible();
   await expect(page.getByTestId("performance-DAILY_CLOSE")).toContainText(
     "Too few decisions to say",
@@ -106,8 +105,6 @@ test("agents: switch on, run now, see the run and the inbox (ADR-140)", async ({
   );
   await expect(page.getByTestId("trust-LABOUR_SALES")).toHaveCount(0);
   // ADR-265: how the agents' setup changed, field by field.
-  // Back to the agents' own tabs.
-  await nav.getByRole("link", { name: "Agents", exact: true }).click();
   await page.getByTestId("process-tabs").getByRole("link", { name: "Changes" }).click();
   await expect(page.getByRole("heading", { name: "Agent changes" })).toBeVisible();
   await expect(

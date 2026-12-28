@@ -30,34 +30,6 @@ missing for you, ask your administrator.
    menu, stock levels, employees, food safety — each linked to its upload
    template on Catalog → Import (see "Importing" under Reports and exports).
 
-**Business profile** (Settings → Business profile; a prompt on the overview
-until it is done): tell Food Ambassador your industry and the countries you
-operate in — everything else is optional and can be added later.
-
-- It recommends the modules, agents and Control Tower figures that fit, and
-  a 30-day roadmap of set-up steps that tick themselves off as your data
-  arrives (a distributor gets no menu step, for example).
-- **Apply** switches the recommended modules on; tick "Also hide the modules
-  not recommended" to hide the rest. Hidden modules keep all their data and
-  come back in Settings → Modules.
-- Agents are recommended, not switched on, because your plan may charge for
-  each one. No regulations are supplied: the profile points you to the
-  requirements library for your countries.
-
-**The menu** is arranged by what a food business manages: Command Center,
-AI Agents, Food Safety & Quality, Regulatory Intelligence, Supply Chain &
-Procurement, Operations (menu, production, people), Commercial & Finance,
-Sustainability (waste, energy and water), Academy, Value Realization, Reports
-& Analytics, Tasks & Approvals, Integrations and Settings. You see only the
-sections your role and your organization's modules give you, and every page
-keeps its address, so saved links still work. Command Center, AI Agents and
-Tasks & Approvals always stay open; the other sections open when you click
-them.
-
-**Theme**: the sun, moon and screen buttons in the top bar choose light,
-dark or your device's setting; the choice is kept on that device. On phones
-the device's setting applies.
-
 ## 2. Your day at a glance
 
 | Screen           | What it shows                                                                             | Use it to                                  |
@@ -548,21 +520,21 @@ CSV saved from its Data tab; a plain CSV template is linked next to it.
 
 ## 12. For owners and administrators
 
-| Task                                        | Where                            |
-| ------------------------------------------- | -------------------------------- |
-| Organization name, currency, time zone      | Settings → Organization          |
-| Switch areas on or off                      | Settings → Modules               |
-| Invite people, change their roles and scope | Settings → Members               |
-| Change role permissions, add custom roles   | Settings → Roles & permissions   |
-| Branches, warehouses and storage locations  | Branches, Warehouses             |
-| VAT and ZATCA e-invoicing                   | Settings → VAT, Settings → ZATCA |
-| Purchasing approval limit and tolerances    | Settings → Purchasing            |
-| Approval rules                              | Settings → Approvals             |
-| Payments (online, QR)                       | Settings → Payments              |
-| Integrations, API keys                      | Integrations → Connections & API |
-| AI assistant key                            | Settings → Assistant             |
-| Usage caps; your plan and what it includes  | Settings → Usage & limits        |
-| Who changed what                            | Settings → Audit log             |
+| Task                                        | Where                                   |
+| ------------------------------------------- | --------------------------------------- |
+| Organization name, currency, time zone      | Settings → Organization                 |
+| Switch areas on or off                      | Settings → Modules                      |
+| Invite people, change their roles and scope | Settings → Members                      |
+| Change role permissions, add custom roles   | Settings → Roles & permissions          |
+| Branches, warehouses and storage locations  | Branches, Warehouses                    |
+| VAT and ZATCA e-invoicing                   | Settings → VAT, Settings → ZATCA        |
+| Purchasing approval limit and tolerances    | Settings → Purchasing                   |
+| Approval rules                              | Settings → Approvals                    |
+| Payments (online, QR)                       | Settings → Payments                     |
+| Integrations, API keys                      | Settings → Integrations, Settings → API |
+| AI assistant key                            | Settings → Assistant                    |
+| Usage caps                                  | Settings → Usage & limits               |
+| Who changed what                            | Settings → Audit log                    |
 
 Tips:
 
@@ -570,21 +542,6 @@ Tips:
   branch; check it on their login.
 - There is always at least one owner; transfer ownership before leaving.
 - When someone leaves, remove their membership the same day.
-
-**Consent**: every time a guest agrees to offers or withdraws (at the till,
-by staff, in an upload, through an unsubscribe link, or by being erased), it
-is recorded with how and by whom. The guest's page shows the history;
-Settings → Privacy & consent shows the register for the last 12 months and
-downloads every record as CSV without names or phone numbers. The records
-cannot be changed. `docs/PRIVACY_DATA_MAP.md` lists where personal data is
-kept, for your privacy review.
-
-**Your plan** decides which modules and agents you can use and how many
-members and branches you can have; Settings → Usage & limits lists them.
-Modules not in your plan show "Not included in your plan" in Settings →
-Modules and stay off — their data is kept and they come back when your plan
-includes them. Agents not in your plan cannot be switched on. With no plan,
-nothing is limited.
 
 ## 13. Troubleshooting
 

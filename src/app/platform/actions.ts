@@ -50,13 +50,6 @@ export async function savePlanAction(previous: S, formData: FormData) {
       currency: v.currency,
       monthlyFee: v.monthlyFee,
       pricing,
-      // What the plan includes (ADR-317).
-      restrictModules: v.restrictModules === "on",
-      modules: formData.getAll("modules").map(String),
-      restrictAgents: v.restrictAgents === "on",
-      agents: formData.getAll("agents").map(String),
-      maxMembers: v.maxMembers ?? "",
-      maxBranches: v.maxBranches ?? "",
     });
     revalidatePath("/platform");
     return { message: t("planSaved") };

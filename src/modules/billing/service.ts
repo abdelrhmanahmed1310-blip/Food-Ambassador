@@ -25,21 +25,7 @@ export async function myBilling(ctx: TenantContext) {
       where: { id: ctx.organizationId },
       select: {
         billingPlanSince: true,
-        billingPlan: {
-          select: {
-            code: true,
-            name: true,
-            currency: true,
-            monthlyFee: true,
-            // What it includes (ADR-317).
-            restrictModules: true,
-            modules: true,
-            restrictAgents: true,
-            agents: true,
-            maxMembers: true,
-            maxBranches: true,
-          },
-        },
+        billingPlan: { select: { code: true, name: true, currency: true, monthlyFee: true } },
       },
     });
     const statements = await tx.billingStatement.findMany({

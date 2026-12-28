@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { entitlementSchema } from "./entitlement-rules";
 import { Decimal } from "@/lib/decimal";
 import { USAGE_METRICS, type UsageMetric } from "@/modules/usage/rules";
 
@@ -41,8 +40,6 @@ export const planSchema = z.object({
     .regex(/^[A-Z]{3}$/, { error: "invalidCurrency" }),
   monthlyFee: amount(4),
   pricing: z.partialRecord(z.enum(USAGE_METRICS), metricPricing).default({}),
-  // What the plan includes (ADR-317).
-  ...entitlementSchema.shape,
 });
 export type PlanInput = z.infer<typeof planSchema>;
 

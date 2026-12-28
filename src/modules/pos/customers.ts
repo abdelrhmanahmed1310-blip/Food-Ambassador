@@ -1,5 +1,4 @@
 import "server-only";
-import { recordConsentInTx } from "@/modules/crm/consent";
 import { z } from "zod";
 import { Decimal, decimalString } from "@/lib/decimal";
 import { assertPermission, hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
@@ -82,15 +81,6 @@ export async function createCustomer(ctx: TenantContext, rawInput: unknown) {
       });
       // The audit keeps no personal data: it outlives an erasure.
       await audit(tx, ctx, c.id, "created", { marketingConsent: v.marketingConsent });
-      // Consent given is recorded with how and by whom (ADR-318).
-      if (v.marketingConsent)
-        await recordConsentInTx(tx, {
-          organizationId: ctx.organizationId,
-          customerId: c.id,
-          granted: true,
-          method: hasPermission(ctx.grants, "customers.manage") ? "STAFF_ENTRY" : "TILL",
-          userId: ctx.userId,
-        });
       return { id: c.id, name: c.name, points: c.pointsBalance };
     });
   } catch (error) {
@@ -119,14 +109,6 @@ export async function updateCustomer(ctx: TenantContext, customerId: string, raw
       },
     });
     await audit(tx, ctx, c.id, "updated", { marketingConsent: v.marketingConsent });
-    if (v.marketingConsent !== c.marketingConsent)
-      await recordConsentInTx(tx, {
-        organizationId: ctx.organizationId,
-        customerId: c.id,
-        granted: v.marketingConsent,
-        method: "STAFF_ENTRY",
-        userId: ctx.userId,
-      });
   });
 }
 
@@ -171,15 +153,6 @@ export async function eraseCustomer(ctx: TenantContext, customerId: string) {
       },
     });
     await audit(tx, ctx, c.id, "erased");
-    // Erasing withdraws consent; the record keeps no personal data (ADR-318).
-    if (c.marketingConsent)
-      await recordConsentInTx(tx, {
-        organizationId: ctx.organizationId,
-        customerId: c.id,
-        granted: false,
-        method: "ERASURE",
-        userId: ctx.userId,
-      });
   });
 }
 
