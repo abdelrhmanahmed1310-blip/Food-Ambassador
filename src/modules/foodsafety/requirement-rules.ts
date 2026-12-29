@@ -64,6 +64,9 @@ export const requirementSchema = z.object({
     error: "invalidUrl",
   }),
   sourceIssuedOn: optionalDate,
+  // ADR-317: when it applies from, and what it does not cover.
+  effectiveOn: optionalDate,
+  limitations: optionalText(2000),
 });
 export type RequirementInput = z.infer<typeof requirementSchema>;
 
@@ -98,4 +101,6 @@ export const VERIFIED_FIELDS = [
   "sourceReference",
   "sourceUrl",
   "sourceIssuedOn",
+  "effectiveOn",
+  "limitations",
 ] as const;

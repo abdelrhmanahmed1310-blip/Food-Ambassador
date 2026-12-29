@@ -8655,3 +8655,64 @@ says about itself pass for what its records show.
 | Q-18 | ~~Delivery platforms~~ — **Decided:** HungerStation, Jahez and Keeta first, through one plug-and-play adapter design so any platform with the same concept is added as an adapter (POS5c).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | POS5                      |
 | Q-19 | Store apps: the app id (permanent once published, e.g. `com.<company>.foodambassador`) and who owns the Apple and Google developer accounts (organization enrolment). Needed before the first store upload (ADR-061).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | POS1d release             |
 | Q-20 | Payroll (HR4) — **Countries decided:** Saudi Arabia, Egypt and the GCC (same markets as VAT, ADR-037). **HR4a and HR4b built** with every rule (contributions, income tax, end of service) entered by the organization, dated, none preset (ADR-123, ADR-124); WPS / Mudad files wait for their specifications. Still open: confirmation of the rules to apply per country — social insurance (GOSI, Egypt NOSI, UAE GPSSA, Kuwait PIFSS, Bahrain SIO, Oman SPF, Qatar GRSIA) rates and caps for nationals and expatriates, wage protection files (Saudi Mudad, UAE WPS and others), end-of-service rules, Egyptian income tax — plus pay cycle and banks. Rules are entered as dated settings, not invented. | HR4                       |
+
+### ADR-317 Regulatory Intelligence Center — Accepted (built)
+
+Decision (2026-12-29, with the product owner): the regulatory step of
+Phase 3. The requirements library (ADR-310) holds what the organization's
+people entered from sources and a second person verified; the center turns
+it into a working view. It never decides what a law requires, and nothing
+in it is supplied by the system.
+
+- **Every requirement now also records** when it applies from
+  (`effective_on`) and its limitations (what it does not cover, or where it
+  does not apply). Both count as what the requirement says: changing them
+  returns it to draft for verification again. The assistant's
+  `regulatory_requirements` tool returns both, and its prompt says to cite
+  them.
+- **Scope**: the countries of the organization's companies and branches,
+  plus GCC when one is a member state (a membership fact, not a rule).
+  Other jurisdictions appear once the library has requirements for them.
+- **Coverage**: per jurisdiction, how many requirements are verified, due
+  for verification and draft.
+- **Search**: free text over code, title, text, authority, source and
+  limitations, with jurisdiction, category and state filters. Each result
+  shows jurisdiction, authority, source, effective date, verification date
+  and state, and limitations.
+- **Gap assessment**, from the library only, most serious first:
+  - jurisdictions in scope with no requirements recorded;
+  - verified requirements whose label checks fail on labels in use or
+    waiting for review (ADR-311);
+  - verified requirements with no control linked;
+  - requirements due for verification;
+  - drafts.
+
+  The page says gaps show missing evidence or controls and do not judge
+  whether the business complies.
+
+- **Compliance action plan** (`compliance_actions`, RLS): from a gap, a
+  manager adds an action with a suggested title, an owner (someone who
+  manages food safety, notified with `COMPLIANCE_ACTION_ASSIGNED`) and a
+  due date that is not in the past.
+  - It closes as done or cancelled with a note; the database enforces the
+    note, time and person.
+  - A gap with an open action shows "in the action plan" instead of the
+    form.
+  - Audited `compliance_action.created`, `done` and `cancelled`.
+- **Change alerts**: when a verified requirement is changed (back to
+  draft) or retired, the other food safety managers are notified
+  (`REQUIREMENT_CHANGED`), so what relied on it is looked at again. The
+  page lists the library's changes of the last 30 days.
+- **Not monitored**: publications by authorities. That needs an external
+  regulatory feed, which is not connected, and the page says so.
+- **Health Index** (ADR-315): a Regulatory measure, "Compliance actions on
+  track": open actions not past their date. None open but some closed
+  counts as on track; none ever is not assessed.
+- **Where**: Food safety → Plans & documents, a tab beside the library
+  (`/food-safety/regulatory`, `foodsafety.view`; acting needs
+  `foodsafety.manage`). The menu keeps its size.
+- **Not built**: product compliance assessments, halal, additive and
+  import document checks, and HS codes. Each needs verified sources or data
+  the app does not hold.
+- Migration `20270417090000_regulatory_center`: two nullable columns and
+  one table. Nothing removed.

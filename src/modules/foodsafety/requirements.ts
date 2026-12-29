@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyRequirementChangedInTx } from "./regulatory-center";
 import { assertPermission, hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { businessDate } from "@/modules/inventory/rules";
@@ -61,6 +62,8 @@ const data = (v: RequirementInput) => ({
   sourceReference: v.sourceReference,
   sourceUrl: v.sourceUrl ?? null,
   sourceIssuedOn: asDate(v.sourceIssuedOn),
+  effectiveOn: asDate(v.effectiveOn),
+  limitations: v.limitations ?? null,
 });
 
 export async function createRequirement(ctx: TenantContext, rawInput: unknown) {
@@ -112,8 +115,16 @@ export async function updateRequirement(ctx: TenantContext, id: string, rawInput
   await withTenantTx(ctx.organizationId, async (tx) => {
     const r = await lockRequirement(tx, ctx, id);
     const next = data(v);
-    const before: Record<string, unknown> = { ...r, sourceIssuedOn: day(r.sourceIssuedOn) };
-    const after: Record<string, unknown> = { ...next, sourceIssuedOn: day(next.sourceIssuedOn) };
+    const before: Record<string, unknown> = {
+      ...r,
+      sourceIssuedOn: day(r.sourceIssuedOn),
+      effectiveOn: day(r.effectiveOn),
+    };
+    const after: Record<string, unknown> = {
+      ...next,
+      sourceIssuedOn: day(next.sourceIssuedOn),
+      effectiveOn: day(next.effectiveOn),
+    };
     const changed = VERIFIED_FIELDS.filter((f) => (before[f] ?? null) !== (after[f] ?? null));
     if (changed.length === 0) return;
     await tx.regulatoryRequirement.update({
@@ -131,6 +142,8 @@ export async function updateRequirement(ctx: TenantContext, id: string, rawInput
       },
     });
     await log(tx, ctx, r, "updated", { changed, wasVerified: r.status === "VERIFIED" });
+    // Others who rely on it hear that it is no longer verified (ADR-317).
+    if (r.status === "VERIFIED") await notifyRequirementChangedInTx(tx, ctx, r, "EDITED");
   });
 }
 
@@ -173,6 +186,7 @@ export async function retireRequirement(ctx: TenantContext, id: string, rawInput
       data: { status: "RETIRED", retiredReason: parsed.data.reason },
     });
     await log(tx, ctx, r, "retired", parsed.data);
+    if (r.status === "VERIFIED") await notifyRequirementChangedInTx(tx, ctx, r, "RETIRED");
   });
 }
 

@@ -385,6 +385,9 @@ export const TOOLS = [
           sourceUrl: r.sourceUrl,
           verifiedOn: r.verifiedAt?.toISOString().slice(0, 10) ?? null,
           reviewDueOn: r.reviewDueOn?.toISOString().slice(0, 10) ?? null,
+          // ADR-317: when it applies from, and what it does not cover.
+          effectiveOn: r.effectiveOn?.toISOString().slice(0, 10) ?? null,
+          limitations: r.limitations,
           state: r.state,
           controlsLinked: r.links,
         })),

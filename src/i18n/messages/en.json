@@ -295,7 +295,8 @@
     "askHere": "Ask the assistant about this page",
     "labSamples": "Lab samples",
     "requirements": "Regulatory requirements",
-    "healthIndex": "Health Index"
+    "healthIndex": "Health Index",
+    "regulatory": "Regulatory Intelligence"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -5104,7 +5105,9 @@
       "NC_ESCALATED": "{priority} issue {number} is past its time to {step, select, resolve {resolve and was escalated} other {respond and was escalated}}: {title}",
       "NC_CLOSURE_REQUESTED": "Closing critical issue {number} needs your approval: {title}",
       "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet",
-      "SCAR_OVERDUE": "Corrective action request {number} to {supplier} was due by {due} and has no answer"
+      "SCAR_OVERDUE": "Corrective action request {number} to {supplier} was due by {due} and has no answer",
+      "REQUIREMENT_CHANGED": "Requirement {code} is no longer verified (changed or retired): check what relies on it",
+      "COMPLIANCE_ACTION_ASSIGNED": "You own a compliance action due {due}: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -5139,7 +5142,9 @@
       "NC_ESCALATED": "Food safety issues past their response targets",
       "NC_CLOSURE_REQUESTED": "Critical issues waiting for closure approval",
       "CHECKLIST_OVERDUE": "Scheduled checklists not done on time",
-      "SCAR_OVERDUE": "Supplier corrective action requests past their date"
+      "SCAR_OVERDUE": "Supplier corrective action requests past their date",
+      "REQUIREMENT_CHANGED": "A verified requirement changed or was retired",
+      "COMPLIANCE_ACTION_ASSIGNED": "A compliance action assigned to me"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -10589,7 +10594,11 @@
       "HACCP_PLAN": "HACCP plan",
       "CHECKLIST_TEMPLATE": "Checklist",
       "AUDIT_TEMPLATE": "Audit template"
-    }
+    },
+    "effectiveOn": "Effective from",
+    "limitations": "Limitations",
+    "limitationsHint": "What it does not cover, or where it does not apply, as the source states.",
+    "noLimitations": "None recorded"
   },
   "labelChecks": {
     "title": "Label checks",
@@ -10854,7 +10863,8 @@
       "SELF_OPERATIONS": "Self-assessment",
       "SELF_PEOPLE": "Self-assessment",
       "SELF_SUSTAINABILITY": "Self-assessment",
-      "SELF_DIGITAL": "Self-assessment"
+      "SELF_DIGITAL": "Self-assessment",
+      "REG_ACTIONS_ON_TIME": "Compliance actions on track"
     },
     "missing": {
       "noRecords": "No food safety records",
@@ -10874,7 +10884,8 @@
       "noEmployeeDocuments": "No employee documents with an expiry",
       "notAnswered": "Not answered yet",
       "answersExpired": "Answers older than 12 months",
-      "allNotApplicable": "Every question marked as not applying"
+      "allNotApplicable": "Every question marked as not applying",
+      "noActions": "No compliance actions"
     },
     "trendTitle": "Trend",
     "noTrend": "No saved scores yet. The index is saved every night; you can save today's now.",
@@ -10957,5 +10968,95 @@
       "DIG_DATA_DECISIONS": "Management decisions use reports or dashboards based on current data.",
       "DIG_ACCESS_CONTROL": "Access to systems is given by role and reviewed."
     }
+  },
+  "regulatory": {
+    "title": "Regulatory Intelligence",
+    "intro": "Your requirements library at a glance: what applies where you operate, how much is verified, the gaps, and the plan to close them.",
+    "notice": "Everything here comes from requirements your people entered from sources they read and a second person verified. Nothing is taken from memory or invented, and nothing here is legal advice: where a requirement is missing, this page says so rather than filling the gap.",
+    "scopeTitle": "Jurisdictions and coverage",
+    "scopeHint": "In scope: the countries of your companies and branches, and GCC with any member state. Other jurisdictions appear when your library has requirements for them.",
+    "noScope": "No country is set on your companies or branches, and the library is empty. Set a country on a branch, or add a requirement.",
+    "jurisdiction": "Jurisdiction",
+    "inScope": "In scope",
+    "state": "State",
+    "states": {
+      "VERIFIED": "Verified",
+      "REVIEW_DUE": "Verification due",
+      "DRAFT": "Draft",
+      "RETIRED": "Retired"
+    },
+    "searchTitle": "Search the library",
+    "searchPlaceholder": "Search code, title, text, authority or source",
+    "anyJurisdiction": "Any jurisdiction",
+    "anyCategory": "Any category",
+    "anyState": "Any state",
+    "search": "Search",
+    "noResults": "No requirement matches.",
+    "resultMeta": "{jurisdiction} · {authority} · {source} · effective {effective} · verified {verified}",
+    "notStated": "not stated",
+    "notVerified": "not verified",
+    "limitations": "Limitations",
+    "noLimitations": "none recorded",
+    "gapsTitle": "Gap assessment",
+    "gapsHint": "Gaps in your own library, most serious first. They say where evidence or controls are missing; they do not judge whether the business complies.",
+    "noGaps": "No gaps found in the library.",
+    "gaps": {
+      "JURISDICTION_EMPTY": "No requirements recorded",
+      "NOT_VERIFIED": "Not verified",
+      "REVIEW_DUE": "Verification due",
+      "NO_CONTROL": "No control linked",
+      "LABEL_CHECKS_FAILING": "Labels fail its checks",
+      "OTHER": "Other"
+    },
+    "gapTitles": {
+      "JURISDICTION_EMPTY": "{jurisdiction}: no requirements recorded",
+      "NOT_VERIFIED": "{code} {title}",
+      "REVIEW_DUE": "{code} {title}",
+      "NO_CONTROL": "{code} {title}",
+      "LABEL_CHECKS_FAILING": "{code} {title}: {count, plural, one {# label fails} other {# labels fail}}",
+      "OTHER": "{code} {title}"
+    },
+    "suggestions": {
+      "JURISDICTION_EMPTY": "Enter the requirements that apply in {jurisdiction} from their sources",
+      "NOT_VERIFIED": "Verify {code} against its source",
+      "REVIEW_DUE": "Verify {code} again against its source",
+      "NO_CONTROL": "Link a document, plan, checklist or audit that addresses {code}",
+      "LABEL_CHECKS_FAILING": "Correct the labels failing the checks of {code}",
+      "OTHER": "Close the gap"
+    },
+    "inPlan": "In the action plan.",
+    "addToPlan": "Add to action plan",
+    "actionTitle": "Action",
+    "owner": "Owner",
+    "noOwner": "No owner",
+    "dueOn": "Due",
+    "planTitle": "Compliance action plan",
+    "noActions": "No actions yet. Add one from a gap above.",
+    "actionStatus": {
+      "OPEN": "Open",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "overdue": "Overdue",
+    "actionMeta": "{gap} · {jurisdiction} · {owner} · due {due}",
+    "closeAction": "Close action",
+    "outcome": "Outcome",
+    "outcomeNote": "What was done, or why it was cancelled",
+    "actionAdded": "Added to the action plan.",
+    "actionClosed": "Action closed.",
+    "changesTitle": "Changes to your library, last 30 days",
+    "noChanges": "No changes in the last 30 days.",
+    "changeKinds": {
+      "created": "Added",
+      "updated": "Changed",
+      "verified": "Verified",
+      "retired": "Retired",
+      "linked": "Control linked",
+      "unlinked": "Control unlinked",
+      "label_check_added": "Label check added",
+      "label_check_removed": "Label check removed",
+      "other": "Changed"
+    },
+    "feedNotice": "Publications by authorities are not monitored: that needs a regulatory feed, which is not connected. When a rule changes, update the requirement from its new source; whoever relies on it is notified."
   }
 }

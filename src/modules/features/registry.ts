@@ -235,7 +235,7 @@ export const MODULES: ModuleDef[] = [
       {
         key: "safety.documents",
         // The regulatory requirements library (ADR-310) goes with the documents.
-        paths: ["food-safety/documents", "food-safety/requirements"],
+        paths: ["food-safety/documents", "food-safety/regulatory", "food-safety/requirements"],
       },
       { key: "safety.audits", paths: ["food-safety/audits", "food-safety/complaints"] },
       { key: "safety.equipment", paths: ["food-safety/equipment"] },

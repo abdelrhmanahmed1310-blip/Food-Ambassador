@@ -315,6 +315,22 @@ label must be redone.
 - **Recalls:** start a recall from a lot; the system lists every affected
   stock line, order and customer, and tracks the recall to closure.
 
+**Regulatory Intelligence** (Food safety → Plans & documents → Regulatory
+Intelligence) works on your own requirements library:
+
+- **Jurisdictions and coverage**: the countries of your companies and
+  branches (and GCC with a member state), with how many requirements are
+  verified, due and draft.
+- **Search** by text, jurisdiction, category and state. Each requirement
+  shows its source, effective date, verification and limitations.
+- **Gap assessment**: jurisdictions with nothing recorded, label check
+  failures, requirements with no control, verification due, drafts.
+- **Action plan**: add an action from a gap with an owner and a due date;
+  close it as done or cancelled with a note.
+- When a verified requirement is changed or retired, the other food safety
+  managers are told. Publications by authorities are not monitored: update
+  a requirement from its new source when a rule changes.
+
 ## 7. Point of sale
 
 **Start of shift**
