@@ -49,3 +49,45 @@ test("Business Health Index: no score without evidence, weights, and the trend (
   await expect(page.getByRole("heading", { name: "Business Health Index" })).toBeVisible();
   await context.close();
 });
+
+test("Health Index self-assessment: answers become a self-assessed measure and priority actions (ADR-316)", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { context, page } = await newClient(browser);
+  const slug = await signUp(page, {
+    name: "Owner",
+    email: uniqueEmail("selfassess"),
+    organization: "Self Foods",
+  });
+  await page.goto(`/o/${slug}/health-index`);
+  await page.getByRole("link", { name: "Answer or update the self-assessment" }).click();
+  await expect(page.getByRole("heading", { name: "Health Index self-assessment" })).toBeVisible();
+  await expect(
+    page.getByText("These are good-practice questions, not legal requirements."),
+  ).toBeVisible();
+  await expect(page.getByTestId("assessment-progress")).toContainText("0 of 32 questions answered");
+
+  const haccp = page.getByTestId("question-FS_HACCP_PLAN");
+  await haccp.getByLabel("How far it is in place").selectOption("4");
+  await haccp.getByLabel("What backs this answer").fill("Plan reviewed in March");
+  await page
+    .getByTestId("question-FS_RECALL_TESTED")
+    .getByLabel("How far it is in place")
+    .selectOption("0");
+  await page.getByRole("button", { name: "Save answers" }).click();
+  await expect(page.getByText("2 answers saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("assessment-progress")).toContainText("2 of 32 questions answered");
+  await expect(haccp).toContainText("Answered by Owner");
+
+  await page.getByRole("link", { name: "Back to the Health Index" }).click();
+  // Food safety: self-assessed (4 and 0 → 50 %), apart from the records.
+  const foodSafety = page.getByTestId("health-dimensions").locator("tr").first();
+  await expect(foodSafety).toContainText("50%");
+  await expect(page.getByTestId("health-measures")).toContainText("Self-assessed");
+  await expect(page.getByTestId("health-recommendations")).toContainText(
+    "Put in place: A recall and withdrawal procedure exists",
+  );
+  await context.close();
+});

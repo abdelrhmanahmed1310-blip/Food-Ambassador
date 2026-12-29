@@ -35,6 +35,13 @@ import {
   type Alert,
   type Dimension,
   type Measure,
+  answersSchema,
+  ANSWER_VALID_DAYS,
+  QUESTION_KEYS,
+  QUESTIONS_VERSION,
+  selfAssessmentMeasure,
+  type Answer,
+  type QuestionKey,
 } from "./rules";
 
 /**
@@ -474,7 +481,10 @@ async function gather(ctx: TenantContext, foodCostTarget: Decimal | null) {
     waste: cost.total.waste.toFixed(2),
     expiringStock: expiring.value.toFixed(2),
   };
-  return { today, measures, alerts, impacts };
+  // The organization's own assessment of its practices (ADR-316), one measure per dimension.
+  const answers = await latestAnswers(org);
+  for (const d of DIMENSIONS) measures.push(selfAssessmentMeasure(d, answers));
+  return { today, measures, alerts, impacts, answers };
 }
 
 /** The index now, with its settings, alerts, recommendations and trend. */
@@ -498,7 +508,7 @@ export async function healthIndex(ctx: TenantContext) {
     asOf: g.today,
     calculatedAt: new Date(),
     alerts: g.alerts,
-    recommendations: recommendations(result),
+    recommendations: recommendations(result, currentPractices(g.answers)),
     impacts: g.impacts,
     settings,
     history: history.reverse().map((h) => ({ ...h, overall: h.overall?.toNumber() ?? null })),
@@ -592,4 +602,109 @@ export async function latestHealthScores(ctx: TenantContext) {
         ? Math.round((latest.overall - previous.overall) * 10) / 10
         : null,
   };
+}
+
+// ─── Self-assessment (ADR-316) ───
+
+/** The latest answer to each question, with its note and who gave it. */
+async function latestAnswersWithNotes(organizationId: string) {
+  const rows = await withTenantTx(organizationId, (tx) =>
+    tx.healthSelfAnswer.findMany({
+      where: { organizationId },
+      orderBy: { answeredAt: "desc" },
+      distinct: ["question"],
+    }),
+  );
+  return rows.filter((r): r is typeof r & { question: QuestionKey } =>
+    (QUESTION_KEYS as readonly string[]).includes(r.question),
+  );
+}
+
+async function latestAnswers(organizationId: string): Promise<Answer[]> {
+  return (await latestAnswersWithNotes(organizationId)).map((r) => ({
+    question: r.question,
+    level: r.level,
+    answeredAt: r.answeredAt,
+  }));
+}
+
+/** Answers still valid and not "does not apply", for the priority actions. */
+function currentPractices(answers: readonly Answer[], now = new Date()) {
+  const cutoff = now.getTime() - ANSWER_VALID_DAYS * 86_400_000;
+  return answers
+    .filter((a) => a.level !== null && a.answeredAt.getTime() >= cutoff)
+    .map((a) => ({ question: a.question, level: a.level! }));
+}
+
+/** The questionnaire with each question's latest answer. */
+export async function selfAssessment(ctx: TenantContext) {
+  if (!canSeeHealthIndex(ctx)) throw forbidden();
+  const latest = await latestAnswersWithNotes(ctx.organizationId);
+  const cutoff = Date.now() - ANSWER_VALID_DAYS * 86_400_000;
+  const users = await withTenantTx(ctx.organizationId, (tx) =>
+    tx.user.findMany({
+      where: { id: { in: [...new Set(latest.map((a) => a.answeredByUserId))] } },
+      select: { id: true, name: true },
+    }),
+  );
+  return QUESTION_KEYS.map((q) => {
+    const a = latest.find((x) => x.question === q);
+    return {
+      question: q,
+      level: a ? a.level : undefined,
+      note: a?.note ?? "",
+      answeredAt: a?.answeredAt ?? null,
+      answeredBy: a ? (users.find((u) => u.id === a.answeredByUserId)?.name ?? null) : null,
+      expired: a ? a.answeredAt.getTime() < cutoff : false,
+    };
+  });
+}
+
+/** Days after which saving an unchanged answer records it again, confirming it. */
+const RECONFIRM_DAYS = 30;
+
+/**
+ * Save the answers given. An answer is added when it differs from the latest
+ * or confirms one older than 30 days; earlier answers stay as they were.
+ */
+export async function saveSelfAssessment(
+  ctx: TenantContext,
+  raw: Record<string, unknown>,
+  notes: Record<string, string>,
+) {
+  assertPermission(ctx.grants, "org.settings.manage");
+  const parsed = answersSchema.safeParse(raw);
+  if (!parsed.success) throw validationFailed(parsed.error);
+  const latest = await latestAnswersWithNotes(ctx.organizationId);
+  const reconfirm = Date.now() - RECONFIRM_DAYS * 86_400_000;
+  const rows = QUESTION_KEYS.flatMap((q) => {
+    const v = parsed.data[q];
+    if (v === undefined || v === "") return [];
+    const level = v === "NA" ? null : Number(v);
+    const note = (notes[q] ?? "").trim().slice(0, 1000) || null;
+    const prev = latest.find((a) => a.question === q);
+    const same = prev && prev.level === level && (prev.note ?? null) === note;
+    if (same && prev.answeredAt.getTime() >= reconfirm) return [];
+    return [
+      {
+        organizationId: ctx.organizationId,
+        question: q,
+        level,
+        note,
+        questionsVersion: QUESTIONS_VERSION,
+        answeredByUserId: ctx.userId,
+      },
+    ];
+  });
+  if (rows.length === 0) return { saved: 0 };
+  await withTenantTx(ctx.organizationId, async (tx) => {
+    await tx.healthSelfAnswer.createMany({ data: rows });
+    await recordAudit(tx, actorOf(ctx), {
+      action: "health_index.self_assessed",
+      entityType: "organization",
+      entityId: ctx.organizationId,
+      changes: { answers: rows.length, questions: rows.map((r) => r.question) },
+    });
+  });
+  return { saved: rows.length };
 }

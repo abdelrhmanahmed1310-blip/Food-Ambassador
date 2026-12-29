@@ -94,7 +94,18 @@ export default async function HealthIndexPage({ params }: PageProps<"/o/[orgSlug
               {t("withheld")}
             </p>
           ) : null}
-          <p className="text-muted mt-3 text-xs">{t("benchmarkNone")}</p>
+          <p className="text-muted mt-3 text-xs" data-testid="health-self-share">
+            {t("selfShare", { share: hi.selfShare })}
+          </p>
+          <p className="text-muted mt-1 text-xs">{t("benchmarkNone")}</p>
+          <div className="mt-3">
+            <Link
+              href={`${base}/health-index/assessment`}
+              className="text-primary text-sm hover:underline"
+            >
+              {t("assessmentLink")}
+            </Link>
+          </div>
         </Card>
 
         <Card title={t("dimensionsTitle")}>
@@ -104,6 +115,8 @@ export default async function HealthIndexPage({ params }: PageProps<"/o/[orgSlug
                 <Th>{t("dimension")}</Th>
                 <Th>{t("weight")}</Th>
                 <Th>{t("score")}</Th>
+                <Th>{t("measured")}</Th>
+                <Th>{t("selfAssessed")}</Th>
                 <Th>{t("level")}</Th>
                 <Th>{t("evidence")}</Th>
               </tr>
@@ -116,6 +129,15 @@ export default async function HealthIndexPage({ params }: PageProps<"/o/[orgSlug
                     {d.applicable ? `${d.weight}%` : t("notApplicable")}
                   </Td>
                   <Td className="tabular-nums">{d.score === null ? "—" : `${d.score}%`}</Td>
+                  <Td className="tabular-nums">{d.measured === null ? "—" : `${d.measured}%`}</Td>
+                  <Td className="tabular-nums">
+                    {d.selfAssessed === null ? "—" : `${d.selfAssessed}%`}
+                    {d.claimGap ? (
+                      <span className="ms-2" data-testid={`claim-gap-${d.dimension}`}>
+                        <Badge tone="warning">{t("claimGap")}</Badge>
+                      </span>
+                    ) : null}
+                  </Td>
                   <Td>{d.applicable ? level(d.level) : "—"}</Td>
                   <Td className="tabular-nums">{d.evidence}%</Td>
                 </tr>
@@ -134,12 +156,21 @@ export default async function HealthIndexPage({ params }: PageProps<"/o/[orgSlug
               data-testid="health-recommendations"
             >
               {hi.recommendations.map((r) => (
-                <li key={r.measure}>
+                <li key={r.measure ?? r.question ?? `assess-${r.dimension}`}>
                   <Link href={`${base}/${r.link}`} className="text-primary hover:underline">
                     {r.kind === "IMPROVE"
-                      ? t("improve", { measure: measure(r.measure), score: r.score ?? 0 })
-                      : t("addEvidence", { measure: measure(r.measure) })}
+                      ? t("improve", { measure: measure(r.measure!), score: r.score ?? 0 })
+                      : r.kind === "EVIDENCE"
+                        ? t("addEvidence", { measure: measure(r.measure!) })
+                        : r.kind === "PRACTICE"
+                          ? t("putInPlace", {
+                              practice: t(`questions.${r.question as "FS_HACCP_PLAN"}`),
+                            })
+                          : t("assessDimension", { dimension: dim(r.dimension) })}
                   </Link>
+                  {r.kind === "PRACTICE" ? (
+                    <span className="text-muted"> · {t("provenance.SELF_ASSESSED")}</span>
+                  ) : null}
                   <span className="text-muted"> · {dim(r.dimension)}</span>
                   {r.agent ? (
                     <span className="text-muted">
@@ -241,6 +272,7 @@ export default async function HealthIndexPage({ params }: PageProps<"/o/[orgSlug
             <p>{t("method1")}</p>
             <p>{t("method2")}</p>
             <p>{t("method3")}</p>
+            <p>{t("method5")}</p>
             <p>
               {t("thresholds", {
                 waste: `${THRESHOLDS.WASTE_SHARE.good}–${THRESHOLDS.WASTE_SHARE.poor}`,

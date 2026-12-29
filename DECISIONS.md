@@ -8574,6 +8574,48 @@ a first Health Index) were reverted at the product owner's request
   overview card. The menu stays at 42 links.
 - Migration `20270415090000_health_index`: two tables. Nothing removed.
 
+### ADR-316 Food Business Health Index: qualitative self-assessment — Accepted (built)
+
+Decision (2026-12-29, with the product owner): second step of the Health
+Index (ADR-315). Records cannot show every practice: whether a recall was
+rehearsed, whether staff competency is assessed, whether cash is
+forecast. A self-assessment covers these, without letting what a business
+says about itself pass for what its records show.
+
+- **Questions** (`QUESTIONS`, version 1): 32 good-practice questions, four
+  per dimension, each answered 0–4 (not in place, started, partly in place,
+  in place, in place and reviewed) or "does not apply", with an optional
+  note on what backs the answer.
+  - The text lives in the messages, in English and Arabic.
+  - They describe management practices, not legal requirements, and the
+    page says so: an obligation belongs in the requirements library
+    (ADR-310) with its source.
+- **Answers** (`health_self_answers`, RLS): append-only (tenant sessions
+  may only read and insert), with who answered, when and against which
+  question version. The latest per question counts.
+  - Saving records an answer only when it changes, or when it confirms one
+    more than 30 days old, so the history shows real changes.
+  - Answers older than 12 months stop counting ("answer again").
+  - Saving needs `org.settings.manage` and is audited
+    (`health_index.self_assessed`).
+- **In the index**:
+  - Each dimension gains one measure, "Self-assessment": the mean answer
+    as 0–100. It is marked SELF_ASSESSED and counted like the other
+    measures of its dimension.
+  - The dimensions table shows the measured and the self-assessed scores
+    apart. A self-assessment 25 points or more above the records is
+    flagged "well above the records".
+  - The share of the evidence that is self-assessed is shown, and
+    confidence cannot be high while more than half of it is.
+- **Priority actions**: practices answered 0 or 1 join the ranking by
+  score ("Put in place: …"). A dimension with no answers yet gets one
+  "complete the self-assessment" item rather than a line per question.
+- **Screens**: Health Index → "Answer or update the self-assessment"
+  (`/health-index/assessment`), grouped by dimension, with progress, the
+  last answer's author and date, and a mark on expired answers.
+- Migration `20270416090000_health_self_assessment`: one table. Nothing
+  removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

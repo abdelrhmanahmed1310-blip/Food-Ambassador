@@ -57,6 +57,16 @@ weights, mark dimensions that do not apply, and give a food cost target at
 the bottom of the page. The score is saved every night for the trend, and
 the overview shows the change since the last one.
 
+**Self-assessment** (Health Index → _Answer or update the self-assessment_):
+32 good-practice questions, four per dimension, each answered from 0 (not
+in place) to 4 (in place and reviewed), or "does not apply", with a note
+on what backs the answer. They are good practice, not legal requirements.
+The answers add one self-assessed measure per dimension, shown apart from
+what your records measure. A self-assessment 25 points or more above the
+records is flagged, confidence stays below high while most of the evidence
+is self-assessed, and answers older than 12 months stop counting until you
+answer again. Practices answered 0 or 1 appear in the priority actions.
+
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.
 

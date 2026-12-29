@@ -494,6 +494,7 @@ model Organization {
   supplierInvoiceCaptures SupplierInvoiceCapture[]
   healthIndexSettings     HealthIndexSettings?
   healthIndexSnapshots    HealthIndexSnapshot[]
+  healthSelfAnswers       HealthSelfAnswer[]
 
   @@map("organizations")
 }
@@ -6760,6 +6761,26 @@ model HealthIndexSettings {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@map("health_index_settings")
+}
+
+/// One self-assessment answer (ADR-316): how far a good practice is in place,
+/// as the organization says. Append-only; the latest per question counts.
+model HealthSelfAnswer {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  question         String   @db.VarChar(40)
+  /// 0 not in place to 4 in place and reviewed; null: does not apply.
+  level            Int?     @db.SmallInt
+  /// What backs the answer, in the person's words.
+  note             String?
+  questionsVersion Int      @map("questions_version")
+  answeredByUserId String   @map("answered_by_user_id") @db.Uuid
+  answeredAt       DateTime @default(now()) @map("answered_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, question, answeredAt])
+  @@map("health_self_answers")
 }
 
 /// The Health Index as it stood on one day, for its trend.

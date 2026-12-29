@@ -7,6 +7,7 @@ import {
   lowerIsBetter,
   MEASURE_KEYS,
   recommendations,
+  selfAssessmentMeasure,
   settingsSchema,
   type Measure,
   type MeasureKey,
@@ -19,7 +20,16 @@ const m = (key: MeasureKey, score: number | null): Measure => ({
   provenance: "CALCULATED",
   link: "x",
 });
-const all = (score: number | null) => MEASURE_KEYS.map((k) => m(k, score));
+/** Every measure from records (the self-assessment measures are added where a test needs them). */
+const all = (score: number | null) =>
+  MEASURE_KEYS.filter((k) => !k.startsWith("SELF_")).map((k) => m(k, score));
+const withSelf = (score: number | null) => [
+  ...all(score),
+  ...MEASURE_KEYS.filter((k) => k.startsWith("SELF_")).map((k) => ({
+    ...m(k, score),
+    provenance: "SELF_ASSESSED" as const,
+  })),
+];
 
 describe("Health Index rules (ADR-315)", () => {
   it("uses the brief's weights and maturity bands", () => {
@@ -104,5 +114,67 @@ describe("Health Index rules (ADR-315)", () => {
     expect(settingsSchema.safeParse({ ...DEFAULT_WEIGHTS, DIGITAL: 10 }).success).toBe(false);
     const na = { ...DEFAULT_WEIGHTS, FOOD_SAFETY: 35, notApplicable: ["SUPPLY_CHAIN"] };
     expect(settingsSchema.safeParse(na).success).toBe(true);
+  });
+
+  it("scores a dimension's self-assessment from current answers, apart from the records", () => {
+    const now = new Date("2027-01-10T00:00:00Z");
+    const fresh = new Date("2026-12-01T00:00:00Z");
+    const stale = new Date("2025-11-01T00:00:00Z");
+    const s = selfAssessmentMeasure(
+      "FOOD_SAFETY",
+      [
+        { question: "FS_HACCP_PLAN", level: 4, answeredAt: fresh },
+        { question: "FS_RECALL_TESTED", level: 2, answeredAt: fresh },
+        { question: "FS_ALLERGEN_CONTROLS", level: null, answeredAt: fresh },
+        // Older than 12 months: no longer counts.
+        { question: "FS_CLEANING_PEST", level: 0, answeredAt: stale },
+        // Another dimension's answer is ignored.
+        { question: "FIN_CASH_FORECAST", level: 0, answeredAt: fresh },
+      ],
+      now,
+    );
+    expect(s).toMatchObject({
+      key: "SELF_FOOD_SAFETY",
+      score: 75,
+      provenance: "SELF_ASSESSED",
+      figure: "3.0 / 4 · 3 / 4",
+    });
+    expect(selfAssessmentMeasure("PEOPLE", [], now)).toMatchObject({
+      score: null,
+      missing: "notAnswered",
+    });
+    const old = [{ question: "PEOPLE_ROLES" as const, level: 3, answeredAt: stale }];
+    expect(selfAssessmentMeasure("PEOPLE", old, now).missing).toBe("answersExpired");
+  });
+
+  it("keeps confidence below high when most evidence is self-assessed, and flags big claims", () => {
+    // Records measured 40 in food safety; the business says 100.
+    const ms = withSelf(null).map((x) =>
+      x.key === "SELF_FOOD_SAFETY"
+        ? { ...m(x.key, 100), provenance: "SELF_ASSESSED" as const }
+        : x.key.startsWith("SELF_")
+          ? { ...m(x.key, 90), provenance: "SELF_ASSESSED" as const }
+          : x.key.startsWith("FS_")
+            ? m(x.key, 40)
+            : x,
+    );
+    const r = aggregate(ms, DEFAULT_WEIGHTS, []);
+    const fs = r.dimensions.find((d) => d.dimension === "FOOD_SAFETY")!;
+    expect(fs).toMatchObject({ measured: 40, selfAssessed: 100, claimGap: true, score: 52 });
+    expect(r.selfShare).toBeGreaterThan(50);
+    expect(r.confidence).not.toBe("HIGH");
+  });
+
+  it("turns practices answered as missing into priority actions", () => {
+    const ms = all(100);
+    const recs = recommendations(aggregate(ms, DEFAULT_WEIGHTS, []), [
+      { question: "FS_RECALL_TESTED", level: 0 },
+      { question: "SUS_TARGETS", level: 1 },
+      { question: "FIN_CASH_FORECAST", level: 3 },
+    ]);
+    expect(recs.map((r) => [r.kind, r.question])).toEqual([
+      ["PRACTICE", "FS_RECALL_TESTED"],
+      ["PRACTICE", "SUS_TARGETS"],
+    ]);
   });
 });

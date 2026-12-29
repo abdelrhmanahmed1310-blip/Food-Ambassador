@@ -2,7 +2,11 @@
 
 import { getTranslations } from "next-intl/server";
 import type { ActionState } from "@/components/forms/action-state";
-import { recordHealthSnapshot, saveHealthIndexSettings } from "@/modules/health-index/service";
+import {
+  recordHealthSnapshot,
+  saveHealthIndexSettings,
+  saveSelfAssessment,
+} from "@/modules/health-index/service";
 import { formValues } from "@/server/actions/handle";
 import { tenantMutation } from "@/server/actions/tenant";
 
@@ -30,5 +34,21 @@ export async function recordHealthSnapshotAction(
   return tenantMutation(orgSlug, previous, formData, async (ctx) => {
     await recordHealthSnapshot(ctx);
     return { message: (await getTranslations("common"))("savedSuccessfully") };
+  });
+}
+
+/** Self-assessment answers (ADR-316): a level per question, and an optional note. */
+export async function saveSelfAssessmentAction(
+  orgSlug: string,
+  previous: ActionState,
+  formData: FormData,
+) {
+  return tenantMutation(orgSlug, previous, formData, async (ctx) => {
+    const v = formValues(formData);
+    const notes: Record<string, string> = {};
+    for (const [k, val] of Object.entries(v)) if (k.startsWith("note.")) notes[k.slice(5)] = val;
+    const r = await saveSelfAssessment(ctx, v, notes);
+    const t = await getTranslations("healthIndex");
+    return { message: t("answersSaved", { count: r.saved }) };
   });
 }

@@ -8,6 +8,8 @@ import {
   healthIndex,
   latestHealthScores,
   recordHealthSnapshot,
+  saveSelfAssessment,
+  selfAssessment,
   saveHealthIndexSettings,
   snapshotAllHealthIndexes,
 } from "./service";
@@ -104,5 +106,57 @@ describe("Health Index (ADR-315)", () => {
     const [a, b] = await Promise.all([healthIndex(ctx), healthIndex(admin)]);
     expect(b.evidence).toBe(a.evidence);
     expect(b.dimensions.map((d) => d.score)).toEqual(a.dimensions.map((d) => d.score));
+  });
+
+  it("adds the self-assessment as its own measure, keeping every answer", async () => {
+    expect(measureOf(await healthIndex(ctx), "SELF_FOOD_SAFETY")).toMatchObject({
+      score: null,
+      missing: "notAnswered",
+      provenance: "SELF_ASSESSED",
+    });
+    const r = await saveSelfAssessment(
+      ctx,
+      { FS_HACCP_PLAN: "4", FS_RECALL_TESTED: "0", FS_ALLERGEN_CONTROLS: "NA" },
+      { FS_HACCP_PLAN: "Plan v3, reviewed in March" },
+    );
+    expect(r.saved).toBe(3);
+    // Saving the same answers again records nothing new.
+    expect(
+      (
+        await saveSelfAssessment(
+          ctx,
+          { FS_HACCP_PLAN: "4" },
+          { FS_HACCP_PLAN: "Plan v3, reviewed in March" },
+        )
+      ).saved,
+    ).toBe(0);
+    // A changed answer is added; the earlier one stays.
+    await saveSelfAssessment(ctx, { FS_RECALL_TESTED: "2" }, {});
+    expect(
+      await getDb().healthSelfAnswer.count({
+        where: { organizationId: ctx.organizationId, question: "FS_RECALL_TESTED" },
+      }),
+    ).toBe(2);
+    const hi = await healthIndex(ctx);
+    expect(measureOf(hi, "SELF_FOOD_SAFETY")).toMatchObject({
+      score: 75,
+      provenance: "SELF_ASSESSED",
+    });
+    const form = await selfAssessment(ctx);
+    expect(form.find((q) => q.question === "FS_HACCP_PLAN")).toMatchObject({
+      level: 4,
+      note: "Plan v3, reviewed in March",
+      expired: false,
+    });
+    expect(form.find((q) => q.question === "FS_ALLERGEN_CONTROLS")?.level).toBeNull();
+    await expect(saveSelfAssessment(ctx, { FS_HACCP_PLAN: "7" }, {})).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+    });
+    await expect(saveSelfAssessment(cashier, { FS_HACCP_PLAN: "1" }, {})).rejects.toThrow();
+    // The database keeps answers as they were given.
+    const one = await getDb().healthSelfAnswer.findFirstOrThrow({
+      where: { organizationId: ctx.organizationId },
+    });
+    expect(one.questionsVersion).toBe(1);
   });
 });
