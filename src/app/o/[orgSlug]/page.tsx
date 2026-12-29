@@ -11,6 +11,7 @@ import { buttonClass, inputClass } from "@/components/ui/styles";
 import { moneyFormatter } from "@/server/inventory-view";
 import { hasPermission } from "@/modules/access/authorize";
 import { getOverview } from "@/modules/organizations/service";
+import { latestHealthScores } from "@/modules/health-index/service";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { getCurrentUser } from "@/server/auth/session";
 
@@ -19,7 +20,7 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
   const ctx = await requireTenant(orgSlug);
   const sp = await searchParams;
   const company = (Array.isArray(sp.company) ? sp.company[0] : sp.company) ?? "";
-  const [t, ta, td, format, tf, user, counts, attention, sales] = await Promise.all([
+  const [t, ta, td, format, tf, user, counts, attention, sales, health] = await Promise.all([
     getTranslations("overview"),
     getTranslations("attention"),
     getTranslations("dashboard"),
@@ -29,6 +30,7 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
     getOverview(ctx),
     attentionItems(ctx),
     salesDashboard(ctx, company),
+    latestHealthScores(ctx),
   ]);
   const companies = sales ? await listCompanies(ctx) : [];
   // The group's currency, or the chosen company's (ADR-086).
@@ -110,6 +112,48 @@ export default async function OverviewPage({ params, searchParams }: PageProps<"
         title={t("welcome", { name: user?.name ?? "" })}
         description={ctx.organizationName}
       />
+      {health ? (
+        <section
+          className="border-border bg-surface mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm"
+          data-testid="overview-health"
+        >
+          <div>
+            <p className="text-muted text-xs font-medium">{t("healthTitle")}</p>
+            {health.latest?.overall != null ? (
+              <p className="mt-1 text-2xl font-bold tabular-nums">
+                {format.number(health.latest.overall, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+                <span className="text-muted text-sm font-normal"> / 100</span>
+                {health.change !== null ? (
+                  <span
+                    className={`ms-3 text-sm font-medium ${health.change >= 0 ? "text-success" : "text-danger"}`}
+                  >
+                    {t("healthChange", {
+                      change: format.number(health.change, {
+                        signDisplay: "exceptZero",
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                      }),
+                    })}
+                  </span>
+                ) : null}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm">{t("healthNone")}</p>
+            )}
+            {health.latest?.alerts ? (
+              <p className="text-danger mt-1 text-xs">
+                {t("healthAlerts", { count: health.latest.alerts })}
+              </p>
+            ) : null}
+          </div>
+          <Link href={`${base}/health-index`} className={buttonClass("secondary")}>
+            {t("healthOpen")}
+          </Link>
+        </section>
+      ) : null}
       {sales ? (
         <section aria-label={td("title")} className="mb-6 space-y-4" data-testid="sales-dashboard">
           {sales.missingRates.length > 0 ? (

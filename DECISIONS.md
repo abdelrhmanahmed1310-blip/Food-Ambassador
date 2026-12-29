@@ -8502,6 +8502,78 @@ CAPA record, a lab sample, and the Control Tower.
   sample pages and on the Control Tower; routes `…/pdf` beside each page.
 - No database change.
 
+### ADR-315 Food Business Health Index: quantitative scores — Accepted (built)
+
+Decision (2026-12-29, with the product owner): the Food Business Health
+Index (FBHI) is the platform's differentiator: every organization gets a
+0–100 assessment it can return to and improve. It is built in two steps.
+This first step scores what the records can measure. The second step will
+add a self-assessment questionnaire for what they cannot.
+
+Numbering: an earlier ADR-315 to ADR-319 (the Food Business OS Phase 2 and
+a first Health Index) were reverted at the product owner's request
+(PR #77). They are in git history only, and this number is reused.
+
+- **Measures, from the records** (`src/modules/health-index`), read through
+  the services that own them (the AI Control Tower's, ADR-300) or small
+  read-only queries, 17 in all:
+  - Food safety: compliance score, checklists on time, non-conformances on
+    track, audit score.
+  - Regulatory: requirements verified and in review (ADR-310); documents
+    and HACCP plans within their review date.
+  - Financial: food cost against the organization's own target; gross
+    margin against the previous 30 days.
+  - Supply chain: deliveries on time, supplier documents in date, supplier
+    corrective requests on track.
+  - Operations: usage variance; agent proposals decided.
+  - People: required training complete; employee documents in date.
+  - Sustainability: waste as a share of sales.
+  - Digital: go-live steps done (ADR-283).
+- **Scoring**: a share of things done, or "lower is better" on a straight
+  line between two stated thresholds (waste 2–10 %, usage variance 2–15 %,
+  food cost 0–10 points over target, margin drop 0–5 points). These are the
+  index's defaults, shown on the page, not industry benchmarks.
+- **Missing data is not a score**: a measure the records cannot support is
+  "not assessed" with the reason. "Nothing open" counts only where the area
+  is being recorded at all.
+  - A dimension is the mean of its assessed measures.
+  - The overall score is the weighted mean of the assessed dimensions, with
+    one decimal, shown only when evidence covers at least half of the
+    applicable weight.
+  - Evidence completeness and confidence are always shown: confidence is
+    high from 80 %, medium from 50 %, otherwise low.
+- **Maturity bands**: 0–39 Critical, 40–59 Developing, 60–74 Established,
+  75–89 Advanced, 90–100 Excellence.
+- **Critical failures**, listed above the score and never averaged: open
+  critical non-conformances, audits failed on a knock-out question, and
+  critical audit findings and lab results out of specification in the last
+  90 days.
+- **Weights**: 20/15/15/15/15/5/10/5 by default (food safety, regulatory,
+  financial, supply chain, operations, people, sustainability, digital).
+  Each organization may change them, mark dimensions that do not apply
+  (the applicable weights must add up to 100) and set its food cost
+  target. Audited.
+- **Same for everyone**: worked out with the first active owner's access,
+  so everyone allowed to see it gets the same figures. It needs
+  `org.settings.manage`, since it spans every area.
+- **Trend and return visits**:
+  - One snapshot a day, saved by a nightly job (`healthindex.snapshot`) or
+    "Save today's score"; the page shows the last 12.
+  - The overview shows the latest score, the change since the previous one
+    and any critical failures, read from snapshots so the overview stays
+    fast.
+- **Priority actions**: the weakest assessed measures first, then the
+  heaviest gaps in evidence. Each links to its records and names the agent
+  that works on it, where there is one (agents are not switched on). They
+  are ranked by rules, not written by AI, and the page says so.
+- **Money at stake**: waste in the last 30 days and stock expiring in 7,
+  calculated from the records. No savings are forecast.
+- **Benchmarks**: none shown, and the page says so, because no reliable
+  data exists.
+- **Where**: a tab beside the overview and the AI Control Tower, plus the
+  overview card. The menu stays at 42 links.
+- Migration `20270415090000_health_index`: two tables. Nothing removed.
+
 ## Business assumptions (recorded, not invented rules)
 
 | ID   | Assumption                                                                                                                                                                                                                                    | Status                 |

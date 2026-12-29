@@ -32,7 +32,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
   {
     groups: [
       // The AI Control Tower (ADR-300) is a tab of the overview, not a menu link of its own.
-      { key: "overview", icon: "overview", paths: ["", "control-tower"] },
+      // The Health Index (ADR-315) is a tab of the overview, with its card on the overview.
+      { key: "overview", icon: "overview", paths: ["", "control-tower", "health-index"] },
       { key: "attention", icon: "attention", paths: ["attention"] },
       {
         key: "myWork",
