@@ -32,15 +32,40 @@ missing for you, ask your administrator.
 
 ## 2. Your day at a glance
 
-| Screen           | What it shows                                                                             | Use it to                                  |
-| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Overview         | Counts and shortcuts for your organization                                                | Jump to the areas you use most             |
-| Needs attention  | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing     |
-| AI Control Tower | Food safety, quality, training, stock, cost and agent figures in one place, worst first   | See where the business stands each morning |
-| Notifications    | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to           |
-| Search           | Products, suppliers, orders, employees and more                                           | Find a record by name or number            |
-| Scan             | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor          |
-| My               | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee                |
+| Screen           | What it shows                                                                             | Use it to                                              |
+| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Overview         | Counts and shortcuts for your organization                                                | Jump to the areas you use most                         |
+| Needs attention  | Everything waiting for someone: approvals, expiring stock, failed checks, overdue records | Start the day; clear it before closing                 |
+| AI Control Tower | Food safety, quality, training, stock, cost and agent figures in one place, worst first   | See where the business stands each morning             |
+| Health Index     | A 0–100 score over eight dimensions from your records, with gaps and critical failures    | See how healthy the business is, and what to fix first |
+| Notifications    | Messages for you: approvals, reminders, agent proposals                                   | Open the item each one points to                       |
+| Search           | Products, suppliers, orders, employees and more                                           | Find a record by name or number                        |
+| Scan             | Look up a product, lot or location by barcode with the phone camera or a scanner          | Check stock or a lot on the floor                      |
+| My               | Your own roster, attendance, leave, payslips, training, reviews, surveys                  | Self-service as an employee                            |
+
+**Business Health Index** (owners and administrators; a tab beside the
+overview, with its latest score on the overview): eight dimensions — food
+safety, regulatory, financial, supply chain, operations, people,
+sustainability and digital — each scored from your own records. A measure
+with no records behind it says "not assessed" and what is missing; it never
+counts as a pass. The overall score, with one decimal, appears once at
+least half of the weighted measures have evidence. Critical failures (a
+critical non-conformance, a failed knock-out audit question, a lab result
+out of specification) are listed above the score and are never averaged
+away. Priority actions list the weakest measures first. Set your own
+weights, mark dimensions that do not apply, and give a food cost target at
+the bottom of the page. The score is saved every night for the trend, and
+the overview shows the change since the last one.
+
+**Self-assessment** (Health Index → _Answer or update the self-assessment_):
+32 good-practice questions, four per dimension, each answered from 0 (not
+in place) to 4 (in place and reviewed), or "does not apply", with a note
+on what backs the answer. They are good practice, not legal requirements.
+The answers add one self-assessed measure per dimension, shown apart from
+what your records measure. A self-assessment 25 points or more above the
+records is flagged, confidence stays below high while most of the evidence
+is self-assessed, and answers older than 12 months stop counting until you
+answer again. Practices answered 0 or 1 appear in the priority actions.
 
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.

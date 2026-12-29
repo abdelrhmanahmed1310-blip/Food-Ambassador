@@ -492,6 +492,9 @@ model Organization {
   foodDataIssues          FoodDataIssue[]
   nutritionSettings       NutritionSettings?
   supplierInvoiceCaptures SupplierInvoiceCapture[]
+  healthIndexSettings     HealthIndexSettings?
+  healthIndexSnapshots    HealthIndexSnapshot[]
+  healthSelfAnswers       HealthSelfAnswer[]
 
   @@map("organizations")
 }
@@ -6739,6 +6742,65 @@ model PosCoupon {
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@map("pos_coupons")
+}
+
+// ─── Food Business Health Index (ADR-315) ───
+
+/// How an organization weighs its Food Business Health Index.
+model HealthIndexSettings {
+  organizationId  String   @id @map("organization_id") @db.Uuid
+  /// Percent per dimension (FOOD_SAFETY, REGULATORY, ...); applicable ones add up to 100.
+  weights         Json
+  /// Dimensions that do not apply to this business.
+  notApplicable   String[] @default([]) @map("not_applicable")
+  /// The organization's own food cost target, in percent of net sales.
+  foodCostTarget  Decimal? @map("food_cost_target") @db.Decimal(5, 2)
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("health_index_settings")
+}
+
+/// One self-assessment answer (ADR-316): how far a good practice is in place,
+/// as the organization says. Append-only; the latest per question counts.
+model HealthSelfAnswer {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  question         String   @db.VarChar(40)
+  /// 0 not in place to 4 in place and reviewed; null: does not apply.
+  level            Int?     @db.SmallInt
+  /// What backs the answer, in the person's words.
+  note             String?
+  questionsVersion Int      @map("questions_version")
+  answeredByUserId String   @map("answered_by_user_id") @db.Uuid
+  answeredAt       DateTime @default(now()) @map("answered_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, question, answeredAt])
+  @@map("health_self_answers")
+}
+
+/// The Health Index as it stood on one day, for its trend.
+model HealthIndexSnapshot {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  day            DateTime @db.Date
+  /// One decimal; null when evidence was too thin for an overall score.
+  overall        Decimal? @db.Decimal(4, 1)
+  evidence       Int
+  alerts         Int
+  /// Score per dimension (null when not assessed).
+  dimensions     Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, day])
+  @@map("health_index_snapshots")
 }
 
 // ─── Customers, loyalty and gift cards (POS5b, ADR-068) ───

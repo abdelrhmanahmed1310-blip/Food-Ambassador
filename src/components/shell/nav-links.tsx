@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  Activity,
   BarChart3,
   Bot,
   Bell,
@@ -44,6 +45,7 @@ import { Logo } from "@/components/brand/logo";
 const ICONS = {
   overview: LayoutDashboard,
   attention: Bell,
+  health: Activity,
   branches: Building2,
   warehouses: Warehouse,
   pos: ShoppingCart,
