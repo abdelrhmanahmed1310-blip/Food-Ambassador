@@ -229,13 +229,22 @@ export const MODULES: ModuleDef[] = [
           "food-safety/records",
           "food-safety/runs",
           "food-safety/lab-samples",
+          // Pest control monitoring (ADR-319).
+          "food-safety/pest",
         ],
       },
       { key: "safety.haccp", paths: ["food-safety/haccp"] },
       {
         key: "safety.documents",
         // The regulatory requirements library (ADR-310) goes with the documents.
-        paths: ["food-safety/documents", "food-safety/regulatory", "food-safety/requirements"],
+        paths: [
+          "food-safety/documents",
+          "food-safety/regulatory",
+          "food-safety/requirements",
+          // Product specifications (ADR-318); food fraud and defense (ADR-320).
+          "food-safety/specifications",
+          "food-safety/vulnerability",
+        ],
       },
       { key: "safety.audits", paths: ["food-safety/audits", "food-safety/complaints"] },
       { key: "safety.equipment", paths: ["food-safety/equipment"] },

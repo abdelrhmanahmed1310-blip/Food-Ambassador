@@ -481,21 +481,27 @@ model Organization {
   applicationEvents   ApplicationEvent[]
   interviews          Interview[]
 
-  nutrients               Nutrient[]
-  foodNutrientValues      FoodNutrientValue[]
-  foodPortions            FoodPortion[]
-  foodSourceVersions      FoodSourceVersion[]
-  foodAliases             FoodAlias[]
-  foodIdentifiers         FoodIdentifier[]
-  foodCategories          FoodCategory[]
-  nutritionSyncJobs       NutritionSyncJob[]
-  foodDataIssues          FoodDataIssue[]
-  nutritionSettings       NutritionSettings?
-  supplierInvoiceCaptures SupplierInvoiceCapture[]
-  healthIndexSettings     HealthIndexSettings?
-  healthIndexSnapshots    HealthIndexSnapshot[]
-  healthSelfAnswers       HealthSelfAnswer[]
-  complianceActions       ComplianceAction[]
+  nutrients                Nutrient[]
+  foodNutrientValues       FoodNutrientValue[]
+  foodPortions             FoodPortion[]
+  foodSourceVersions       FoodSourceVersion[]
+  foodAliases              FoodAlias[]
+  foodIdentifiers          FoodIdentifier[]
+  foodCategories           FoodCategory[]
+  nutritionSyncJobs        NutritionSyncJob[]
+  foodDataIssues           FoodDataIssue[]
+  nutritionSettings        NutritionSettings?
+  supplierInvoiceCaptures  SupplierInvoiceCapture[]
+  healthIndexSettings      HealthIndexSettings?
+  healthIndexSnapshots     HealthIndexSnapshot[]
+  healthSelfAnswers        HealthSelfAnswer[]
+  complianceActions        ComplianceAction[]
+  productSpecifications    ProductSpecification[]
+  specParameters           SpecParameter[]
+  pestDevices              PestDevice[]
+  pestChecks               PestCheck[]
+  vulnerabilityAssessments VulnerabilityAssessment[]
+  vulnerabilityLines       VulnerabilityLine[]
 
   @@map("organizations")
 }
@@ -706,6 +712,8 @@ model Branch {
 
   workforcePositions WorkforcePosition[]
   jobOpenings        JobOpening[]
+  pestDevices        PestDevice[]
+  pestChecks         PestCheck[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -1006,7 +1014,8 @@ model Product {
 
   tradeDocuments TradeDocument[]
 
-  labSamples LabSample[]
+  labSamples     LabSample[]
+  specifications ProductSpecification[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, sku])
@@ -6748,6 +6757,173 @@ model PosCoupon {
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@map("pos_coupons")
+}
+
+// ─── Product specifications (ADR-318) ───
+
+/// A version of a product's specification: what it is, how it is kept, how long
+/// it lasts and on what basis, and the limits it is tested against. Written by
+/// one person and approved by another; approving supersedes the previous version.
+model ProductSpecification {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  productId         String    @map("product_id") @db.Uuid
+  version           Int
+  /// DRAFT, APPROVED or SUPERSEDED.
+  status            String    @default("DRAFT") @db.VarChar(12)
+  description       String?
+  storage           String?
+  packaging         String?
+  allergenStatement String?   @map("allergen_statement")
+  shelfLifeDays     Int?      @map("shelf_life_days")
+  /// VALIDATED (by a study or lab results), SUPPLIER (the supplier's) or ESTIMATED.
+  shelfLifeBasis    String?   @map("shelf_life_basis") @db.VarChar(12)
+  shelfLifeEvidence String?   @map("shelf_life_evidence")
+  createdByUserId   String    @map("created_by_user_id") @db.Uuid
+  approvedByUserId  String?   @map("approved_by_user_id") @db.Uuid
+  approvedAt        DateTime? @map("approved_at") @db.Timestamptz(3)
+  approvalNote      String?   @map("approval_note")
+  supersededAt      DateTime? @map("superseded_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product      Product         @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  parameters   SpecParameter[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, productId, version])
+  @@index([organizationId, status])
+  @@map("product_specifications")
+}
+
+/// One tested property of a specification, with its limits as the organization sets them.
+model SpecParameter {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  specificationId String   @map("specification_id") @db.Uuid
+  /// MICRO, CHEMICAL, PHYSICAL, SENSORY, NUTRITION or OTHER.
+  category        String   @db.VarChar(12)
+  name            String
+  unit            String?  @db.VarChar(30)
+  minValue        Decimal? @map("min_value") @db.Decimal(18, 6)
+  maxValue        Decimal? @map("max_value") @db.Decimal(18, 6)
+  /// A target or acceptance criterion in words ("absent in 25 g", "typical colour").
+  target          String?
+  method          String?
+  sortOrder       Int      @default(0) @map("sort_order")
+
+  organization  Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  specification ProductSpecification @relation(fields: [organizationId, specificationId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([organizationId, specificationId])
+  @@map("spec_parameters")
+}
+
+// ─── Pest control monitoring (ADR-319) ───
+
+/// A monitoring point: a bait station, insect light, trap or board at a branch.
+model PestDevice {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  branchId       String    @map("branch_id") @db.Uuid
+  code           String    @db.VarChar(30)
+  /// BAIT_STATION, RODENT_TRAP, INSECT_LIGHT, GLUE_BOARD, PHEROMONE_TRAP or OTHER.
+  kind           String    @db.VarChar(20)
+  location       String
+  /// How often it should be checked, as the organization or its contractor sets.
+  checkEveryDays Int       @default(30) @map("check_every_days")
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  checks       PestCheck[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, branchId, code])
+  @@map("pest_devices")
+}
+
+/// A device inspection, or a sighting with no device. Append-only.
+model PestCheck {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  branchId         String   @map("branch_id") @db.Uuid
+  deviceId         String?  @map("device_id") @db.Uuid
+  checkedOn        DateTime @map("checked_on") @db.Date
+  /// NONE, LOW, MEDIUM or HIGH.
+  activity         String   @db.VarChar(8)
+  /// RODENT, COCKROACH, FLY, STORED_PRODUCT_INSECT, BIRD or OTHER; null with no activity.
+  pest             String?  @db.VarChar(24)
+  note             String?
+  byContractor     Boolean  @default(false) @map("by_contractor")
+  recordedByUserId String   @map("recorded_by_user_id") @db.Uuid
+  nonConformanceId String?  @map("non_conformance_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  device       PestDevice?  @relation(fields: [organizationId, deviceId], references: [organizationId, id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict, map: "pest_checks_branch_fkey")
+
+  @@index([organizationId, branchId, checkedOn])
+  @@index([organizationId, deviceId, checkedOn])
+  @@map("pest_checks")
+}
+
+// ─── Food fraud and food defense assessments (ADR-320) ───
+
+/// A vulnerability assessment: food fraud (economically motivated) or food
+/// defense (deliberate harm). Threats and scores are the organization's own.
+model VulnerabilityAssessment {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  /// FRAUD or DEFENSE.
+  kind             String    @db.VarChar(8)
+  title            String
+  scope            String
+  version          Int       @default(1)
+  /// Earlier version this one revises, if any.
+  previousId       String?   @map("previous_id") @db.Uuid
+  /// DRAFT, APPROVED or SUPERSEDED.
+  status           String    @default("DRAFT") @db.VarChar(12)
+  reviewDueOn      DateTime? @map("review_due_on") @db.Date
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedAt       DateTime? @map("approved_at") @db.Timestamptz(3)
+  approvalNote     String?   @map("approval_note")
+  supersededAt     DateTime? @map("superseded_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  lines        VulnerabilityLine[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, kind, status])
+  @@map("vulnerability_assessments")
+}
+
+/// One threat in an assessment, scored before and after its controls.
+model VulnerabilityLine {
+  id                 String  @id @default(uuid(7)) @db.Uuid
+  organizationId     String  @map("organization_id") @db.Uuid
+  assessmentId       String  @map("assessment_id") @db.Uuid
+  threat             String  @db.VarChar(30)
+  description        String
+  likelihood         Int     @db.SmallInt
+  impact             Int     @db.SmallInt
+  controls           String?
+  residualLikelihood Int?    @map("residual_likelihood") @db.SmallInt
+  residualImpact     Int?    @map("residual_impact") @db.SmallInt
+  sortOrder          Int     @default(0) @map("sort_order")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  assessment   VulnerabilityAssessment @relation(fields: [organizationId, assessmentId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([organizationId, assessmentId])
+  @@map("vulnerability_lines")
 }
 
 // ─── Regulatory Intelligence Center (ADR-317) ───

@@ -8716,3 +8716,101 @@ in it is supplied by the system.
   the app does not hold.
 - Migration `20270417090000_regulatory_center`: two nullable columns and
   one table. Nothing removed.
+
+### ADR-318 Product specifications — Accepted (built)
+
+Decision (2026-12-30, with the product owner): the Food Safety & Quality
+step of Phase 3 filled the gaps left against the brief's list. Most of it
+already existed (HACCP, documents, audits, checklists, records,
+non-conformances with CAPA and root cause, lab samples, supplier corrective
+requests, complaints, equipment, traceability with recall and mock recall,
+allergen labels). Missing were product specifications, pest control
+monitoring, and food fraud and food defense assessments (ADR-319, ADR-320).
+
+- **A specification** (`product_specifications`, RLS) is one version per
+  product. It records:
+  - description, allergen statement, storage conditions and packaging;
+  - shelf life in days, with how it was set: validated, the supplier's or
+    estimated. A shelf life needs its basis, and a validated one needs its
+    evidence (study, lab results or supplier document).
+- **Tested parameters** (`spec_parameters`): category (microbiological,
+  chemical, physical, sensory, nutrition, other), name, unit, method, and a
+  minimum, a maximum and/or a target or criterion in words ("absent in
+  25 g"). At least one limit or criterion is required, and the minimum may
+  not exceed the maximum. Every limit is the organization's own; none is
+  suggested.
+- **Approval**: only a draft changes, and whoever changes it becomes its
+  writer. Someone else approves it with a note, and it must have at least
+  one parameter. Approving supersedes the previous approved version, and
+  the database allows one approved version per product and refuses
+  self-approval.
+- **New version**: copies the latest version, parameters included, as a
+  draft (one open draft at a time).
+- **The specification page** notes when its shelf life differs from the
+  catalogue's.
+- **Audited**: `specification.created`, `updated`, `parameter_added`,
+  `parameter_removed`, `approved` and `version_started`.
+- **Where**: Food safety → Plans & documents → Product specifications
+  (`foodsafety.view`; writing and approving need `foodsafety.manage`).
+
+### ADR-319 Pest control monitoring — Accepted (built)
+
+Decision (2026-12-30, with the product owner): part of the Food Safety &
+Quality step (see ADR-318).
+
+- **Devices** (`pest_devices`, RLS): per branch, with a code, type (bait
+  station, rodent trap, insect light, glue board, pheromone trap, other),
+  location and check interval in days, from the organization's plan or
+  contractor. Added and archived by the branch's food safety managers.
+- **Checks** (`pest_checks`): an inspection of a device, or a sighting with
+  no device. Each records the date (not in the future), activity (none,
+  low, medium, high), the pest when there is activity, a note and whether
+  the contractor did it. Anyone who records food safety at the branch can
+  add one.
+  - They are a record: tenant sessions may only insert, and later set only
+    the link to a non-conformance raised from one.
+  - The database requires a pest with any activity, and activity on a
+    sighting.
+- **The page** shows activity counts for 90 days, devices past their
+  interval (never checked first), recent checks and devices.
+- **High activity**: "Raise non-conformance" opens one from a check with
+  activity (high activity → high severity, otherwise medium) and links it.
+  Nothing is raised automatically.
+- **Where**: Food safety → Daily records → Pest control.
+
+### ADR-320 Food fraud and food defense assessments — Accepted (built)
+
+Decision (2026-12-30, with the product owner): part of the Food Safety &
+Quality step (see ADR-318).
+
+- **An assessment** (`vulnerability_assessments`, RLS) is either food
+  fraud (economically motivated) or food defense (deliberate harm), with a
+  title and scope (materials, products, suppliers or sites).
+- **Threat lines** (`vulnerability_lines`):
+  - a category from a general list (fraud: substitution, dilution,
+    adulteration, mislabelling, origin misrepresentation, counterfeit, grey
+    market; defense: malicious contamination, tampering, unauthorised
+    access, insider threat, sabotage, cyber; and other each);
+  - the organization's description of the threat;
+  - likelihood and impact from 1 to 5, controls, and optionally both
+    scores after controls.
+
+  The categories only sort the threats; the threats and scores are the
+  organization's own judgement.
+
+- **Scoring**: likelihood × impact, banded 1–4 low, 5–9 medium, 10–14 high
+  and 15–25 critical. This is the app's default matrix, stated on every
+  assessment.
+- **Approval**: only a draft changes; whoever changes it becomes its
+  writer. Someone else approves it with a note and a future review date.
+  It needs at least one threat, and every high or critical threat needs
+  its controls. The database enforces the approver and the review date.
+- **Revision**: copies an approved assessment as a draft (one at a time),
+  which supersedes it when approved. The list shows each assessment's
+  highest risk before and after controls, and marks it when its review is
+  due.
+- **Audited**: `vulnerability_assessment.created`, `line_added`,
+  `line_removed`, `approved` and `revision_started`.
+- **Where**: Food safety → Plans & documents → Food fraud & defense.
+- Migration `20270418090000_food_safety_programs` (ADR-318 to ADR-320):
+  six tables. Nothing removed.
