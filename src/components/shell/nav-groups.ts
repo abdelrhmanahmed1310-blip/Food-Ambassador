@@ -198,6 +198,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         paths: [
           "food-safety/haccp",
           "food-safety/documents",
+          // The Regulatory Intelligence Center (ADR-317), beside its library.
+          "food-safety/regulatory",
           "food-safety/requirements",
           "food-safety/equipment",
         ],

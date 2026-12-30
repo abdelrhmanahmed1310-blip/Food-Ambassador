@@ -495,6 +495,7 @@ model Organization {
   healthIndexSettings     HealthIndexSettings?
   healthIndexSnapshots    HealthIndexSnapshot[]
   healthSelfAnswers       HealthSelfAnswer[]
+  complianceActions       ComplianceAction[]
 
   @@map("organizations")
 }
@@ -3540,6 +3541,10 @@ model RegulatoryRequirement {
   sourceReference  String    @map("source_reference")
   sourceUrl        String?   @map("source_url")
   sourceIssuedOn   DateTime? @map("source_issued_on") @db.Date
+  /// When the requirement applies from, as the source states (ADR-317).
+  effectiveOn      DateTime? @map("effective_on") @db.Date
+  /// What it does not cover, or where it does not apply, as the source or the verifier states.
+  limitations      String?
   /// DRAFT, VERIFIED or RETIRED.
   status           String    @default("DRAFT") @db.VarChar(10)
   verifiedAt       DateTime? @map("verified_at") @db.Timestamptz(3)
@@ -3552,9 +3557,10 @@ model RegulatoryRequirement {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  links        RequirementLink[]
-  labelRules   LabelRule[]
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  links             RequirementLink[]
+  labelRules        LabelRule[]
+  complianceActions ComplianceAction[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -6742,6 +6748,37 @@ model PosCoupon {
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@map("pos_coupons")
+}
+
+// ─── Regulatory Intelligence Center (ADR-317) ───
+
+/// One step of the compliance action plan: closing a gap found in the
+/// regulatory center, for a requirement or for a jurisdiction with none recorded.
+model ComplianceAction {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  requirementId   String?   @map("requirement_id") @db.Uuid
+  /// ISO country code, GCC, CODEX or INTERNATIONAL.
+  jurisdiction    String    @db.VarChar(20)
+  /// JURISDICTION_EMPTY, NOT_VERIFIED, REVIEW_DUE, NO_CONTROL, LABEL_CHECKS_FAILING or OTHER.
+  gap             String    @db.VarChar(30)
+  title           String
+  ownerUserId     String?   @map("owner_user_id") @db.Uuid
+  dueOn           DateTime  @map("due_on") @db.Date
+  /// OPEN, DONE or CANCELLED.
+  status          String    @default("OPEN") @db.VarChar(10)
+  outcomeNote     String?   @map("outcome_note")
+  closedAt        DateTime? @map("closed_at") @db.Timestamptz(3)
+  closedByUserId  String?   @map("closed_by_user_id") @db.Uuid
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  requirement  RegulatoryRequirement? @relation(fields: [organizationId, requirementId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, status, dueOn])
+  @@map("compliance_actions")
 }
 
 // ─── Food Business Health Index (ADR-315) ───

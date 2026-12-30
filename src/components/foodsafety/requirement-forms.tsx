@@ -32,7 +32,9 @@ type Defaults = Partial<
     | "sourceTitle"
     | "sourceReference"
     | "sourceUrl"
-    | "sourceIssuedOn",
+    | "sourceIssuedOn"
+    | "effectiveOn"
+    | "limitations",
     string
   >
 >;
@@ -118,6 +120,13 @@ export function RequirementForm({
           defaultValue={defaults.sourceIssuedOn}
           optionalLabel={tc("optional")}
         />
+        <TextField
+          name="effectiveOn"
+          type="date"
+          label={t("effectiveOn")}
+          defaultValue={defaults.effectiveOn}
+          optionalLabel={tc("optional")}
+        />
         <div className="sm:col-span-3">
           <TextField
             name="sourceUrl"
@@ -125,6 +134,15 @@ export function RequirementForm({
             defaultValue={defaults.sourceUrl}
             optionalLabel={tc("optional")}
             dir="ltr"
+          />
+        </div>
+        <div className="sm:col-span-3">
+          <TextField
+            name="limitations"
+            label={t("limitations")}
+            hint={t("limitationsHint")}
+            defaultValue={defaults.limitations}
+            optionalLabel={tc("optional")}
           />
         </div>
       </div>

@@ -52,6 +52,9 @@ export const NOTIFICATION_KINDS = [
   "CHECKLIST_OVERDUE",
   // A supplier corrective action request past its response date (ADR-308).
   "SCAR_OVERDUE",
+  // A verified requirement changed back to draft or was retired; an action assigned (ADR-317).
+  "REQUIREMENT_CHANGED",
+  "COMPLIANCE_ACTION_ASSIGNED",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

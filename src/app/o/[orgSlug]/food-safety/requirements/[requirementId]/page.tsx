@@ -95,6 +95,18 @@ export default async function RequirementPage({
                   </span>
                 ),
               },
+              {
+                label: t("effectiveOn"),
+                value: <span data-testid="requirement-effective">{day(r.effectiveOn) ?? "—"}</span>,
+              },
+              {
+                label: t("limitations"),
+                value: (
+                  <span className="whitespace-pre-line" data-testid="requirement-limitations">
+                    {r.limitations ?? t("noLimitations")}
+                  </span>
+                ),
+              },
               { label: t("enteredBy"), value: names.enteredBy ?? "—" },
               {
                 label: t("verification"),
@@ -218,6 +230,8 @@ export default async function RequirementPage({
                 sourceReference: r.sourceReference,
                 sourceUrl: r.sourceUrl ?? "",
                 sourceIssuedOn: r.sourceIssuedOn?.toISOString().slice(0, 10) ?? "",
+                effectiveOn: r.effectiveOn?.toISOString().slice(0, 10) ?? "",
+                limitations: r.limitations ?? "",
               }}
             />
             <div className="mt-6 max-w-md">

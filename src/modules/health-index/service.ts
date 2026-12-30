@@ -254,6 +254,31 @@ async function gather(ctx: TenantContext, foodCostTarget: Decimal | null) {
     provenance: "CALCULATED",
     link: "food-safety/documents",
   });
+  // The compliance action plan (ADR-317): open actions not past their date.
+  const plan = await withTenantTx(org, async (tx) => {
+    const [open, ever] = await Promise.all([
+      tx.complianceAction.findMany({
+        where: { organizationId: org, status: "OPEN" },
+        select: { dueOn: true },
+      }),
+      tx.complianceAction.count({ where: { organizationId: org } }),
+    ]);
+    return { open, ever };
+  });
+  const onTrack = plan.open.filter((a) => a.dueOn >= todayDate).length;
+  const planScore = plan.open.length
+    ? shareScore(onTrack, plan.open.length)
+    : plan.ever
+      ? 100
+      : null;
+  measures.push({
+    key: "REG_ACTIONS_ON_TIME",
+    score: planScore,
+    figure: planScore === null ? null : `${onTrack} / ${plan.open.length}`,
+    missing: planScore === null ? "noActions" : undefined,
+    provenance: "CALCULATED",
+    link: "food-safety/regulatory",
+  });
 
   // ── Financial performance ──
   const [cost, prevCost] = await Promise.all([

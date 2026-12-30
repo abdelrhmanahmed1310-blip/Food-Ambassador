@@ -295,7 +295,8 @@
     "askHere": "اسأل المساعد عن هذه الصفحة",
     "labSamples": "عينات المختبر",
     "requirements": "المتطلبات التنظيمية",
-    "healthIndex": "مؤشر الصحة"
+    "healthIndex": "مؤشر الصحة",
+    "regulatory": "الاستخبارات التنظيمية"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -5104,7 +5105,9 @@
       "NC_ESCALATED": "الحالة {number} ذات الأولوية {priority} تجاوزت وقت {step, select, resolve {الحل وتم تصعيدها} other {الاستجابة وتم تصعيدها}}: {title}",
       "NC_CLOSURE_REQUESTED": "إغلاق الحالة الحرجة {number} يحتاج موافقتك: {title}",
       "CHECKLIST_OVERDUE": "قائمة الفحص «{checklist}» في {branch} كان موعدها قبل {due} ولم تُنجز بعد",
-      "SCAR_OVERDUE": "طلب الإجراء التصحيحي {number} إلى {supplier} كان موعده {due} ولا رد عليه"
+      "SCAR_OVERDUE": "طلب الإجراء التصحيحي {number} إلى {supplier} كان موعده {due} ولا رد عليه",
+      "REQUIREMENT_CHANGED": "المتطلب {code} لم يعد متحققًا منه (تغيّر أو تقاعد): راجع ما يعتمد عليه",
+      "COMPLIANCE_ACTION_ASSIGNED": "أنت مسؤول عن إجراء امتثال يستحق {due}: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -5139,7 +5142,9 @@
       "NC_ESCALATED": "حالات سلامة غذاء تجاوزت أهداف الاستجابة",
       "NC_CLOSURE_REQUESTED": "حالات حرجة بانتظار الموافقة على الإغلاق",
       "CHECKLIST_OVERDUE": "قوائم فحص مجدولة لم تُنجز في وقتها",
-      "SCAR_OVERDUE": "طلبات إجراء تصحيحي للموردين تجاوزت موعدها"
+      "SCAR_OVERDUE": "طلبات إجراء تصحيحي للموردين تجاوزت موعدها",
+      "REQUIREMENT_CHANGED": "تغيّر متطلب متحقق منه أو تقاعد",
+      "COMPLIANCE_ACTION_ASSIGNED": "إجراء امتثال أُسند إليّ"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -10589,7 +10594,11 @@
       "HACCP_PLAN": "خطة HACCP",
       "CHECKLIST_TEMPLATE": "قائمة فحص",
       "AUDIT_TEMPLATE": "قالب تدقيق"
-    }
+    },
+    "effectiveOn": "ساري من",
+    "limitations": "القيود",
+    "limitationsHint": "ما لا يغطيه أو حيث لا ينطبق، كما يذكر المصدر.",
+    "noLimitations": "لا شيء مسجل"
   },
   "labelChecks": {
     "title": "فحوص البطاقة",
@@ -10854,7 +10863,8 @@
       "SELF_OPERATIONS": "التقييم الذاتي",
       "SELF_PEOPLE": "التقييم الذاتي",
       "SELF_SUSTAINABILITY": "التقييم الذاتي",
-      "SELF_DIGITAL": "التقييم الذاتي"
+      "SELF_DIGITAL": "التقييم الذاتي",
+      "REG_ACTIONS_ON_TIME": "إجراءات الامتثال في مسارها"
     },
     "missing": {
       "noRecords": "لا سجلات لسلامة الغذاء",
@@ -10874,7 +10884,8 @@
       "noEmployeeDocuments": "لا وثائق موظفين بتاريخ انتهاء",
       "notAnswered": "لم يُجب عنه بعد",
       "answersExpired": "إجابات أقدم من 12 شهرًا",
-      "allNotApplicable": "كل الأسئلة لا تنطبق"
+      "allNotApplicable": "كل الأسئلة لا تنطبق",
+      "noActions": "لا إجراءات امتثال"
     },
     "trendTitle": "الاتجاه",
     "noTrend": "لا درجات محفوظة بعد. يُحفظ المؤشر كل ليلة، ويمكنك حفظ درجة اليوم الآن.",
@@ -10957,5 +10968,95 @@
       "DIG_DATA_DECISIONS": "تعتمد قرارات الإدارة على تقارير أو لوحات من بيانات حالية.",
       "DIG_ACCESS_CONTROL": "الوصول إلى الأنظمة يُمنح حسب الدور ويُراجع."
     }
+  },
+  "regulatory": {
+    "title": "الاستخبارات التنظيمية",
+    "intro": "مكتبة متطلباتك في لمحة: ما ينطبق حيث تعمل، وكم منها متحقق منه، والفجوات، وخطة سدّها.",
+    "notice": "كل ما هنا مصدره متطلبات أدخلها موظفوك من مصادر قرأوها وتحقق منها شخص آخر. لا شيء مأخوذ من الذاكرة أو مختلق، وليس فيه استشارة قانونية: حيث يغيب متطلب تقول الصفحة ذلك بدل سدّ الفجوة.",
+    "scopeTitle": "الولايات القضائية والتغطية",
+    "scopeHint": "ضمن النطاق: دول شركاتك وفروعك، ومجلس التعاون مع أي دولة عضو. تظهر ولايات أخرى حين تحوي مكتبتك متطلبات لها.",
+    "noScope": "لا دولة محددة لشركاتك أو فروعك، والمكتبة فارغة. حدد دولة لفرع أو أضف متطلبًا.",
+    "jurisdiction": "الولاية القضائية",
+    "inScope": "ضمن النطاق",
+    "state": "الحالة",
+    "states": {
+      "VERIFIED": "متحقق منه",
+      "REVIEW_DUE": "التحقق مستحق",
+      "DRAFT": "مسودة",
+      "RETIRED": "متقاعد"
+    },
+    "searchTitle": "ابحث في المكتبة",
+    "searchPlaceholder": "ابحث بالرمز أو العنوان أو النص أو الجهة أو المصدر",
+    "anyJurisdiction": "أي ولاية",
+    "anyCategory": "أي فئة",
+    "anyState": "أي حالة",
+    "search": "بحث",
+    "noResults": "لا متطلب مطابق.",
+    "resultMeta": "{jurisdiction} · {authority} · {source} · ساري من {effective} · تحقق في {verified}",
+    "notStated": "غير مذكور",
+    "notVerified": "لم يُتحقق منه",
+    "limitations": "القيود",
+    "noLimitations": "لا شيء مسجل",
+    "gapsTitle": "تقييم الفجوات",
+    "gapsHint": "فجوات في مكتبتك، الأخطر أولًا. تبيّن أين تنقص الأدلة أو الضوابط، ولا تحكم على امتثال النشاط.",
+    "noGaps": "لا فجوات في المكتبة.",
+    "gaps": {
+      "JURISDICTION_EMPTY": "لا متطلبات مسجلة",
+      "NOT_VERIFIED": "غير متحقق منه",
+      "REVIEW_DUE": "التحقق مستحق",
+      "NO_CONTROL": "لا ضابط مرتبط",
+      "LABEL_CHECKS_FAILING": "بطاقات لا تجتاز فحوصه",
+      "OTHER": "أخرى"
+    },
+    "gapTitles": {
+      "JURISDICTION_EMPTY": "{jurisdiction}: لا متطلبات مسجلة",
+      "NOT_VERIFIED": "{code} {title}",
+      "REVIEW_DUE": "{code} {title}",
+      "NO_CONTROL": "{code} {title}",
+      "LABEL_CHECKS_FAILING": "{code} {title}: {count, plural, zero {لا بطاقات} one {بطاقة لا تجتاز} two {بطاقتان لا تجتازان} few {# بطاقات لا تجتاز} many {# بطاقة لا تجتاز} other {# بطاقة لا تجتاز}}",
+      "OTHER": "{code} {title}"
+    },
+    "suggestions": {
+      "JURISDICTION_EMPTY": "أدخل المتطلبات المنطبقة في {jurisdiction} من مصادرها",
+      "NOT_VERIFIED": "تحقق من {code} مقابل مصدره",
+      "REVIEW_DUE": "أعد التحقق من {code} مقابل مصدره",
+      "NO_CONTROL": "اربط وثيقة أو خطة أو قائمة تحقق أو تدقيقًا يعالج {code}",
+      "LABEL_CHECKS_FAILING": "صحّح البطاقات التي لا تجتاز فحوص {code}",
+      "OTHER": "سدّ الفجوة"
+    },
+    "inPlan": "ضمن خطة العمل.",
+    "addToPlan": "أضف إلى خطة العمل",
+    "actionTitle": "الإجراء",
+    "owner": "المسؤول",
+    "noOwner": "بلا مسؤول",
+    "dueOn": "الاستحقاق",
+    "planTitle": "خطة إجراءات الامتثال",
+    "noActions": "لا إجراءات بعد. أضف واحدًا من فجوة أعلاه.",
+    "actionStatus": {
+      "OPEN": "مفتوح",
+      "DONE": "منجز",
+      "CANCELLED": "ملغى"
+    },
+    "overdue": "متأخر",
+    "actionMeta": "{gap} · {jurisdiction} · {owner} · يستحق {due}",
+    "closeAction": "أغلق الإجراء",
+    "outcome": "النتيجة",
+    "outcomeNote": "ما أُنجز أو سبب الإلغاء",
+    "actionAdded": "أُضيف إلى خطة العمل.",
+    "actionClosed": "أُغلق الإجراء.",
+    "changesTitle": "تغييرات مكتبتك، آخر 30 يومًا",
+    "noChanges": "لا تغييرات خلال آخر 30 يومًا.",
+    "changeKinds": {
+      "created": "أُضيف",
+      "updated": "تغيّر",
+      "verified": "تحقق منه",
+      "retired": "تقاعد",
+      "linked": "رُبط ضابط",
+      "unlinked": "فُك ضابط",
+      "label_check_added": "أُضيف فحص بطاقة",
+      "label_check_removed": "أُزيل فحص بطاقة",
+      "other": "تغيّر"
+    },
+    "feedNotice": "لا تُراقب منشورات الجهات الرسمية: يتطلب ذلك مصدر بيانات تنظيمية غير متصل. حين تتغير قاعدة، حدّث المتطلب من مصدره الجديد؛ ويُبلَّغ من يعتمد عليه."
   }
 }
