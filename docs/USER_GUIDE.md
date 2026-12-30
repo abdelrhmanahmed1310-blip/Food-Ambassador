@@ -331,6 +331,24 @@ Intelligence) works on your own requirements library:
   managers are told. Publications by authorities are not monitored: update
   a requirement from its new source when a rule changes.
 
+**Product specifications** (Food safety → Plans & documents): per product,
+versioned. Record the description, allergen statement, storage, packaging
+and shelf life with how it was set (validated needs its evidence), then the
+tested parameters with your limits or criteria. Someone other than the
+writer approves it; a new version starts as a copy of the latest.
+
+**Pest control** (Food safety → Daily records): add your monitoring devices
+per branch with their check interval, then record each inspection (yours or
+the contractor's) or a sighting. Devices past their interval are listed.
+From a check with activity, _Raise non-conformance_ opens one; nothing is
+raised automatically.
+
+**Food fraud & defense** (Food safety → Plans & documents): assessments of
+your materials and sites. Add each threat with its likelihood and impact
+(1–5), controls and the scores after controls. High and critical threats
+need controls before someone else approves the assessment with a review
+date; revise it when things change.
+
 ## 7. Point of sale
 
 **Start of shift**

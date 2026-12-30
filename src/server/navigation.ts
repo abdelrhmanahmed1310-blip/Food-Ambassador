@@ -235,6 +235,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       // The Regulatory Intelligence Center (ADR-317).
       { href: `${base}/food-safety/regulatory`, label: t("regulatory") },
       { href: `${base}/food-safety/requirements`, label: t("requirements") },
+      // Product specifications (ADR-318); food fraud and defense (ADR-320).
+      { href: `${base}/food-safety/specifications`, label: t("specifications") },
+      { href: `${base}/food-safety/vulnerability`, label: t("vulnerability") },
       { href: `${base}/food-safety/audits`, label: t("audits") },
       { href: `${base}/food-safety/complaints`, label: t("complaints") },
       { href: `${base}/food-safety/equipment`, label: t("equipment") },
@@ -245,6 +248,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/food-safety/checkpoints`, label: t("checkpoints") },
       // Laboratory samples and results (ADR-309).
       { href: `${base}/food-safety/lab-samples`, label: t("labSamples") },
+      // Pest control monitoring (ADR-319).
+      { href: `${base}/food-safety/pest`, label: t("pest") },
     );
   if (hasPermission(ctx.grants, "traceability.view"))
     safety.items.push(

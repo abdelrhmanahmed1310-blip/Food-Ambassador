@@ -191,6 +191,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "food-safety/checklists",
           "food-safety/checkpoints",
           "food-safety/lab-samples",
+          // Pest control monitoring (ADR-319).
+          "food-safety/pest",
         ],
       },
       {
@@ -201,6 +203,9 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           // The Regulatory Intelligence Center (ADR-317), beside its library.
           "food-safety/regulatory",
           "food-safety/requirements",
+          // Product specifications (ADR-318); food fraud and defense (ADR-320).
+          "food-safety/specifications",
+          "food-safety/vulnerability",
           "food-safety/equipment",
         ],
       },
