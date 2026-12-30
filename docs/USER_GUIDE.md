@@ -423,6 +423,20 @@ and your organization's legal name, in the language you use the app in.
 - Every page states that the report is not a certificate, an approval or an
   inspection by an authority, and who generated it and when.
 
+**Profitability** (Finance → Profit & loss → Profitability):
+
+- **Actual**: choose a branch to see its last three full months as a
+  monthly average, with break-even sales and the margin of safety.
+- **Scenarios**: add what-ifs (price, volume, food cost per unit, fixed
+  costs) and compare their result with the actual. They are forecasts.
+- **Investment cases**: enter the amount, the expected monthly profit
+  change and the months to assess (and a discount rate if you use one) to
+  see payback, return and present value.
+
+**Promotion effectiveness** (Point of sale → Promotions): each promotion's
+items, per day, against the same number of days before it. Other things may
+have changed too, so read it as a comparison.
+
 ## 9. People (HR and "My")
 
 **As an employee** (the My menu)

@@ -199,6 +199,9 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   // Branch P&L (ADR-111).
   if (holdsAnyGrant(ctx.grants, "pnl.view"))
     purchasing.items.push({ href: `${base}/finance/pnl`, label: t("branchPnl") });
+  // Profitability tools (ADR-321).
+  if (holdsAnyGrant(ctx.grants, "pnl.view"))
+    purchasing.items.push({ href: `${base}/finance/profitability`, label: t("profitability") });
   // Consolidated P&L (ADR-112).
   if (hasPermission(ctx.grants, "pnl.consolidated.view"))
     purchasing.items.push({ href: `${base}/finance/consolidated`, label: t("consolidatedPnl") });

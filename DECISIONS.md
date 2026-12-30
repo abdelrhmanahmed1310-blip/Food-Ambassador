@@ -8814,3 +8814,49 @@ Quality step (see ADR-318).
 - **Where**: Food safety → Plans & documents → Food fraud & defense.
 - Migration `20270418090000_food_safety_programs` (ADR-318 to ADR-320):
   six tables. Nothing removed.
+
+### ADR-321 Profitability tools: break-even, scenarios, investment cases, promotion effectiveness — Accepted (built)
+
+Decision (2026-12-30, with the product owner): the Profitability
+Management step of Phase 3. Costing, menu engineering, food cost, the branch
+P&L, budgets and usage variance already existed. The transformation
+assessment listed as missing: break-even, scenario planning, feasibility
+and ROI calculators, and promotion effectiveness.
+
+- **Actual base**: a branch's P&L (ADR-111) over the last three full
+  months, as a monthly average.
+  - Cost of sales and stock losses always move with sales, as do the
+    expense groups marked so (delivery by default; each scenario can choose
+    others). The rest is fixed.
+  - Shown with its period and source: net sales, costs that move with
+    sales, fixed costs, operating result, contribution margin, break-even
+    sales and margin of safety.
+  - With no sales recorded, the page says there is nothing to plan from and
+    offers no scenario; nothing is filled in.
+- **What-if scenarios** (`profit_scenarios`, RLS):
+  - Changes: price %, volume %, food cost per unit % and monthly fixed
+    cost, applied to the actual base. Sales move with price and volume;
+    cost of sales with volume and unit cost; other variable costs keep
+    their share of sales.
+  - Each shows sales, result, the change in result and break-even, marked
+    "forecast".
+  - Ranges are checked: price from −90 % to +500 %, volume from −100 % to
+    +1000 %.
+  - Saving and archiving need `budgets.manage`; seeing needs `pnl.view`.
+    Audited.
+- **Investment cases** (`investment_cases`): amount invested, expected
+  monthly profit change and months to assess, all entered, optionally based
+  on a scenario. Shown: payback in months (none if not reached within the
+  horizon or if the benefit is not positive), return over the horizon, and
+  the present value at a yearly discount rate if one is entered (monthly
+  compounding). No rate or benefit is supplied.
+- **Promotion effectiveness** (Point of sale → Promotions, for people who
+  see sales or the P&L):
+  - Compares the promoted items' paid sales (units net of refunds, net
+    sales, discount, and margin when every line has a cost) per day while
+    the promotion ran, against the same number of days just before. Capped
+    at 90 days.
+  - Labelled a before-and-after comparison, not proof of cause.
+- **Where**: Finance → Profit & loss → Profitability (a tab, so the menu
+  keeps its size).
+- Migration `20270419090000_profitability`: two tables. Nothing removed.
