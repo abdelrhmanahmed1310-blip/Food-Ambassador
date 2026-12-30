@@ -172,7 +172,11 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         key: "expensesBudgets",
         paths: ["finance/expenses", "finance/meters", "finance/budgets"],
       },
-      { key: "profitLoss", paths: ["finance/pnl", "finance/consolidated"] },
+      // Profitability tools (ADR-321) beside the P&L.
+      {
+        key: "profitLoss",
+        paths: ["finance/pnl", "finance/profitability", "finance/consolidated"],
+      },
       {
         key: "taxSettlements",
         paths: ["sales", "sales/vat", "pos/settlements", "purchasing/exchange-rates"],

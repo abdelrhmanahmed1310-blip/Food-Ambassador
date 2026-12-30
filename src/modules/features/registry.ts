@@ -140,7 +140,7 @@ export const MODULES: ModuleDef[] = [
     features: [
       { key: "finance.expenses", paths: ["finance/expenses"] },
       { key: "finance.budgets", paths: ["finance/budgets"] },
-      { key: "finance.pnl", paths: ["finance", "finance/pnl"] },
+      { key: "finance.pnl", paths: ["finance", "finance/pnl", "finance/profitability"] },
       { key: "finance.consolidated", paths: ["finance/consolidated"], requires: ["finance.pnl"] },
     ],
   },

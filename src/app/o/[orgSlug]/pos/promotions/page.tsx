@@ -6,6 +6,7 @@ import { Badge, Card, PageHeader, Table, Td, Th } from "@/components/ui/primitiv
 import { hasPermission } from "@/modules/access/authorize";
 import { businessDate } from "@/modules/inventory/rules";
 import { SALES_CHANNELS } from "@/modules/menu/rules";
+import { promotionEffectiveness } from "@/modules/finance/profitability";
 import { listPromotions } from "@/modules/pos/promotions";
 import { requireTenant } from "@/modules/tenancy/require-tenant";
 import { moneyFormatter } from "@/server/inventory-view";
@@ -22,10 +23,11 @@ export default async function PromotionsPage({ params }: PageProps<"/o/[orgSlug]
   const ctx = await requireTenant(orgSlug);
   if (!hasPermission(ctx.grants, "menu.view")) notFound();
   const manage = hasPermission(ctx.grants, "menu.manage");
-  const [t, money, data] = await Promise.all([
+  const [t, money, data, results] = await Promise.all([
     getTranslations(),
     moneyFormatter(ctx.baseCurrency),
     listPromotions(ctx),
+    promotionEffectiveness(ctx),
   ]);
   const today = businessDate(ctx.timeZone);
   const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "—");
@@ -108,6 +110,64 @@ export default async function PromotionsPage({ params }: PageProps<"/o/[orgSlug]
             </Table>
           )}
         </Card>
+        {results.length ? (
+          <Card title={t("profitability.promoTitle")}>
+            <p className="text-muted mb-3 text-xs">{t("profitability.promoNote")}</p>
+            <Table label={t("profitability.promoTitle")}>
+              <thead>
+                <tr>
+                  <Th>{t("promotions.promotions")}</Th>
+                  <Th>{t("profitability.promoPeriod")}</Th>
+                  <Th>{t("profitability.promoUnits")}</Th>
+                  <Th>{t("profitability.promoNet")}</Th>
+                  <Th>{t("profitability.promoDiscount")}</Th>
+                  <Th>{t("profitability.promoMargin")}</Th>
+                </tr>
+              </thead>
+              <tbody data-testid="promo-results">
+                {results.map((r) => (
+                  <tr key={r.id}>
+                    <Td>
+                      {r.name}
+                      <span className="text-muted block text-xs">
+                        {t("profitability.promoItems", { count: r.items })}
+                      </span>
+                    </Td>
+                    <Td className="text-xs">
+                      {t("profitability.promoVs", {
+                        from: r.period.from,
+                        to: r.period.to,
+                        days: r.period.days,
+                      })}
+                    </Td>
+                    <Td className="tabular-nums">
+                      {t("profitability.perDay", {
+                        during: r.during.units.toString(),
+                        before: r.before.units.toString(),
+                      })}
+                      <Change value={r.unitsChangePct} />
+                    </Td>
+                    <Td className="ltr-value tabular-nums">
+                      {money.money(r.during.net)} / {money.money(r.before.net)}
+                      <Change value={r.netChangePct} />
+                    </Td>
+                    <Td className="ltr-value tabular-nums">{money.money(r.during.discount)}</Td>
+                    <Td className="ltr-value tabular-nums">
+                      {r.during.margin === null || r.before.margin === null ? (
+                        <span className="text-muted text-xs">{t("profitability.noCost")}</span>
+                      ) : (
+                        <>
+                          {money.money(r.during.margin)} / {money.money(r.before.margin)}
+                          <Change value={r.marginChangePct} />
+                        </>
+                      )}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </Card>
+        ) : null}
         {manage ? (
           <Card title={t("promotions.add")}>
             <PromotionForm
@@ -173,5 +233,16 @@ export default async function PromotionsPage({ params }: PageProps<"/o/[orgSlug]
         ) : null}
       </div>
     </>
+  );
+}
+
+/** A percent change, coloured by direction. */
+function Change({ value }: { value: { toString(): string; isNegative(): boolean } | null }) {
+  if (value === null) return null;
+  return (
+    <span className={`ms-1 block text-xs ${value.isNegative() ? "text-danger" : "text-success"}`}>
+      {value.isNegative() ? "" : "+"}
+      {value.toString()}%
+    </span>
   );
 }

@@ -20,7 +20,7 @@ test("discounts: a promotion, a coupon and a manual discount on the till (ADR-06
   await promo.getByLabel("Percent off").fill("20");
   await promo.getByRole("checkbox", { name: "Drinks" }).check();
   await promo.getByRole("button", { name: "Add promotion", exact: true }).click();
-  await expect(page.getByRole("cell", { name: "Drinks 20" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Drinks 20", exact: true })).toBeVisible();
   const coupon = page
     .locator("form")
     .filter({ has: page.getByRole("button", { name: "Add coupon", exact: true }) });

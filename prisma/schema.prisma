@@ -502,6 +502,8 @@ model Organization {
   pestChecks               PestCheck[]
   vulnerabilityAssessments VulnerabilityAssessment[]
   vulnerabilityLines       VulnerabilityLine[]
+  profitScenarios          ProfitScenario[]
+  investmentCases          InvestmentCase[]
 
   @@map("organizations")
 }
@@ -714,6 +716,7 @@ model Branch {
   jobOpenings        JobOpening[]
   pestDevices        PestDevice[]
   pestChecks         PestCheck[]
+  profitScenarios    ProfitScenario[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -6924,6 +6927,62 @@ model VulnerabilityLine {
 
   @@index([organizationId, assessmentId])
   @@map("vulnerability_lines")
+}
+
+// ─── Profitability tools (ADR-321) ───
+
+/// A what-if on a branch's recent actual P&L: price, volume, food cost and
+/// fixed cost changes. A forecast, never mixed with actual figures.
+model ProfitScenario {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  branchId          String    @map("branch_id") @db.Uuid
+  name              String
+  /// Expense groups that move with sales (cost of sales and stock losses always do).
+  variableGroups    String[]  @default([]) @map("variable_groups")
+  /// Percent changes, e.g. 5 for +5 %.
+  priceChangePct    Decimal   @default(0) @map("price_change_pct") @db.Decimal(7, 2)
+  volumeChangePct   Decimal   @default(0) @map("volume_change_pct") @db.Decimal(7, 2)
+  foodCostChangePct Decimal   @default(0) @map("food_cost_change_pct") @db.Decimal(7, 2)
+  /// Change to the monthly fixed costs, in the branch's currency.
+  fixedCostChange   Decimal   @default(0) @map("fixed_cost_change") @db.Decimal(19, 4)
+  note              String?
+  createdByUserId   String    @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch           @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict)
+  investments  InvestmentCase[]
+
+  @@index([organizationId, branchId])
+  @@map("profit_scenarios")
+}
+
+/// An investment's payback, return and present value, from the figures entered.
+model InvestmentCase {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  name            String
+  currency        String    @db.Char(3)
+  investment      Decimal   @db.Decimal(19, 4)
+  /// Expected change in monthly profit once running.
+  monthlyBenefit  Decimal   @map("monthly_benefit") @db.Decimal(19, 4)
+  months          Int
+  /// Yearly discount rate in percent, for the present value; null skips it.
+  discountRatePct Decimal?  @map("discount_rate_pct") @db.Decimal(6, 2)
+  /// The scenario its benefit was taken from, if any.
+  scenarioId      String?   @map("scenario_id") @db.Uuid
+  note            String?
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  scenario     ProfitScenario? @relation(fields: [scenarioId], references: [id], onDelete: Restrict, map: "investment_cases_scenario_fkey")
+
+  @@index([organizationId, createdAt])
+  @@map("investment_cases")
 }
 
 // ─── Regulatory Intelligence Center (ADR-317) ───
