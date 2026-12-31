@@ -1,4 +1,5 @@
 import { canSeeHealthIndex } from "@/modules/health-index/service";
+import { canSeeValue } from "@/modules/value/service";
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import type { NavItem, NavSection } from "@/components/shell/nav-links";
@@ -34,6 +35,10 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
         : []),
       ...(canSeeHealthIndex(ctx)
         ? [{ href: `${base}/health-index`, label: t("healthIndex"), icon: "health" as const }]
+        : []),
+      // Value Realization Center (ADR-322).
+      ...(canSeeValue(ctx)
+        ? [{ href: `${base}/value`, label: t("valueRealization"), icon: "health" as const }]
         : []),
       ...(isEmployee
         ? [
