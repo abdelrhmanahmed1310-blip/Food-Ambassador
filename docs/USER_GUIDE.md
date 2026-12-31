@@ -67,6 +67,15 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Agent roles** (Agents → Roles): 18 department roles, from the Food Cost
+Controller to the Data & Systems Manager. Each one oversees the task agents
+in its area, links to the pages it works with, and shows each agent's
+approval rule. It also lists the open recommendations it is responsible for
+and keeps notes about your business. You see a role, and its parts, only
+where your permissions reach. Owners and administrators can rename a role,
+give it a mandate and an accountable person, or pause it. When writing a
+recommendation, you can make a role responsible for it.
+
 **Tasks & Approvals and Recommendations** (tabs beside "Needs attention"):
 write a recommendation in one standard form — the issue and its evidence,
 impact, risk, root cause (a hypothesis until established), the action, who

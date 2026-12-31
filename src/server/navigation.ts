@@ -75,6 +75,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
   if (canSeeAgents(ctx))
     main.items.push(
       { href: `${base}/agents/overview`, label: t("agentsOverview") },
+      // The 18 roles over the agents (ADR-324).
+      { href: `${base}/agents/roles`, label: t("agentRoles") },
       { href: `${base}/agents/inbox`, label: t("agentsInbox") },
       { href: `${base}/agents/runs`, label: t("agentsRuns") },
       { href: `${base}/agents/week`, label: t("agentsWeek") },

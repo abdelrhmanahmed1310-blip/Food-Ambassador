@@ -101,6 +101,7 @@ export async function createRecommendation(ctx: TenantContext, raw: unknown) {
         action: v.action,
         ownerUserId: v.ownerUserId,
         ownerAgent: v.ownerAgent,
+        ownerRole: v.ownerRole,
         dueOn: new Date(`${v.dueOn}T00:00:00Z`),
         resources: v.resources ?? null,
         estimatedBenefit: v.estimatedBenefit,

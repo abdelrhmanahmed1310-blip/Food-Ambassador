@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isCalendarDate } from "@/lib/dates";
 import { Decimal, DECIMAL_PATTERN } from "@/lib/decimal";
+import { ROLE_KEYS } from "@/modules/agents/roles";
 import { AGENT_KINDS } from "@/modules/agents/rules";
 import { optionalText, requiredText } from "@/modules/shared/schemas";
 
@@ -47,6 +48,10 @@ export const recommendationSchema = z
       .union([z.literal(""), z.enum(AGENT_KINDS)])
       .optional()
       .transform((v) => v || null),
+    ownerRole: z
+      .union([z.literal(""), z.enum(ROLE_KEYS)])
+      .optional()
+      .transform((v) => v || null),
     dueOn: date,
     resources: optionalText(1000),
     estimatedBenefit: z
@@ -69,7 +74,7 @@ export const recommendationSchema = z
     sourceRef: optionalText(200),
   })
   .superRefine((v, c) => {
-    if (!v.ownerUserId && !v.ownerAgent)
+    if (!v.ownerUserId && !v.ownerAgent && !v.ownerRole)
       c.addIssue({ code: "custom", path: ["ownerUserId"], message: "ownerRequired" });
     if (v.estimatedBenefit !== null && !v.currency)
       c.addIssue({ code: "custom", path: ["currency"], message: "required" });

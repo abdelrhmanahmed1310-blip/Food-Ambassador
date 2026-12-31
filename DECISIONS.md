@@ -8960,3 +8960,57 @@ form, and that insight lead to work that someone checks.
   out the tasks.
 - **Where**: tabs beside "Needs attention". The menu keeps its size.
 - Migration `20270421090000_recommendations`: two tables. Nothing removed.
+
+### ADR-324 Agent roles — Accepted (built)
+
+Decision (2026-12-31, with the product owner): roadmap item 11, the brief's
+§5 virtual management team. The brief's full list of 18 roles was not
+available. The product owner approved a list of 18:
+
+- seven named in the roadmap: Food Cost Controller, Procurement Manager,
+  Culinary & Menu Consultant, Operations Manager, Marketing Manager, Product
+  Development Manager, Business Development Consultant;
+- eleven added to cover the brief's other areas: Food Safety, Quality,
+  Regulatory Affairs, Supply Chain & Inventory, Production Planning,
+  Finance, HR & Training, Customer Experience, Sustainability, Maintenance &
+  Equipment, Data & Systems.
+
+**What a role is**: configuration over existing parts, not a new agent or a
+chat window. The catalogue is in code (`src/modules/agents/roles.ts`):
+
+- **Agents**: the task agents it oversees. Each of today's 19 agents belongs
+  to exactly one role (a test holds this). Five roles have none yet
+  (Marketing, Product Development, Business Development, Quality,
+  Maintenance) and work with analysis and drafting only.
+- **Areas**: the pages it works with, each behind the permission a person
+  needs to open it. A person sees a role only if they can see one of its
+  agents or areas, and within it only the agents and areas they may see.
+  Settings managers see all 18.
+- **Approval rules**: each agent's own setting (suggest, draft, act within
+  limits), shown in words. A role adds no authority. Financial, regulatory
+  and irreversible steps wait for a person.
+- **Recommendations** (ADR-323): a recommendation may name a role as
+  responsible (`recommendations.owner_role`). The role shows those, plus
+  those naming one of its agents.
+- **Notes (memory)**: written by people who can see the role, labelled
+  "provided by a person" rather than verified records. Archived by their
+  author or a settings manager, never deleted.
+
+**Per organization** (`agent_role_settings`, RLS, settings managers only):
+
+- a custom name;
+- a mandate in the organization's words;
+- an accountable person, who must be an active member;
+- whether the role is in use.
+
+Changes are audited `agent_role.updated`, `note_added` and `note_archived`.
+
+**Where**: Agents → Roles (`/agents/roles` and one page per role), a tab
+in the Agents group. The menu keeps its size.
+
+Migration `20270422090000_agent_roles` adds two tables and one nullable
+column, and widens the recommendations check to accept a role as
+responsible. Nothing is removed.
+
+This is the base for the Intelligence Hub (roadmap item 12), which will
+route a question to the roles that cover it.

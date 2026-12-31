@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ActionForm, CheckboxField, SelectField, TextField } from "@/components/forms/fields";
 import { Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { ROLE_KEYS } from "@/modules/agents/roles";
 import { AGENT_KINDS } from "@/modules/agents/rules";
 import { addDays, businessDate } from "@/modules/inventory/rules";
 import { RISKS, SOURCES } from "@/modules/recommendations/rules";
@@ -30,10 +31,11 @@ export default async function RecommendationsPage({
     const v = sp[k];
     return (Array.isArray(v) ? v[0] : v) ?? "";
   };
-  const [t, ta, tc, list, members] = await Promise.all([
+  const [t, ta, tc, tr, list, members] = await Promise.all([
     getTranslations("recommendations"),
     getTranslations("agents"),
     getTranslations("common"),
+    getTranslations("agentRoles"),
     listRecommendations(ctx),
     memberChoices(ctx),
   ]);
@@ -155,6 +157,13 @@ export default async function RecommendationsPage({
               placeholder={t("noAgent")}
               options={AGENT_KINDS.map((k) => ({ value: k, label: ta(`kinds.${k}.name`) }))}
               defaultValue={q("ownerAgent")}
+            />
+            <SelectField
+              name="ownerRole"
+              label={t("ownerRole")}
+              placeholder={t("noRole")}
+              options={ROLE_KEYS.map((k) => ({ value: k, label: tr(`roles.${k}.name`) }))}
+              defaultValue={q("ownerRole")}
             />
             <TextField
               name="dueOn"

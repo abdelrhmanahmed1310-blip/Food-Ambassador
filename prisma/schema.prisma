@@ -507,6 +507,8 @@ model Organization {
   valueInitiatives         ValueInitiative[]
   recommendations          Recommendation[]
   recommendationTasks      RecommendationTask[]
+  agentRoleSettings        AgentRoleSetting[]
+  agentRoleNotes           AgentRoleNote[]
 
   @@map("organizations")
 }
@@ -6955,6 +6957,8 @@ model Recommendation {
   ownerUserId          String?   @map("owner_user_id") @db.Uuid
   /// An agent kind that works on it, when an agent is responsible.
   ownerAgent           String?   @map("owner_agent") @db.VarChar(30)
+  /// An agent role responsible for it (ADR-324).
+  ownerRole            String?   @map("owner_role") @db.VarChar(30)
   dueOn                DateTime  @map("due_on") @db.Date
   resources            String?
   estimatedBenefit     Decimal?  @map("estimated_benefit") @db.Decimal(19, 4)
@@ -7012,6 +7016,45 @@ model RecommendationTask {
   @@index([organizationId, ownerUserId, status])
   @@index([organizationId, recommendationId])
   @@map("recommendation_tasks")
+}
+
+// ─── Agent roles (ADR-324) ───
+
+/// One organization's settings for an agent role: its name, mandate and the
+/// person accountable for it. The role catalogue itself is in code.
+model AgentRoleSetting {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  roleKey         String   @map("role_key") @db.VarChar(30)
+  enabled         Boolean  @default(true)
+  name            String?
+  mandate         String?
+  managerUserId   String?  @map("manager_user_id") @db.Uuid
+  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, roleKey])
+  @@map("agent_role_settings")
+}
+
+/// A role's memory: notes written by people, shown to whoever can see the role.
+model AgentRoleNote {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  roleKey          String    @map("role_key") @db.VarChar(30)
+  body             String
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  archivedAt       DateTime? @map("archived_at") @db.Timestamptz(3)
+  archivedByUserId String?   @map("archived_by_user_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, roleKey, archivedAt])
+  @@map("agent_role_notes")
 }
 
 // ─── Value Realization Center (ADR-322) ───

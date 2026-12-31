@@ -59,6 +59,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         icon: "agents",
         paths: [
           "agents/overview",
+          // The 18 roles over the agents (ADR-324).
+          "agents/roles",
           "agents/inbox",
           "agents/runs",
           "agents/week",

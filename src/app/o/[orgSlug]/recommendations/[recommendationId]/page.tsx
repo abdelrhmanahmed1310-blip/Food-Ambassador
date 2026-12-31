@@ -41,9 +41,10 @@ export default async function RecommendationPage({
     if (e instanceof AppError && (e.code === "NOT_FOUND" || e.code === "FORBIDDEN")) notFound();
     throw e;
   });
-  const [t, ta, format, moneyOf, members] = await Promise.all([
+  const [t, ta, tr, format, moneyOf, members] = await Promise.all([
     getTranslations("recommendations"),
     getTranslations("agents"),
+    getTranslations("agentRoles"),
     getFormatter(),
     moneyFormatters(),
     memberChoices(ctx),
@@ -104,6 +105,7 @@ export default async function RecommendationPage({
                   [
                     names.owner,
                     r.ownerAgent ? ta(`kinds.${r.ownerAgent as "REPLENISHMENT"}.name`) : null,
+                    r.ownerRole ? tr(`roles.${r.ownerRole as "FOOD_COST"}.name`) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ") || "—",

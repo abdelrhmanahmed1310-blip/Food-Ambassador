@@ -303,7 +303,8 @@
     "profitability": "Profitability",
     "valueRealization": "Value Realization",
     "tasks": "Tasks & Approvals",
-    "recommendations": "Recommendations"
+    "recommendations": "Recommendations",
+    "agentRoles": "Roles"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -11610,6 +11611,177 @@
       "agentProposals": "{count, plural, =0 {No agent proposals waiting} one {# agent proposal waiting} other {# agent proposals waiting}}"
     },
     "dueLine": "due {date}",
-    "toRecommendations": "All recommendations"
+    "toRecommendations": "All recommendations",
+    "ownerRole": "Responsible role",
+    "noRole": "No role"
+  },
+  "agentRoles": {
+    "title": "Agent roles",
+    "intro": "Your virtual management team: 18 department roles, each overseeing the task agents in its area, the parts of the app it works with, its approval rules and its notes.",
+    "guardrails": "A role works with the permissions of the person using it and sees only this organization's data. Financial, regulatory and irreversible steps wait for a person; an agent goes no further than its own setting allows.",
+    "analysisOnly": "Analysis and drafting only",
+    "paused": "Paused",
+    "managerLine": "Accountable: {name}",
+    "noManager": "No accountable person yet",
+    "waitingLine": "{count, plural, =0 {no proposals waiting} one {# proposal waiting} other {# proposals waiting}}",
+    "recommendationsLine": "{count, plural, =0 {no open recommendations} one {# open recommendation} other {# open recommendations}}",
+    "notesLine": "{count, plural, =0 {no notes} one {# note} other {# notes}}",
+    "open": "Open role",
+    "agentsTitle": "Agents it oversees",
+    "analysisOnlyHint": "No task agent works in this area yet. The role works with analysis and drafting: it reads the areas below and can be made responsible for recommendations.",
+    "agentOn": "On",
+    "agentOff": "Off",
+    "approvalRule": "Approval rule: {rule}",
+    "lastRun": "last run {date}",
+    "hiddenAgents": "{count, plural, one {# more agent needs permissions you don't have.} other {# more agents need permissions you don't have.}}",
+    "areasTitle": "Areas it works with",
+    "noAreas": "None of its areas are open to you.",
+    "hiddenAreas": "{count, plural, one {# more area needs permissions you don't have.} other {# more areas need permissions you don't have.}}",
+    "recommendationsTitle": "Open recommendations",
+    "noRecommendations": "No open recommendations for this role or its agents.",
+    "notesTitle": "Notes (memory)",
+    "notesHint": "What this role should know about your business: preferences, constraints, context. Notes are provided by people and are shown as such; they are not verified records.",
+    "providedByPerson": "Provided by a person",
+    "noteBy": "{name}, {date}",
+    "archiveNote": "Archive",
+    "addNote": "Add note",
+    "note": "Note",
+    "settingsTitle": "Role settings",
+    "customName": "Name",
+    "customNameHint": "Leave empty to use the standard name.",
+    "manager": "Accountable person",
+    "mandate": "Mandate",
+    "mandateHint": "What you expect of this role, in your words.",
+    "enabled": "Role in use",
+    "save": "Save",
+    "roles": {
+      "FOOD_COST": {
+        "name": "Food Cost Controller",
+        "scope": "Food cost against target, recipe costs, usage against theory and purchase price changes."
+      },
+      "PROCUREMENT": {
+        "name": "Procurement Manager",
+        "scope": "Suppliers, prices, orders, requests for quotation, invoice matching and delivery performance."
+      },
+      "CULINARY_MENU": {
+        "name": "Culinary & Menu Consultant",
+        "scope": "The menu, dish profitability and popularity, recipes and what sells out."
+      },
+      "OPERATIONS": {
+        "name": "Operations Manager",
+        "scope": "Daily trading, till close, labour against sales, rosters and shift checklists."
+      },
+      "MARKETING": {
+        "name": "Marketing Manager",
+        "scope": "Promotions, customer base and sales patterns. Analysis and drafting only for now."
+      },
+      "PRODUCT_DEVELOPMENT": {
+        "name": "Product Development Manager",
+        "scope": "New products, recipes, specifications and nutrition. Analysis and drafting only for now."
+      },
+      "BUSINESS_DEVELOPMENT": {
+        "name": "Business Development Consultant",
+        "scope": "Growth options, investment cases, business customers and the value the platform delivers. Analysis and drafting only for now."
+      },
+      "FOOD_SAFETY": {
+        "name": "Food Safety Manager",
+        "scope": "HACCP, food safety records, non-conformances, pest control and recalls."
+      },
+      "QUALITY": {
+        "name": "Quality Manager",
+        "scope": "Audits, non-conformances, complaints, laboratory results and product specifications."
+      },
+      "REGULATORY": {
+        "name": "Regulatory Affairs Manager",
+        "scope": "The verified requirements library, regulatory changes, labels and nutrition declarations."
+      },
+      "SUPPLY_CHAIN": {
+        "name": "Supply Chain & Inventory Manager",
+        "scope": "Stock levels, replenishment, waste and expiry, forecasts and traceability."
+      },
+      "PRODUCTION": {
+        "name": "Production Planning Manager",
+        "scope": "Production orders, prep plans and kitchen performance."
+      },
+      "FINANCE": {
+        "name": "Finance Manager",
+        "scope": "Profit and loss, budgets, expenses, payables and delivery platform payouts."
+      },
+      "PEOPLE": {
+        "name": "HR & Training Manager",
+        "scope": "Employees, documents and compliance, training, recruitment and performance."
+      },
+      "CUSTOMER_EXPERIENCE": {
+        "name": "Customer Experience Manager",
+        "scope": "Customers, complaints, orders and winning back lapsed customers."
+      },
+      "SUSTAINABILITY": {
+        "name": "Sustainability Manager",
+        "scope": "Energy and water use, meter readings and food waste."
+      },
+      "MAINTENANCE": {
+        "name": "Maintenance & Equipment Manager",
+        "scope": "Equipment, calibration and checks. Analysis and drafting only for now."
+      },
+      "DATA_SYSTEMS": {
+        "name": "Data & Systems Manager",
+        "scope": "Master data quality, imports, set-up and go-live readiness."
+      }
+    },
+    "areas": {
+      "audits": "Audits",
+      "budgets": "Budgets",
+      "catalog": "Products",
+      "checklists": "Checklists",
+      "complaints": "Complaints",
+      "customers": "Customers",
+      "employees": "Employees",
+      "equipment": "Equipment",
+      "expenses": "Expenses",
+      "foodCost": "Food cost",
+      "forecast": "Forecast",
+      "haccp": "HACCP",
+      "imports": "Imports",
+      "inventory": "Stock",
+      "invoices": "Supplier invoices",
+      "kitchen": "Kitchen report",
+      "labSamples": "Lab samples",
+      "learning": "Training",
+      "menu": "Menu",
+      "menuEngineering": "Menu engineering",
+      "meters": "Meters",
+      "nonConformances": "Non-conformances",
+      "nutrition": "Nutrition",
+      "orders": "Purchase orders",
+      "payables": "Payables",
+      "performance": "Performance",
+      "pest": "Pest control",
+      "pnl": "Profit & loss",
+      "pos": "Point of sale",
+      "priceVariance": "Price variance",
+      "production": "Production",
+      "productionPlan": "Production plan",
+      "profitability": "Profitability",
+      "promotions": "Promotions",
+      "recalls": "Recalls",
+      "recipes": "Recipes",
+      "records": "Food safety records",
+      "recruitment": "Recruitment",
+      "regulatory": "Regulatory changes",
+      "requirements": "Requirements",
+      "rfqs": "Requests for quotation",
+      "rosters": "Rosters",
+      "sales": "Sales",
+      "settings": "Settings",
+      "specifications": "Specifications",
+      "spend": "Spend",
+      "stock": "Stock report",
+      "suppliers": "Suppliers",
+      "traceability": "Traceability",
+      "usage": "Usage",
+      "value": "Value Realization",
+      "waste": "Waste",
+      "b2bCustomers": "Business customers"
+    }
   }
 }
