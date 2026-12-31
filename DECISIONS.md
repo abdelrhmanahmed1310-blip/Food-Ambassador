@@ -8910,3 +8910,53 @@ never added together.
 - **Where**: a tab beside the overview, the AI Control Tower and the Health
   Index (`/value`). The menu keeps its size.
 - Migration `20270420090000_value_realization`: one table. Nothing removed.
+
+### ADR-323 Recommendations and the Tasks & Approvals inbox — Accepted (built)
+
+Decision (2026-12-31, with the product owner): the first step of Phase 4.
+It is backlog item 5 of the transformation roadmap and is needed before the
+Intelligence Hub and agent roles, which turn their findings into
+recommendations. The brief (§12) asks that every recommendation follow one
+form, and that insight lead to work that someone checks.
+
+- **The form** (`recommendations`, RLS), the brief's 14 fields:
+  - issue; evidence, in words, with optional links to pages in the app
+    (relative paths only, never another site);
+  - business impact; risk (low, medium, high, critical);
+  - root cause, marked as a hypothesis unless the author says it is
+    established;
+  - recommended action; a responsible person, an agent, or both;
+  - deadline; resources;
+  - estimated benefit, labelled an estimate, with its currency;
+  - success measure;
+  - approval, implementation and effectiveness, each with who and when.
+
+  It records where it came from (a person, a Health Index action, a
+  regulatory change, an agent, value realization) and is numbered REC-.
+
+- **Approval**:
+  - someone other than the author approves or rejects it, with a reason;
+  - owners and administrators (`org.settings.manage`) decide;
+  - managers of settings, food safety or budgets propose;
+  - the database refuses self-approval and refuses work before approval.
+- **Implementation**:
+  - the approved action is split into tasks, each with an owner and a date;
+  - a task's owner sees it in their inbox and on the recommendation, even
+    without access to the list, and marks it done;
+  - implementation is done only when no task is open.
+- **Effectiveness**: once done, someone other than the responsible person
+  records whether it worked against the success measure, with the measured
+  result and what the records show. A recommendation that did not work is
+  recorded as not effective, not closed quietly.
+- **Tasks & Approvals** (`/tasks`), for everyone:
+  - my tasks;
+  - recommendations to approve, those I am responsible for, and those done
+    and awaiting a check;
+  - counts of what needs attention and of agent proposals waiting, linked
+    to their own pages, so nothing is decided twice in two places.
+- **Notifications**: approval needed, approved with you responsible, and a
+  task assigned to you.
+- Nothing in a recommendation acts on the business by itself: people carry
+  out the tasks.
+- **Where**: tabs beside "Needs attention". The menu keeps its size.
+- Migration `20270421090000_recommendations`: two tables. Nothing removed.

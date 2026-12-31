@@ -505,6 +505,8 @@ model Organization {
   profitScenarios          ProfitScenario[]
   investmentCases          InvestmentCase[]
   valueInitiatives         ValueInitiative[]
+  recommendations          Recommendation[]
+  recommendationTasks      RecommendationTask[]
 
   @@map("organizations")
 }
@@ -6928,6 +6930,88 @@ model VulnerabilityLine {
 
   @@index([organizationId, assessmentId])
   @@map("vulnerability_lines")
+}
+
+// ─── Recommendations and tasks (ADR-323) ───
+
+/// One actionable recommendation in the brief's standard form: issue,
+/// evidence, impact, risk, root cause, action, owner, deadline, resources,
+/// benefit, success measure, approval, implementation and effectiveness.
+model Recommendation {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  organizationId       String    @map("organization_id") @db.Uuid
+  number               String
+  issue                String
+  evidence             String
+  /// Pages below /o/<slug> that back the evidence: [{ "label", "path" }].
+  evidenceLinks        Json      @default("[]") @map("evidence_links")
+  businessImpact       String    @map("business_impact")
+  /// LOW, MEDIUM, HIGH or CRITICAL.
+  risk                 String    @db.VarChar(8)
+  rootCause            String?   @map("root_cause")
+  /// The root cause is a hypothesis, not established.
+  rootCauseHypothesis  Boolean   @default(true) @map("root_cause_hypothesis")
+  action               String
+  ownerUserId          String?   @map("owner_user_id") @db.Uuid
+  /// An agent kind that works on it, when an agent is responsible.
+  ownerAgent           String?   @map("owner_agent") @db.VarChar(30)
+  dueOn                DateTime  @map("due_on") @db.Date
+  resources            String?
+  estimatedBenefit     Decimal?  @map("estimated_benefit") @db.Decimal(19, 4)
+  currency             String?   @db.Char(3)
+  successKpi           String    @map("success_kpi")
+  /// MANUAL, HEALTH_INDEX, REGULATORY, AGENT, VALUE or OTHER, with a reference.
+  source               String    @default("MANUAL") @db.VarChar(14)
+  sourceRef            String?   @map("source_ref")
+  branchId             String?   @map("branch_id") @db.Uuid
+  /// PENDING, APPROVED or REJECTED.
+  approvalStatus       String    @default("PENDING") @map("approval_status") @db.VarChar(10)
+  decidedByUserId      String?   @map("decided_by_user_id") @db.Uuid
+  decidedAt            DateTime? @map("decided_at") @db.Timestamptz(3)
+  decisionNote         String?   @map("decision_note")
+  /// NOT_STARTED, IN_PROGRESS, DONE or CANCELLED.
+  implementationStatus String    @default("NOT_STARTED") @map("implementation_status") @db.VarChar(12)
+  completedAt          DateTime? @map("completed_at") @db.Timestamptz(3)
+  /// PENDING, EFFECTIVE or NOT_EFFECTIVE, once done.
+  effectiveness        String    @default("PENDING") @db.VarChar(14)
+  effectivenessNote    String?   @map("effectiveness_note")
+  kpiResult            String?   @map("kpi_result")
+  verifiedByUserId     String?   @map("verified_by_user_id") @db.Uuid
+  verifiedAt           DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdByUserId      String    @map("created_by_user_id") @db.Uuid
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  tasks        RecommendationTask[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, approvalStatus, implementationStatus])
+  @@map("recommendations")
+}
+
+/// A step of an approved recommendation, with its owner and due date.
+model RecommendationTask {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  recommendationId String    @map("recommendation_id") @db.Uuid
+  title            String
+  ownerUserId      String    @map("owner_user_id") @db.Uuid
+  dueOn            DateTime  @map("due_on") @db.Date
+  /// OPEN or DONE.
+  status           String    @default("OPEN") @db.VarChar(6)
+  doneAt           DateTime? @map("done_at") @db.Timestamptz(3)
+  doneByUserId     String?   @map("done_by_user_id") @db.Uuid
+  createdByUserId  String    @map("created_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  recommendation Recommendation @relation(fields: [organizationId, recommendationId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, ownerUserId, status])
+  @@index([organizationId, recommendationId])
+  @@map("recommendation_tasks")
 }
 
 // ─── Value Realization Center (ADR-322) ───

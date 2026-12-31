@@ -301,7 +301,9 @@
     "pest": "مكافحة الآفات",
     "vulnerability": "الغش والدفاع الغذائي",
     "profitability": "الربحية",
-    "valueRealization": "تحقيق القيمة"
+    "valueRealization": "تحقيق القيمة",
+    "tasks": "المهام والموافقات",
+    "recommendations": "التوصيات"
   },
   "home": {
     "tagline": "عمليات الغذاء، من المورّد إلى الطبق.",
@@ -525,7 +527,9 @@
     "outOfRange": "القيمة خارج النطاق المسموح.",
     "positiveNumber": "أدخل رقمًا أكبر من صفر.",
     "startDateRequired": "المبادرة الجارية تحتاج تاريخ بدئها.",
-    "benefitRequired": "أدخل منفعة بالمال أو بالساعات أو كليهما."
+    "benefitRequired": "أدخل منفعة بالمال أو بالساعات أو كليهما.",
+    "invalidPath": "أدخل صفحة في التطبيق، مثل food-safety/issues.",
+    "ownerRequired": "اختر شخصًا مسؤولًا أو وكيلًا أو كليهما."
   },
   "errors": {
     "UNAUTHENTICATED": "يرجى تسجيل الدخول للمتابعة.",
@@ -1194,7 +1198,16 @@
     "END_BEFORE_START": "لا يمكن أن تنتهي قبل أن تبدأ.",
     "INITIATIVE_VALIDATED": "تم التحقق منها بالفعل.",
     "INITIATIVE_NOT_STARTED": "المبادرة المخططة ليس فيها ما يُتحقق منه بعد.",
-    "INITIATIVE_SELF_VALIDATION": "يتحقق منها شخص غير من أدخلها."
+    "INITIATIVE_SELF_VALIDATION": "يتحقق منها شخص غير من أدخلها.",
+    "REC_DECIDED": "تم البت فيها بالفعل.",
+    "REC_SELF_APPROVAL": "يوافق عليها أو يرفضها شخص غير كاتبها.",
+    "REC_NOT_APPROVED": "تحتاج الموافقة أولًا.",
+    "REC_CLOSED": "مغلقة.",
+    "TASKS_OPEN": "أنجز مهامها المفتوحة أولًا ({count}).",
+    "TASK_DONE": "هذه المهمة منجزة بالفعل.",
+    "REC_NOT_DONE": "لم يُنجز تنفيذها بعد.",
+    "REC_VERIFIED": "تم التحقق من فعاليتها بالفعل.",
+    "REC_SELF_VERIFICATION": "يتحقق منها شخص غير المسؤول عنها."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -5144,7 +5157,10 @@
       "CHECKLIST_OVERDUE": "قائمة الفحص «{checklist}» في {branch} كان موعدها قبل {due} ولم تُنجز بعد",
       "SCAR_OVERDUE": "طلب الإجراء التصحيحي {number} إلى {supplier} كان موعده {due} ولا رد عليه",
       "REQUIREMENT_CHANGED": "المتطلب {code} لم يعد متحققًا منه (تغيّر أو تقاعد): راجع ما يعتمد عليه",
-      "COMPLIANCE_ACTION_ASSIGNED": "أنت مسؤول عن إجراء امتثال يستحق {due}: {title}"
+      "COMPLIANCE_ACTION_ASSIGNED": "أنت مسؤول عن إجراء امتثال يستحق {due}: {title}",
+      "RECOMMENDATION_APPROVAL_NEEDED": "التوصية {number} تحتاج موافقتك: {issue}",
+      "RECOMMENDATION_ASSIGNED": "تمت الموافقة على التوصية {number} وأنت المسؤول، الموعد {due}: {issue}",
+      "TASK_ASSIGNED": "مهمة جديدة للتوصية {number}، الموعد {due}: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "أوامر الشراء التي تنتظر موافقتي",
@@ -5181,7 +5197,10 @@
       "CHECKLIST_OVERDUE": "قوائم فحص مجدولة لم تُنجز في وقتها",
       "SCAR_OVERDUE": "طلبات إجراء تصحيحي للموردين تجاوزت موعدها",
       "REQUIREMENT_CHANGED": "تغيّر متطلب متحقق منه أو تقاعد",
-      "COMPLIANCE_ACTION_ASSIGNED": "إجراء امتثال أُسند إليّ"
+      "COMPLIANCE_ACTION_ASSIGNED": "إجراء امتثال أُسند إليّ",
+      "RECOMMENDATION_APPROVAL_NEEDED": "توصيات تنتظر موافقتي",
+      "RECOMMENDATION_ASSIGNED": "توصيات موافق عليها أنا مسؤول عنها",
+      "TASK_ASSIGNED": "مهام مسندة إليّ"
     },
     "outcomes": {
       "POSTED": "تم الترحيل",
@@ -11473,5 +11492,124 @@
     "estimatedPerMonth": "المقدّر شهريًا",
     "validatedPerMonth": "المتحقق منه شهريًا",
     "months": "الأشهر"
+  },
+  "recommendations": {
+    "title": "التوصيات",
+    "intro": "توصيات قابلة للتنفيذ بصيغة موحدة: المشكلة ودليلها، والأثر والخطورة، والإجراء، والمسؤول وموعده، والمنفعة المتوقعة وكيف يُقاس النجاح. تحتاج كل توصية موافقة شخص غير كاتبها، وتُنفَّذ عبر مهام، ويُتحقق من فعاليتها بعد إنجازها.",
+    "listTitle": "كل التوصيات",
+    "empty": "لا توصيات بعد.",
+    "emptyHint": "اكتب واحدة أدناه، أو ابدأها من إجراء في مؤشر الصحة أو من تغيير تنظيمي.",
+    "number": "الرقم",
+    "issue": "المشكلة",
+    "risk": "الخطورة",
+    "stage": "المرحلة",
+    "dueOn": "الموعد",
+    "overdue": "متأخرة",
+    "risks": {
+      "LOW": "منخفضة",
+      "MEDIUM": "متوسطة",
+      "HIGH": "عالية",
+      "CRITICAL": "حرجة"
+    },
+    "sources": {
+      "MANUAL": "كتبها شخص",
+      "HEALTH_INDEX": "من إجراء في مؤشر الصحة",
+      "REGULATORY": "من تغيير تنظيمي",
+      "AGENT": "من وكيل",
+      "VALUE": "من تحقيق القيمة",
+      "OTHER": "مصدر آخر"
+    },
+    "stages": {
+      "AWAITING_APPROVAL": "بانتظار الموافقة",
+      "REJECTED": "مرفوضة",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "CANCELLED": "ملغاة",
+      "AWAITING_VERIFICATION": "منجزة — لم يُتحقق من فعاليتها",
+      "EFFECTIVE": "فعالة",
+      "NOT_EFFECTIVE": "غير فعالة"
+    },
+    "newTitle": "توصية جديدة",
+    "newHint": "اذكر ما تُظهره السجلات فقط. السبب الجذري غير المثبت يُعلَّم كفرضية. المنفعة تقدير إلى أن يُتحقق منها.",
+    "create": "أنشئ التوصية",
+    "evidence": "الدليل",
+    "evidenceHint": "ما تُظهره السجلات: أرقام، تواريخ، مستندات.",
+    "evidenceLabel": "نص الرابط",
+    "evidencePath": "رابط لصفحة في التطبيق",
+    "evidencePathHint": "الجزء بعد /o/مؤسستك/، مثل food-safety/issues.",
+    "businessImpact": "الأثر على العمل",
+    "rootCause": "السبب الجذري",
+    "rootCauseHypothesis": "السبب الجذري فرضية وليس مثبتًا",
+    "hypothesis": "فرضية",
+    "action": "الإجراء الموصى به",
+    "ownerUser": "الشخص المسؤول",
+    "noOwner": "لا شخص",
+    "ownerAgent": "الوكيل المسؤول",
+    "noAgent": "لا وكيل",
+    "resources": "الموارد المطلوبة",
+    "estimatedBenefit": "المنفعة المقدّرة",
+    "currency": "العملة",
+    "estimate": "تقدير",
+    "successKpi": "مقياس النجاح (مؤشر أداء)",
+    "successKpiHint": "كيف ستعرف أنها نجحت، مثل تكلفة غذاء دون 31% لشهرين.",
+    "proposedBy": "اقترحها {name} في {date}",
+    "detailsTitle": "التوصية",
+    "responsible": "المسؤول",
+    "approval": "الموافقة",
+    "implementation": "التنفيذ",
+    "effectiveness": "الفعالية",
+    "approvals": {
+      "PENDING": "بانتظار الموافقة",
+      "APPROVED": "موافق عليها",
+      "REJECTED": "مرفوضة"
+    },
+    "implementations": {
+      "NOT_STARTED": "لم تبدأ",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "DONE": "منجزة",
+      "CANCELLED": "ملغاة"
+    },
+    "effectivenessValues": {
+      "PENDING": "لم يُتحقق بعد",
+      "EFFECTIVE": "فعالة",
+      "NOT_EFFECTIVE": "غير فعالة"
+    },
+    "decideTitle": "القرار",
+    "decision": "القرار",
+    "decisionNote": "السبب",
+    "decide": "سجّل القرار",
+    "awaitingOther": "بانتظار أن يوافق عليها أو يرفضها شخص غير كاتبها.",
+    "tasksTitle": "المهام",
+    "noTasks": "لا مهام بعد. بعد الموافقة، قسّم الإجراء إلى مهام لكل منها مسؤول وموعد.",
+    "task": "المهمة",
+    "owner": "المسؤول",
+    "status": "الحالة",
+    "taskDone": "منجزة",
+    "taskOpen": "مفتوحة",
+    "markDone": "علّمها منجزة",
+    "addTask": "أضف مهمة",
+    "complete": "علّم التنفيذ منجزًا",
+    "completeHint": "حين تُنجز كل المهام. ثم يتحقق شخص غير المسؤول من نجاحها.",
+    "verifyTitle": "تحقّق من الفعالية",
+    "verifyHint": "مقابل مقياس نجاحها: {kpi}",
+    "verify": "سجّل النتيجة",
+    "kpiResult": "النتيجة المقيسة",
+    "effectivenessNote": "ما تُظهره السجلات",
+    "cancelTitle": "الإلغاء",
+    "cancel": "ألغِ التوصية",
+    "cancelNote": "سبب الإلغاء",
+    "inboxTitle": "المهام والموافقات",
+    "inboxIntro": "ما ينتظرك: مهامك، وتوصيات للموافقة أو التنفيذ أو التحقق، وما ينتظر في أماكن أخرى.",
+    "inbox": {
+      "myTasks": "مهامي ({count})",
+      "toDecide": "توصيات للموافقة ({count})",
+      "toImplement": "توصيات أنا مسؤول عنها ({count})",
+      "toVerify": "منجزة، فعاليتها للتحقق ({count})",
+      "none": "لا شيء ينتظر.",
+      "elsewhere": "ينتظر في أماكن أخرى",
+      "attention": "{count, plural, =0 {لا شيء يحتاج انتباهًا} zero {لا شيء يحتاج انتباهًا} one {بند واحد يحتاج انتباهًا} two {بندان يحتاجان انتباهًا} few {# بنود تحتاج انتباهًا} many {# بندًا يحتاج انتباهًا} other {# بند يحتاج انتباهًا}}",
+      "agentProposals": "{count, plural, =0 {لا مقترحات وكلاء تنتظر} zero {لا مقترحات وكلاء تنتظر} one {مقترح وكيل واحد ينتظر} two {مقترحا وكيلين ينتظران} few {# مقترحات وكلاء تنتظر} many {# مقترحًا ينتظر} other {# مقترح ينتظر}}"
+    },
+    "dueLine": "الموعد {date}",
+    "toRecommendations": "كل التوصيات"
   }
 }

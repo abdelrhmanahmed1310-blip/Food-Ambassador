@@ -67,6 +67,15 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Tasks & Approvals and Recommendations** (tabs beside "Needs attention"):
+write a recommendation in one standard form — the issue and its evidence,
+impact, risk, root cause (a hypothesis until established), the action, who
+is responsible and by when, the expected benefit and the success measure.
+Someone other than you approves or rejects it. Break the approved action into
+tasks; each owner sees theirs under Tasks & Approvals and marks it done. When
+every task is done, mark the implementation done, and someone other than the
+responsible person records whether it worked against the success measure.
+
 **Value Realization** (a tab beside the overview): for a month or a year,
 three kinds of value side by side, never added up — estimated (your
 initiatives' expected benefits and the amounts agents recorded), validated

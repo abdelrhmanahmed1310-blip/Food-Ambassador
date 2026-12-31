@@ -1,5 +1,6 @@
 import { canSeeHealthIndex } from "@/modules/health-index/service";
 import { canSeeValue } from "@/modules/value/service";
+import { canPropose } from "@/modules/recommendations/service";
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import type { NavItem, NavSection } from "@/components/shell/nav-links";
@@ -30,6 +31,17 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
     items: [
       { href: base, label: t("overview"), exact: true, icon: "overview" },
       { href: `${base}/attention`, label: t("attention"), icon: "attention" },
+      // Tasks & Approvals and recommendations (ADR-323).
+      { href: `${base}/tasks`, label: t("tasks"), icon: "attention" },
+      ...(canPropose(ctx)
+        ? [
+            {
+              href: `${base}/recommendations`,
+              label: t("recommendations"),
+              icon: "attention" as const,
+            },
+          ]
+        : []),
       ...(canSeeControlTower(ctx)
         ? [{ href: `${base}/control-tower`, label: t("controlTower"), icon: "tower" as const }]
         : []),

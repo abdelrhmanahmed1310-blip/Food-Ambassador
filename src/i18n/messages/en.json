@@ -301,7 +301,9 @@
     "pest": "Pest control",
     "vulnerability": "Food fraud & defense",
     "profitability": "Profitability",
-    "valueRealization": "Value Realization"
+    "valueRealization": "Value Realization",
+    "tasks": "Tasks & Approvals",
+    "recommendations": "Recommendations"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -525,7 +527,9 @@
     "outOfRange": "The value is outside the allowed range.",
     "positiveNumber": "Enter a number above zero.",
     "startDateRequired": "A running initiative needs its start date.",
-    "benefitRequired": "Give a benefit in money, in hours, or both."
+    "benefitRequired": "Give a benefit in money, in hours, or both.",
+    "invalidPath": "Give a page in the app, like food-safety/issues.",
+    "ownerRequired": "Choose a responsible person, an agent, or both."
   },
   "errors": {
     "UNAUTHENTICATED": "Please sign in to continue.",
@@ -1194,7 +1198,16 @@
     "END_BEFORE_START": "It cannot end before it started.",
     "INITIATIVE_VALIDATED": "Already validated.",
     "INITIATIVE_NOT_STARTED": "A planned initiative has nothing to validate yet.",
-    "INITIATIVE_SELF_VALIDATION": "Someone other than who entered it must validate it."
+    "INITIATIVE_SELF_VALIDATION": "Someone other than who entered it must validate it.",
+    "REC_DECIDED": "It was already decided.",
+    "REC_SELF_APPROVAL": "Someone other than its author must approve or reject it.",
+    "REC_NOT_APPROVED": "It needs approval first.",
+    "REC_CLOSED": "It is closed.",
+    "TASKS_OPEN": "Finish its open tasks first ({count}).",
+    "TASK_DONE": "That task is already done.",
+    "REC_NOT_DONE": "Its implementation is not done yet.",
+    "REC_VERIFIED": "Its effectiveness was already checked.",
+    "REC_SELF_VERIFICATION": "Someone other than the responsible person must check it."
   },
   "notFound": {
     "title": "Page not found",
@@ -5144,7 +5157,10 @@
       "CHECKLIST_OVERDUE": "Checklist “{checklist}” at {branch} was due by {due} and isn't done yet",
       "SCAR_OVERDUE": "Corrective action request {number} to {supplier} was due by {due} and has no answer",
       "REQUIREMENT_CHANGED": "Requirement {code} is no longer verified (changed or retired): check what relies on it",
-      "COMPLIANCE_ACTION_ASSIGNED": "You own a compliance action due {due}: {title}"
+      "COMPLIANCE_ACTION_ASSIGNED": "You own a compliance action due {due}: {title}",
+      "RECOMMENDATION_APPROVAL_NEEDED": "Recommendation {number} needs your approval: {issue}",
+      "RECOMMENDATION_ASSIGNED": "Recommendation {number} was approved and you are responsible, due {due}: {issue}",
+      "TASK_ASSIGNED": "New task for recommendation {number}, due {due}: {title}"
     },
     "kindNames": {
       "PO_APPROVAL_NEEDED": "Purchase orders waiting for my approval",
@@ -5181,7 +5197,10 @@
       "CHECKLIST_OVERDUE": "Scheduled checklists not done on time",
       "SCAR_OVERDUE": "Supplier corrective action requests past their date",
       "REQUIREMENT_CHANGED": "A verified requirement changed or was retired",
-      "COMPLIANCE_ACTION_ASSIGNED": "A compliance action assigned to me"
+      "COMPLIANCE_ACTION_ASSIGNED": "A compliance action assigned to me",
+      "RECOMMENDATION_APPROVAL_NEEDED": "Recommendations waiting for my approval",
+      "RECOMMENDATION_ASSIGNED": "Approved recommendations I am responsible for",
+      "TASK_ASSIGNED": "Tasks assigned to me"
     },
     "outcomes": {
       "POSTED": "posted",
@@ -11473,5 +11492,124 @@
     "estimatedPerMonth": "Estimated a month",
     "validatedPerMonth": "Validated a month",
     "months": "Months"
+  },
+  "recommendations": {
+    "title": "Recommendations",
+    "intro": "Actionable recommendations in one standard form: the issue and its evidence, impact and risk, the action, who is responsible and by when, the expected benefit and how success is measured. Each needs approval by someone other than its author, is carried out through tasks, and is checked for effectiveness once done.",
+    "listTitle": "All recommendations",
+    "empty": "No recommendations yet.",
+    "emptyHint": "Write one below, or start one from a Health Index action or a regulatory change.",
+    "number": "Number",
+    "issue": "Issue",
+    "risk": "Risk",
+    "stage": "Stage",
+    "dueOn": "Due",
+    "overdue": "Overdue",
+    "risks": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "sources": {
+      "MANUAL": "Written by a person",
+      "HEALTH_INDEX": "From a Health Index action",
+      "REGULATORY": "From a regulatory change",
+      "AGENT": "From an agent",
+      "VALUE": "From value realization",
+      "OTHER": "Other source"
+    },
+    "stages": {
+      "AWAITING_APPROVAL": "Waiting for approval",
+      "REJECTED": "Rejected",
+      "IN_PROGRESS": "In progress",
+      "CANCELLED": "Cancelled",
+      "AWAITING_VERIFICATION": "Done — effectiveness not yet checked",
+      "EFFECTIVE": "Effective",
+      "NOT_EFFECTIVE": "Not effective"
+    },
+    "newTitle": "New recommendation",
+    "newHint": "State only what the records show. A root cause you have not established is marked as a hypothesis. The benefit is an estimate until it is checked.",
+    "create": "Create recommendation",
+    "evidence": "Evidence",
+    "evidenceHint": "What the records show: figures, dates, documents.",
+    "evidenceLabel": "Link text",
+    "evidencePath": "Link to a page in the app",
+    "evidencePathHint": "The part after /o/your-organization/, e.g. food-safety/issues.",
+    "businessImpact": "Business impact",
+    "rootCause": "Root cause",
+    "rootCauseHypothesis": "The root cause is a hypothesis, not established",
+    "hypothesis": "hypothesis",
+    "action": "Recommended action",
+    "ownerUser": "Responsible person",
+    "noOwner": "No person",
+    "ownerAgent": "Responsible agent",
+    "noAgent": "No agent",
+    "resources": "Resources needed",
+    "estimatedBenefit": "Estimated benefit",
+    "currency": "Currency",
+    "estimate": "estimate",
+    "successKpi": "Success measure (KPI)",
+    "successKpiHint": "How you will know it worked, e.g. food cost below 31% for two months.",
+    "proposedBy": "Proposed by {name} on {date}",
+    "detailsTitle": "The recommendation",
+    "responsible": "Responsible",
+    "approval": "Approval",
+    "implementation": "Implementation",
+    "effectiveness": "Effectiveness",
+    "approvals": {
+      "PENDING": "Waiting for approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "implementations": {
+      "NOT_STARTED": "Not started",
+      "IN_PROGRESS": "In progress",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "effectivenessValues": {
+      "PENDING": "Not yet checked",
+      "EFFECTIVE": "Effective",
+      "NOT_EFFECTIVE": "Not effective"
+    },
+    "decideTitle": "Decide",
+    "decision": "Decision",
+    "decisionNote": "Reason",
+    "decide": "Record decision",
+    "awaitingOther": "Waiting for someone other than its author to approve or reject it.",
+    "tasksTitle": "Tasks",
+    "noTasks": "No tasks yet. Once approved, break the action into tasks with an owner and a date.",
+    "task": "Task",
+    "owner": "Owner",
+    "status": "Status",
+    "taskDone": "Done",
+    "taskOpen": "Open",
+    "markDone": "Mark done",
+    "addTask": "Add task",
+    "complete": "Mark implementation done",
+    "completeHint": "When every task is done. Someone other than the responsible person then checks whether it worked.",
+    "verifyTitle": "Check effectiveness",
+    "verifyHint": "Against its success measure: {kpi}",
+    "verify": "Record result",
+    "kpiResult": "Measured result",
+    "effectivenessNote": "What the records show",
+    "cancelTitle": "Cancel",
+    "cancel": "Cancel recommendation",
+    "cancelNote": "Reason for cancelling",
+    "inboxTitle": "Tasks & Approvals",
+    "inboxIntro": "What waits on you: your tasks, recommendations to decide, carry out or check, and what waits elsewhere.",
+    "inbox": {
+      "myTasks": "My tasks ({count})",
+      "toDecide": "Recommendations to approve ({count})",
+      "toImplement": "Recommendations I am responsible for ({count})",
+      "toVerify": "Done, effectiveness to check ({count})",
+      "none": "Nothing waiting.",
+      "elsewhere": "Waiting elsewhere",
+      "attention": "{count, plural, =0 {Nothing needs attention} one {# item needs attention} other {# items need attention}}",
+      "agentProposals": "{count, plural, =0 {No agent proposals waiting} one {# agent proposal waiting} other {# agent proposals waiting}}"
+    },
+    "dueLine": "due {date}",
+    "toRecommendations": "All recommendations"
   }
 }
