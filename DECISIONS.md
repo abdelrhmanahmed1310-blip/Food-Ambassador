@@ -9014,3 +9014,62 @@ responsible. Nothing is removed.
 
 This is the base for the Intelligence Hub (roadmap item 12), which will
 route a question to the roles that cover it.
+
+### ADR-325 Intelligence Hub — Accepted (built)
+
+Decision (2026-12-31, with the product owner): roadmap item 12, the brief's
+§6. The Hub turns a request into one plan from the right agent roles
+(ADR-324). That plan becomes a recommendation that a person approves,
+tasks carry it out, and someone checks whether it worked (ADR-323).
+Verified results feed the next plan.
+
+**Without a language model.** No live assistant key is configured, and the
+brief forbids presenting guesses as findings. So the Hub routes and
+gathers but does not write or infer:
+
+- **Routing**:
+  - a person types a question, chooses a topic, or both;
+  - a question alone is routed by its words (English and Arabic) to one
+    of eight topics; with neither, every role is asked;
+  - each topic asks a fixed list of roles in order. The brief's example
+    holds: food cost asks the Food Cost Controller, Procurement Manager,
+    Culinary & Menu Consultant and Operations Manager.
+- **Each role's step** reports, from records in its area:
+  - open agent proposals of its agents;
+  - items needing attention whose page lies in its area;
+  - open recommendations it is responsible for.
+
+  Each finding is labelled "Record". The notes people keep for the role
+  are added and labelled "Provided by a person". Notes alone do not count
+  as finding something. A paused role is skipped and shown as paused.
+
+- **The plan**:
+  - which roles found something, and how many items;
+  - the lead role, the first in order with findings;
+  - a link that opens the recommendation form pre-filled: the question as
+    the issue, the findings as evidence, a link back to the request, the
+    lead role as responsible, and source "Intelligence Hub".
+
+  A person completes the impact, risk, action and success measure. When
+  nothing is found, the page says that nothing is recorded as open, not
+  that all is well.
+
+- **Follow-through**:
+  - the request lists the recommendations written from it and their stage;
+  - a later request on the same topic shows earlier Hub recommendations
+    that someone has checked, effective or not, with the measured result.
+- **Snapshots**: a request and its steps are stored as they were when
+  asked. The application may insert them but never change them.
+- **Access**:
+  - anyone who can see at least one role;
+  - the Hub asks only the roles, agents and areas the asker can see;
+  - requests are private to the asker, and settings managers see all.
+- **Where**: Agents → Intelligence Hub (`/agents/hub`). The menu keeps its
+  size. Audited as `hub.asked`.
+
+With a live assistant key, a later step can let the assistant read a
+request's findings and draft the recommendation's wording. The same
+labelling and the same human approval would apply.
+
+Migration `20270423090000_intelligence_hub` adds two tables and lets
+recommendations take source `HUB`. Nothing is removed.

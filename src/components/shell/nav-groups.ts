@@ -61,6 +61,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
           "agents/overview",
           // The 18 roles over the agents (ADR-324).
           "agents/roles",
+          // Intelligence Hub (ADR-325).
+          "agents/hub",
           "agents/inbox",
           "agents/runs",
           "agents/week",

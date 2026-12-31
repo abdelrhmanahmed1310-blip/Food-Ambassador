@@ -509,6 +509,8 @@ model Organization {
   recommendationTasks      RecommendationTask[]
   agentRoleSettings        AgentRoleSetting[]
   agentRoleNotes           AgentRoleNote[]
+  hubRequests              HubRequest[]
+  hubSteps                 HubStep[]
 
   @@map("organizations")
 }
@@ -7055,6 +7057,50 @@ model AgentRoleNote {
 
   @@index([organizationId, roleKey, archivedAt])
   @@map("agent_role_notes")
+}
+
+// ─── Intelligence Hub (ADR-325) ───
+
+/// A request to the Hub: a question or topic, routed to the roles that cover it.
+model HubRequest {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  number          String
+  topic           String   @db.VarChar(14)
+  question        String?
+  /// CHOSEN (by the person), KEYWORDS (from the question) or DEFAULT.
+  routedBy        String   @map("routed_by") @db.VarChar(8)
+  roles           String[]
+  leadRole        String?  @map("lead_role") @db.VarChar(30)
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  steps        HubStep[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, number])
+  @@index([organizationId, createdByUserId, createdAt])
+  @@map("hub_requests")
+}
+
+/// One role's part in a Hub request: what it found in the records, as at the request.
+model HubStep {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  requestId      String   @map("request_id") @db.Uuid
+  roleKey        String   @map("role_key") @db.VarChar(30)
+  position       Int
+  /// FOUND, NOTHING (no findings in the records) or PAUSED (the role is not in use).
+  status         String   @db.VarChar(8)
+  findings       Json     @default("[]")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  request      HubRequest   @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Restrict)
+
+  @@index([organizationId, requestId])
+  @@map("hub_steps")
 }
 
 // ─── Value Realization Center (ADR-322) ───

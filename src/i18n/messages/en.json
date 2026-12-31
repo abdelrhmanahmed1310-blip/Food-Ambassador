@@ -304,7 +304,8 @@
     "valueRealization": "Value Realization",
     "tasks": "Tasks & Approvals",
     "recommendations": "Recommendations",
-    "agentRoles": "Roles"
+    "agentRoles": "Roles",
+    "hub": "Intelligence Hub"
   },
   "home": {
     "tagline": "Food operations, from supplier to plate.",
@@ -11518,7 +11519,8 @@
       "REGULATORY": "From a regulatory change",
       "AGENT": "From an agent",
       "VALUE": "From value realization",
-      "OTHER": "Other source"
+      "OTHER": "Other source",
+      "HUB": "From the Intelligence Hub"
     },
     "stages": {
       "AWAITING_APPROVAL": "Waiting for approval",
@@ -11783,5 +11785,59 @@
       "waste": "Waste",
       "b2bCustomers": "Business customers"
     }
+  },
+  "hub": {
+    "title": "Intelligence Hub",
+    "intro": "Ask about a problem or an area. The Hub sends it to the agent roles that cover it, gathers what each finds in your records, and puts it together as one plan you can turn into a recommendation.",
+    "askTitle": "Ask the Hub",
+    "askHint": "Type a question, choose a topic, or both. Without either, every role you can see reports.",
+    "question": "Question",
+    "questionHint": "For example: why is food cost above target this month?",
+    "topic": "Topic",
+    "topicAuto": "Let the Hub choose from the question",
+    "ask": "Ask",
+    "topics": {
+      "FOOD_COST": "Food cost",
+      "WASTE": "Waste and expiry",
+      "PROCUREMENT": "Procurement and suppliers",
+      "FOOD_SAFETY": "Food safety",
+      "COMPLIANCE": "Compliance and labels",
+      "SALES": "Sales and customers",
+      "PEOPLE": "People and labour",
+      "PROFITABILITY": "Profitability",
+      "GENERAL": "Everything (all roles)"
+    },
+    "historyTitle": "Earlier requests",
+    "noRequests": "No requests yet.",
+    "noRequestsHint": "Ask a question above.",
+    "requestIntro": "What each role found in the records at the time of the request, and what came of it.",
+    "routed": {
+      "CHOSEN": "Topic chosen: {topic}",
+      "KEYWORDS": "Topic from the question: {topic}",
+      "DEFAULT": "No topic given: {topic}"
+    },
+    "asAt": "as at {date}",
+    "method": "How this was put together: each role reports open agent proposals, items needing attention and open recommendations in its area, plus notes people keep for it. No AI model wrote or guessed anything here; a root cause is not inferred.",
+    "planTitle": "The plan",
+    "nothingFound": "None of the roles asked found anything in the records. That does not confirm all is well: it means nothing is recorded as open in these areas.",
+    "planSummary": "{roles, plural, one {# role} other {# roles}} found {findings, plural, one {# item} other {# items}} in the records.",
+    "leadRole": "Lead role: {role}",
+    "planNext": "Next: write one recommendation from these findings. Someone other than you approves it, it is carried out through tasks, and its effectiveness is checked.",
+    "draftRecommendation": "Draft a recommendation from these findings",
+    "askManager": "A manager can turn these findings into a recommendation.",
+    "stepStatus": {
+      "FOUND": "Found something",
+      "NOTHING": "Nothing in the records",
+      "PAUSED": "Role paused"
+    },
+    "basis": {
+      "RECORD": "Record",
+      "PROVIDED": "Provided by a person"
+    },
+    "openRole": "Open role",
+    "followUpsTitle": "Recommendations from this request",
+    "noFollowUps": "None yet.",
+    "triedTitle": "Tried before on this topic",
+    "triedHint": "Earlier Hub recommendations on this topic, once someone checked whether they worked."
   }
 }

@@ -77,6 +77,8 @@ export async function navLinks(ctx: TenantContext): Promise<NavItem[]> {
       { href: `${base}/agents/overview`, label: t("agentsOverview") },
       // The 18 roles over the agents (ADR-324).
       { href: `${base}/agents/roles`, label: t("agentRoles") },
+      // Intelligence Hub (ADR-325).
+      { href: `${base}/agents/hub`, label: t("hub") },
       { href: `${base}/agents/inbox`, label: t("agentsInbox") },
       { href: `${base}/agents/runs`, label: t("agentsRuns") },
       { href: `${base}/agents/week`, label: t("agentsWeek") },

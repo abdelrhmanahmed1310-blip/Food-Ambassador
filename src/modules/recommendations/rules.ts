@@ -11,7 +11,15 @@ import { optionalText, requiredText } from "@/modules/shared/schemas";
  */
 
 export const RISKS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
-export const SOURCES = ["MANUAL", "HEALTH_INDEX", "REGULATORY", "AGENT", "VALUE", "OTHER"] as const;
+export const SOURCES = [
+  "MANUAL",
+  "HEALTH_INDEX",
+  "REGULATORY",
+  "AGENT",
+  "VALUE",
+  "HUB",
+  "OTHER",
+] as const;
 export type Source = (typeof SOURCES)[number];
 
 /** A page below /o/<slug>: letters, digits and a few separators, never another site. */

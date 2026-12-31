@@ -67,6 +67,16 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Intelligence Hub** (Agents → Intelligence Hub): type a question such as
+"why is food cost above target?", or choose a topic. The Hub asks the roles
+that cover it. Each role lists what your records show in its area (agent
+proposals, items needing attention, open recommendations) and the notes kept
+for it, each marked as a record or as provided by a person. Follow "Draft a
+recommendation" to turn the findings into one recommendation, which someone
+else approves. Later requests on the same topic show what was tried before
+and whether it worked. The Hub uses no AI model to write or guess: when
+nothing is recorded, it says so.
+
 **Agent roles** (Agents → Roles): 18 department roles, from the Food Cost
 Controller to the Data & Systems Manager. Each one oversees the task agents
 in its area, links to the pages it works with, and shows each agent's
