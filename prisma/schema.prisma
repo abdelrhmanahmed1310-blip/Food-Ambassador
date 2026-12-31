@@ -504,6 +504,7 @@ model Organization {
   vulnerabilityLines       VulnerabilityLine[]
   profitScenarios          ProfitScenario[]
   investmentCases          InvestmentCase[]
+  valueInitiatives         ValueInitiative[]
 
   @@map("organizations")
 }
@@ -6927,6 +6928,42 @@ model VulnerabilityLine {
 
   @@index([organizationId, assessmentId])
   @@map("vulnerability_lines")
+}
+
+// ─── Value Realization Center (ADR-322) ───
+
+/// An improvement the business is making, with its expected benefit and, once
+/// someone else has checked the evidence, its validated benefit.
+model ValueInitiative {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  title             String
+  /// FOOD_COST, PROCUREMENT, WASTE, INVENTORY, REVENUE, MARGIN, ADMIN_TIME, COMPLIANCE, RISK, AUDIT or OTHER.
+  category          String    @db.VarChar(12)
+  branchId          String?   @map("branch_id") @db.Uuid
+  currency          String    @db.Char(3)
+  /// Expected benefit per month, in money and in hours saved, as entered.
+  estimatedMonthly  Decimal?  @map("estimated_monthly") @db.Decimal(19, 4)
+  estimatedHours    Decimal?  @map("estimated_hours") @db.Decimal(9, 2)
+  /// PLANNED, ACTIVE or ENDED.
+  status            String    @default("PLANNED") @db.VarChar(8)
+  startedOn         DateTime? @map("started_on") @db.Date
+  endedOn           DateTime? @map("ended_on") @db.Date
+  /// Benefit per month confirmed by someone other than its author, with the evidence.
+  validatedMonthly  Decimal?  @map("validated_monthly") @db.Decimal(19, 4)
+  validatedHours    Decimal?  @map("validated_hours") @db.Decimal(9, 2)
+  evidence          String?
+  validatedByUserId String?   @map("validated_by_user_id") @db.Uuid
+  validatedAt       DateTime? @map("validated_at") @db.Timestamptz(3)
+  note              String?
+  createdByUserId   String    @map("created_by_user_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@map("value_initiatives")
 }
 
 // ─── Profitability tools (ADR-321) ───

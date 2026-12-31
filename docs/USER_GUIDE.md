@@ -67,6 +67,16 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Value Realization** (a tab beside the overview): for a month or a year,
+three kinds of value side by side, never added up — estimated (your
+initiatives' expected benefits and the amounts agents recorded), validated
+(benefits someone else confirmed with evidence) and actual (how sales, food
+cost, margin, stock losses, the operating result, compliance and the Health
+Index moved against the previous period). The subscription box shows what
+was billed and validated value as a multiple of it. Add initiatives, start
+and end them, and ask a colleague to validate them with evidence. Download
+the monthly or annual report as a PDF.
+
 You can switch off notifications you don't want in your notification
 settings; ones that need your decision stay on.
 

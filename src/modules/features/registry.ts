@@ -42,6 +42,8 @@ export const MODULES: ModuleDef[] = [
       { key: "general.controlTower", paths: ["control-tower"] },
       // Food Business Health Index (ADR-315).
       { key: "general.healthIndex", paths: ["health-index"] },
+      // Value Realization Center (ADR-322).
+      { key: "general.value", paths: ["value"] },
       { key: "general.consultant", paths: ["consultant"] },
       { key: "general.approvals", paths: ["settings/approvals"] },
     ],

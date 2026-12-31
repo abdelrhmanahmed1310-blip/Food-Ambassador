@@ -8860,3 +8860,53 @@ and ROI calculators, and promotion effectiveness.
 - **Where**: Finance → Profit & loss → Profitability (a tab, so the menu
   keeps its size).
 - Migration `20270419090000_profitability`: two tables. Nothing removed.
+
+### ADR-322 Value Realization Center — Accepted (built)
+
+Decision (2026-12-31, with the product owner): the last step of Phase 3.
+The brief asks for one place where a customer sees whether the platform
+earns its subscription, and requires estimated benefits, validated savings
+and actual results to be told apart. They are kept in three columns and
+never added together.
+
+- **Estimated**:
+  - improvement initiatives' expected monthly benefit (money, hours saved,
+    or both), counted for each month of the period they ran;
+  - the amounts agents recorded (ADR-252: credits requested, payouts
+    claimed, stock saved), labelled "requested or claimed, not received",
+    within the 24 months that report covers.
+- **Validated**: an initiative's benefit confirmed by someone other than
+  the person who entered it, with the evidence in words. The database
+  refuses self-validation and validation without evidence. Hours count
+  apart from money.
+- **Actual**: how the records moved against the previous period of the
+  same kind. It shows what changed and attributes it to nothing.
+  - From the P&L in the base currency (other currencies are left out, and
+    the page says so): net sales, food cost and gross margin as shares of
+    sales, stock losses, operating result.
+  - Compliance actions done (ADR-317), non-conformances closed, and the
+    Health Index at the end of each period (ADR-315).
+- **Subscription**:
+  - the fees on issued statements for the period's months (ADR-147);
+  - validated value as a multiple of the fees, within one currency only;
+  - the estimated multiple shown apart as "not yet validated".
+
+  With no charges, the page says so.
+
+- **Initiatives** (`value_initiatives`, RLS):
+  - categories follow the brief's list: food cost, procurement, waste,
+    inventory carrying cost, revenue, gross margin, administrative time,
+    compliance, operational risk, audit performance, other;
+  - planned → running (start date) → ended (end date, not before the
+    start);
+  - a planned initiative counts nothing and cannot be validated;
+  - audited `value_initiative.created`, `started`, `ended` and
+    `validated`.
+- **Reports**: any month (YYYY-MM) or year (YYYY), on screen and as a
+  branded PDF (ADR-314). The PDF states on every page what is estimated,
+  validated and actual.
+- **Access**: settings managers (`org.settings.manage`), as it spans
+  finance and compliance.
+- **Where**: a tab beside the overview, the AI Control Tower and the Health
+  Index (`/value`). The menu keeps its size.
+- Migration `20270420090000_value_realization`: one table. Nothing removed.
