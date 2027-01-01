@@ -19,6 +19,7 @@ let ctx: TenantContext;
 let today: string;
 let year: number;
 let mm: string;
+let otherMonth: string;
 let branchId: string;
 let other: string;
 let orderCost: string;
@@ -28,6 +29,7 @@ beforeAll(async () => {
   today = businessDate(ctx.timeZone);
   year = Number(today.slice(0, 4));
   mm = today.slice(5, 7);
+  otherMonth = mm === "01" ? "02" : "01";
   const each = (await listUnits(ctx)).find((u) => u.code === "each")!.id;
   branchId = (await createBranch(ctx, { code: "B1", name: "Downtown", type: "RESTAURANT" })).id;
   other = (await createBranch(ctx, { code: "B2", name: "Uptown", type: "RESTAURANT" })).id;
@@ -102,10 +104,10 @@ describe("branch budgets (ADR-110)", () => {
       branchId,
       year,
       line: "OCCUPANCY",
-      months: { [mm]: "900", "01": "5" },
+      months: { [mm]: "900", [otherMonth]: "5" },
     });
-    // Clearing a month removes it.
-    await setBudgetLine(ctx, { branchId, year, line: "OCCUPANCY", months: { "01": "" } });
+    // Clearing a month removes it (another month than this one, so it works in January too).
+    await setBudgetLine(ctx, { branchId, year, line: "OCCUPANCY", months: { [otherMonth]: "" } });
     await expectAppError(
       setBudgetLine(ctx, { branchId, year, line: "OCCUPANCY", months: { [mm]: "-1" } }),
       "VALIDATION_FAILED",
@@ -125,7 +127,7 @@ describe("branch budgets (ADR-110)", () => {
         month.OPERATING_RESULT,
       ].map((v) => v?.toFixed(2)),
     ).toEqual(["150.00", "40.00", "110.00", "900.00", "-790.00"]);
-    if (mm !== "01") expect(g.months[0].rows.OCCUPANCY).toBeNull();
+    expect(g.months.find((m) => m.month === otherMonth)!.rows.OCCUPANCY).toBeNull();
   });
 
   it("compares with POS sales, their stock cost and posted expenses", async () => {
