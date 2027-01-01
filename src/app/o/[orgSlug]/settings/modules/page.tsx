@@ -30,11 +30,13 @@ export default async function ModulesSettingsPage({
             pending: t("saving"),
             core: t("core"),
             moduleOff: t("moduleOff"),
+            notInPlan: t("notInPlan"),
           }}
           modules={modules.map((m) => ({
             key: m.key,
             label: t(`modules.${m.key}` as "modules.pos"),
             switchable: m.switchable,
+            inPlan: m.inPlan,
             on: m.on,
             needs: needs(m.requires),
             features: m.features.map((f) => ({

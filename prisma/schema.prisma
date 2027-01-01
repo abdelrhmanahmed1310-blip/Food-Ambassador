@@ -10628,16 +10628,19 @@ model UsageDaily {
 
 /// A plan the platform operator offers: monthly fee and, per metered item, what is included and the price beyond it.
 model BillingPlan {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  code       String    @unique
-  name       String
-  currency   String    @db.Char(3)
-  monthlyFee Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
+  id              String    @id @default(uuid(7)) @db.Uuid
+  code            String    @unique
+  name            String
+  currency        String    @db.Char(3)
+  monthlyFee      Decimal   @default(0) @map("monthly_fee") @db.Decimal(19, 4)
   /// { metric: { included, unitPrice, per } } for the metrics of ADR-146.
-  pricing    Json      @default("{}")
-  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  pricing         Json      @default("{}")
+  /// Entitlements (ADR-327): modules and agents this plan does not grant. Empty grants everything.
+  excludedModules String[]  @default([]) @map("excluded_modules")
+  excludedAgents  String[]  @default([]) @map("excluded_agents")
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organizations Organization[]
 

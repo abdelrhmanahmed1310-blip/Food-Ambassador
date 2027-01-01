@@ -13,6 +13,7 @@ import {
   requireOperator,
   saveBillingProfile,
   savePlan,
+  savePlanEntitlements,
   setOrganizationTax,
   voidPayment,
 } from "@/modules/billing/platform";
@@ -53,6 +54,18 @@ export async function savePlanAction(previous: S, formData: FormData) {
     });
     revalidatePath("/platform");
     return { message: t("planSaved") };
+  });
+}
+
+export async function savePlanEntitlementsAction(planId: string, previous: S, formData: FormData) {
+  const t = await getTranslations("platform");
+  return runFormAction(previous, formData, async () => {
+    await savePlanEntitlements(await requireOperator(), planId, {
+      includedModules: formData.getAll("includedModules"),
+      includedAgents: formData.getAll("includedAgents"),
+    });
+    revalidatePath("/platform");
+    return { message: t("entitlementsSaved") };
   });
 }
 

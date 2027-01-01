@@ -67,6 +67,11 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Your plan**: your subscription plan decides which modules and agents you
+can use. Anything your plan does not include shows as "Not in your plan" in
+Settings → Modules and on the agent settings page. Your own module switches
+are kept as you left them if the plan changes.
+
 **Role workspaces**: each role's page (Agents → Roles → a role) is its
 workspace:
 

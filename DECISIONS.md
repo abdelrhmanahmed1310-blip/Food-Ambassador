@@ -9106,3 +9106,44 @@ Links at the top of the page jump to each part. The menu is unchanged.
 Migration `20270424090000_role_workspaces` adds the attachment type
 `AGENT_ROLE` and lets Hub requests be routed to one role. Nothing is
 removed.
+
+### ADR-327 Plan entitlements — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 3 (brief §13),
+built now because the Admin Control Center (item 14) depends on it. It had
+been built before and was removed when the work was taken back to ADR-314.
+The operator decides what each billing plan grants:
+
+- **Modules**: which switchable modules (ADR-137) the plan includes.
+- **Agents**: which task agents the plan includes.
+
+**Storage**: on the plan, as what it leaves out (`excluded_modules`,
+`excluded_agents`). Every plan saved before this, and every new plan, grants
+everything until the operator unticks something. Prices stay operator data
+(ADR-147); nothing is hard-coded.
+
+**Effect on an organization on that plan**:
+
+- A module left out is off everywhere the module switches already apply:
+  menu, pages, REST API, OAuth, agent jobs, usage, the public pages that
+  check a function. This goes through one helper (`effectiveDisabled`), so
+  the organization's own switches and the plan's never diverge.
+- Settings → Modules shows such a module as "Not in your plan", with its
+  switches locked. Saving the page never stores the plan's limits as the
+  organization's choice: the organization's earlier switches for that module
+  are kept. When the plan grants it again, it comes back as the organization
+  left it.
+- An agent left out cannot be switched on, previewed or run now
+  (`AGENT_NOT_IN_PLAN`), and the scheduler skips it. The agent settings page
+  says "Not in your plan". Proposals and history already made are kept.
+
+**Safety check**: the operator cannot leave out a module that a granted
+function needs (for example, POS, which the kitchen report needs). The
+pairs are named.
+
+**Where**: the operator console (`/platform`), a "Grants" column in the
+plans table with the two lists. Operator changes are logged like other plan
+changes.
+
+Migration `20270425090000_plan_entitlements` adds two columns with empty
+defaults. Nothing is removed and no existing customer loses anything.

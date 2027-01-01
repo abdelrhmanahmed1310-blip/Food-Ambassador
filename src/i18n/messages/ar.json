@@ -1209,7 +1209,8 @@
     "TASK_DONE": "هذه المهمة منجزة بالفعل.",
     "REC_NOT_DONE": "لم يُنجز تنفيذها بعد.",
     "REC_VERIFIED": "تم التحقق من فعاليتها بالفعل.",
-    "REC_SELF_VERIFICATION": "يتحقق منها شخص غير المسؤول عنها."
+    "REC_SELF_VERIFICATION": "يتحقق منها شخص غير المسؤول عنها.",
+    "AGENT_NOT_IN_PLAN": "خطتك لا تشمل هذا الوكيل."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -8708,7 +8709,8 @@
       "agents": {
         "center": "الوكلاء: الصندوق والتشغيلات والإعدادات"
       }
-    }
+    },
+    "notInPlan": "ليست ضمن خطتك"
   },
   "menuBulk": {
     "title": "إضافة منتجات وأطباق",
@@ -9804,7 +9806,8 @@
     "rfqRisePercent": "اطلب عروض أسعار من موردين آخرين عندما يرتفع السعر بأكثر من (%، 0 = أبدًا)",
     "rfqLine": "رفع {supplier} أسعار {items}؛ اطلب عروضًا من {invite}",
     "draftRoster": "اقترح أيضًا مسودة جدول الأسبوع القادم من التوقعات",
-    "rosterDraftLine": "{day}: التوقع {forecast} {currency}؛ {shifts, plural, zero {# مناوبات} one {مناوبة واحدة} two {مناوبتان} few {# مناوبات} many {# مناوبة} other {# مناوبة}}، {planned} من {needed} ساعة مطلوبة{gap, plural, =0 {} other {؛ وتبقى # ساعة للتغطية}}"
+    "rosterDraftLine": "{day}: التوقع {forecast} {currency}؛ {shifts, plural, zero {# مناوبات} one {مناوبة واحدة} two {مناوبتان} few {# مناوبات} many {# مناوبة} other {# مناوبة}}، {planned} من {needed} ساعة مطلوبة{gap, plural, =0 {} other {؛ وتبقى # ساعة للتغطية}}",
+    "notInPlan": "ليس ضمن خطتك"
   },
   "oauth": {
     "title": "هل تسمح لـ {app} باستخدام Food Ambassador؟",
@@ -10006,7 +10009,14 @@
     "sellerSaved": "حُفظت بيانات البائع.",
     "sellerMissing": "أدخل بيانات البائع قبل إصدار الكشوف.",
     "invoicePdf": "الفاتورة (PDF)",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "entitlements": "ما تمنحه",
+    "grantsAll": "كل شيء",
+    "grantsSome": "{modules} وحدة، {agents} وكيل",
+    "includedModules": "الوحدات المشمولة",
+    "includedAgents": "الوكلاء المشمولون",
+    "saveEntitlements": "احفظ ما تمنحه الخطة",
+    "entitlementsSaved": "حُفظ ما تمنحه الخطة."
   },
   "invoiceCapture": {
     "title": "القراءة من صورة",

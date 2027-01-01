@@ -7,6 +7,7 @@ import { Alert, Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { hasPermission } from "@/modules/access/authorize";
 import { AUTONOMY_FOR } from "@/modules/agents/rules";
 import {
+  agentInPlan,
   agentControls,
   agentFormOptions,
   listAgents,
@@ -253,6 +254,11 @@ export default async function AgentsPage({ params }: PageProps<"/o/[orgSlug]/age
                       {t("setupTitle")}
                     </Link>
                   </span>
+                </Alert>
+              ) : null}
+              {!agentInPlan(ctx, a.kind) ? (
+                <Alert tone="info">
+                  <span data-testid={`not-in-plan-${a.kind}`}>{t("notInPlan")}</span>
                 </Alert>
               ) : null}
               <AgentForm

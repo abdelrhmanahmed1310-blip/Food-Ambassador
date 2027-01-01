@@ -1,4 +1,11 @@
 import "server-only";
+import { AGENT_KINDS } from "@/modules/agents/rules";
+import {
+  dependencyProblems,
+  isSwitchableModule,
+  moduleEntry,
+  MODULES,
+} from "@/modules/features/registry";
 import { z } from "zod";
 import { Decimal } from "@/lib/decimal";
 import { businessDate } from "@/modules/inventory/rules";
@@ -117,6 +124,45 @@ export async function savePlan(op: PlatformOperator, raw: unknown) {
   );
   log(op, "plan_saved", { code: p.code });
   return plan;
+}
+
+/**
+ * Entitlements (ADR-327): which switchable modules and which agents a plan
+ * grants. Stored as what it does not grant, so a plan saved before this
+ * grants everything. Refused when a granted function needs a module left out.
+ */
+export async function savePlanEntitlements(
+  op: PlatformOperator,
+  planId: string,
+  raw: { includedModules?: unknown; includedAgents?: unknown },
+) {
+  if (!op) throw forbidden();
+  const list = (v: unknown) =>
+    Array.isArray(v) ? v.map(String) : typeof v === "string" ? [v] : [];
+  const inModules = new Set(list(raw.includedModules));
+  const inAgents = new Set(list(raw.includedAgents));
+  const excludedModules = MODULES.filter((m) => isSwitchableModule(m) && !inModules.has(m.key)).map(
+    (m) => m.key,
+  );
+  const excludedAgents = AGENT_KINDS.filter((k) => !inAgents.has(k));
+  const problems = dependencyProblems(new Set(excludedModules.map(moduleEntry)));
+  if (problems.length)
+    throw businessRuleViolation(
+      "FEATURE_REQUIRED",
+      "A granted function needs a module the plan leaves out",
+      {
+        pairs: problems.map(([f, r]) => `${f}>${r}`).join(","),
+      },
+    );
+  await withSystemTx(async (tx) => {
+    const plan = await tx.billingPlan.findUnique({ where: { id: planId }, select: { id: true } });
+    if (!plan) throw notFound("Plan");
+    await tx.billingPlan.update({
+      where: { id: planId },
+      data: { excludedModules, excludedAgents },
+    });
+  });
+  log(op, "plan_entitlements_saved", { planId, excludedModules, excludedAgents });
 }
 
 export async function archivePlan(op: PlatformOperator, planId: string) {

@@ -1209,7 +1209,8 @@
     "TASK_DONE": "That task is already done.",
     "REC_NOT_DONE": "Its implementation is not done yet.",
     "REC_VERIFIED": "Its effectiveness was already checked.",
-    "REC_SELF_VERIFICATION": "Someone other than the responsible person must check it."
+    "REC_SELF_VERIFICATION": "Someone other than the responsible person must check it.",
+    "AGENT_NOT_IN_PLAN": "Your plan does not include this agent."
   },
   "notFound": {
     "title": "Page not found",
@@ -8708,7 +8709,8 @@
       "agents": {
         "center": "Agents: inbox, runs and settings"
       }
-    }
+    },
+    "notInPlan": "Not in your plan"
   },
   "menuBulk": {
     "title": "Add products and dishes",
@@ -9804,7 +9806,8 @@
     "rfqRisePercent": "Ask other suppliers to quote when a price rises by more than (%, 0 = never)",
     "rfqLine": "{supplier} raised {items}; ask {invite} to quote",
     "draftRoster": "Also propose next week's draft roster from the forecast",
-    "rosterDraftLine": "{day}: forecast {forecast} {currency}; {shifts, plural, one {# shift} other {# shifts}}, {planned} of {needed} h needed{gap, plural, =0 {} other {; # h still to cover}}"
+    "rosterDraftLine": "{day}: forecast {forecast} {currency}; {shifts, plural, one {# shift} other {# shifts}}, {planned} of {needed} h needed{gap, plural, =0 {} other {; # h still to cover}}",
+    "notInPlan": "Not in your plan"
   },
   "oauth": {
     "title": "Allow {app} to use Food Ambassador?",
@@ -10006,7 +10009,14 @@
     "sellerSaved": "Seller details saved.",
     "sellerMissing": "Enter the seller details before issuing statements.",
     "invoicePdf": "Invoice (PDF)",
-    "creditNotePdf": "PDF"
+    "creditNotePdf": "PDF",
+    "entitlements": "Grants",
+    "grantsAll": "Everything",
+    "grantsSome": "{modules} modules, {agents} agents",
+    "includedModules": "Modules included",
+    "includedAgents": "Agents included",
+    "saveEntitlements": "Save what the plan grants",
+    "entitlementsSaved": "Saved what the plan grants."
   },
   "invoiceCapture": {
     "title": "Read from a photo",

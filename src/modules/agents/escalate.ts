@@ -25,6 +25,7 @@ export async function escalateWaitingProposals(now = new Date()) {
         id: true,
         timeZone: true,
         disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
         agentRemindersPausedUntil: true,

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ConfirmActionButton } from "@/components/forms/confirm-button";
-import { ActionForm, SelectField, TextField } from "@/components/forms/fields";
+import { ActionForm, CheckboxGroup, SelectField, TextField } from "@/components/forms/fields";
+import { AGENT_KINDS } from "@/modules/agents/rules";
+import { isSwitchableModule, MODULES } from "@/modules/features/registry";
 import { Badge, Card, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import {
   getBillingProfile,
@@ -21,6 +23,7 @@ import {
   giveCreditAction,
   recordPaymentAction,
   savePlanAction,
+  savePlanEntitlementsAction,
   saveSellerAction,
   setTaxAction,
   voidPaymentAction,
@@ -44,6 +47,8 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
   const who = await platformOperator();
   if (!who) redirect("/sign-in?next=/platform");
   const t = await getTranslations("platform");
+  const [tf, ta] = await Promise.all([getTranslations("features"), getTranslations("agents")]);
+  const switchable = MODULES.filter(isSwitchableModule);
   if (!who.ok) {
     if (who.reason === "NOT_LISTED") notFound();
     return (
@@ -135,6 +140,7 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                 <Th>{t("monthlyFee")}</Th>
                 <Th>{t("pricing")}</Th>
                 <Th>{t("organizations")}</Th>
+                <Th>{t("entitlements")}</Th>
                 <Th />
               </tr>
             </thead>
@@ -167,6 +173,49 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
                       )}
                     </Td>
                     <Td className="tabular-nums">{p._count.organizations}</Td>
+                    <Td className="text-xs">
+                      {/* Entitlements (ADR-327): what the plan grants. */}
+                      <details data-testid={`entitlements-${p.code}`}>
+                        <summary className="text-primary cursor-pointer">
+                          {p.excludedModules.length || p.excludedAgents.length
+                            ? t("grantsSome", {
+                                modules: switchable.length - p.excludedModules.length,
+                                agents: AGENT_KINDS.length - p.excludedAgents.length,
+                              })
+                            : t("grantsAll")}
+                        </summary>
+                        <div className="mt-2 w-80">
+                          <ActionForm
+                            action={savePlanEntitlementsAction.bind(null, p.id)}
+                            submitLabel={t("saveEntitlements")}
+                            pendingLabel={t("saving")}
+                          >
+                            <CheckboxGroup
+                              name="includedModules"
+                              legend={t("includedModules")}
+                              options={switchable.map((m) => ({
+                                value: m.key,
+                                label: tf(`modules.${m.key}` as "modules.pos"),
+                              }))}
+                              defaultValues={switchable
+                                .filter((m) => !p.excludedModules.includes(m.key))
+                                .map((m) => m.key)}
+                            />
+                            <CheckboxGroup
+                              name="includedAgents"
+                              legend={t("includedAgents")}
+                              options={AGENT_KINDS.map((k) => ({
+                                value: k,
+                                label: ta(`kinds.${k}.name`),
+                              }))}
+                              defaultValues={AGENT_KINDS.filter(
+                                (k) => !p.excludedAgents.includes(k),
+                              )}
+                            />
+                          </ActionForm>
+                        </div>
+                      </details>
+                    </Td>
                     <Td>
                       {!p.archivedAt && p._count.organizations === 0 ? (
                         <ConfirmActionButton
