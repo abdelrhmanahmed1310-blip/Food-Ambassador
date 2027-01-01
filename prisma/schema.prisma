@@ -1502,6 +1502,8 @@ enum AttachmentEntity {
   TRADE_DOCUMENT
   TRIP_STOP
   TRAINING_RECORD
+  /// Documents in an agent role's workspace (ADR-326).
+  AGENT_ROLE
 }
 
 /// A file attached to a document (ADR-051, Q-08): at most 3 MB, kept until
@@ -7068,7 +7070,7 @@ model HubRequest {
   number          String
   topic           String   @db.VarChar(14)
   question        String?
-  /// CHOSEN (by the person), KEYWORDS (from the question) or DEFAULT.
+  /// CHOSEN (by the person), KEYWORDS (from the question), DEFAULT, or ROLE (asked of one role, ADR-326).
   routedBy        String   @map("routed_by") @db.VarChar(8)
   roles           String[]
   leadRole        String?  @map("lead_role") @db.VarChar(30)

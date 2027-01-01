@@ -9073,3 +9073,36 @@ labelling and the same human approval would apply.
 
 Migration `20270423090000_intelligence_hub` adds two tables and lets
 recommendations take source `HUB`. Nothing is removed.
+
+### ADR-326 Agent role workspaces — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 13, the brief's
+§11. Each role's page (ADR-324) becomes its workspace, with the brief's five
+parts, each built on an existing module and not on a new store:
+
+- **Conversation**: "Ask this role" sends a question to the Intelligence Hub
+  (ADR-325), asked of that role alone (`routed_by = ROLE`). It answers from
+  the records in the role's area and its notes, with the same labels. No
+  language model is used. The role lists the Hub requests it took part in:
+  all of them for settings managers, the person's own for everyone else.
+- **Tasks**: the open tasks of the role's open recommendations (ADR-323),
+  with owner, due date and overdue marks. A task's owner can mark it done
+  there.
+- **Schedule**:
+  - when each of its agents runs, in the organization's time zone;
+  - an agent never set up shows no schedule, not a default;
+  - what falls due, in date order: its recommendations and their tasks.
+- **Documents**: files kept with the role, through the existing
+  attachments (ADR-051): PDF or images up to 3 MB, scanned where a scanner
+  is set up, kept three years.
+  - Roles are configuration, not rows. So a role's files are keyed by a
+    stable id derived from the organization and the role, and different
+    for each organization.
+  - Whoever can see the role can see and add its files.
+- **Knowledge**: the role's notes, labelled as provided by a person.
+
+Links at the top of the page jump to each part. The menu is unchanged.
+
+Migration `20270424090000_role_workspaces` adds the attachment type
+`AGENT_ROLE` and lets Hub requests be routed to one role. Nothing is
+removed.

@@ -39,11 +39,17 @@ export async function askHub(ctx: TenantContext, raw: unknown) {
   if (!canUseHub(ctx)) throw forbidden();
   const parsed = hubRequestSchema.safeParse(raw);
   if (!parsed.success) throw validationFailed(parsed.error);
-  const { question, topic: chosen } = parsed.data;
+  const { question, topic: chosen, role } = parsed.data;
   const topic: HubTopic = chosen ?? (question ? routeQuestion(question) : "GENERAL");
-  const routedBy = chosen ? "CHOSEN" : question && topic !== "GENERAL" ? "KEYWORDS" : "DEFAULT";
+  const routedBy = role
+    ? "ROLE"
+    : chosen
+      ? "CHOSEN"
+      : question && topic !== "GENERAL"
+        ? "KEYWORDS"
+        : "DEFAULT";
   // Only roles this person can see; a role adds no reach.
-  const roles = TOPIC_ROLES[topic].filter((k) => canSeeRole(ctx, k));
+  const roles = (role ? [role] : TOPIC_ROLES[topic]).filter((k) => canSeeRole(ctx, k));
   if (!roles.length) throw forbidden();
 
   const attention = await attentionItems(ctx);
@@ -168,13 +174,15 @@ export async function askHub(ctx: TenantContext, raw: unknown) {
   });
 }
 
-export async function listHubRequests(ctx: TenantContext) {
+export async function listHubRequests(ctx: TenantContext, role?: RoleKey) {
   if (!canUseHub(ctx)) throw forbidden();
   return withTenantTx(ctx.organizationId, (tx) =>
     tx.hubRequest.findMany({
       where: {
         organizationId: ctx.organizationId,
         ...(canSeeAll(ctx) ? {} : { createdByUserId: ctx.userId }),
+        // A role's conversation: the requests it took part in (ADR-326).
+        ...(role ? { roles: { has: role } } : {}),
       },
       orderBy: { createdAt: "desc" },
       take: 50,
@@ -184,6 +192,7 @@ export async function listHubRequests(ctx: TenantContext) {
         topic: true,
         question: true,
         leadRole: true,
+        routedBy: true,
         createdAt: true,
       },
     }),

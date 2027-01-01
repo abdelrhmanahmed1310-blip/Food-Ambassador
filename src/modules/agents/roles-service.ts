@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { hasPermission, holdsAnyGrant } from "@/modules/access/authorize";
 import { actorOf, recordAudit } from "@/modules/audit/service";
 import { membersWithGrantsInTx } from "@/modules/notifications/service";
@@ -16,6 +17,18 @@ import { canSeeKind } from "./service";
  */
 
 const isRole = (key: string): key is RoleKey => (ROLE_KEYS as readonly string[]).includes(key);
+
+/**
+ * A stable id for a role's documents in one organization (ADR-326): the
+ * attachments table keys files by a UUID, and roles are configuration, not rows.
+ */
+export function roleDocumentId(organizationId: string, key: RoleKey) {
+  const h = createHash("sha256").update(`agent-role:${organizationId}:${key}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+export function roleOfDocumentId(organizationId: string, id: string): RoleKey | null {
+  return ROLE_KEYS.find((k) => roleDocumentId(organizationId, k) === id) ?? null;
+}
 
 export const canManageRoles = (ctx: TenantContext) =>
   hasPermission(ctx.grants, "org.settings.manage");
@@ -115,7 +128,15 @@ export async function getRole(ctx: TenantContext, rawKey: string) {
       }),
       tx.agent.findMany({
         where: { organizationId: org, kind: { in: [...visibleAgents] } },
-        select: { kind: true, enabled: true, autonomy: true, lastRunAt: true },
+        select: {
+          kind: true,
+          enabled: true,
+          autonomy: true,
+          lastRunAt: true,
+          runHour: true,
+          runDays: true,
+          extraRunHours: true,
+        },
       }),
       tx.agentProposal.findMany({
         where: { organizationId: org, status: "OPEN", agent: { kind: { in: [...visibleAgents] } } },
@@ -144,7 +165,25 @@ export async function getRole(ctx: TenantContext, rawKey: string) {
           select: { id: true, name: true },
         })
       : [];
-    return { settings, agents, waiting, recs, notes, users };
+    // The role's tasks: open steps of its open recommendations (ADR-326).
+    const tasks = recs.length
+      ? await tx.recommendationTask.findMany({
+          where: {
+            organizationId: org,
+            recommendationId: { in: recs.map((r) => r.id) },
+            status: "OPEN",
+          },
+          orderBy: { dueOn: "asc" },
+          take: 100,
+        })
+      : [];
+    const taskOwners = tasks.length
+      ? await tx.user.findMany({
+          where: { id: { in: [...new Set(tasks.map((t) => t.ownerUserId))] } },
+          select: { id: true, name: true },
+        })
+      : [];
+    return { settings, agents, waiting, recs, notes, users: [...users, ...taskOwners], tasks };
   });
   const name = (u: string | null | undefined) =>
     u ? (data.users.find((x) => x.id === u)?.name ?? null) : null;
@@ -164,6 +203,10 @@ export async function getRole(ctx: TenantContext, rawKey: string) {
         autonomy: a?.autonomy ?? "SUGGEST",
         lastRunAt: a?.lastRunAt ?? null,
         waiting: data.waiting.filter((p) => p.agent.kind === kind).length,
+        // When it runs, in the organization's time zone.
+        runHour: a?.runHour ?? null,
+        runDays: a?.runDays ?? [],
+        extraRunHours: a?.extraRunHours ?? [],
       };
     }),
     hiddenAgents: role.agents.length - visibleAgents.length,
@@ -187,6 +230,18 @@ export async function getRole(ctx: TenantContext, rawKey: string) {
       author: name(n.createdByUserId),
       canArchive: manage || n.createdByUserId === ctx.userId,
     })),
+    tasks: data.tasks.map((t) => {
+      const r = data.recs.find((x) => x.id === t.recommendationId)!;
+      return {
+        id: t.id,
+        title: t.title,
+        dueOn: t.dueOn.toISOString().slice(0, 10),
+        owner: name(t.ownerUserId),
+        mine: t.ownerUserId === ctx.userId,
+        recommendation: { id: r.id, number: r.number },
+      };
+    }),
+    documentId: roleDocumentId(org, key),
     can: { manage, note: true },
   };
 }

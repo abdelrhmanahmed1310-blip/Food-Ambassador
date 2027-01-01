@@ -11784,7 +11784,31 @@
       "value": "Value Realization",
       "waste": "Waste",
       "b2bCustomers": "Business customers"
-    }
+    },
+    "workspaceNav": "Workspace sections",
+    "sections": {
+      "conversation": "Conversation",
+      "tasks": "Tasks",
+      "schedule": "Schedule",
+      "documents": "Documents",
+      "knowledge": "Knowledge (notes)"
+    },
+    "conversationHint": "Ask this role a question. It answers from the records in its area and the notes kept for it, through the Intelligence Hub; no AI model writes or guesses.",
+    "askRole": "Ask this role",
+    "noTasks": "No open tasks on this role's recommendations.",
+    "runsAt": "runs at {hours}, {days}",
+    "everyDay": "every day",
+    "nothingDue": "Nothing falls due.",
+    "weekdays": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "documentsHint": "Files this role works from: contracts, policies, price lists, reports. PDF or images up to 3 MB, kept three years."
   },
   "hub": {
     "title": "Intelligence Hub",
@@ -11814,7 +11838,8 @@
     "routed": {
       "CHOSEN": "Topic chosen: {topic}",
       "KEYWORDS": "Topic from the question: {topic}",
-      "DEFAULT": "No topic given: {topic}"
+      "DEFAULT": "No topic given: {topic}",
+      "ROLE": "Asked of one role"
     },
     "asAt": "as at {date}",
     "method": "How this was put together: each role reports open agent proposals, items needing attention and open recommendations in its area, plus notes people keep for it. No AI model wrote or guessed anything here; a root cause is not inferred.",

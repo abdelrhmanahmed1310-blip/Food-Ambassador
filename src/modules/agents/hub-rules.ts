@@ -213,6 +213,11 @@ export const hubRequestSchema = z.object({
     .union([z.literal(""), z.enum(HUB_TOPICS)])
     .optional()
     .transform((v) => v || null),
+  /** Asked of one role, from its workspace (ADR-326). */
+  role: z
+    .union([z.literal(""), z.enum(ROLE_KEYS)])
+    .optional()
+    .transform((v) => v || null),
 });
 
 /** At most this many findings of each type per role, so a step stays readable. */

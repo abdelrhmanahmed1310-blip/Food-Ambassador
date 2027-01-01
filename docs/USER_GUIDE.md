@@ -67,6 +67,16 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Role workspaces**: each role's page (Agents → Roles → a role) is its
+workspace:
+
+- **Conversation**: ask the role a question; it answers from its records
+  through the Hub.
+- **Tasks**: open tasks on its recommendations.
+- **Schedule**: when its agents run and what falls due.
+- **Documents**: files such as contracts, policies and price lists.
+- **Knowledge**: notes about your business.
+
 **Intelligence Hub** (Agents → Intelligence Hub): type a question such as
 "why is food cost above target?", or choose a topic. The Hub asks the roles
 that cover it. Each role lists what your records show in its area (agent

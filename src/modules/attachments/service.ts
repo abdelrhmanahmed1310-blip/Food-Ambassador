@@ -21,6 +21,7 @@ import {
   sniffContentType,
 } from "./rules";
 import { scanWithClamd } from "./scanner";
+import { canSeeRole, roleOfDocumentId } from "@/modules/agents/roles-service";
 
 /**
  * Attachments (DECISIONS.md ADR-051, Q-08): PDF or image files of at most
@@ -46,6 +47,7 @@ export const ATTACHMENT_ENTITIES = [
   "TRIP_STOP",
   "TRAINING_RECORD",
   "CANDIDATE",
+  "AGENT_ROLE",
 ] as const;
 export type AttachmentEntity = (typeof ATTACHMENT_ENTITIES)[number];
 
@@ -184,6 +186,12 @@ async function accessTo(
         view: true,
         upload: sees("recruitment.manage") || sees("hr.manage"),
       };
+    }
+    case "AGENT_ROLE": {
+      // A document in an agent role's workspace (ADR-326): whoever sees the role.
+      const key = roleOfDocumentId(org, entityId);
+      if (!key || !canSeeRole(ctx, key)) throw notFound("Document");
+      return { view: true, upload: true };
     }
     case "TRAINING_RECORD": {
       // A certificate on a training record (ADR-125): the employee's branch; the employee sees their own.
