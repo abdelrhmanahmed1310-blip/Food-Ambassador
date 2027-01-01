@@ -105,6 +105,7 @@ export async function weeklyAgentDigest(organizationId: string, date: string) {
         status: true,
         timeZone: true,
         disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
         agentWeekStart: true,
       },
     }),

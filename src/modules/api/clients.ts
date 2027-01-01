@@ -1,4 +1,5 @@
 import "server-only";
+import { effectiveDisabled } from "@/modules/features/access";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { assertPermission, type Grant } from "@/modules/access/authorize";
@@ -160,6 +161,7 @@ export async function authenticateApiRequest(authorization: string | null): Prom
             timeZone: true,
             status: true,
             disabledFeatures: true,
+            billingPlan: { select: { excludedModules: true } },
           },
         },
       },
@@ -205,7 +207,7 @@ export async function authenticateApiRequest(authorization: string | null): Prom
         userId: client.createdByUserId,
         membershipId: "",
         grants,
-        disabledFeatures: org.disabledFeatures,
+        disabledFeatures: effectiveDisabled(org),
       },
     },
   };

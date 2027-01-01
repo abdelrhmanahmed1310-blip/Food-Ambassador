@@ -67,6 +67,49 @@ records is flagged, confidence stays below high while most of the evidence
 is self-assessed, and answers older than 12 months stop counting until you
 answer again. Practices answered 0 or 1 appear in the priority actions.
 
+**Your plan**: your subscription plan decides which modules and agents you
+can use. Anything your plan does not include shows as "Not in your plan" in
+Settings → Modules and on the agent settings page. Your own module switches
+are kept as you left them if the plan changes.
+
+**Role workspaces**: each role's page (Agents → Roles → a role) is its
+workspace:
+
+- **Conversation**: ask the role a question; it answers from its records
+  through the Hub.
+- **Tasks**: open tasks on its recommendations.
+- **Schedule**: when its agents run and what falls due.
+- **Documents**: files such as contracts, policies and price lists.
+- **Knowledge**: notes about your business.
+
+**Intelligence Hub** (Agents → Intelligence Hub): type a question such as
+"why is food cost above target?", or choose a topic. The Hub asks the roles
+that cover it. Each role lists what your records show in its area (agent
+proposals, items needing attention, open recommendations) and the notes kept
+for it, each marked as a record or as provided by a person. Follow "Draft a
+recommendation" to turn the findings into one recommendation, which someone
+else approves. Later requests on the same topic show what was tried before
+and whether it worked. The Hub uses no AI model to write or guess: when
+nothing is recorded, it says so.
+
+**Agent roles** (Agents → Roles): 18 department roles, from the Food Cost
+Controller to the Data & Systems Manager. Each one oversees the task agents
+in its area, links to the pages it works with, and shows each agent's
+approval rule. It also lists the open recommendations it is responsible for
+and keeps notes about your business. You see a role, and its parts, only
+where your permissions reach. Owners and administrators can rename a role,
+give it a mandate and an accountable person, or pause it. When writing a
+recommendation, you can make a role responsible for it.
+
+**Tasks & Approvals and Recommendations** (tabs beside "Needs attention"):
+write a recommendation in one standard form — the issue and its evidence,
+impact, risk, root cause (a hypothesis until established), the action, who
+is responsible and by when, the expected benefit and the success measure.
+Someone other than you approves or rejects it. Break the approved action into
+tasks; each owner sees theirs under Tasks & Approvals and marks it done. When
+every task is done, mark the implementation done, and someone other than the
+responsible person records whether it worked against the success measure.
+
 **Value Realization** (a tab beside the overview): for a month or a year,
 three kinds of value side by side, never added up — estimated (your
 initiatives' expected benefits and the amounts agents recorded), validated

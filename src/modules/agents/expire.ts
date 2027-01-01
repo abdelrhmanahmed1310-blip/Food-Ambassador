@@ -14,7 +14,12 @@ export async function expireStaleProposals(now = new Date()) {
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", agentProposals: { some: { status: "OPEN" } } },
-      select: { id: true, disabledFeatures: true, agentRemindersPausedUntil: true },
+      select: {
+        id: true,
+        disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
+        agentRemindersPausedUntil: true,
+      },
     }),
   );
   let expired = 0;

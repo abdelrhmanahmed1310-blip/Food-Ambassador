@@ -212,7 +212,12 @@ export async function recordAgentDays(organizationId: string) {
   const org = await withSystemTx((tx) =>
     tx.organization.findUnique({
       where: { id: organizationId },
-      select: { status: true, timeZone: true, disabledFeatures: true },
+      select: {
+        status: true,
+        timeZone: true,
+        disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
+      },
     }),
   );
   if (!org || org.status !== "ACTIVE" || !featureOn(org, "agents.center")) return { agents: 0 };

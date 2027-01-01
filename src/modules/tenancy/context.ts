@@ -1,4 +1,5 @@
 import { buildGrants, type Grant, type GrantScope } from "@/modules/access/authorize";
+import { effectiveDisabled } from "@/modules/features/access";
 import type { Tx } from "@/server/db/transactions";
 
 /**
@@ -25,6 +26,8 @@ export interface TenantContext {
   requestId?: string;
   /** Modules and functions the organization switched off (ADR-137); absent = none. */
   disabledFeatures?: readonly string[];
+  /** Agents the organization's plan does not grant (ADR-327). */
+  excludedAgents?: readonly string[];
 }
 
 function toScope(row: {
@@ -67,6 +70,7 @@ export async function resolveTenantContext(
           baseCurrency: true,
           timeZone: true,
           disabledFeatures: true,
+          billingPlan: { select: { excludedModules: true, excludedAgents: true } },
         },
       },
       roles: {
@@ -100,7 +104,9 @@ export async function resolveTenantContext(
     membershipId: membership.id,
     grants,
     requestId,
-    disabledFeatures: org.disabledFeatures,
+    // Its own switches plus what its plan does not grant (ADR-327).
+    disabledFeatures: effectiveDisabled(org),
+    excludedAgents: org.billingPlan?.excludedAgents ?? [],
   };
 }
 

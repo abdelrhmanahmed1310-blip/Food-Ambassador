@@ -210,6 +210,16 @@ const updateSchema = z.object({
  * makes it run with the access of the person saving, who must be able to do
  * its work themselves (order for a warehouse; see the POS).
  */
+/** Whether the organization's plan grants this agent (ADR-327). */
+export const agentInPlan = (ctx: TenantContext, kind: AgentKindCode) =>
+  !(ctx.excludedAgents ?? []).includes(kind);
+function assertInPlan(ctx: TenantContext, kind: AgentKindCode) {
+  if (!agentInPlan(ctx, kind))
+    throw businessRuleViolation("AGENT_NOT_IN_PLAN", "Your plan does not include this agent", {
+      kind,
+    });
+}
+
 export async function updateAgent(
   ctx: TenantContext,
   kind: AgentKindCode,
@@ -220,6 +230,7 @@ export async function updateAgent(
   if (!AGENT_KINDS.includes(kind)) throw notFound("Agent");
   const parsed = updateSchema.safeParse(raw);
   if (!parsed.success) throw validationFailed(parsed.error);
+  if (parsed.data.enabled) assertInPlan(ctx, kind);
   const settings = settingsSchema(kind).safeParse(parsed.data.settings);
   if (!settings.success) throw validationFailed(settings.error);
   const input = parsed.data;
@@ -878,6 +889,7 @@ export async function previewAgent(
   assertPermission(ctx.grants, "org.settings.manage");
   if (!featureOn(ctx, FEATURE)) throw forbidden("Agents are switched off");
   if (!AGENT_KINDS.includes(kind)) throw notFound("Agent");
+  assertInPlan(ctx, kind);
   if (!canRun(kind, ctx))
     throw businessRuleViolation(
       "AGENT_RUN_AS_NO_ACCESS",
@@ -1000,6 +1012,7 @@ export async function retryScheduledAgent(
 export async function runAgentNow(ctx: TenantContext, kind: AgentKindCode) {
   assertPermission(ctx.grants, "org.settings.manage");
   if (!featureOn(ctx, FEATURE)) throw forbidden("Agents are switched off");
+  assertInPlan(ctx, kind);
   const agent = await withTenantTx(ctx.organizationId, (tx) =>
     tx.agent.upsert({
       where: { organizationId_kind: { organizationId: ctx.organizationId, kind } },
@@ -1033,7 +1046,13 @@ export async function dueAgents(
         kind: true,
         settings: true,
         runAsUserId: true,
-        organization: { select: { timeZone: true, disabledFeatures: true } },
+        organization: {
+          select: {
+            timeZone: true,
+            disabledFeatures: true,
+            billingPlan: { select: { excludedModules: true, excludedAgents: true } },
+          },
+        },
       },
     });
     const due: Array<{
@@ -1046,7 +1065,9 @@ export async function dueAgents(
       scope?: RunScope;
     }> = [];
     for (const a of agents) {
-      if (!featureOn({ disabledFeatures: a.organization.disabledFeatures }, FEATURE)) continue;
+      if (!featureOn(a.organization, FEATURE)) continue;
+      // Not in the organization's plan (ADR-327): it does not run.
+      if (a.organization.billingPlan?.excludedAgents.includes(a.kind)) continue;
       const kind = a.kind as AgentKindCode;
       // Branches with their own hour (ADR-208) run apart from the organization run.
       const own = isBranchAgent(kind) ? branchRunHours(readSettings(kind, a.settings)) : [];
@@ -2330,7 +2351,13 @@ export async function executeDueActions(now = new Date()) {
         organizationId: true,
         agent: { select: { enabled: true, autonomy: true, runAsUserId: true } },
         organization: {
-          select: { slug: true, status: true, disabledFeatures: true, agentActionsPausedAt: true },
+          select: {
+            slug: true,
+            status: true,
+            disabledFeatures: true,
+            billingPlan: { select: { excludedModules: true } },
+            agentActionsPausedAt: true,
+          },
         },
       },
       orderBy: { scheduledFor: "asc" },
@@ -2353,7 +2380,7 @@ export async function executeDueActions(now = new Date()) {
     if (
       o.status !== "ACTIVE" ||
       o.agentActionsPausedAt ||
-      !featureOn({ disabledFeatures: o.disabledFeatures }, FEATURE) ||
+      !featureOn(o, FEATURE) ||
       !d.agent.enabled ||
       d.agent.autonomy !== "ACT" ||
       !d.agent.runAsUserId

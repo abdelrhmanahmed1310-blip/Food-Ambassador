@@ -8910,3 +8910,291 @@ never added together.
 - **Where**: a tab beside the overview, the AI Control Tower and the Health
   Index (`/value`). The menu keeps its size.
 - Migration `20270420090000_value_realization`: one table. Nothing removed.
+
+### ADR-323 Recommendations and the Tasks & Approvals inbox — Accepted (built)
+
+Decision (2026-12-31, with the product owner): the first step of Phase 4.
+It is backlog item 5 of the transformation roadmap and is needed before the
+Intelligence Hub and agent roles, which turn their findings into
+recommendations. The brief (§12) asks that every recommendation follow one
+form, and that insight lead to work that someone checks.
+
+- **The form** (`recommendations`, RLS), the brief's 14 fields:
+  - issue; evidence, in words, with optional links to pages in the app
+    (relative paths only, never another site);
+  - business impact; risk (low, medium, high, critical);
+  - root cause, marked as a hypothesis unless the author says it is
+    established;
+  - recommended action; a responsible person, an agent, or both;
+  - deadline; resources;
+  - estimated benefit, labelled an estimate, with its currency;
+  - success measure;
+  - approval, implementation and effectiveness, each with who and when.
+
+  It records where it came from (a person, a Health Index action, a
+  regulatory change, an agent, value realization) and is numbered REC-.
+
+- **Approval**:
+  - someone other than the author approves or rejects it, with a reason;
+  - owners and administrators (`org.settings.manage`) decide;
+  - managers of settings, food safety or budgets propose;
+  - the database refuses self-approval and refuses work before approval.
+- **Implementation**:
+  - the approved action is split into tasks, each with an owner and a date;
+  - a task's owner sees it in their inbox and on the recommendation, even
+    without access to the list, and marks it done;
+  - implementation is done only when no task is open.
+- **Effectiveness**: once done, someone other than the responsible person
+  records whether it worked against the success measure, with the measured
+  result and what the records show. A recommendation that did not work is
+  recorded as not effective, not closed quietly.
+- **Tasks & Approvals** (`/tasks`), for everyone:
+  - my tasks;
+  - recommendations to approve, those I am responsible for, and those done
+    and awaiting a check;
+  - counts of what needs attention and of agent proposals waiting, linked
+    to their own pages, so nothing is decided twice in two places.
+- **Notifications**: approval needed, approved with you responsible, and a
+  task assigned to you.
+- Nothing in a recommendation acts on the business by itself: people carry
+  out the tasks.
+- **Where**: tabs beside "Needs attention". The menu keeps its size.
+- Migration `20270421090000_recommendations`: two tables. Nothing removed.
+
+### ADR-324 Agent roles — Accepted (built)
+
+Decision (2026-12-31, with the product owner): roadmap item 11, the brief's
+§5 virtual management team. The brief's full list of 18 roles was not
+available. The product owner approved a list of 18:
+
+- seven named in the roadmap: Food Cost Controller, Procurement Manager,
+  Culinary & Menu Consultant, Operations Manager, Marketing Manager, Product
+  Development Manager, Business Development Consultant;
+- eleven added to cover the brief's other areas: Food Safety, Quality,
+  Regulatory Affairs, Supply Chain & Inventory, Production Planning,
+  Finance, HR & Training, Customer Experience, Sustainability, Maintenance &
+  Equipment, Data & Systems.
+
+**What a role is**: configuration over existing parts, not a new agent or a
+chat window. The catalogue is in code (`src/modules/agents/roles.ts`):
+
+- **Agents**: the task agents it oversees. Each of today's 19 agents belongs
+  to exactly one role (a test holds this). Five roles have none yet
+  (Marketing, Product Development, Business Development, Quality,
+  Maintenance) and work with analysis and drafting only.
+- **Areas**: the pages it works with, each behind the permission a person
+  needs to open it. A person sees a role only if they can see one of its
+  agents or areas, and within it only the agents and areas they may see.
+  Settings managers see all 18.
+- **Approval rules**: each agent's own setting (suggest, draft, act within
+  limits), shown in words. A role adds no authority. Financial, regulatory
+  and irreversible steps wait for a person.
+- **Recommendations** (ADR-323): a recommendation may name a role as
+  responsible (`recommendations.owner_role`). The role shows those, plus
+  those naming one of its agents.
+- **Notes (memory)**: written by people who can see the role, labelled
+  "provided by a person" rather than verified records. Archived by their
+  author or a settings manager, never deleted.
+
+**Per organization** (`agent_role_settings`, RLS, settings managers only):
+
+- a custom name;
+- a mandate in the organization's words;
+- an accountable person, who must be an active member;
+- whether the role is in use.
+
+Changes are audited `agent_role.updated`, `note_added` and `note_archived`.
+
+**Where**: Agents → Roles (`/agents/roles` and one page per role), a tab
+in the Agents group. The menu keeps its size.
+
+Migration `20270422090000_agent_roles` adds two tables and one nullable
+column, and widens the recommendations check to accept a role as
+responsible. Nothing is removed.
+
+This is the base for the Intelligence Hub (roadmap item 12), which will
+route a question to the roles that cover it.
+
+### ADR-325 Intelligence Hub — Accepted (built)
+
+Decision (2026-12-31, with the product owner): roadmap item 12, the brief's
+§6. The Hub turns a request into one plan from the right agent roles
+(ADR-324). That plan becomes a recommendation that a person approves,
+tasks carry it out, and someone checks whether it worked (ADR-323).
+Verified results feed the next plan.
+
+**Without a language model.** No live assistant key is configured, and the
+brief forbids presenting guesses as findings. So the Hub routes and
+gathers but does not write or infer:
+
+- **Routing**:
+  - a person types a question, chooses a topic, or both;
+  - a question alone is routed by its words (English and Arabic) to one
+    of eight topics; with neither, every role is asked;
+  - each topic asks a fixed list of roles in order. The brief's example
+    holds: food cost asks the Food Cost Controller, Procurement Manager,
+    Culinary & Menu Consultant and Operations Manager.
+- **Each role's step** reports, from records in its area:
+  - open agent proposals of its agents;
+  - items needing attention whose page lies in its area;
+  - open recommendations it is responsible for.
+
+  Each finding is labelled "Record". The notes people keep for the role
+  are added and labelled "Provided by a person". Notes alone do not count
+  as finding something. A paused role is skipped and shown as paused.
+
+- **The plan**:
+  - which roles found something, and how many items;
+  - the lead role, the first in order with findings;
+  - a link that opens the recommendation form pre-filled: the question as
+    the issue, the findings as evidence, a link back to the request, the
+    lead role as responsible, and source "Intelligence Hub".
+
+  A person completes the impact, risk, action and success measure. When
+  nothing is found, the page says that nothing is recorded as open, not
+  that all is well.
+
+- **Follow-through**:
+  - the request lists the recommendations written from it and their stage;
+  - a later request on the same topic shows earlier Hub recommendations
+    that someone has checked, effective or not, with the measured result.
+- **Snapshots**: a request and its steps are stored as they were when
+  asked. The application may insert them but never change them.
+- **Access**:
+  - anyone who can see at least one role;
+  - the Hub asks only the roles, agents and areas the asker can see;
+  - requests are private to the asker, and settings managers see all.
+- **Where**: Agents → Intelligence Hub (`/agents/hub`). The menu keeps its
+  size. Audited as `hub.asked`.
+
+With a live assistant key, a later step can let the assistant read a
+request's findings and draft the recommendation's wording. The same
+labelling and the same human approval would apply.
+
+Migration `20270423090000_intelligence_hub` adds two tables and lets
+recommendations take source `HUB`. Nothing is removed.
+
+### ADR-326 Agent role workspaces — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 13, the brief's
+§11. Each role's page (ADR-324) becomes its workspace, with the brief's five
+parts, each built on an existing module and not on a new store:
+
+- **Conversation**: "Ask this role" sends a question to the Intelligence Hub
+  (ADR-325), asked of that role alone (`routed_by = ROLE`). It answers from
+  the records in the role's area and its notes, with the same labels. No
+  language model is used. The role lists the Hub requests it took part in:
+  all of them for settings managers, the person's own for everyone else.
+- **Tasks**: the open tasks of the role's open recommendations (ADR-323),
+  with owner, due date and overdue marks. A task's owner can mark it done
+  there.
+- **Schedule**:
+  - when each of its agents runs, in the organization's time zone;
+  - an agent never set up shows no schedule, not a default;
+  - what falls due, in date order: its recommendations and their tasks.
+- **Documents**: files kept with the role, through the existing
+  attachments (ADR-051): PDF or images up to 3 MB, scanned where a scanner
+  is set up, kept three years.
+  - Roles are configuration, not rows. So a role's files are keyed by a
+    stable id derived from the organization and the role, and different
+    for each organization.
+  - Whoever can see the role can see and add its files.
+- **Knowledge**: the role's notes, labelled as provided by a person.
+
+Links at the top of the page jump to each part. The menu is unchanged.
+
+Migration `20270424090000_role_workspaces` adds the attachment type
+`AGENT_ROLE` and lets Hub requests be routed to one role. Nothing is
+removed.
+
+### ADR-327 Plan entitlements — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 3 (brief §13),
+built now because the Admin Control Center (item 14) depends on it. It had
+been built before and was removed when the work was taken back to ADR-314.
+The operator decides what each billing plan grants:
+
+- **Modules**: which switchable modules (ADR-137) the plan includes.
+- **Agents**: which task agents the plan includes.
+
+**Storage**: on the plan, as what it leaves out (`excluded_modules`,
+`excluded_agents`). Every plan saved before this, and every new plan, grants
+everything until the operator unticks something. Prices stay operator data
+(ADR-147); nothing is hard-coded.
+
+**Effect on an organization on that plan**:
+
+- A module left out is off everywhere the module switches already apply:
+  menu, pages, REST API, OAuth, agent jobs, usage, the public pages that
+  check a function. This goes through one helper (`effectiveDisabled`), so
+  the organization's own switches and the plan's never diverge.
+- Settings → Modules shows such a module as "Not in your plan", with its
+  switches locked. Saving the page never stores the plan's limits as the
+  organization's choice: the organization's earlier switches for that module
+  are kept. When the plan grants it again, it comes back as the organization
+  left it.
+- An agent left out cannot be switched on, previewed or run now
+  (`AGENT_NOT_IN_PLAN`), and the scheduler skips it. The agent settings page
+  says "Not in your plan". Proposals and history already made are kept.
+
+**Safety check**: the operator cannot leave out a module that a granted
+function needs (for example, POS, which the kitchen report needs). The
+pairs are named.
+
+**Where**: the operator console (`/platform`), a "Grants" column in the
+plans table with the two lists. Operator changes are logged like other plan
+changes.
+
+Migration `20270425090000_plan_entitlements` adds two columns with empty
+defaults. Nothing is removed and no existing customer loses anything.
+
+### ADR-328 Admin Control Center — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 14, the brief's
+§16. It is a read-only page for the platform operator (`/platform/control`),
+behind the same check as the rest of the console: a listed address with
+two-factor sign-in. It works across organizations and shows counts and
+names, never an organization's business records.
+
+- **Organizations**, for each:
+  - plan, active members, agents switched on;
+  - this month's agent runs and AI tokens;
+  - the last recorded change;
+  - what it switched off itself and what its plan leaves out (ADR-327).
+
+  Totals on top.
+
+- **Usage and AI**:
+  - each metered measure this month and last month, across organizations;
+  - the organizations with most AI use.
+
+  The assistant runs on each organization's own provider key, so its cost
+  is billed to that organization by its provider. The page shows tokens and
+  invents no price.
+
+- **Feature flags**: what each plan grants is set on the plans (ADR-327).
+  Here the operator sees, per organization, the modules and functions it
+  switched off and what its plan leaves out.
+- **Security events**, new:
+  - The auth layer records sign-ups, sign-ins (once the session exists,
+    after the second factor where there is one), failed sign-ins, failed
+    second factors, two-factor set up and turned off, password changes,
+    and sessions signed out.
+  - Each event keeps the account, or the typed address when no account
+    matched; the network address; and a shortened browser description.
+  - Recording never blocks or fails a sign-in; a problem is logged.
+  - Events are kept 180 days and removed by a daily job
+    (`security.purge`).
+  - Stored in `security_events`: platform data with no organization. The
+    tenant role has no grant, and row-level security has no policy, so a
+    tenant connection reads nothing.
+  - The page shows counts by kind for the last seven days (failures
+    highlighted), repeated failures in the last 24 hours (three or more by
+    address or network address), and the last 200 events, filterable by
+    kind.
+  - Below them: the last 100 access changes inside organizations from the
+    audit trail (roles, members, invitations, API clients, OAuth grants,
+    module switches), with organization and actor.
+
+Linked from the operator console. Migration
+`20270426090000_security_events` adds one table. Nothing is removed.

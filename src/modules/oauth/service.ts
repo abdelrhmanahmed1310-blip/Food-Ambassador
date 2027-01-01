@@ -202,12 +202,18 @@ export async function consentOrganizations(userId: string) {
   const orgs = await withSystemTx((tx) =>
     tx.organization.findMany({
       where: { status: "ACTIVE", memberships: { some: { userId, status: "ACTIVE" } } },
-      select: { id: true, slug: true, name: true, disabledFeatures: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
+      },
       orderBy: { name: "asc" },
     }),
   );
   return orgs
-    .filter((o) => featureOn({ disabledFeatures: o.disabledFeatures }, API_FEATURE))
+    .filter((o) => featureOn(o, API_FEATURE))
     .map((o) => ({ id: o.id, slug: o.slug, name: o.name }));
 }
 
@@ -417,7 +423,14 @@ export async function authenticateAccessToken(token: string) {
       where: { tokenHash: sha256(token) },
       include: {
         grant: true,
-        organization: { select: { slug: true, status: true, disabledFeatures: true } },
+        organization: {
+          select: {
+            slug: true,
+            status: true,
+            disabledFeatures: true,
+            billingPlan: { select: { excludedModules: true } },
+          },
+        },
       },
     }),
   );
@@ -443,7 +456,7 @@ export async function authenticateAccessToken(token: string) {
     userId: row.grant.userId,
     scopes: row.grant.scopes,
     organizationSlug: row.organization.slug,
-    apiOn: featureOn({ disabledFeatures: row.organization.disabledFeatures }, API_FEATURE),
+    apiOn: featureOn(row.organization, API_FEATURE),
   };
 }
 

@@ -40,7 +40,13 @@ export async function agentHealthDetail(
   const org = await withSystemTx((tx) =>
     tx.organization.findUnique({
       where: { id: organizationId },
-      select: { slug: true, status: true, timeZone: true, disabledFeatures: true },
+      select: {
+        slug: true,
+        status: true,
+        timeZone: true,
+        disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
+      },
     }),
   );
   if (!org || org.status !== "ACTIVE" || !featureOn(org, "agents.center")) return out;

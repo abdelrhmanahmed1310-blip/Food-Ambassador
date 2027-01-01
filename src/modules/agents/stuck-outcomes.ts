@@ -33,6 +33,7 @@ export async function remindStuckOutcomes(now = new Date()) {
         slug: true,
         timeZone: true,
         disabledFeatures: true,
+        billingPlan: { select: { excludedModules: true } },
         agentNotifyFromHour: true,
         agentNotifyUntilHour: true,
         agentRemindersPausedUntil: true,

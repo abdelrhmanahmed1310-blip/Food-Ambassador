@@ -37,7 +37,7 @@ export const MODULES: ModuleDef[] = [
         api: ["branches", "warehouses", "companies"],
         core: true,
       },
-      { key: "general.attention", paths: ["attention"] },
+      { key: "general.attention", paths: ["attention", "tasks", "recommendations"] },
       // The AI Control Tower (ADR-300).
       { key: "general.controlTower", paths: ["control-tower"] },
       // Food Business Health Index (ADR-315).

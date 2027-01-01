@@ -31,6 +31,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { hasPermission } from "@/modules/access/authorize";
 import { attentionItems } from "@/modules/analytics/attention";
 import { purgeExpiredAttachments } from "@/modules/attachments/service";
+import { purgeSecurityEvents } from "@/modules/platform/security";
 import { sendDueCampaigns } from "@/modules/crm/campaigns";
 import { purgeDeliveryContacts } from "@/modules/delivery/home";
 import { deliverDueWebhooks } from "@/modules/integrations/service";
@@ -142,6 +143,8 @@ const HANDLERS = {
     }
     return { purged };
   },
+  // Account security events past their retention (ADR-328).
+  "security.purge": async () => purgeSecurityEvents(),
   // Agent history past the organization's chosen period (ADR-257).
   "agents.retention": async () => purgeOldAgentData(),
   "attention.digest": attentionDigest,
@@ -298,6 +301,10 @@ export async function scheduleRecurringJobs(now = new Date()) {
     added += await enqueueJobInTx(tx, {
       kind: "attachments.purge",
       dedupeKey: `attachments.purge:${now.toISOString().slice(0, 10)}`,
+    });
+    added += await enqueueJobInTx(tx, {
+      kind: "security.purge",
+      dedupeKey: `security.purge:${now.toISOString().slice(0, 10)}`,
     });
     added += await enqueueJobInTx(tx, {
       kind: "agents.retention",

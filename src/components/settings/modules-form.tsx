@@ -10,6 +10,8 @@ export interface ModuleRow {
   key: string;
   label: string;
   switchable: boolean;
+  /** False when the organization's plan does not grant the module (ADR-327). */
+  inPlan: boolean;
   on: boolean;
   needs: string | null;
   features: Array<{ key: string; label: string; core: boolean; on: boolean; needs: string | null }>;
@@ -27,7 +29,7 @@ export function ModulesForm({
 }: {
   action: Action;
   modules: ModuleRow[];
-  labels: { submit: string; pending: string; core: string; moduleOff: string };
+  labels: { submit: string; pending: string; core: string; moduleOff: string; notInPlan: string };
 }) {
   const [moduleOn, setModuleOn] = useState(() =>
     Object.fromEntries(modules.map((m) => [m.key, m.on])),
@@ -36,7 +38,7 @@ export function ModulesForm({
     <ActionForm action={action} submitLabel={labels.submit} pendingLabel={labels.pending}>
       <div className="grid gap-4 lg:grid-cols-2">
         {modules.map((m) => {
-          const off = m.switchable && !moduleOn[m.key];
+          const off = !m.inPlan || (m.switchable && !moduleOn[m.key]);
           return (
             <fieldset
               key={m.key}
@@ -44,7 +46,12 @@ export function ModulesForm({
               data-testid={`module-${m.key}`}
             >
               <legend className="px-1 font-semibold">
-                {m.switchable ? (
+                {!m.inPlan ? (
+                  <span className="flex items-center gap-2">
+                    {m.label}
+                    <span className="text-muted text-xs font-normal">({labels.notInPlan})</span>
+                  </span>
+                ) : m.switchable ? (
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
@@ -60,7 +67,9 @@ export function ModulesForm({
                 )}
               </legend>
               {m.needs ? <p className="text-muted mb-2 text-xs">{m.needs}</p> : null}
-              {off ? <p className="text-warning mb-2 text-xs">{labels.moduleOff}</p> : null}
+              {off && m.inPlan ? (
+                <p className="text-warning mb-2 text-xs">{labels.moduleOff}</p>
+              ) : null}
               <ul className={`space-y-1.5 ${off ? "opacity-50" : ""}`}>
                 {m.features.map((f) => (
                   <li key={f.key}>
@@ -69,7 +78,7 @@ export function ModulesForm({
                         type="checkbox"
                         name={`feature:${f.key}`}
                         defaultChecked={f.on}
-                        disabled={f.core}
+                        disabled={f.core || !m.inPlan}
                         className="mt-0.5 size-4"
                       />
                       <span>

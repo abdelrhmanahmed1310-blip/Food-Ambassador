@@ -34,7 +34,8 @@ export const NAV_SECTIONS: NavSectionDef[] = [
       // The AI Control Tower (ADR-300) is a tab of the overview, not a menu link of its own.
       // The Health Index (ADR-315) is a tab of the overview, with its card on the overview.
       { key: "overview", icon: "overview", paths: ["", "control-tower", "health-index", "value"] },
-      { key: "attention", icon: "attention", paths: ["attention"] },
+      // Tasks & Approvals and recommendations (ADR-323) beside what needs attention.
+      { key: "attention", icon: "attention", paths: ["attention", "tasks", "recommendations"] },
       {
         key: "myWork",
         icon: "clock",
@@ -58,6 +59,10 @@ export const NAV_SECTIONS: NavSectionDef[] = [
         icon: "agents",
         paths: [
           "agents/overview",
+          // The 18 roles over the agents (ADR-324).
+          "agents/roles",
+          // Intelligence Hub (ADR-325).
+          "agents/hub",
           "agents/inbox",
           "agents/runs",
           "agents/week",

@@ -55,6 +55,10 @@ export const NOTIFICATION_KINDS = [
   // A verified requirement changed back to draft or was retired; an action assigned (ADR-317).
   "REQUIREMENT_CHANGED",
   "COMPLIANCE_ACTION_ASSIGNED",
+  // Recommendations and their tasks (ADR-323).
+  "RECOMMENDATION_APPROVAL_NEEDED",
+  "RECOMMENDATION_ASSIGNED",
+  "TASK_ASSIGNED",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
