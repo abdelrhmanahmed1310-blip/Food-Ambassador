@@ -2,7 +2,10 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
+import { recordSecurityEvent } from "@/modules/platform/security";
+import { classifyAuthRequest } from "@/modules/platform/security-rules";
 import { CLIENT_IP_HEADER } from "@/lib/client-ip";
 import { uuidv7 } from "@/lib/uuid";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/modules/shared/schemas";
@@ -56,6 +59,29 @@ function createAuth() {
       // Set by proxy.ts from trusted X-Forwarded-For hops; clients cannot spoof it.
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       useSecureCookies: env.APP_URL.startsWith("https://"),
+    },
+    // Account security events for the operator (ADR-328); recording never blocks a request.
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        const returned = ctx.context.returned;
+        const failed =
+          isAPIError(returned) || (returned instanceof Response && returned.status >= 400);
+        const newSession = ctx.context.newSession ?? null;
+        const kind = classifyAuthRequest(ctx.path, { failed, newSession: !!newSession });
+        if (!kind) return;
+        const body = (ctx.body ?? {}) as { email?: unknown };
+        await recordSecurityEvent({
+          kind,
+          userId: newSession?.user.id ?? ctx.context.session?.user.id ?? null,
+          email: typeof body.email === "string" ? body.email : null,
+          ip:
+            ctx.request?.headers.get(CLIENT_IP_HEADER) ??
+            ctx.headers?.get(CLIENT_IP_HEADER) ??
+            null,
+          userAgent:
+            ctx.request?.headers.get("user-agent") ?? ctx.headers?.get("user-agent") ?? null,
+        });
+      }),
     },
     // Optional second factor: a code from an authenticator app, or a backup code (ADR-073).
     plugins: [

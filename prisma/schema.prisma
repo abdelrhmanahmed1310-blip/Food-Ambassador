@@ -129,6 +129,26 @@ model Verification {
 }
 
 /// Fixed-window counters for rate limiting (auth endpoints and auth forms).
+/// Account security events for the operator's Admin Control Center (ADR-328):
+/// sign-ins, failed attempts, two-factor and password changes. Platform data,
+/// not tenant data: no organization, and the tenant role cannot read it.
+/// Kept 180 days.
+model SecurityEvent {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  kind       String   @db.VarChar(24)
+  userId     String?  @map("user_id") @db.Uuid
+  /// Only for an attempt that matched no signed-in user, lowercased.
+  email      String?
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([occurredAt(sort: Desc)])
+  @@index([userId, occurredAt])
+  @@index([kind, occurredAt])
+  @@map("security_events")
+}
+
 model RateLimitBucket {
   key         String   @id
   count       Int

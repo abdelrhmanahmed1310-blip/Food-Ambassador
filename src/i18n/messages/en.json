@@ -10016,7 +10016,8 @@
     "includedModules": "Modules included",
     "includedAgents": "Agents included",
     "saveEntitlements": "Save what the plan grants",
-    "entitlementsSaved": "Saved what the plan grants."
+    "entitlementsSaved": "Saved what the plan grants.",
+    "toControlCenter": "Admin Control Center"
   },
   "invoiceCapture": {
     "title": "Read from a photo",
@@ -11874,5 +11875,52 @@
     "noFollowUps": "None yet.",
     "triedTitle": "Tried before on this topic",
     "triedHint": "Earlier Hub recommendations on this topic, once someone checked whether they worked."
+  },
+  "controlCenter": {
+    "title": "Admin Control Center",
+    "intro": "Across all organizations: who uses the platform and how much, what plans grant and what organizations switched off, and account security. Counts and names only; no organization's business records.",
+    "toBilling": "Plans, prices and statements",
+    "orgsTitle": "Organizations",
+    "totals": "{organizations} organizations ({active} active), {members} members; {activeThisMonth} with activity this month.",
+    "noOrgs": "No organizations yet.",
+    "organization": "Organization",
+    "plan": "Plan",
+    "noPlan": "No plan",
+    "members": "Members",
+    "agentsOn": "Agents on",
+    "agentRuns": "Agent runs this month",
+    "aiTokens": "AI tokens this month",
+    "switchedOff": "Switched off",
+    "switchedOffLine": "own: {modules} modules, {functions} functions · plan: {planModules} modules, {planAgents} agents",
+    "lastActivity": "Last recorded change",
+    "usageTitle": "Usage and AI",
+    "usageHint": "Metered usage across organizations. The assistant runs on each organization's own AI provider key, so its cost is billed to that organization by its provider; only the tokens are shown here.",
+    "metric": "Measure",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "topAi": "Most AI use this month",
+    "tokens": "{count} tokens",
+    "noAi": "No AI use this month.",
+    "securityTitle": "Security events",
+    "securityHint": "Sign-ins, failed attempts, two-factor and password changes, kept 180 days; below them, changes to access inside organizations.",
+    "kinds": {
+      "ACCOUNT_CREATED": "Account created",
+      "SIGN_IN": "Signed in",
+      "SIGN_IN_FAILED": "Failed sign-in",
+      "TWO_FACTOR_FAILED": "Failed second factor",
+      "TWO_FACTOR_SETUP": "Two-factor set up",
+      "TWO_FACTOR_DISABLED": "Two-factor turned off",
+      "PASSWORD_CHANGED": "Password changed",
+      "SESSIONS_REVOKED": "Sessions signed out"
+    },
+    "repeatedTitle": "Repeated failures in the last 24 hours",
+    "failures": "{count, plural, one {# failure} other {# failures}}",
+    "allKinds": "All",
+    "noEvents": "Nothing recorded.",
+    "when": "When (UTC)",
+    "event": "Event",
+    "who": "Account",
+    "ip": "Network address",
+    "accessChanges": "Access changes in organizations"
   }
 }

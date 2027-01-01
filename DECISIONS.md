@@ -9147,3 +9147,54 @@ changes.
 
 Migration `20270425090000_plan_entitlements` adds two columns with empty
 defaults. Nothing is removed and no existing customer loses anything.
+
+### ADR-328 Admin Control Center — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 14, the brief's
+§16. It is a read-only page for the platform operator (`/platform/control`),
+behind the same check as the rest of the console: a listed address with
+two-factor sign-in. It works across organizations and shows counts and
+names, never an organization's business records.
+
+- **Organizations**, for each:
+  - plan, active members, agents switched on;
+  - this month's agent runs and AI tokens;
+  - the last recorded change;
+  - what it switched off itself and what its plan leaves out (ADR-327).
+
+  Totals on top.
+
+- **Usage and AI**:
+  - each metered measure this month and last month, across organizations;
+  - the organizations with most AI use.
+
+  The assistant runs on each organization's own provider key, so its cost
+  is billed to that organization by its provider. The page shows tokens and
+  invents no price.
+
+- **Feature flags**: what each plan grants is set on the plans (ADR-327).
+  Here the operator sees, per organization, the modules and functions it
+  switched off and what its plan leaves out.
+- **Security events**, new:
+  - The auth layer records sign-ups, sign-ins (once the session exists,
+    after the second factor where there is one), failed sign-ins, failed
+    second factors, two-factor set up and turned off, password changes,
+    and sessions signed out.
+  - Each event keeps the account, or the typed address when no account
+    matched; the network address; and a shortened browser description.
+  - Recording never blocks or fails a sign-in; a problem is logged.
+  - Events are kept 180 days and removed by a daily job
+    (`security.purge`).
+  - Stored in `security_events`: platform data with no organization. The
+    tenant role has no grant, and row-level security has no policy, so a
+    tenant connection reads nothing.
+  - The page shows counts by kind for the last seven days (failures
+    highlighted), repeated failures in the last 24 hours (three or more by
+    address or network address), and the last 200 events, filterable by
+    kind.
+  - Below them: the last 100 access changes inside organizations from the
+    audit trail (roles, members, invitations, API clients, OAuth grants,
+    module switches), with organization and actor.
+
+Linked from the operator console. Migration
+`20270426090000_security_events` adds one table. Nothing is removed.

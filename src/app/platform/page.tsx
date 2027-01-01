@@ -80,6 +80,11 @@ export default async function PlatformPage({ searchParams }: PageProps<"/platfor
     <main className="mx-auto w-full max-w-6xl space-y-6 p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p className="text-sm">
+          <Link href="/platform/control" className="text-primary hover:underline">
+            {t("toControlCenter")}
+          </Link>
+        </p>
         <p className="text-muted text-sm">{t("intro", { email: who.operator.email })}</p>
       </header>
 
