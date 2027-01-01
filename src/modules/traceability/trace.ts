@@ -209,6 +209,8 @@ export async function traceLotInTx(tx: Tx, ctx: TenantContext, lotId: string) {
           documentId: { in: madeBy.map((m) => m.documentId as string) },
           quantityDelta: { lt: 0 },
         },
+        // In the order they were posted (ids are time-ordered), so the list is stable.
+        orderBy: { id: "asc" },
         select: {
           quantityDelta: true,
           documentId: true,
