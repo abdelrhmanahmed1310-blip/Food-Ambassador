@@ -11921,6 +11921,52 @@
     "event": "Event",
     "who": "Account",
     "ip": "Network address",
-    "accessChanges": "Access changes in organizations"
+    "accessChanges": "Access changes in organizations",
+    "toMetrics": "Success metrics"
+  },
+  "platformMetrics": {
+    "title": "Platform success metrics",
+    "intro": "How organizations take to the platform: sign-ups, activation, time to first value, retention, recurring fees and AI use. From records only; each measure is defined at the foot of the page.",
+    "toControl": "Admin Control Center",
+    "toBilling": "Plans, prices and statements",
+    "activationTitle": "Activation",
+    "activationLine": "Within {days} days of creation: {activated} activated, {notActivated} not; {pending} still inside their first {days} days.",
+    "ttfvTitle": "Time to first value",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "ttfvHint": "Median days from creation to the first business record.",
+    "mrrTitle": "Monthly recurring fees",
+    "noPlans": "No organization is on a plan.",
+    "mrrHint": "Monthly fees of the plans currently assigned to {count, plural, one {# active organization} other {# active organizations}}, before usage charges and tax.",
+    "funnelTitle": "From sign-up to value",
+    "funnel": {
+      "created": "Organizations created",
+      "firstStock": "Posted stock",
+      "firstSale": "Recorded a sale",
+      "firstApproval": "Approved an agent proposal",
+      "onPlan": "On a paid plan"
+    },
+    "notActivatedTitle": "Not activated (oldest first)",
+    "monthsTitle": "By month",
+    "month": "Month",
+    "signups": "New organizations",
+    "active": "Active organizations",
+    "aiTokens": "AI tokens",
+    "billed": "Billed (issued statements)",
+    "aiPerCustomer": "AI use per active organization this month: {tokens} tokens. The cost is billed to each organization by its own AI provider.",
+    "cohortsTitle": "Retention by sign-up month",
+    "cohortsHint": "Of the organizations created in a month, the share active in each month after.",
+    "cohort": "Created",
+    "size": "Organizations",
+    "monthPlus": "Month +{n}",
+    "definitionsTitle": "Definitions",
+    "definitions": {
+      "firstValue": "First value: the first business record, whichever comes first of the first stock posting and the first sale (a POS order or a posted sales import).",
+      "activated": "Activated: first value within {days} days of the organization's creation. The rate counts only organizations whose {days} days have passed.",
+      "active": "Active in a month: at least one recorded change in its audit trail, or metered use, in that month.",
+      "retention": "Retention: of a month's new organizations, the share active in a later month.",
+      "mrr": "Monthly recurring fees: the monthly fee of each active organization's current plan, per currency. Prices are the operator's own; none is preset.",
+      "billed": "Billed: totals of statements issued for the month, tax included, per currency.",
+      "ai": "AI use: input and output tokens metered for the assistant and agents."
+    }
   }
 }
