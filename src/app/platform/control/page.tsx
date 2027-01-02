@@ -37,6 +37,10 @@ export default async function ControlCenterPage({ searchParams }: PageProps<"/pl
         <p className="text-sm">
           <Link href="/platform" className="text-primary hover:underline">
             {t("toBilling")}
+          </Link>{" "}
+          ·{" "}
+          <Link href="/platform/metrics" className="text-primary hover:underline">
+            {t("toMetrics")}
           </Link>
         </p>
       </header>

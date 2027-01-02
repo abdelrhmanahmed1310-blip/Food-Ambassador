@@ -9198,3 +9198,38 @@ names, never an organization's business records.
 
 Linked from the operator console. Migration
 `20270426090000_security_events` adds one table. Nothing is removed.
+
+### ADR-329 Platform success metrics — Accepted (built)
+
+Decision (2027-01-01, with the product owner): roadmap item 15, the brief's
+§18. It is a read-only page for the platform operator (`/platform/metrics`),
+behind the same two-factor check, linked from the Admin Control Center
+(ADR-328). Every number is computed from records. The definitions live in
+one place (`metrics-rules.ts`), are covered by tests and are printed at the
+foot of the page:
+
+- **First value**: the first business record, whichever comes first of the
+  first stock posting and the first sale (a POS order or a posted sales
+  import).
+- **Activated**: first value within 30 days of the organization's creation.
+  The rate counts only organizations whose 30 days have passed; newer ones
+  are shown as still inside their window, not as failures.
+- **Time to first value**: the median days from creation to first value.
+- **Funnel**: organizations created, then those that posted stock,
+  recorded a sale, approved an agent proposal, or are on a plan.
+  Organizations not activated are listed, oldest first, so the operator can
+  follow up.
+- **Active in a month**: at least one recorded change in the audit trail,
+  or metered use, in that month.
+- **Retention**: of the organizations created in each of the last six
+  months, the share active in each later month.
+- **Monthly recurring fees**: the monthly fee of each active
+  organization's current plan, per currency, before usage charges and tax.
+  Prices are the operator's own (ADR-147); none is preset.
+- **Billed**: the totals of statements issued for each month, per
+  currency.
+- **AI use per customer**: metered tokens per active organization this
+  month, with tokens for each of the last twelve months. The cost is billed
+  to each organization by its own AI provider, so no cost is invented.
+
+No new tables; nothing is removed.
